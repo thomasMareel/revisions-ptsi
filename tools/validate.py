@@ -257,13 +257,28 @@ def main():
                 errors.append("données dérivées périmées (chapitre modifié depuis) : lancer node tools/chapitres.js")
             # schémas et simulateurs à la demande (chapitres/interactif/<nom>.js)
             d_i = dossier / "interactif"
-            i_attendu = {f.stem: empreinte(f.read_text(encoding="utf-8")) for f in sorted(d_i.glob("*.js"))
-                         if re.fullmatch(r"[a-z0-9]+", f.stem)} if d_i.exists() else {}
-            if (manif.get("i") or {}) != i_attendu:
+            fichiers_i = [f for f in sorted(d_i.glob("*.js")) if re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", f.stem)] \
+                if d_i.exists() else []
+            i_attendu, d_attendu = {}, {}
+            for f in fichiers_i:
+                t = f.read_text(encoding="utf-8")
+                i_attendu[f.stem] = empreinte(t)
+                m_d = re.search(r"^\s*dépend\s*:\s*(.+)$", "\n".join(t.split("\n")[:12]), re.M)
+                if m_d:
+                    d_attendu[f.stem] = [x.strip() for x in m_d.group(1).split(",") if x.strip()]
+            if (manif.get("i") or {}) != i_attendu or (manif.get("d") or {}) != d_attendu:
                 errors.append("manifeste des fichiers interactifs périmé (chapitres/interactif/) : lancer node tools/chapitres.js")
+            utilises = {x for l in d_attendu.values() for x in l}
             for nom in i_attendu:
-                if nom != "commun" and nom not in {c["id"] for c in chapters}:
+                if "-" in nom:
+                    if nom not in utilises:
+                        errors.append(f"chapitres/interactif/{nom}.js : module partagé dont aucun fichier ne dépend")
+                elif nom != "commun" and nom not in {c["id"] for c in chapters}:
                     errors.append(f"chapitres/interactif/{nom}.js ne correspond à aucun chapitre")
+            for nom, l in d_attendu.items():
+                for x in l:
+                    if "-" not in x or x not in i_attendu:
+                        errors.append(f"chapitres/interactif/{nom}.js dépend de « {x} » : module partagé introuvable")
 
     # --- Option : notations « X_y » hors formule et hors code (information) ---
     if souligne:

@@ -99,3 +99,33 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
     « sphère de Gauss » (§5, 3D), « cylindre de Gauss » (§6, 3D) ;
   - test : l'étape « schémas interactifs » de la suite `interactions` parcourt désormais tous les
     chapitres du manifeste (`__CHAPITRES.i`).
+- Lots EM-2 à EM-4 (magnétostatique, ondes dans les conducteurs et Maxwell, Lorentz et induction) :
+  - socle : **modules partagés** (nom à trait d'union, ex. `champ-b.js`) déclarés par la ligne
+    « dépend : … » de l'en-tête d'un fichier de chapitre, recopiée par `tools/chapitres.js` dans
+    `__CHAPITRES.d` et chargée avant lui ; `validate.py` refuse un module dont rien ne dépend ou une
+    dépendance introuvable ;
+  - `champ-b.js` : le simulateur « Cartes de champ magnétique en 3D » d'`index.html` (emag et
+    magnetostat), déplacé tel quel (calculs inchangés), avec des cas propres à un chapitre (`persos`),
+    une phrase de badge par cas et les mesures vides masquées ;
+  - `emag` : cas « Moment dans un champ » (aiguille aimantée : couple, Eₚ = −𝓜B cos θ, oscillations
+    par Runge-Kutta, amortissement, équilibres stable et instable) ; schémas « force de Laplace sur une
+    barre » (§8, 3D) et « couple sur un cadre » (§10, 3D, la figure fixe en repli) ;
+  - `magnetostat` : cas « Théorème d'Ampère » (trois fils déplaçables, contour réglable et déformable,
+    circulation calculée et comparée à μ₀ I_enlacé) ; schémas « contour d'Ampère autour d'un fil » (§4,
+    3D) et « solénoïde et contour ABCD » (§6, la figure fixe en repli) ;
+  - `oemcond` : simulateur nouveau (effet de peau avec δ(f) pour cinq matériaux et la limite σ ≫ ε₀ω,
+    réflexion sur un métal avec énergie et vecteur de Poynting, cavité et spectre des modes, plasma
+    hors programme avec coefficients de Fresnel et relation de dispersion) ; schémas « effet de peau »
+    (§4), « onde stationnaire » (§6), « modes d'une cavité » (§7), figures fixes en repli ;
+  - `maxwell` : schéma « courant de déplacement dans un condensateur » (§10, 3D : disque traversé par le
+    fil, « sac » entre les armatures, disque entre les armatures) ;
+  - `lorentz` : simulateur refait sur toile, animé (champ B seul avec trois vitesses, déviation entre
+    deux plaques et écran, spectromètre de masse, cyclotron, et hors programme champs croisés et hélice
+    en 3D), à la place de l'ancien SVG et de son script dans `index.html` ; schéma « F = q v ∧ B » (§1,
+    3D) ; le test de physique (rayon ∝ v₀/B, sens selon la charge, déviation, filtre E/B, hélice) lit
+    l'état calculé (`lorDraw.etat`) et vérifie en plus le cyclotron de l'exemple du cours ;
+  - `induction` : simulateur nouveau (rails de Laplace : freinage, générateur, moteur ; alternateur en
+    3D ; loi de Lenz avec un aimant qui va et vient ; auto-induction ; transformateur) ; schémas « loi
+    de Lenz » (§3) et « spire tournante » (§9, 3D) ;
+  - test : aucun libellé d'un schéma coupé par le bord de sa vue (téléphone) ; les simulateurs du champ
+    magnétique (`data-b3-mode`) sont parcourus comme les autres.

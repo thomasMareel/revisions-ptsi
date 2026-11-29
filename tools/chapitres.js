@@ -6,7 +6,8 @@
        chapitre (son adresse la porte : chapitres/<id>.html?v=…, une mise à jour ne sert jamais
        l'ancien), recherche = empreinte de chapitres/recherche.json, i = empreinte de chaque fichier
        de chapitres/interactif/ (schémas interactifs et simulateurs chargés à la demande, socle
-       commun.js compris : docs/schemas-simulateurs.md) ;
+       commun.js compris : docs/schemas-simulateurs.md), d = dépendances de ces fichiers (ligne
+       « dépend : … » de leur en-tête : modules partagés, chargés avant eux) ;
      - chapitres/recherche.json : entrées de la recherche (sections, définitions et propriétés,
        méthodes, formules, exercices) par chapitre, avec le repère de leur élément.
    Le contenu est lu par Chromium (même analyseur HTML que le site) et l'extraction est celle de
@@ -90,11 +91,17 @@ async function extraire(textes) {
   for (const id of Object.keys(res)) chapitres[id] = res[id];
   const recherche = JSON.stringify({ source: empreinteEnsemble(v), chapitres }) + '\n';
   const manifeste = { recherche: empreinte(recherche), v };
-  // schémas interactifs et simulateurs à la demande : <nom>.js (commun ou id de chapitre)
-  const inter = {};
-  if (fs.existsSync(INTERACTIF)) for (const f of fs.readdirSync(INTERACTIF).filter(f => /^[a-z0-9]+\.js$/.test(f)).sort())
-    inter[f.slice(0, -3)] = empreinte(fs.readFileSync(path.join(INTERACTIF, f), 'utf8'));
+  // schémas interactifs et simulateurs à la demande : <nom>.js (commun, id de chapitre, ou module partagé
+  // à trait d'union, ex. champ-b) ; dépendances d'un fichier : ligne « dépend : a, b » de son en-tête
+  const inter = {}, dep = {};
+  if (fs.existsSync(INTERACTIF)) for (const f of fs.readdirSync(INTERACTIF).filter(f => /^[a-z0-9]+(-[a-z0-9]+)*\.js$/.test(f)).sort()) {
+    const t = fs.readFileSync(path.join(INTERACTIF, f), 'utf8'), nom = f.slice(0, -3);
+    inter[nom] = empreinte(t);
+    const m = t.split('\n').slice(0, 12).join('\n').match(/^\s*dépend\s*:\s*(.+)$/m);
+    if (m) dep[nom] = m[1].split(',').map(x => x.trim()).filter(Boolean);
+  }
   if (Object.keys(inter).length) manifeste.i = inter;
+  if (Object.keys(dep).length) manifeste.d = dep;
   const source = sansManifeste(html);
   const i = source.indexOf(ANCRE);
   if (i < 0) { console.error('ancre du script du <head> introuvable dans index.html'); process.exit(2); }

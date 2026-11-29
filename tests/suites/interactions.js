@@ -312,34 +312,39 @@ module.exports = {
       return pb;
     });
 
-    /* ---------- Simulateur de Lorentz (corrigé le 2026-11-14 : faux dans 3 modes sur 4) ---------- */
-    await etape('simulateur de Lorentz : rayon ∝ v₀/B, sens selon la charge, déviation E selon q, filtre E/B, hélice', async () => {
+    /* ---------- Simulateur de Lorentz (chapitres/interactif/lorentz.js depuis le 2026-11-29 ; corrigé le 2026-11-14) ---------- */
+    await etape('simulateur de Lorentz : rayon ∝ v₀/B, sens selon la charge, déviation E selon q, filtre E/B, hélice, cyclotron isochrone', async () => {
       const pb = [];
       await naviguer(page, 'lorentz', 'simu');
-      const regle = (mode, v, B, ch) => page.evaluate(([mode, v, B, ch]) => {
-        const $ = id => document.getElementById(id);
-        $('lor-mode').value = mode; $('lor-v0').value = v; $('lor-B').value = B; $('lor-charge').value = ch; lorDraw();
-        const c = document.querySelector('#lor-traj circle[r]:not([r="5"])');
-        const pl = [...document.querySelectorAll('#lor-traj polyline')].map(x => x.getAttribute('points').trim().split(/\s+/).map(p => p.split(',').map(Number)));
-        return { r: c ? +c.getAttribute('r') : null, cy: c ? +c.getAttribute('cy') : null,
-          dep: (document.querySelector('#lor-traj circle[r="5"]') || {}).getAttribute ? +document.querySelector('#lor-traj circle[r="5"]').getAttribute('cy') : null,
-          pl, info: $('lor-info').textContent, params: $('lor-params').textContent };
-      }, [mode, v, B, ch]);
-      const a = await regle('B', 5, 5, 1), b = await regle('B', 10, 5, 1), c = await regle('B', 5, 10, 1), e = await regle('B', 5, 5, -1);
-      if (!a.r || Math.abs(b.r / a.r - 2) > 0.02 || Math.abs(c.r / a.r - 0.5) > 0.02) pb.push('champ B : rayon non proportionnel à v₀/B (' + [a.r, b.r, c.r].join(', ') + ')');
-      if (!(a.cy > a.dep) || !(e.cy < e.dep)) pb.push('champ B : centre du cercle du mauvais côté selon la charge');
-      if (Math.abs(e.r - a.r) > 0.5) pb.push('champ B : électron et proton n\'ont pas la même figure (échelle ∝ m)');
-      const fy = d => d.pl[0][Math.min(60, d.pl[0].length - 1)][1] - d.pl[0][0][1];
-      const pe = await regle('E', 5, 5, 1), ee = await regle('E', 5, 5, -1);
-      if (!(fy(pe) < -1) || !(fy(ee) > 1)) pb.push('champ E : la déviation ne dépend pas du signe de la charge comme attendu (proton vers E, électron à l\'opposé)');
-      // filtre : B = 0,3 T → E/B = 5×10⁶ m/s = v₀ : trajectoire rectiligne et libellé « = »
-      const f = await regle('EB', 5, 3, 1), g = await regle('EB', 5, 10, 1), h = await regle('EB', 5, 2, 1);
-      const ecart = d => Math.max(...d.pl[1].map(p => Math.abs(p[1] - d.pl[1][0][1])));
-      if (ecart(f) > 1 || !/v₀ = E\/B/.test(f.info)) pb.push('E⊥B : v₀ = E/B devrait passer sans déviation (écart ' + ecart(f).toFixed(1) + ' px, « ' + f.info + ' »)');
-      if (!/v₀ > E\/B/.test(g.info) || !/v₀ < E\/B/.test(h.info)) pb.push('E⊥B : libellé de comparaison faux (« ' + g.info + ' », « ' + h.info + ' »)');
-      const hp = await regle('helix', 5, 5, 1), he = await regle('helix', 5, 5, -1);
-      if (JSON.stringify(hp.pl) === JSON.stringify(he.pl)) pb.push('hélice : le signe de la charge est sans effet');
-      await regle('B', 5, 5, 1);
+      await page.evaluate(() => window.__chargerInteractif('lorentz'));
+      await pause(300);
+      // règle un cas et renvoie l'état calculé par le simulateur (lorDraw.etat) et le badge
+      const regle = (mode, v, B, part, extra) => page.evaluate(async ([mode, v, B, part, extra]) => {
+        const $ = id => document.getElementById('lor-' + id);
+        document.querySelector('#lor-simu [data-lor-mode="' + mode + '"]').click();
+        $('v0').value = v; $('B').value = B; $('part').value = String(part);
+        Object.keys(extra || {}).forEach(k => { $(k).value = extra[k]; });
+        window.lorDraw();
+        return Object.assign({ badge: $('badge').textContent }, window.lorDraw.etat || {});
+      }, [mode, v, B, part, extra]);
+      const a = await regle('B', 5, 0.5, 0), b = await regle('B', 10, 0.5, 0), c = await regle('B', 5, 1, 0), e = await regle('B', 5, 0.5, 1);
+      if (!a.R || Math.abs(b.R / a.R - 2) > 0.01 || Math.abs(c.R / a.R - 0.5) > 0.01) pb.push('champ B : rayon non proportionnel à v₀/B (' + [a.R, b.R, c.R].join(', ') + ')');
+      if (!(a.centreY < 0) || !(e.centreY > 0) || a.sens !== 'horaire' || e.sens !== 'trigonométrique') pb.push('champ B : centre ou sens de rotation faux selon la charge (' + [a.centreY, a.sens, e.centreY, e.sens].join(', ') + ')');
+      if (Math.abs(e.R / a.R - 9.1093837e-31 / 1.67262192e-27) > 1e-3 * e.R / a.R) pb.push('champ B : rayon de l\'électron non proportionnel à sa masse');
+      if (Math.abs(e.Rpx - a.Rpx) > 0.5) pb.push('champ B : électron et proton n\'ont pas la même figure (échelle automatique)');
+      const pe = await regle('E', 5, 0.5, 0, { Ud: 50 }), ee = await regle('E', 20, 0.5, 1, { Ud: 5 });
+      if (!(pe.yL > 0) || !(ee.yL < 0)) pb.push('champ E : la déviation ne dépend pas du signe de la charge comme attendu (proton vers E, électron à l\'opposé : ' + pe.yL + ', ' + ee.yL + ')');
+      // filtre : E = 500 kV/m, B = 0,25 T → E/B = 2×10⁶ m/s = v₀ : trajectoire rectiligne
+      const f = await regle('EB', 2, 0.25, 0, { E: 500 }), g = await regle('EB', 2, 1, 0, { E: 500 }), h = await regle('EB', 2, 0.1, 0, { E: 500 });
+      if (f.rel !== 'egal' || f.ecart > 1e-6 * f.vd || !/v₀ = E\/B/.test(f.badge)) pb.push('E⊥B : v₀ = E/B devrait passer sans déviation (écart ' + f.ecart + ' m, « ' + f.badge + ' »)');
+      if (g.rel !== 'plus' || h.rel !== 'moins') pb.push('E⊥B : comparaison de v₀ et E/B fausse (' + g.rel + ', ' + h.rel + ')');
+      const hp = await regle('helice', 5, 0.5, 0), he = await regle('helice', 5, 0.5, 1);
+      if (hp.sens === he.sens) pb.push('hélice : le signe de la charge est sans effet');
+      if (!(hp.pas > 0) || !(hp.R > 0)) pb.push('hélice : rayon ou pas nul');
+      // cyclotron : B = 1,5 T, R = 41 cm → f_c ≈ 22,9 MHz, Eₘₐₓ ≈ 18 MeV (exemple du cours)
+      const cy = await regle('cyclo', 5, 1.5, 0, { Rm: 41, Uc: 50 });
+      if (Math.abs(cy.fc / 22.87e6 - 1) > 0.005 || Math.abs(cy.Emax / 1.602176634e-19 / 18.1e6 - 1) > 0.02) pb.push('cyclotron : f_c = ' + cy.fc + ' Hz, Eₘₐₓ = ' + cy.Emax + ' J (attendu ≈ 22,9 MHz et 18 MeV)');
+      await regle('B', 2, 0.5, 0);
       return pb;
     });
 
@@ -1333,6 +1338,12 @@ module.exports = {
               if (fs && m) mini = Math.min(mini, fs * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)));
             });
             if (mini < 11.9) out.push(f.getAttribute('data-interactif') + ' : libellé de ' + mini.toFixed(1) + ' px');
+            const svg = f.querySelector('.fig-scene svg'), vb = svg && svg.viewBox.baseVal;
+            if (vb && vb.width) f.querySelectorAll('.fig-scene svg text').forEach(t => {
+              if (!t.textContent.trim()) return;
+              const b = t.getBBox();
+              if (b.x < vb.x - 2 || b.x + b.width > vb.x + vb.width + 2) out.push(f.getAttribute('data-interactif') + ' : libellé coupé au bord « ' + t.textContent.trim().slice(0, 40) + ' »');
+            });
             if (f.scrollWidth > f.clientWidth + 1 || f.classList.contains('defile')) out.push(f.getAttribute('data-interactif') + ' : défile en largeur');
           });
           return out;
@@ -1358,8 +1369,8 @@ module.exports = {
 
       // f) simulateurs : chaque cas se dessine, mesures et badge renseignés ; rotation au glisser
       for (const { id, pre, simu } of interactifs.filter(c => c.simu)) {
-        const att = 'data-' + pre + '-mode';
         await naviguer(page, id, 'simu');
+        const att = (await page.evaluate(pre => !!document.querySelector('#' + pre + '-simu [data-b3-mode]'), pre)) ? 'data-b3-mode' : 'data-' + pre + '-mode';
         await page.evaluate(id => window.__chargerInteractif(id), id);
         await pause(300);
         const modes = await page.evaluate(([pre, att]) => Array.from(document.querySelectorAll('#' + pre + '-simu [' + att + ']')).map(b => b.getAttribute(att)), [pre, att]);

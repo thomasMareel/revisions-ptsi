@@ -65,7 +65,8 @@
       const prims = [];
       // axes du monde : x (propagation), y, z
       prims.push({ k: 'seg', a: [-L - 0.15, 0, 0], b: [L + 0.35, 0, 0], c: 'axis', l: 1, fleche: true });
-      prims.push({ k: 'txt', p: [L + 0.45, 0, 0], t: 'x', c: 'muted', it: true, dy: 4 });
+      // au téléphone, sous la pointe de l'axe (à droite, il sortirait du cadre)
+      prims.push(f.etroit ? { k: 'txt', p: [L + 0.35, 0, 0], t: 'x', c: 'muted', it: true, ancre: 'end', dy: 18 } : { k: 'txt', p: [L + 0.45, 0, 0], t: 'x', c: 'muted', it: true, dy: 4 });
       prims.push({ k: 'seg', a: [-L, 0, 0], b: [-L, 1, 0], c: 'axis', l: 1, fleche: true }, { k: 'txt', p: [-L, 1.1, 0], t: 'y', c: 'muted', it: true, ancre: 'middle' });
       prims.push({ k: 'seg', a: [-L, 0, 0], b: [-L, 0, 1], c: 'axis', l: 1, fleche: true }, { k: 'txt', p: [-L, 0, 1.12], t: 'z', c: 'muted', it: true, ancre: 'middle' });
       const ph = x => w * f.t - s * k * x;
