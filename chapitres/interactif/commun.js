@@ -304,6 +304,95 @@
     ctx.beginPath(); h.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
   };
 
+  /* ---------- champs du plan : isolignes, lignes de champ, carte, équation de Laplace ----------
+     (électrostatique, et plus tard écoulements, diffusion, diagrammes thermodynamiques) */
+  // Isolignes d'une grille g[j][i] (j : ligne, i : colonne) aux valeurs niveaux, par carrés marchants ;
+  // X(i), Y(j) : coordonnées écran (fractionnaires). Traits dans le style courant du contexte.
+  I.isolignes = function(ctx, g, niveaux, X, Y){
+    const nj = g.length, ni = g[0].length;
+    ctx.beginPath();
+    for(const L of niveaux){
+      for(let j = 0; j < nj - 1; j++) for(let i = 0; i < ni - 1; i++){
+        const a = g[j][i], b = g[j][i + 1], c = g[j + 1][i + 1], d = g[j + 1][i];
+        if(!isFinite(a) || !isFinite(b) || !isFinite(c) || !isFinite(d)) continue;
+        const k = (a > L ? 8 : 0) | (b > L ? 4 : 0) | (c > L ? 2 : 0) | (d > L ? 1 : 0);
+        if(k === 0 || k === 15) continue;
+        const t = (u, v) => (L - u) / (v - u);
+        const pH = [X(i + t(a, b)), Y(j)], pD = [X(i + 1), Y(j + t(b, c))], pB = [X(i + t(d, c)), Y(j + 1)], pG = [X(i), Y(j + t(a, d))];
+        const seg = (p, q) => { ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); };
+        switch(k){
+          case 1: case 14: seg(pG, pB); break;
+          case 2: case 13: seg(pB, pD); break;
+          case 3: case 12: seg(pG, pD); break;
+          case 4: case 11: seg(pH, pD); break;
+          case 6: case 9: seg(pH, pB); break;
+          case 7: case 8: seg(pG, pH); break;
+          case 5: case 10: {                              // col : on tranche avec la valeur au centre
+            const m = (a + b + c + d) / 4;
+            if((m > L) === (k === 5)){ seg(pG, pH); seg(pB, pD); } else { seg(pG, pB); seg(pH, pD); }
+            break;
+          }
+        }
+      }
+    }
+    ctx.stroke();
+  };
+  // « Contexte » qui accumule un chemin SVG (attribut d) : pour tracer des isolignes dans un schéma SVG
+  I.cheminSVG = function(){
+    const c = { d: '', beginPath(){}, stroke(){}, moveTo(x, y){ c.d += 'M' + x.toFixed(1) + ',' + y.toFixed(1); }, lineTo(x, y){ c.d += 'L' + x.toFixed(1) + ',' + y.toFixed(1); } };
+    return c;
+  };
+  // Ligne de champ : intégration (Runge-Kutta 4) de la DIRECTION de F(x, y) → [Fx, Fy] depuis (x0, y0),
+  // sens +1 ou −1, pas h ; arret(x, y) → vrai pour s'arrêter. Renvoie la liste des points.
+  I.ligneChamp = function(F, x0, y0, sens, h, nmax, arret){
+    const pts = [[x0, y0]];
+    let x = x0, y = y0;
+    const dir = (x, y) => { const f = F(x, y), n = Math.hypot(f[0], f[1]); return n > 0 && isFinite(n) ? [sens * f[0] / n, sens * f[1] / n] : null; };
+    for(let s = 0; s < nmax; s++){
+      const k1 = dir(x, y); if(!k1) break;
+      const k2 = dir(x + h / 2 * k1[0], y + h / 2 * k1[1]); if(!k2) break;
+      const k3 = dir(x + h / 2 * k2[0], y + h / 2 * k2[1]); if(!k3) break;
+      const k4 = dir(x + h * k3[0], y + h * k3[1]); if(!k4) break;
+      x += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); y += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      pts.push([x, y]);
+      if(arret(x, y)) break;
+    }
+    return pts;
+  };
+  // Carte d'une grandeur signée (potentiel…) en teintes du thème : positif → accent, négatif → accent2,
+  // opacité ∝ |v|/vmax (bornée). g[j][i] sur la cellule (X(i)…X(i+1), Y(j)…Y(j+1)).
+  I.carte = function(ctx, g, vmax, X, Y, alphaMax){
+    const am = alphaMax || 0.32, nj = g.length, ni = g[0].length;
+    for(let j = 0; j < nj - 1; j++) for(let i = 0; i < ni - 1; i++){
+      const v = (g[j][i] + g[j][i + 1] + g[j + 1][i] + g[j + 1][i + 1]) / 4;
+      if(!isFinite(v) || !v) continue;
+      const a = Math.min(1, Math.sqrt(Math.abs(v) / vmax)) * am;
+      if(a < 0.01) continue;
+      ctx.fillStyle = typeof __CVA === 'function' ? __CVA(v > 0 ? 'accent' : 'accent2', a.toFixed(3)) : 'transparent';
+      const x0 = X(i), y0 = Y(j);
+      ctx.fillRect(x0, y0, X(i + 1) - x0 + 0.6, Y(j + 1) - y0 + 0.6);
+    }
+  };
+  // Équation de Laplace sur une grille ni × nj (surrelaxation) : fixe(i, j) → valeur imposée ou null ;
+  // bords non fixés : dérivée normale nulle. Renvoie g[j][i].
+  I.laplace = function(ni, nj, fixe, iterations, depart){
+    const g = [], F = [];
+    for(let j = 0; j < nj; j++){ g.push(new Float64Array(ni)); F.push(new Array(ni)); for(let i = 0; i < ni; i++){ const v = fixe(i, j); F[j][i] = v; g[j][i] = v === null || v === undefined ? (depart ? depart(i, j) : 0) : v; } }
+    const w = 1.88;
+    for(let it = 0; it < (iterations || 400); it++){
+      for(let j = 0; j < nj; j++) for(let i = 0; i < ni; i++){
+        if(F[j][i] !== null && F[j][i] !== undefined) continue;
+        const gi = i > 0 ? g[j][i - 1] : g[j][i + 1], di = i < ni - 1 ? g[j][i + 1] : g[j][i - 1];
+        const hj = j > 0 ? g[j - 1][i] : g[j + 1][i], bj = j < nj - 1 ? g[j + 1][i] : g[j - 1][i];
+        g[j][i] += w * ((gi + di + hj + bj) / 4 - g[j][i]);
+      }
+    }
+    return g;
+  };
+  // Pas « rond » pour des graduations ou des niveaux : 1, 2, 5 × 10ⁿ proche de x
+  I.pasRond = function(x){ const e = Math.pow(10, Math.floor(Math.log10(x))), m = x / e; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * e; };
+  I.K = 8.9875517923e9; I.EPS0 = 8.8541878128e-12; I.MU0 = 1.25663706212e-6; I.C0 = 299792458;
+
   /* ---------- animation : une seule boucle, pour les schémas et simulateurs visibles qui jouent ---------- */
   const animes = new Set();
   let boucle = 0, avant = 0;

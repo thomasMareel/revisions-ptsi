@@ -84,3 +84,18 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
     « doublet » (§7, contraste et anticoïncidences) ; simulateur à 5 cas (Young avec source décalée et
     fente élargie, lumière blanche, doublet, lame d'air, coin d'air).
   - Tests : étape dédiée de la suite `interactions`, suites `site` et `pwa` adaptées.
+- 2026-11-29 : pilote validé par l'utilisateur (« continue comme ça sur tous les chapitres », et revoir les
+  simulateurs d'électromagnétisme existants). Ordre : électromagnétisme (2ᵉ année et simulateurs de
+  1ʳᵉ année revus), puis les autres lots de 2ᵉ année, puis la 1ʳᵉ année.
+- Lot EM-1 (électrostatique) :
+  - socle : isolignes (carrés marchants, sur toile ou en chemin SVG), lignes de champ (Runge-Kutta 4),
+    carte d'une grandeur signée aux couleurs du thème, équation de Laplace par surrelaxation, pas « rond » ;
+  - `estat` : simulateur refait dans `chapitres/interactif/estat.js` (ancien code et couleurs en dur
+    retirés d'`index.html`) : 5 cas (charge seule, dipôle, deux charges +, trois charges, condensateur
+    plan par Laplace avec effets de bord), charges en nC déplaçables, sonde M (E, V, contributions),
+    carte, lignes, équipotentielles ; schéma « superposition au point M » (§2) ;
+  - `estat2a` : simulateur nouveau, 4 cas (théorème de Gauss avec flux calculé sur la sphère, boule,
+    cylindre, plan et condensateur en 3D avec E et V) ; schémas « lignes et équipotentielles » (§4),
+    « sphère de Gauss » (§5, 3D), « cylindre de Gauss » (§6, 3D) ;
+  - test : l'étape « schémas interactifs » de la suite `interactions` parcourt désormais tous les
+    chapitres du manifeste (`__CHAPITRES.i`).

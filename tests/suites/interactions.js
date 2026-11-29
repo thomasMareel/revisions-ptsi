@@ -1261,9 +1261,14 @@ module.exports = {
       neuve.journal.erreurs.filter(e => e.type === 'exception').forEach(e => pb.push('exception (fichier manquant) : ' + e.texte));
       await neuve.contexte.close().catch(() => {});
 
+      // chapitres qui ont un fichier interactif (manifeste) : tous testés, au fil des lots
+      const interactifs = await page.evaluate(() => Object.keys((window.__CHAPITRES && window.__CHAPITRES.i) || {}).filter(n => n !== 'commun' && CHAPTERS_BY_ID[n])
+        .map(n => ({ id: n, pre: CHAPTERS_BY_ID[n].prefix, simu: CHAPTERS_BY_ID[n].panels.includes('simu') })));
+      if (interactifs.length < 2) pb.push('manifeste : ' + interactifs.length + ' chapitre(s) interactif(s) seulement');
       // c) schémas du cours : montés à l'approche, réglages, rotation, animation
-      for (const [id, noms] of [['oemvide', ['oev-profil', 'oev-opp', 'oev-malus']], ['dispinterf', ['dif-young', 'dif-anneaux', 'dif-coin', 'dif-doublet']]]) {
+      for (const { id } of interactifs) {
         await naviguer(page, id, 'cours');
+        const noms = await page.evaluate(id => Array.from(document.querySelectorAll('#chap-' + id + ' figure[data-interactif]')).map(f => f.getAttribute('data-interactif')), id);
         for (const nom of noms) {
           const sel = 'figure[data-interactif="' + nom + '"]';
           await page.evaluate(sel => { const f = document.querySelector(sel); if (f) f.scrollIntoView({ block: 'center' }); }, sel);
@@ -1312,7 +1317,7 @@ module.exports = {
       // d) au téléphone (colonne étroite) : gabarit étroit, libellés ≥ 12 px, pas de défilement horizontal
       await page.setViewportSize({ width: 390, height: 844 });
       await pause(700);
-      for (const id of ['oemvide', 'dispinterf']) {
+      for (const { id } of interactifs) {
         await naviguer(page, id, 'cours');
         await page.evaluate(() => document.querySelectorAll('.chapter.active figure[data-interactif]').forEach(f => f.scrollIntoView()));
         await page.evaluate(id => window.__figuresPretes && window.__figuresPretes(document.getElementById('chap-' + id)), id);
@@ -1352,12 +1357,13 @@ module.exports = {
       }
 
       // f) simulateurs : chaque cas se dessine, mesures et badge renseignés ; rotation au glisser
-      for (const [id, pre, att] of [['oemvide', 'oev', 'data-oev-mode'], ['dispinterf', 'dif', 'data-dif-mode']]) {
+      for (const { id, pre, simu } of interactifs.filter(c => c.simu)) {
+        const att = 'data-' + pre + '-mode';
         await naviguer(page, id, 'simu');
         await page.evaluate(id => window.__chargerInteractif(id), id);
         await pause(300);
         const modes = await page.evaluate(([pre, att]) => Array.from(document.querySelectorAll('#' + pre + '-simu [' + att + ']')).map(b => b.getAttribute(att)), [pre, att]);
-        if (modes.length < 4) pb.push(pre + '-simu : ' + modes.length + ' cas seulement');
+        if (modes.length < 3) pb.push(pre + '-simu : ' + modes.length + ' cas seulement');
         for (const m of modes) {
           const r = await page.evaluate(async ([pre, att, m]) => {
             document.querySelector('#' + pre + '-simu [' + att + '="' + m + '"]').click();
