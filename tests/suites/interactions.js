@@ -1230,6 +1230,160 @@ module.exports = {
         !s.erreur && !s.base && 'balise <base> absente (les chemins vendor/… ne résoudraient pas)'];
     });
 
+    /* ---------- Schémas interactifs et simulateurs chargés à la demande (docs/schemas-simulateurs.md) ---------- */
+    await etape('schémas interactifs du cours et simulateurs à la demande : rien lu au démarrage, montés à l\'approche, réglages, rotation 3D, animation, libellés ≥ 12 px au téléphone, impression, repli si le fichier manque', async () => {
+      const pb = [];
+      const lusInteractifs = p => p.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(n => /\/chapitres\/interactif\//.test(n)).map(n => n.split('/').pop()));
+      // a) page neuve sur RLC (sans schéma interactif) : aucun fichier de chapitres/interactif/ lu
+      const neuve = await ctx.nouvellePage();
+      await neuve.page.goto(ctx.url('#rlc/cours'), { waitUntil: 'load', timeout: 60000 });
+      await attendreApp(neuve.page);
+      await pause(800);
+      const lus = await lusInteractifs(neuve.page);
+      if (lus.length) pb.push('fichiers interactifs lus au démarrage : ' + lus.join(', '));
+      // b) fichiers introuvables (hors ligne, jamais visités) : message, figure fixe de repli visible, aucune exception
+      await neuve.contexte.route(/\/chapitres\/interactif\//, r => r.abort('internetdisconnected'));
+      await naviguer(neuve.page, 'oemvide', 'cours');
+      await neuve.page.evaluate(() => { const f = document.querySelector('figure[data-interactif="oev-opp"]'); if (f) f.scrollIntoView({ block: 'center' }); });
+      await pause(1500);
+      const repli = await neuve.page.evaluate(() => {
+        const f = document.querySelector('figure[data-interactif="oev-opp"]');
+        if (!f) return 'figure oev-opp absente';
+        const s = f.querySelector(':scope > svg');
+        return f.classList.contains('monte') ? 'figure montée malgré le fichier manquant'
+          : !f.querySelector('.interactif-indispo') ? 'aucun message « indisponible »'
+          : !(s && s.getClientRects().length) ? 'figure fixe de repli invisible' : '';
+      });
+      if (repli) pb.push('repli d\'un schéma : ' + repli);
+      await neuve.page.evaluate(() => document.querySelector('.tab[data-panel="oev-simu"]').click());
+      await pause(1000);
+      if (!(await neuve.page.evaluate(() => !!document.querySelector('#oev-simu .interactif-indispo')))) pb.push('simulateur sans fichier : aucun message « indisponible »');
+      neuve.journal.erreurs.filter(e => e.type === 'exception').forEach(e => pb.push('exception (fichier manquant) : ' + e.texte));
+      await neuve.contexte.close().catch(() => {});
+
+      // c) schémas du cours : montés à l'approche, réglages, rotation, animation
+      for (const [id, noms] of [['oemvide', ['oev-profil', 'oev-opp', 'oev-malus']], ['dispinterf', ['dif-young', 'dif-anneaux', 'dif-coin', 'dif-doublet']]]) {
+        await naviguer(page, id, 'cours');
+        for (const nom of noms) {
+          const sel = 'figure[data-interactif="' + nom + '"]';
+          await page.evaluate(sel => { const f = document.querySelector(sel); if (f) f.scrollIntoView({ block: 'center' }); }, sel);
+          const monte = await page.waitForFunction(sel => { const f = document.querySelector(sel); return f && f.classList.contains('monte'); }, sel, { timeout: 8000 }).then(() => true, () => false);
+          if (!monte) { pb.push(nom + ' : pas monté à l\'approche'); continue; }
+          const r = await page.evaluate(sel => {
+            const f = document.querySelector(sel), svg = f.querySelector('.fig-scene svg');
+            const out = { n: svg.childElementCount, repli: !!f.querySelector(':scope > svg:not([hidden])'), change: null, troisD: !!f.querySelector('.fig-3d'), tourne: null };
+            const lect = f.querySelector('.fig-lecture');
+            if (lect && lect.getAttribute('aria-pressed') === 'true') lect.click();          // figé pour comparer
+            const inp = f.querySelector('.fig-reglages input[type="range"]');
+            if (inp) {
+              const avant = svg.innerHTML;
+              inp.value = +inp.value === +inp.max ? inp.min : inp.max;
+              inp.dispatchEvent(new Event('input', { bubbles: true }));
+              out.change = svg.innerHTML !== avant;
+            }
+            if (out.troisD) {
+              const sc = f.querySelector('.fig-3d'), avant = svg.innerHTML;
+              sc.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+              out.tourne = svg.innerHTML !== avant;
+            }
+            return out;
+          }, sel);
+          if (r.n < 8) pb.push(nom + ' : scène presque vide (' + r.n + ' éléments)');
+          if (r.repli) pb.push(nom + ' : figure fixe de repli encore visible après le montage');
+          if (r.change === false) pb.push(nom + ' : le dessin ne réagit pas à son curseur');
+          if (r.tourne === false) pb.push(nom + ' : la vue 3D ne tourne pas au clavier');
+        }
+      }
+      // animation : l'onde plane avance quand on lance la lecture, et s'arrête à la pause
+      await naviguer(page, 'oemvide', 'cours');
+      await page.evaluate(() => document.querySelector('figure[data-interactif="oev-opp"]').scrollIntoView({ block: 'center' }));
+      await pause(400);
+      const anim = await page.evaluate(async () => {
+        const f = document.querySelector('figure[data-interactif="oev-opp"]'), svg = f.querySelector('.fig-scene svg'), b = f.querySelector('.fig-lecture');
+        if (b.getAttribute('aria-pressed') !== 'true') b.click();
+        const a = svg.innerHTML; await new Promise(r => setTimeout(r, 400)); const joue = svg.innerHTML !== a;
+        b.click(); await new Promise(r => setTimeout(r, 100));
+        const c = svg.innerHTML; await new Promise(r => setTimeout(r, 400));
+        return { joue, arrete: svg.innerHTML === c, etat: b.getAttribute('aria-pressed') };
+      });
+      if (!anim.joue) pb.push('oev-opp : l\'animation ne fait pas avancer l\'onde');
+      if (!anim.arrete || anim.etat !== 'false') pb.push('oev-opp : la pause n\'arrête pas l\'animation');
+
+      // d) au téléphone (colonne étroite) : gabarit étroit, libellés ≥ 12 px, pas de défilement horizontal
+      await page.setViewportSize({ width: 390, height: 844 });
+      await pause(700);
+      for (const id of ['oemvide', 'dispinterf']) {
+        await naviguer(page, id, 'cours');
+        await page.evaluate(() => document.querySelectorAll('.chapter.active figure[data-interactif]').forEach(f => f.scrollIntoView()));
+        await page.evaluate(id => window.__figuresPretes && window.__figuresPretes(document.getElementById('chap-' + id)), id);
+        await pause(600);
+        const petits = await page.evaluate(() => {
+          const out = [];
+          document.querySelectorAll('.chapter.active figure.monte').forEach(f => {
+            if (!f.getClientRects().length) return;
+            let mini = Infinity;
+            f.querySelectorAll('.fig-scene svg text').forEach(t => {
+              if (!t.textContent.trim() || !t.getClientRects().length) return;
+              const fs = parseFloat(getComputedStyle(t).fontSize), m = t.getScreenCTM();
+              if (fs && m) mini = Math.min(mini, fs * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)));
+            });
+            if (mini < 11.9) out.push(f.getAttribute('data-interactif') + ' : libellé de ' + mini.toFixed(1) + ' px');
+            if (f.scrollWidth > f.clientWidth + 1 || f.classList.contains('defile')) out.push(f.getAttribute('data-interactif') + ' : défile en largeur');
+          });
+          return out;
+        });
+        petits.forEach(x => pb.push('téléphone : ' + x));
+      }
+      await page.setViewportSize({ width: 1400, height: 900 });
+      await pause(500);
+
+      // e) impression : schémas montés d'abord, scène dans la copie, sans réglages
+      await naviguer(page, 'dispinterf', 'cours');
+      await page.evaluate(() => { window.print = () => {}; printChapter(); });
+      await pause(3000);
+      const imp = await page.evaluate(() => {
+        const d = document.getElementById('print-iframe') && document.getElementById('print-iframe').contentDocument;
+        return d ? { scenes: d.querySelectorAll('.fig-scene svg').length, reglages: d.querySelectorAll('.fig-reglages, input[type="range"]').length } : null;
+      });
+      if (!imp) pb.push('impression : aucune iframe');
+      else {
+        if (imp.scenes < 4) pb.push('impression : ' + imp.scenes + ' schéma(s) interactif(s) sur 4 dans la copie');
+        if (imp.reglages) pb.push('impression : réglages des schémas recopiés');
+      }
+
+      // f) simulateurs : chaque cas se dessine, mesures et badge renseignés ; rotation au glisser
+      for (const [id, pre, att] of [['oemvide', 'oev', 'data-oev-mode'], ['dispinterf', 'dif', 'data-dif-mode']]) {
+        await naviguer(page, id, 'simu');
+        await page.evaluate(id => window.__chargerInteractif(id), id);
+        await pause(300);
+        const modes = await page.evaluate(([pre, att]) => Array.from(document.querySelectorAll('#' + pre + '-simu [' + att + ']')).map(b => b.getAttribute(att)), [pre, att]);
+        if (modes.length < 4) pb.push(pre + '-simu : ' + modes.length + ' cas seulement');
+        for (const m of modes) {
+          const r = await page.evaluate(async ([pre, att, m]) => {
+            document.querySelector('#' + pre + '-simu [' + att + '="' + m + '"]').click();
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+            const cv = document.getElementById(pre + '-canvas'), g = cv.getContext('2d');
+            const d = g.getImageData(0, 0, cv.width, cv.height).data; let n = 0;
+            for (let k = 3; k < d.length; k += 4 * 97) if (d[k]) n++;
+            const vides = Array.from(document.querySelectorAll('#' + pre + '-simu .sim-info > div')).filter(x => x.style.display !== 'none' && /^—?$/.test(x.lastElementChild.textContent.trim()));
+            return { peints: n, vides: vides.length, badge: (document.getElementById(pre + '-badge').textContent || '').trim() };
+          }, [pre, att, m]);
+          if (!r.peints) pb.push(pre + '-simu / ' + m + ' : toile vide');
+          if (!r.badge) pb.push(pre + '-simu / ' + m + ' : badge vide');
+          if (r.vides > 1) pb.push(pre + '-simu / ' + m + ' : ' + r.vides + ' mesures vides');
+        }
+      }
+      await naviguer(page, 'oemvide', 'simu');
+      await page.evaluate(() => document.querySelector('[data-oev-mode="oppm"]').click());
+      const box = await page.locator('#oev-canvas').boundingBox();
+      const az0 = await page.evaluate(() => document.getElementById('oev-az').value);
+      await page.mouse.move(box.x + box.width / 2, box.y + 150);
+      await page.mouse.down(); await page.mouse.move(box.x + box.width / 2 + 80, box.y + 160, { steps: 6 }); await page.mouse.up();
+      const az1 = await page.evaluate(() => document.getElementById('oev-az').value);
+      if (az0 === az1) pb.push('oev-simu : glisser sur la vue 3D ne la fait pas tourner (azimut inchangé)');
+      return pb;
+    });
+
     /* ---------- Onglet Vidéos (thermochimie) ---------- */
     await etape('onglet Vidéos : aperçus locaux sans requête externe, lecteur YouTube créé au clic seulement (partie → start), une vidéo à la fois, hors ligne, impression', async () => {
       const pb = [];

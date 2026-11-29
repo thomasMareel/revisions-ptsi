@@ -97,7 +97,8 @@ module.exports = {
     const t2 = Date.now();
     while (Date.now() - t2 < 120000) {
       chap = await page.evaluate(async () => {
-        const M = window.__CHAPITRES || {}, attendus = Object.keys(M.v || {}).length + (M.recherche ? 1 : 0);
+        // chapitres, index de recherche, schémas et simulateurs à la demande (chapitres/interactif/)
+        const M = window.__CHAPITRES || {}, attendus = Object.keys(M.v || {}).length + (M.recherche ? 1 : 0) + Object.keys(M.i || {}).length;
         const c = (await caches.keys()).includes('ptsi-chapitres') ? await caches.open('ptsi-chapitres') : null;
         return { attendus, entrees: c ? (await c.keys()).length : 0 };
       });
@@ -137,6 +138,22 @@ module.exports = {
       // chapitre jamais ouvert en ligne : son contenu vient du cache « ptsi-chapitres »
       const vide = await page.evaluate(id => { const p = document.getElementById(id); return !p || !p.querySelector('.course-section'); }, pid);
       if (vide) pbHL.push('contenu du chapitre ' + og + ' absent hors-ligne (cache « ptsi-chapitres »)');
+      // simulateur chargé à la demande (chapitres/interactif/) : lu dans le même cache, et dessiné
+      const ia = await page.evaluate(() => { const c = CHAPTERS.find(x => x.drawFn && window.__aInteractif && window.__aInteractif(x.id)); return c ? { id: c.id, fn: c.drawFn, p: c.prefix } : null; });
+      if (ia) {
+        await naviguer(page, ia.id, 'simu');
+        const sim = await page.evaluate(async ia => {
+          try { await window.__chargerInteractif(ia.id); } catch (e) { return 'chargement impossible : ' + e.message; }
+          if (window[ia.fn].differe) return 'amorce toujours en place';
+          window[ia.fn]();
+          const cv = document.querySelector('#' + ia.p + '-simu canvas'), g = cv && cv.getContext('2d');
+          if (!g || !cv.width) return 'toile absente';
+          const d = g.getImageData(0, 0, cv.width, cv.height).data; let n = 0;
+          for (let k = 3; k < d.length; k += 4 * 97) if (d[k]) n++;
+          return n ? '' : 'toile vide';
+        }, ia);
+        if (sim) pbHL.push('simulateur ' + ia.id + ' hors-ligne : ' + sim);
+      }
       journal.echecs.slice(nbEchecs).forEach(e => pbHL.push('requête échouée hors-ligne : ' + e.url + ' (' + e.erreur + ')'));
     } catch (e) {
       pbHL.push('le site ne démarre pas hors-ligne : ' + String(e.message).split('\n')[0]);

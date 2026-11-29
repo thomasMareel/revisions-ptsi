@@ -71,4 +71,16 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
 
 ## Suivi
 
-- 2026-11-29 : plan ; pilote en cours.
+- 2026-11-29 : plan ; pilote réalisé, **à valider par l'utilisateur** avant de lancer les lots.
+  - Socle : chargement à la demande (`chapitres/interactif/`, manifeste `__CHAPITRES.i`, amorces des
+    `drawFn`, montage des schémas à l'approche, impression, repli hors ligne), moteur 3D commun (SVG et
+    toile), gabarit étroit des schémas au téléphone, animation économe, couleurs de la lumière.
+  - `oemvide` : schémas « profil qui se translate » (§2), « onde plane progressive en 3D » (§3, plan
+    d'onde mobile, trièdre (u, E, B), direction de E et sens réglables), « loi de Malus en 3D » (§6) ;
+    simulateur 3D à 4 cas (onde plane avec domaine du spectre, polarisation, Malus avec analyseur et
+    lumière naturelle, deux ondes opposées : nœuds, enveloppes, flux moyen).
+  - `dispinterf` : schémas « trous d'Young » (§2, δ au pied de la perpendiculaire, ordre, franges),
+    « anneaux de la lame d'air » (§5, translation animée), « coin d'air » (§6, lumière blanche),
+    « doublet » (§7, contraste et anticoïncidences) ; simulateur à 5 cas (Young avec source décalée et
+    fente élargie, lumière blanche, doublet, lame d'air, coin d'air).
+  - Tests : étape dédiée de la suite `interactions`, suites `site` et `pwa` adaptées.

@@ -270,6 +270,9 @@ module.exports = {
         journal.lieu = c.id + '/simu (' + theme + ')';
         try {
           await naviguer(page, c.id, 'simu');
+          // simulateur chargé à la demande (chapitres/interactif/<id>.js) : son fichier, puis deux images
+          await page.evaluate(id => (window.__aInteractif && window.__aInteractif(id))
+            ? window.__chargerInteractif(id).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))) : null, c.id);
           await pause(250);
           const s = await page.evaluate(([pid, fn]) => {
             const out = { appel: 'ok', canvas: [], svg: 0, deformes: [] };

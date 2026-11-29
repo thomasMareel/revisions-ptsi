@@ -300,6 +300,8 @@ Un simulateur est un dessin sur un `<canvas>` piloté par des curseurs. Le plus 
 
 **3. Le code** : colle ce modèle juste après le dernier simulateur (repère : `window.drawInt = drawInt;`, puis la ligne `})();` qui suit).
 
+> **Physique-chimie (depuis le 2026-11-29)** : le code ne va **pas** dans `index.html` mais dans `chapitres/interactif/<id>.js` (chargé à la première ouverture de l'onglet Simulateur ; modèles : `oemvide.js` en 3D, `dispinterf.js` en 2D), avec les aides du socle `chapitres/interactif/commun.js` (`__interactif.toile`, `graphe`, `vue3D`, `scene3D`, `animer`…). Le balisage (étape 1) et `CHAPTERS` (étape 2) restent comme ci-dessous ; le fichier pose `window.drawMon = …` ; puis `node tools/chapitres.js` (empreinte du fichier dans le manifeste). Détail : `docs/interface.md` › « Schémas interactifs et simulateurs à la demande ».
+
 ```js
 /* ===== MON SIMULATEUR ===== */
 (function(){
@@ -351,3 +353,36 @@ Un simulateur est un dessin sur un `<canvas>` piloté par des curseurs. Le plus 
 - **Mise en page** : rien à écrire ; la région CSS « SIMU » place la courbe à gauche et les réglages à droite (au téléphone : la courbe d'abord, puis les réglages) et ajoute un bouton « Valeurs par défaut ». Hauteur de la toile : 380 px par défaut ; pour une autre hauteur, ajoute une ligne comme `#mon-canvas{ --h:450px; }` à côté des autres (repère : `#tr-canvas{ --h:560px; }`).
 - **Badge de régime** (`.regime-badge`) : variantes existantes `.pseudo`, `.critique`, `.aperiodique` ; une nouvelle variante reçoit ses couleurs (jetons uniquement) à côté d'elles, dans la région SIMU.
 - **Teste dans les deux thèmes** (bouton Thème), puis `node tests/run.js --suite=site --chapitres=monid` : la suite vérifie que le simulateur s'exécute et dessine en clair et en sombre.
+
+## Ajouter un schéma interactif dans le cours (physique-chimie)
+
+Un schéma qu'on règle ou qu'on fait tourner, à côté du paragraphe qu'il illustre (2D ou 3D). Plan et lots : `docs/schemas-simulateurs.md` ; mécanisme : `docs/interface.md` › « Schémas interactifs et simulateurs à la demande ».
+
+**1. Dans `chapitres/<id>.html`**, à l'endroit voulu (aucun `<script>` dans un chapitre) :
+
+```html
+<figure class="schema interactif" data-interactif="mon-schema" style="--ratio:580/300">
+<!-- facultatif : une figure fixe existante, gardée comme version de repli -->
+<figcaption>Ce que montre le schéma, et ce qu'on peut faire varier.</figcaption>
+</figure>
+```
+
+**2. Dans `chapitres/interactif/<id>.js`** :
+
+```js
+I.figure('mon-schema', {
+  titre: 'Nom accessible du schéma',
+  vue: [580, 300], vueEtroite: [360, 330],          // gabarit large, gabarit du téléphone (libellés à 13 px)
+  reglages: [{ id: 'a', lib: 'Angle α', min: 0, max: 90, pas: 1, val: 30, fmt: v => I.nb(v, 0) + '°' }],
+  anim: { auto: false },                            // facultatif : bouton Lecture/Pause, temps f.t (s)
+  // troisD: { az: -30, el: 18, f: 110, fEtroit: 70 }, // facultatif : vue 3D, f.scene([...primitives])
+  dessiner(f){
+    const x0 = f.etroit ? 20 : 40;                  // positions selon le gabarit
+    f.el('line', { x1: x0, y1: 150, x2: f.W - 20, y2: 150, class: 'sk-axis' });
+    I.texte(f.svg, x0, 30, 'α = ' + I.nb(f.P.a, 0) + '°', { class: 'lab-b' });
+  }
+});
+```
+
+Classes de couleur : `sk-*` (traits), `fl-*` (remplissages), `lab-*` (textes) : `ink`, `axis`, `accent`, `accent2`, `green`, `amber`, `chap`. Vecteurs en **gras** (`lab-b`), pas de flèche combinante. Puis `node tools/chapitres.js`, et vérifier au téléphone (390 px) et en sombre.
+
