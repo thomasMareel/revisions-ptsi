@@ -1,0 +1,74 @@
+# Schémas interactifs et simulateurs de physique-chimie
+
+Chantier demandé le 2026-11-29 : des schémas 2D ou 3D clairs et interactifs dans les cours, quand ils
+apportent quelque chose, et pour chaque chapitre de physique-chimie à part visuelle un simulateur complet
+(plusieurs situations types du cours, toutes les grandeurs réglables). Décisions de l'utilisateur :
+chimie comprise ; **2ᵉ année d'abord** ; un **pilote** de deux chapitres de 2ᵉ année, à valider avant
+de généraliser.
+
+## État des lieux (2026-11-29)
+
+- 56 chapitres en physique-chimie ; aucun schéma interactif dans les cours (≈ 300 figures SVG fixes).
+- 14 simulateurs : complets pour `emag`, `magnetostat` (6 cas en 3D) et `filtres` (5 cas) ; minces
+  ailleurs (`optique` 2 cas, `chcentral` et `optiqued` sans cas, `oxred` sans réglage, `ondes`,
+  `oscill`, `thermo2`, `machines`, `rlc`, `estat`, `lorentz` : 0 à 3 cas).
+
+## Principes
+
+- **Deux niveaux.** Schéma du cours : une idée, 1 à 3 réglages, à côté du paragraphe (SVG, 2D ou 3D
+  qu'on fait tourner). Simulateur (onglet Simulateur) : plusieurs cas de cours, toutes les grandeurs
+  réglables, mesures comparées aux formules du cours (toile, comme les simulateurs existants).
+- **Chargé à la demande.** Le code d'un chapitre (`chapitres/interactif/<id>.js`, schémas du cours et
+  simulateur) n'est lu qu'à l'approche d'un schéma ou à l'ouverture de l'onglet Simulateur ; socle commun
+  `chapitres/interactif/commun.js` (moteur 3D, réglages, animation, couleur d'une longueur d'onde). Rien
+  de plus dans `index.html` au démarrage, sauf le balisage des onglets Simulateur. Hors ligne : même cache
+  que les chapitres (`ptsi-chapitres`, adresses à empreinte du manifeste, `__CHAPITRES.i`).
+- **Rien ne casse.** Une figure fixe existante reste dans la page comme version de repli (avant le
+  chargement, ou s'il échoue) ; l'impression compose d'abord tous les schémas du panneau ; numérotation
+  des § inchangée (les vidéos y renvoient).
+- **Règles du site.** Couleurs du thème (la couleur d'une lumière monochromatique est calculée à partir
+  de λ : donnée physique, pas un style) ; notations du cours ; nombres par `__nb` ; libellés ≥ 12 px,
+  cibles de 44 px au doigt ; animation seulement quand le schéma est à l'écran, jamais lancée d'office si
+  l'appareil demande moins d'animations ; physique exacte (formules du cours ou intégration numérique),
+  rédaction originale, hors-programme signalé.
+- **Tests.** Chaque schéma et chaque simulateur : chargé sans erreur, réagit à ses réglages, dessiné en
+  clair et en sombre, au téléphone, aucune requête externe, impression.
+
+## Lots (dans l'ordre de réalisation)
+
+**Pilote (à valider) :** `oemvide` (3D : onde plane E, B, k ; loi de Malus ; profil qui se translate ;
+simulateur OPPM, polarisation, Malus, deux ondes opposées) et `dispinterf` (2D : différence de marche
+des trous d'Young, franges, anneaux de la lame d'air, coin d'air ; simulateur Young, lumière blanche,
+doublet, lame d'air, coin d'air).
+
+**2ᵉ année**
+
+1. Électromagnétisme : `estat2a` (surfaces de Gauss en 3D ; E(r), V(r) des distributions symétriques),
+   `oemcond` (effet de peau ; réflexion sur un conducteur, plasma), `magnetostat` (contour d'Ampère en 3D,
+   schéma seulement), `maxwell` (schéma seulement).
+2. Ondes et signaux : `interf` (cohérence, contraste), `ali` (inverseur, non inverseur, comparateur,
+   hystérésis), `oscelec` (pont de Wien, astable), `signum` (échantillonnage, repliement, quantification,
+   filtre numérique).
+3. Fluides et thermodynamique : `fluidstat` (Archimède, flottaison), `ecoulement` (écoulements types,
+   lignes de courant), `ecoulreel` (Poiseuille, Reynolds, pertes de charge), `diffth` (T(x, t), mur
+   composite), `thermoouv` (cycle frigorifique en (P, h)), `thermodiff` (schéma seulement).
+4. Chimie : `electrochimie` (courbes courant-potentiel, électrolyse, corrosion), `thermochimie`
+   (schéma seulement).
+
+**1ʳᵉ année**
+
+5. Mécanique : `cinept`, `mecpt`, `energie`, `oscill` (à compléter), `chcentral` (à compléter).
+6. Rotation, Lorentz, induction : `mcinc`, `mvtsolide`, `lorentz` (à compléter), `induction`.
+7. Électrocinétique et signaux : `premierordre`, `rlc` (à compléter), `filtres` (à compléter), `signaux`.
+8. Optique et ondes : `optgeo`, `optique` (à compléter), `optiqued` (à compléter), `ondes` (à compléter).
+9. Thermodynamique : `thermo1`, `thermo2` (à compléter), `changement`, `machines` (à compléter), `thermo3`.
+10. Chimie : `molecules`, `cristallin`, `atome` (schéma), `acidobase`, `cinetique`, `oxred` (à
+    compléter), `eph`, `precipitation`, `equilchim` (schéma).
+11. Référence : `incertitudes` (propagation, régression).
+
+Sans simulateur (peu visuels ou très courts) : `constantes`, `regimecontinu`, `fluides`, `fluiddyn` ; au
+plus un schéma interactif. `emag` : schémas seulement (simulateur déjà complet).
+
+## Suivi
+
+- 2026-11-29 : plan ; pilote en cours.

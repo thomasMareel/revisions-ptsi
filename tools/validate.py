@@ -171,8 +171,14 @@ def main():
                 )
 
     # --- 4. drawFn existants ---
+    # (dans index.html, ou posée sur window par chapitres/interactif/<id>.js : simulateur à la demande)
     defined_fns = set(re.findall(r"function\s+([A-Za-z0-9_]+)\s*\(", html))
+    dossier_i = target.parent / "chapitres" / "interactif"
     for c in chapters:
+        f_i = dossier_i / f"{c['id']}.js"
+        if c["drawFn"] and c["drawFn"] not in defined_fns and f_i.exists() \
+                and re.search(r"window\." + re.escape(c["drawFn"]) + r"\s*=", f_i.read_text(encoding="utf-8")):
+            continue
         if c["drawFn"] and c["drawFn"] not in defined_fns:
             errors.append(
                 f"chapitre '{c['id']}' : drawFn '{c['drawFn']}' référencé mais fonction non définie."
@@ -249,6 +255,15 @@ def main():
             ensemble = empreinte("\n".join(f"{cid}:{v[cid]}" for cid in sorted(v)))
             if manif.get("v") != v or source != ensemble or manif.get("recherche") != empreinte(texte):
                 errors.append("données dérivées périmées (chapitre modifié depuis) : lancer node tools/chapitres.js")
+            # schémas et simulateurs à la demande (chapitres/interactif/<nom>.js)
+            d_i = dossier / "interactif"
+            i_attendu = {f.stem: empreinte(f.read_text(encoding="utf-8")) for f in sorted(d_i.glob("*.js"))
+                         if re.fullmatch(r"[a-z0-9]+", f.stem)} if d_i.exists() else {}
+            if (manif.get("i") or {}) != i_attendu:
+                errors.append("manifeste des fichiers interactifs périmé (chapitres/interactif/) : lancer node tools/chapitres.js")
+            for nom in i_attendu:
+                if nom != "commun" and nom not in {c["id"] for c in chapters}:
+                    errors.append(f"chapitres/interactif/{nom}.js ne correspond à aucun chapitre")
 
     # --- Option : notations « X_y » hors formule et hors code (information) ---
     if souligne:
