@@ -392,7 +392,7 @@
     /* Gabarit : vue (large) ou vueEtroite (colonne de moins de 480 px : téléphone), pour que les
        libellés restent à 13 px à l'écran au lieu d'être réduits avec le dessin */
     function gabarit(){
-      const larg = fig.clientWidth || 600;
+      const larg = fig.clientWidth || (fig.closest('section.panel') || document.body).clientWidth || 600;
       f.etroit = !!def.vueEtroite && larg < 480;
       const v = f.etroit ? def.vueEtroite : def.vue;
       f.W = v[0]; f.H = v[1];
@@ -464,15 +464,28 @@
       } else aLEcran = true;
     }
     fig.__interactif = f;
+    /* Mesures du module CONTENU (libellé sous 12 px : largeur minimale .lisible, défilement .defile),
+       oubliées puis refaites sur la scène : la figure a pu être mesurée sur sa version de repli, ou
+       sur l'autre gabarit (affichée dans une colonne d'une autre largeur que celle de son montage) */
+    function remesurer(){
+      fig.__cleSchema = null;
+      fig.classList.remove('lisible', 'defile');
+      fig.style.removeProperty('--svg-min');
+      try { if(window.__apresRendu) window.__apresRendu([fig], { immediat: true }); } catch(e){}
+    }
     gabarit();
     dessiner();
-    // passage de l'étroit au large (rotation du téléphone, fenêtre redimensionnée) : nouveau gabarit
+    // passage de l'étroit au large (rotation du téléphone, fenêtre redimensionnée, chapitre affiché dans
+    // une autre largeur) : nouveau gabarit, nouvelles mesures
     if(def.vueEtroite && typeof ResizeObserver === 'function'){
       let avant = f.etroit;
-      new ResizeObserver(() => { const e = (fig.clientWidth || 600) < 480; if(e !== avant){ avant = e; gabarit(); dessiner(); } }).observe(fig);
+      new ResizeObserver(() => {
+        if(!fig.clientWidth) return;                     // masquée : au prochain affichage
+        const e = fig.clientWidth < 480;
+        if(e !== avant){ avant = e; gabarit(); dessiner(); remesurer(); }
+      }).observe(fig);
     }
-    // mesures du module CONTENU (libellés ≥ 12 px : largeur minimale, défilement)
-    try { if(window.__apresRendu) window.__apresRendu([fig], { immediat: true }); } catch(e){}
+    remesurer();
     return true;
   };
 })();
