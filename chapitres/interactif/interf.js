@@ -33,7 +33,7 @@
     titre: 'Deux vibrations de même fréquence : construction de Fresnel, éclairement et contraste',
     vue: [560, 290], vueEtroite: [360, 330],
     reglages: [
-      { id: 'r', lib: 'Rapport des éclairements 𝓔₂/𝓔₁', min: 0, max: 1, pas: 0.01, val: 1, fmt: v => nb(v, 2) },
+      { id: 'r', lib: 'Rapport des éclairements ℰ₂/ℰ₁', min: 0, max: 1, pas: 0.01, val: 1, fmt: v => nb(v, 2) },
       { id: 'p', lib: 'Déphasage Δφ', min: 0, max: 360, pas: 1, val: 60, fmt: v => nb(v, 0) + '°' }
     ],
     dessiner(f){
@@ -45,15 +45,15 @@
       if(a2 > 0.01){ vec(f, x1, y1, x2, y2, 'green'); texte(f.svg, (x1 + x2) / 2 + 8, (y1 + y2) / 2 - 6, 'a₂', { class: 'lab-green lab-it' }); }
       vec(f, ox, oy, x2, y2, 'chap', 3); texte(f.svg, (ox + x2) / 2 - 10, (oy + y2) / 2 - 8, 'a', { class: 'lab-chap lab-it lab-b', 'text-anchor': 'end' });
       const E = 1 + P.r + 2 * Math.sqrt(P.r) * Math.cos(dp), G = 2 * Math.sqrt(P.r) / (1 + P.r);
-      // jauge de l'éclairement entre 𝓔min et 𝓔max
+      // jauge de l'éclairement entre ℰmin et ℰmax
       const gx = N ? 24 : 340, gy = N ? 290 : 70, gl = N ? 312 : 190, Em = 1 + P.r - 2 * Math.sqrt(P.r), EM = 1 + P.r + 2 * Math.sqrt(P.r);
       const X = e => gx + gl * e / 4;
       f.el('line', { x1: X(0), y1: gy, x2: X(4), y2: gy, class: 'sk-axis' });
       f.el('rect', { x: X(Em), y: gy - 7, width: Math.max(1, X(EM) - X(Em)), height: 14, class: 'fl-chap', opacity: 0.18 });
       f.el('circle', { cx: X(E), cy: gy, r: 6, class: 'fl-chap' });
       [0, 1, 2, 3, 4].forEach(v => texte(f.svg, X(v), gy + 22, nb(v, 0), { class: 'lab-muted', 'text-anchor': 'middle' }));
-      texte(f.svg, gx, gy - 14, '𝓔 / 𝓔₁ entre 𝓔min et 𝓔max', { class: 'lab-muted' });
-      texte(f.svg, 12, 22, '𝓔 = 𝓔₁ + 𝓔₂ + 2√(𝓔₁𝓔₂) cos Δφ = ' + nb(E, 2) + ' 𝓔₁', { class: 'lab-b' });
+      texte(f.svg, gx, gy - 14, 'ℰ / ℰ₁ entre ℰmin et ℰmax', { class: 'lab-muted' });
+      texte(f.svg, 12, 22, 'ℰ = ℰ₁ + ℰ₂ + 2√(ℰ₁ℰ₂) cos Δφ = ' + nb(E, 2) + ' ℰ₁', { class: 'lab-b' });
       texte(f.svg, 12, 40, 'contraste Γ = ' + nb(G, 2) + (G > 0.99 ? ' (ondes de même éclairement)' : ''), { class: 'lab-muted' });
       return {};
     }
@@ -74,16 +74,16 @@
       let x = ox, y = oy, ang = 0;
       for(let j = 0; j < n; j++){ const x2 = x + k * Math.cos(ang), y2 = y - k * Math.sin(ang); vec(f, x, y, x2, y2, j % 2 ? 'green' : 'accent', 2); x = x2; y = y2; ang -= psi; }
       vec(f, ox, oy, x, y, 'chap', 3);
-      // courbe 𝓔(ψ)/(N²𝓔₀) sur [0, 2π]
+      // courbe ℰ(ψ)/(N²ℰ₀) sur [0, 2π]
       const gx = N ? 30 : 270, gy = N ? 250 : 70, gl = N ? 300 : 270, gh = N ? 120 : 170;
       f.el('rect', { x: gx, y: gy, width: gl, height: gh, class: 'sk-axis', fill: 'none' });
       const E = q => { const s = Math.sin(q / 2); return Math.abs(s) < 1e-9 ? 1 : (Math.sin(n * q / 2) / s) ** 2 / (n * n); };
       const pts = []; for(let i = 0; i <= 400; i++){ const q = TAU * i / 400; pts.push([gx + gl * i / 400, gy + gh - gh * E(q)]); }
       f.el('polyline', { points: I.pts(pts), class: 'sk-chap', 'stroke-width': 2 });
       f.el('circle', { cx: gx + gl * psi / TAU, cy: gy + gh - gh * E(psi), r: 5, class: 'fl-accent' });
-      texte(f.svg, gx, gy - 8, '𝓔 / (N² 𝓔₀) en fonction de ψ', { class: 'lab-muted' });
+      texte(f.svg, gx, gy - 8, 'ℰ / (N² ℰ₀) en fonction de ψ', { class: 'lab-muted' });
       [['0', 0], ['π', 0.5], ['2π', 1]].forEach(([t, u]) => texte(f.svg, gx + gl * u, gy + gh + 16, t, { class: 'lab-muted', 'text-anchor': 'middle' }));
-      texte(f.svg, 12, 22, 'N = ' + n + ' : 𝓔 = ' + nb(E(psi) * n * n, 2) + ' 𝓔₀ (maximum N²𝓔₀ = ' + n * n + ' 𝓔₀)', { class: 'lab-b' });
+      texte(f.svg, 12, 22, 'N = ' + n + ' : ℰ = ' + nb(E(psi) * n * n, 2) + ' ℰ₀ (maximum N²ℰ₀ = ' + n * n + ' ℰ₀)', { class: 'lab-b' });
       texte(f.svg, 12, 40, 'premier zéro pour ψ = 2π/N = ' + nb(360 / n, 0) + '°', { class: 'lab-muted' });
       return {};
     }
@@ -128,15 +128,15 @@
       const gx = compact ? 46 : 60, gl = W - gx - 16, lam = P.lam * 1e-9, rgb = I.rgbLambda(P.lam);
 
       if(mode === 'deux'){
-        // 𝓔(δ) = 𝓔₁ + 𝓔₂ + 2√(𝓔₁𝓔₂) cos(2πδ/λ₀ + Δφ₀) ; franges sur ±3 λ₀
+        // ℰ(δ) = ℰ₁ + ℰ₂ + 2√(ℰ₁ℰ₂) cos(2πδ/λ₀ + Δφ₀) ; franges sur ±3 λ₀
         const r = P.r, dp0 = P.p * RAD, G = 2 * Math.sqrt(r) / (1 + r), E = d => 1 + r + 2 * Math.sqrt(r) * Math.cos(TAU * d + dp0);
         const g1 = { x: gx, y: 30, l: gl, h: H * 0.42 - 30 };
-        const G1 = I.graphe(T, g1, { xmin: -3, xmax: 3, ymin: 0, ymax: 4.2, nx: 6, ny: 4, fmtX: v => moins(nb(v, 0)), fmtY: v => nb(v, 0), titreY: 'éclairement 𝓔 / 𝓔₁', titreX: 'δ/λ_0' });
+        const G1 = I.graphe(T, g1, { xmin: -3, xmax: 3, ymin: 0, ymax: 4.2, nx: 6, ny: 4, fmtX: v => moins(nb(v, 0)), fmtY: v => nb(v, 0), titreY: 'éclairement ℰ / ℰ₁', titreX: 'δ/λ_0' });
         courbe(ctx, G1, E, -3, 3, T.chap, 2.4);
         courbe(ctx, G1, () => 1 + r, -3, 3, C.muted, 1, true);
         const yb = H * 0.42 + 34, hb = H * 0.22;
         franges(ctx, gx, yb, gl, hb, u => E(-3 + 6 * u) / 4, rgb);
-        note(ctx, C, gx, yb + hb + 6, 'franges sur l\'écran (lumière de ' + nb(P.lam, 0) + ' nm) ; tirets : 𝓔₁ + 𝓔₂, sans interférences');
+        note(ctx, C, gx, yb + hb + 6, 'franges sur l\'écran (lumière de ' + nb(P.lam, 0) + ' nm) ; tirets : ℰ₁ + ℰ₂, sans interférences');
         // les deux vibrations au point δ = 0
         const g3 = { x: gx, y: yb + hb + 40, l: gl, h: H - (yb + hb + 40) - 26 };
         if(g3.h > 40){
@@ -144,14 +144,14 @@
           courbe(ctx, G3, t => Math.cos(TAU * t), 0, 2, C.accent, 1.6, true); courbe(ctx, G3, t => Math.sqrt(r) * Math.cos(TAU * t - dp0), 0, 2, C.green, 1.6, true);
           courbe(ctx, G3, t => Math.cos(TAU * t) + Math.sqrt(r) * Math.cos(TAU * t - dp0), 0, 2, T.chap, 2.2);
         }
-        badge(G > 0.98 ? 'Contraste maximal : franges sombres noires' : 'Γ = 2√(𝓔₁𝓔₂)/(𝓔₁ + 𝓔₂) = ' + nb(G, 2));
-        info([['Contraste Γ', nb(G, 3)], ['Éclairement maximal 𝓔max', nb(1 + r + 2 * Math.sqrt(r), 2) + ' 𝓔₁'], ['Éclairement minimal 𝓔min', nb(1 + r - 2 * Math.sqrt(r), 2) + ' 𝓔₁'],
-          ['Éclairement moyen 𝓔₁ + 𝓔₂', nb(1 + r, 2) + ' 𝓔₁'], ['En δ = 0 (déphasage Δφ₀)', nb(E(0), 2) + ' 𝓔₁']]);
+        badge(G > 0.98 ? 'Contraste maximal : franges sombres noires' : 'Γ = 2√(ℰ₁ℰ₂)/(ℰ₁ + ℰ₂) = ' + nb(G, 2));
+        info([['Contraste Γ', nb(G, 3)], ['Éclairement maximal ℰmax', nb(1 + r + 2 * Math.sqrt(r), 2) + ' ℰ₁'], ['Éclairement minimal ℰmin', nb(1 + r - 2 * Math.sqrt(r), 2) + ' ℰ₁'],
+          ['Éclairement moyen ℰ₁ + ℰ₂', nb(1 + r, 2) + ' ℰ₁'], ['En δ = 0 (déphasage Δφ₀)', nb(E(0), 2) + ' ℰ₁']]);
         dessiner.etat = { mode, G };
       }
 
       if(mode === 'temp'){
-        // profil spectral rectangulaire de largeur Δλ₀ : 𝓔(δ) = 2𝓔₀ [1 + sinc(π δ Δσ) cos(2π δ σ₀)]
+        // profil spectral rectangulaire de largeur Δλ₀ : ℰ(δ) = 2ℰ₀ [1 + sinc(π δ Δσ) cos(2π δ σ₀)]
         const dl = Math.pow(10, P.ldl) * 1e-9, s0 = 1 / lam, ds = dl / (lam * lam), Lc = lam * lam / dl;
         const V = d => sinc(Math.PI * d * ds), E = d => 1 + V(d) * Math.cos(TAU * d * s0);
         const dm = Math.max(2.2 * Lc, 6 * lam);
@@ -163,7 +163,7 @@
         // interférogramme
         const yi = compact ? H * 0.3 + 34 : 30, xi = compact ? gx : gx + gl * 0.32 + 60, li = compact ? gl : gl * 0.68 - 60;
         const gi = { x: xi, y: yi, l: li, h: (compact ? H * 0.42 : H * 0.6) - yi };
-        const Gi = I.graphe(T, gi, { xmin: -dm, xmax: dm, ymin: 0, ymax: 2.1, nx: 4, ny: 2, fmtX: v => moins(lg(v)), fmtY: v => nb(v, 0), titreY: '𝓔 / 2𝓔₀ (un interféromètre, différence de marche δ)', titreX: 'δ' });
+        const Gi = I.graphe(T, gi, { xmin: -dm, xmax: dm, ymin: 0, ymax: 2.1, nx: 4, ny: 2, fmtX: v => moins(lg(v)), fmtY: v => nb(v, 0), titreY: 'ℰ / 2ℰ₀ (un interféromètre, différence de marche δ)', titreX: 'δ' });
         courbe(ctx, Gi, d => 1 + Math.abs(V(d)), -dm, dm, C.muted, 1, true, 400); courbe(ctx, Gi, d => 1 - Math.abs(V(d)), -dm, dm, C.muted, 1, true, 400);
         courbe(ctx, Gi, E, -dm, dm, T.chap, 1.2, false, Math.min(6000, Math.max(800, Math.round(40 * dm / lam))));
         // franges vues de près (±3 λ₀) autour de trois différences de marche : 0, L_c/2 et L_c
@@ -201,7 +201,7 @@
         const yb = ys + hs + 32, hb = H * 0.16;
         franges(ctx, gx, yb, gl, hb, u => E((u - 0.5) * 8 * i) / 2, rgb);
         const g2 = { x: gx, y: yb + hb + 34, l: gl, h: H - (yb + hb + 34) - 26 };
-        const G2 = I.graphe(T, g2, { xmin: -4, xmax: 4, ymin: 0, ymax: 2.1, nx: 8, ny: 2, fmtX: v => moins(nb(v, 0)) + ' i', fmtY: v => nb(v, 0), titreY: '𝓔 / 2𝓔₀ sur l\'écran', titreX: 'x' });
+        const G2 = I.graphe(T, g2, { xmin: -4, xmax: 4, ymin: 0, ymax: 2.1, nx: 8, ny: 2, fmtX: v => moins(nb(v, 0)) + ' i', fmtY: v => nb(v, 0), titreY: 'ℰ / 2ℰ₀ sur l\'écran', titreX: 'x' });
         courbe(ctx, G2, u => E(u * i), -4, 4, T.chap, 2.2);
         const bnul = lam * d / a, inv = sinc(Math.PI * a * b / (lam * d)) < 0;
         badge(G > 0.9 ? 'Source assez fine : franges contrastées' : (G < 0.05 ? 'Brouillage : contraste presque nul' : (inv ? 'Contraste inversé : frange centrale sombre' : 'Contraste réduit par la largeur de la source')), G > 0.9 ? '' : 'critique');
@@ -213,7 +213,7 @@
       if(mode === 'nondes'){
         const n = P.n, psi = P.p * RAD, E = q => { const s = Math.sin(q / 2); return Math.abs(s) < 1e-9 ? n * n : (Math.sin(n * q / 2) / s) ** 2; };
         const g1 = { x: gx, y: 30, l: gl, h: H * 0.5 - 30 };
-        const G1 = I.graphe(T, g1, { xmin: -1, xmax: 2, ymin: 0, ymax: 1.08, nx: 6, ny: 2, fmtX: v => moins(nb(v, 1)), fmtY: v => nb(v, 1), titreY: '𝓔 / (N² 𝓔₀)', titreX: 'ψ/2π' });
+        const G1 = I.graphe(T, g1, { xmin: -1, xmax: 2, ymin: 0, ymax: 1.08, nx: 6, ny: 2, fmtX: v => moins(nb(v, 1)), fmtY: v => nb(v, 1), titreY: 'ℰ / (N² ℰ₀)', titreX: 'ψ/2π' });
         courbe(ctx, G1, u => E(TAU * u) / (n * n), -1, 2, T.chap, 2.2, false, 1500);
         courbe(ctx, G1, u => (1 + Math.cos(TAU * u)) / 2, -1, 2, C.muted, 1, true);
         ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(G1.X(psi / TAU), G1.Y(E(psi) / (n * n)), 5, 0, TAU); ctx.fill();
@@ -224,9 +224,9 @@
         for(let j = 0; j < n; j++){ const x2 = x + k * Math.cos(ang), y2 = y - k * Math.sin(ang); I.fleche(ctx, x, y, x2, y2, j % 2 ? C.green : C.accent, 2, 8); x = x2; y = y2; ang -= psi; }
         if(Math.hypot(x - x0, y - y0) > 3) I.fleche(ctx, x0, y0, x, y, T.chap, 3, 10);
         note(ctx, C, gx, yp - 18, 'somme des N vibrations (polygone de Fresnel) : résultante en couleur du chapitre');
-        badge('Pics principaux de hauteur N²𝓔₀, de demi-largeur 2π/N en ψ');
-        info([['Éclairement en ce point', nb(E(psi), 2) + ' 𝓔₀'], ['Maximum principal N²𝓔₀', nb(n * n, 0) + ' 𝓔₀'], ['Demi-largeur d\'un pic 2π/N', nb(360 / n, 1) + '°'],
-          ['Maxima secondaires entre deux pics', String(Math.max(0, n - 2))], ['Valeur moyenne sur une période', nb(n, 0) + ' 𝓔₀']]);
+        badge('Pics principaux de hauteur N²ℰ₀, de demi-largeur 2π/N en ψ');
+        info([['Éclairement en ce point', nb(E(psi), 2) + ' ℰ₀'], ['Maximum principal N²ℰ₀', nb(n * n, 0) + ' ℰ₀'], ['Demi-largeur d\'un pic 2π/N', nb(360 / n, 1) + '°'],
+          ['Maxima secondaires entre deux pics', String(Math.max(0, n - 2))], ['Valeur moyenne sur une période', nb(n, 0) + ' ℰ₀']]);
         dessiner.etat = { mode, n };
       }
     }
