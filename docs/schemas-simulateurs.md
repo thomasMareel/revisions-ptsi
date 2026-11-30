@@ -219,8 +219,8 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
     dégénérescence de l'ordre, température) ; schémas « ordres 0, 1, 2 » (§7) et « Arrhenius » (§11) ;
   - `precipitation` : simulateur nouveau (critère, titrage de Mohr, précipitations compétitives ; état
     final par dichotomie sur pAg) ; schémas « ion commun » (§6) et « solubilité et pH » (§7) ;
-  - `eph` : simulateur nouveau (fer et eau superposés : immunité, corrosion, passivation ; fer dans
-    l'eau aérée) ; schémas « diagramme du fer » (§7) et « diagramme de l'eau » (§5) ;
+  - `eph` : simulateur nouveau (fer et eau superposés : immunité, corrosion, passivation ; stabilité de
+    l'eau ; fer dans l'eau aérée) ; schémas « diagramme du fer » (§7) et « diagramme de l'eau » (§5) ;
   - `cristallin` : simulateur nouveau en 3D (CFC, CC, diamant, NaCl, CsCl ; population, coordinence,
     compacité, masse volumique) ; schémas 3D « maille CFC » (§4) et « sites interstitiels » (§6) ;
   - `incertitudes` : simulateur nouveau (type A, Monte-Carlo, régression et résidus, écart normalisé) ;
