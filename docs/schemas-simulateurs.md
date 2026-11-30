@@ -212,3 +212,21 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
   - `thermo2`, `machines` : schémas seulement (travail et chemins ; Raveau et Carnot).
 - Correctif v143 : `prechargerChapitres` retire toujours les versions périmées, même pendant un passage
   déjà en cours (condition de course révélée par la suite `pwa`).
+- Lot « chimie » (1ʳᵉ année) et incertitudes, v144 :
+  - `acidobase` : simulateur nouveau (titrage pH-métrique avec dérivée et indicateur, polyacide, tampon ;
+    pH exacts par électroneutralité) ; schémas « distribution » (§4) et « titrage » (§9) ;
+  - `cinetique` : simulateur nouveau (lois de vitesse, méthode intégrale sur mesures bruitées,
+    dégénérescence de l'ordre, température) ; schémas « ordres 0, 1, 2 » (§7) et « Arrhenius » (§11) ;
+  - `precipitation` : simulateur nouveau (critère, titrage de Mohr, précipitations compétitives ; état
+    final par dichotomie sur pAg) ; schémas « ion commun » (§6) et « solubilité et pH » (§7) ;
+  - `eph` : simulateur nouveau (fer et eau superposés : immunité, corrosion, passivation ; fer dans
+    l'eau aérée) ; schémas « diagramme du fer » (§7) et « diagramme de l'eau » (§5) ;
+  - `cristallin` : simulateur nouveau en 3D (CFC, CC, diamant, NaCl, CsCl ; population, coordinence,
+    compacité, masse volumique) ; schémas 3D « maille CFC » (§4) et « sites interstitiels » (§6) ;
+  - `incertitudes` : simulateur nouveau (type A, Monte-Carlo, régression et résidus, écart normalisé) ;
+    schémas « moyennes de séries » (§2) et « loi normale » (§4) ;
+  - schémas seulement : `equilchim` (sens d'évolution, taux d'avancement final), `oxred` (pile Daniell,
+    titrage potentiométrique ; simulateur d'`index.html` gardé), `molecules` (géométrie et moment
+    dipolaire en 3D, molécule coudée), `atome` (énergie de première ionisation, données NIST).
+  - schémas des trois derniers chapitres sans simulateur : `regimecontinu` (source réelle, point de
+    fonctionnement et puissance, §7), `fluides` (flottaison), `fluiddyn` (vidange de Torricelli).
