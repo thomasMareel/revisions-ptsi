@@ -43,7 +43,7 @@
       // surpotentiel nécessaire pour 0,5 mA/cm² en oxydation
       const Ea = racine(E => g(E) - 0.5, Eeq, Emax + 2);
       if(Ea < Emax){ el('line', { x1: X(Eeq), y1: Y(0.5), x2: X(Ea), y2: Y(0.5), class: 'sk-accent', 'stroke-width': 2 }); texte(f2.svg, (X(Eeq) + X(Ea)) / 2, Y(0.5) - 6, 'η', { class: 'lab-accent lab-it', 'text-anchor': 'middle' }); }
-      texte(f2.svg, 12, 22, P.li0 >= -1 ? 'système rapide : courant notable dès que E s\'écarte de l\'équilibre' : 'système lent : il faut un surpotentiel pour obtenir un courant', { class: 'lab-b' });
+      texte(f2.svg, 12, 22, P.li0 >= -1 ? (N ? 'système rapide' : 'système rapide : courant notable dès que E s\'écarte de l\'équilibre') : (N ? 'système lent : surpotentiel requis' : 'système lent : il faut un surpotentiel pour obtenir un courant'), { class: 'lab-b' });
       texte(f2.svg, 12, 40, 'surpotentiel pour 0,5 mA/cm² : ' + (Ea < Emax ? nb(1000 * (Ea - Eeq), 0) + ' mV' : 'plus de 0,6 V') + (P.pal ? ' ; paliers : diffusion' : ''), { class: 'lab-muted' });
       return {};
     }

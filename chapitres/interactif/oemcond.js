@@ -216,7 +216,7 @@
         if(P.B) courbe(ctx, G, z => Math.exp(-z / d) * Math.cos(ph - z / d - Math.PI / 4), 0, zm, C.accent2, 2);
         ctx.strokeStyle = C.ink; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(G.X(d), G.Y(-1.15)); ctx.lineTo(G.X(d), G.Y(1.15)); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = C.ink; ctx.font = 'italic 13px "Source Serif 4", Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('δ', G.X(d) + 4, G.Y(-1.15) - 2);
-        legende(ctx, C, gx + gl - (compact ? 150 : 210), g1.y + 14, [['E / E(0)', C.accent]].concat(P.B ? [['B / B(0), retard de π/4', C.accent2]] : []).concat([['enveloppe e^(−z/δ)', C.muted, true]]));
+        legende(ctx, C, gx + gl - (compact ? 150 : 210), g1.y + 14, [['E / E(0)', C.accent]].concat(P.B ? [['B / B(0), retard de π/4', C.accent2]] : []).concat([['enveloppe exp(−z/δ)', C.muted, true]]));
         // δ(f) en échelles logarithmiques, pour cette conductivité et les matériaux de référence
         const G2 = I.graphe(T, g2, { xmin: 0, xmax: 10, ymin: -7, ymax: 3, nx: compact ? 5 : 10, ny: compact ? 2 : 5, fmtX: v => p10(v), fmtY: v => p10(v), titreY: 'épaisseur de peau δ (m)', titreX: 'f (Hz)' });
         const dl = (s, lf) => Math.log10(Math.sqrt(2 / (MU0 * s * TAU * Math.pow(10, lf))));

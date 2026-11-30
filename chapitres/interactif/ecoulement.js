@@ -27,13 +27,17 @@
       const pente = A * Math.sin(w * tt);
       for(let k = -6; k <= 6; k++){ const yc = ym + k * 26; el('line', { x1: x0, y1: yc + pente * (x1 - x0) / 2, x2: x1, y2: yc - pente * (x1 - x0) / 2, class: 'sk-chap', opacity: 0.45, 'stroke-width': 1.2 }); }
       // trajectoire d'une particule partie de x0 à t = 0 : x = x0 + U t, y = ym − (A U/ω)(1 − cos ωt)·(−1)
-      const pts = []; for(let i = 0; i <= 200; i++){ const s = tt * i / 200; pts.push([x0 + U * s, ym - A * U / w * (1 - Math.cos(w * s))]); }
-      el('polyline', { points: I.pts(pts), class: 'sk-accent', 'stroke-width': 2.4, fill: 'none' });
+      // trajectoire complète en pointillés (indépendante de l'instant), partie déjà parcourue en trait plein
+      const traj = s => [x0 + U * s, ym - A * U / w * (1 - Math.cos(w * s))], tout = [], fait = [];
+      for(let i = 0; i <= 240; i++){ const s = 12 * i / 240; tout.push(traj(s)); if(s <= tt) fait.push(traj(s)); }
+      el('polyline', { points: I.pts(tout), class: 'sk-accent', 'stroke-width': 1.2, 'stroke-dasharray': '4 4', fill: 'none' });
+      if(fait.length > 1) el('polyline', { points: I.pts(fait), class: 'sk-accent', 'stroke-width': 2.4, fill: 'none' });
       const xp = x0 + U * tt, yp = ym - A * U / w * (1 - Math.cos(w * tt));
       el('circle', { cx: xp, cy: yp, r: 6, class: 'fl-accent' });
       el('line', { x1: xp, y1: yp, x2: xp + 34, y2: yp - 34 * pente, class: 'sk-ink', 'stroke-width': 2 });
-      texte(f.svg, 12, 22, 'lignes de courant (bleu) : direction de v à l\'instant t', { class: 'lab-b' });
-      texte(f.svg, 12, 40, A > 0 ? 'trajectoire (rouge) : elle n\'est tangente qu\'à la ligne de courant de l\'instant' : 'écoulement permanent : trajectoires et lignes de courant confondues', { class: 'lab-muted' });
+      const N = f.etroit;
+      texte(f.svg, 12, 22, N ? 'lignes de courant (bleu) à l\'instant t' : 'lignes de courant (bleu) : direction de v à l\'instant t', { class: 'lab-b' });
+      texte(f.svg, 12, 40, A > 0 ? (N ? 'trajectoire (rouge) : autre courbe' : 'trajectoire (rouge) : elle n\'est tangente qu\'à la ligne de courant de l\'instant') : (N ? 'permanent : courbes confondues' : 'écoulement permanent : trajectoires et lignes de courant confondues'), { class: 'lab-muted' });
       return {};
     }
   });

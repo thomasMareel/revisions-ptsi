@@ -63,7 +63,7 @@
       const N = f.etroit, x0 = 12;
       I.texte(f.svg, x0, 22, 'conduction ' + nb(Ic, 2) + ' i + déplacement ' + nb(Id, 2) + ' i', { class: 'lab-b' });
       I.texte(f.svg, x0, 40, '∮ B·dl = μ₀ × ' + nb(Ic + Id, 2) + ' i' + (N ? '' : ' : B = ' + nb(Bv, 2) + ' × μ₀i/(2πR) sur le contour'), { class: 'lab-muted' });
-      if(P.cas === 'fs') I.texte(f.svg, x0, 58, N ? 'sans j_D : 0, contradiction' : 'sans le courant de déplacement, on trouverait 0 : contradiction', { class: 'lab-muted' });
+      if(P.cas === 'fs') I.texte(f.svg, x0, 58, N ? 'sans courant de déplacement : 0' : 'sans le courant de déplacement, on trouverait 0 : contradiction', { class: 'lab-muted' });
       return {};
     }
   });
