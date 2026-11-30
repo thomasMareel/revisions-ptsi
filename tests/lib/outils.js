@@ -138,19 +138,24 @@ async function naviguer(page, id, onglet) {
    au téléphone (mobile = true), segmenté en bas de la feuille ⋯ (#mob-more-btn), puis
    Échap referme la feuille. pref : 'light' | 'dark' | 'auto'. Renvoie l'état obtenu :
    { attr: data-theme de <html>, store: clé theme du Store, pop: popover encore ouvert,
-   feuille: feuille ⋯ encore ouverte }. */
+   feuille: feuille ⋯ encore ouverte }.
+   Délai des clics : 15 s. En fin de suite site, la page garde les 778 onglets rendus et une image
+   peut y prendre plusieurs secondes : le popover s'ouvre aussitôt, mais Playwright attend que sa
+   carte soit stable (animation d'ouverture) ; mesuré le 2026-11-30 : 5,5 à 6 s du clic sur
+   #theme-btn au choix du thème, d'où des échecs intermittents avec 5 s. */
+const DELAI_THEME = 15000;
 async function choisirTheme(page, pref, mobile) {
   if (mobile) {
-    await page.locator('#mob-more-btn').click({ timeout: 5000 });
+    await page.locator('#mob-more-btn').click({ timeout: DELAI_THEME });
     await pause(450);
-    await page.locator('#mob-more-menu [data-theme-set="' + pref + '"]').click({ timeout: 5000 });
+    await page.locator('#mob-more-menu [data-theme-set="' + pref + '"]').click({ timeout: DELAI_THEME });
     await pause(250);
     await page.keyboard.press('Escape');
     await pause(400);
   } else {
-    await page.locator('#theme-btn').click({ timeout: 5000 });
+    await page.locator('#theme-btn').click({ timeout: DELAI_THEME });
     await pause(250);
-    await page.locator('#theme-pop [data-theme-set="' + pref + '"]').click({ timeout: 5000 });
+    await page.locator('#theme-pop [data-theme-set="' + pref + '"]').click({ timeout: DELAI_THEME });
     await pause(300);
   }
   return page.evaluate(() => {

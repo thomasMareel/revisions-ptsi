@@ -230,3 +230,6 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
     dipolaire en 3D, molécule coudée), `atome` (énergie de première ionisation, données NIST).
   - schémas des trois derniers chapitres sans simulateur : `regimecontinu` (source réelle, point de
     fonctionnement et puissance, §7), `fluides` (flottaison), `fluiddyn` (vidange de Torricelli).
+- Tests, v144 : délai des clics du sélecteur de thème porté à 15 s (`choisirTheme`, `tests/lib/outils.js`) ;
+  en fin de suite `site`, la page garde les 778 onglets rendus et le choix du thème y prenait 5,5 à 6 s
+  (mesuré), d'où des échecs intermittents avec 5 s. Rien de changé côté site.
