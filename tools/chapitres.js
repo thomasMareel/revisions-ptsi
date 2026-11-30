@@ -93,15 +93,20 @@ async function extraire(textes) {
   const manifeste = { recherche: empreinte(recherche), v };
   // schémas interactifs et simulateurs à la demande : <nom>.js (commun, id de chapitre, ou module partagé
   // à trait d'union, ex. champ-b) ; dépendances d'un fichier : ligne « dépend : a, b » de son en-tête
-  const inter = {}, dep = {};
+  const inter = {}, dep = {}, simu = {};
   if (fs.existsSync(INTERACTIF)) for (const f of fs.readdirSync(INTERACTIF).filter(f => /^[a-z0-9]+(-[a-z0-9]+)*\.js$/.test(f)).sort()) {
     const t = fs.readFileSync(path.join(INTERACTIF, f), 'utf8'), nom = f.slice(0, -3);
     inter[nom] = empreinte(t);
     const m = t.split('\n').slice(0, 12).join('\n').match(/^\s*dépend\s*:\s*(.+)$/m);
     if (m) dep[nom] = m[1].split(',').map(x => x.trim()).filter(Boolean);
+    // simulateurs définis par le fichier (« window.drawX = ») : seuls ceux-là reçoivent une amorce ;
+    // un fichier qui ne porte que des schémas laisse en place le simulateur d'index.html
+    const fns = Array.from(new Set(Array.from(t.matchAll(/window\.([A-Za-z0-9_]*[Dd]raw[A-Za-z0-9_]*)\s*=/g), x => x[1])));
+    if (fns.length) simu[nom] = fns;
   }
   if (Object.keys(inter).length) manifeste.i = inter;
   if (Object.keys(dep).length) manifeste.d = dep;
+  if (Object.keys(simu).length) manifeste.s = simu;
   const source = sansManifeste(html);
   const i = source.indexOf(ANCRE);
   if (i < 0) { console.error('ancre du script du <head> introuvable dans index.html'); process.exit(2); }

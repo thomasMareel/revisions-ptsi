@@ -74,8 +74,8 @@
       el('polyline', { points: I.pts(pts), class: 'sk-chap', 'stroke-width': 2.6, fill: 'none' });
       const gp = []; for(let i = 0; i <= 300; i++){ const v = va + (vb - va) * i / 300, p = R * T / (v * M / 1000) / 1e5; if(p <= pb) gp.push([X(v), Y(p)]); }
       el('polyline', { points: I.pts(gp), class: 'sk-green', 'stroke-width': 1.4, fill: 'none', 'stroke-dasharray': '2 4' });
-      texte(f.svg, 12, 22, pal ? 'Sous la température critique (' + nb(Tc - 273.15, 0) + ' °C) : palier de liquéfaction à ' + nb(pal.P, 1) + ' bar' : 'Au-dessus de la température critique : plus de palier, fluide supercritique', { class: 'lab-b' });
-      texte(f.svg, 12, 40, pal ? 'liquide saturant ' + nb(pal.vl, 2) + ' L/kg, vapeur saturante ' + nb(pal.vg, 1) + ' L/kg ; pointillés verts : gaz parfait' : 'pointillés verts : gaz parfait à la même température', { class: 'lab-muted' });
+      texte(f.svg, 12, 22, N ? (pal ? 'palier de liquéfaction à ' + nb(pal.P, 1) + ' bar' : 'T > ' + nb(Tc - 273.15, 0) + ' °C : plus de palier') : pal ? 'Sous la température critique (' + nb(Tc - 273.15, 0) + ' °C) : palier de liquéfaction à ' + nb(pal.P, 1) + ' bar' : 'Au-dessus de la température critique : plus de palier, fluide supercritique', { class: 'lab-b' });
+      texte(f.svg, 12, 40, N ? (pal ? 'vL = ' + nb(pal.vl, 2) + ' ; vV = ' + nb(pal.vg, 1) + ' L/kg' : 'pointillés : gaz parfait') : pal ? 'liquide saturant ' + nb(pal.vl, 2) + ' L/kg, vapeur saturante ' + nb(pal.vg, 1) + ' L/kg ; pointillés verts : gaz parfait' : 'pointillés verts : gaz parfait à la même température', { class: 'lab-muted' });
       return {};
     }
   });

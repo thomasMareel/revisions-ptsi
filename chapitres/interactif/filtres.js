@@ -49,6 +49,8 @@
       const s = x => { let v = 0; for(let n = 1; n <= Nh; n += 2){ const g = 1 / Math.sqrt(1 + (n / r) ** 2), p = -Math.atan(n / r); v += 4 / (n * Math.PI) * g * Math.sin(TAU * n * x + p); } return v; };
       const x0 = 20, x1 = f.W - 14, ym = (f.H + 52) / 2 + 4, h = (f.H - 96) / 2 / 1.2, X = x => x0 + (x1 - x0) * x / 2, Y = v => ym - h * v;
       el('line', { x1: x0, y1: ym, x2: x1, y2: ym, class: 'sk-axis' });
+      [1, -1].forEach(v => el('line', { x1: x0, y1: Y(v), x2: x1, y2: Y(v), class: 'sk-grid', 'stroke-dasharray': '3 4' }));
+      [0.5, 1.5, 2].forEach(t => { el('line', { x1: X(t), y1: ym - 4, x2: X(t), y2: ym + 4, class: 'sk-axis' }); texte(f.svg, X(t), ym + 16, ['T/2', '', '3T/2', '2T'][Math.round(2 * t) - 1], { class: 'lab-muted', 'text-anchor': 'middle' }); });
       const car = []; for(let i = 0; i <= 400; i++){ const x = 2 * i / 400, u = x % 1; car.push([X(x), Y(u < 0.5 ? 1 : -1)]); }
       el('polyline', { points: I.pts(car), class: 'sk-muted', 'stroke-width': 1.4, fill: 'none' });
       const sor = []; let mx = 0; for(let i = 0; i <= 300; i++){ const x = 2 * i / 300, v = s(x); mx = Math.max(mx, Math.abs(v)); sor.push([X(x), Y(v)]); }
@@ -56,7 +58,7 @@
       texte(f.svg, x0 + 4, Y(1) - 6, 'E', { class: 'lab-it lab-muted' }); texte(f.svg, X(1), ym + 16, 'T', { class: 'lab-it', 'text-anchor': 'middle' });
       const etat = r > 5 ? 'fc ≫ f : les premiers harmoniques passent, seuls les fronts s\'arrondissent' : r < 0.2 ? 'fc ≪ f : comportement intégrateur, la sortie est un triangle de faible amplitude' : 'fc voisine de f : harmoniques atténués et déphasés, forme très modifiée';
       texte(f.svg, 12, 22, N ? (r > 5 ? 'fronts arrondis' : r < 0.2 ? 'intégrateur : triangle' : 'forme très modifiée') : etat, { class: 'lab-b' });
-      texte(f.svg, 12, 40, 'amplitude de la sortie : ' + nb(mx, 2) + ' E ; fondamental atténué à ' + nb(1 / Math.sqrt(1 + 1 / (r * r)), 2) + ' (gain du filtre à f)', { class: 'lab-muted' });
+      texte(f.svg, 12, 40, N ? 'sortie : ' + nb(mx, 2) + ' E ; gain à f : ' + nb(1 / Math.sqrt(1 + 1 / (r * r)), 2) : 'amplitude de la sortie : ' + nb(mx, 2) + ' E ; fondamental atténué à ' + nb(1 / Math.sqrt(1 + 1 / (r * r)), 2) + ' (gain du filtre à f)', { class: 'lab-muted' });
       return {};
     }
   });

@@ -30,7 +30,7 @@
       else { const q = []; for(let i = 0; i <= 400; i++){ const u = i / 400, k = Math.round(u * n); q.push([X(u), y0 - (y0 - y1) * Math.exp(lp(k) - lmax)]); } el('polyline', { points: I.pts(q), class: 'sk-chap', 'stroke-width': 2.4, fill: 'none' }); }
       el('line', { x1: X(0.5), y1: y0, x2: X(0.5), y2: y1 - 4, class: 'sk-dash' });
       texte(f.svg, 12, 22, 'N = ' + nb(n, 0) + ' : écart-type de n/N = 1/(2√N) = ' + nb(sig, sig < 0.01 ? 4 : 3), { class: 'lab-b' });
-      texte(f.svg, 12, 40, 'probabilité que toutes soient à gauche : (1/2) puissance N = ' + (n * Math.log10(2) > 300 ? '10 puissance (−' + nb(n * Math.log10(2), 0) + ')' : I.sci(Math.pow(2, -n), 2)), { class: 'lab-muted' });
+      texte(f.svg, 12, 40, (N ? 'toutes à gauche : ' : 'probabilité que toutes soient à gauche : (1/2) puissance N = ') + (n * Math.log10(2) > 300 ? '10 puissance (−' + nb(n * Math.log10(2), 0) + ')' : I.sci(Math.pow(2, -n), 2)), { class: 'lab-muted' });
       return {};
     }
   });
@@ -61,7 +61,7 @@
       el('polyline', { points: I.pts([[X2(1), Y2(scree(1))], [X2(30), Y2(scree(1) / 30)]]), class: 'sk-muted', 'stroke-width': 1.2, fill: 'none', 'stroke-dasharray': '5 4' });
       el('circle', { cx: X2(Nn), cy: Y2(scree(Nn)), r: 5.5, class: 'fl-accent' });
       texte(f.svg, 12, 22, 'N = ' + Nn + ' : entropie créée ' + nb(scree(Nn), 2) + ' J/K', { class: 'lab-b' });
-      texte(f.svg, 12, 40, 'variation d\'entropie de l\'eau (la même pour tout N) : C ln(T₂/T₁) = ' + nb(C * Math.log(T2 / T1), 1) + ' J/K', { class: 'lab-muted' });
+      texte(f.svg, 12, 40, (Nr ? 'ΔS de l\'eau : ' : 'variation d\'entropie de l\'eau (la même pour tout N) : C ln(T₂/T₁) = ') + nb(C * Math.log(T2 / T1), 1) + ' J/K', { class: 'lab-muted' });
       return {};
     }
   });

@@ -70,8 +70,8 @@
       if(tr <= 1e-6) pts.push([x1, cy]);
       el('polyline', { points: I.pts(pts), class: 'sk-accent', 'stroke-width': 2.2, fill: 'none' });
       texte(f.svg, x0 + 6, cy - h - 6, 'gaine n₂', { class: 'lab-muted' }); texte(f.svg, x0 + 6, cy + h - 6, 'cœur n₁ = 1,50', { class: 'lab-muted' });
-      texte(f.svg, 12, 22, guide ? 'Rayon guidé : réflexions totales sur la gaine (incidence ' + nb(inc / RAD, 1) + '° > ' + nb(il / RAD, 1) + '°)' : 'Rayon perdu : il passe dans la gaine (incidence ' + nb(inc / RAD, 1) + '° < angle limite)', { class: 'lab-b' });
-      texte(f.svg, 12, 40, 'ouverture numérique √(n₁² − n₂²) = ' + nb(ON, 3) + ', demi-angle d\'acceptance ' + nb(ta / RAD, 1) + '°', { class: 'lab-muted' });
+      texte(f.svg, 12, 22, N ? (guide ? 'Rayon guidé (réflexions totales)' : 'Rayon perdu dans la gaine') : guide ? 'Rayon guidé : réflexions totales sur la gaine (incidence ' + nb(inc / RAD, 1) + '° > ' + nb(il / RAD, 1) + '°)' : 'Rayon perdu : il passe dans la gaine (incidence ' + nb(inc / RAD, 1) + '° < angle limite)', { class: 'lab-b' });
+      texte(f.svg, 12, 40, (N ? 'ouverture ' : 'ouverture numérique √(n₁² − n₂²) = ') + nb(ON, 3) + (N ? ', acceptance ' : ', demi-angle d\'acceptance ') + nb(ta / RAD, 1) + '°', { class: 'lab-muted' });
       return {};
     }
   });

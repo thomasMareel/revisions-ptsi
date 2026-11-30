@@ -870,6 +870,13 @@ module.exports = {
             });
             return { panneau: panneau.id, formules, questions };
           }, SOUS_BLOC);
+          // schémas interactifs du panneau montés d'abord : printChapter crée alors l'iframe sans attendre
+          // (sinon il les attend lui-même et relance l'impression plus tard)
+          await page.evaluate(async () => {
+            const chap = Array.from(document.querySelectorAll('.chapter.active')).find(c => c.offsetParent !== null);
+            const p = window.__figuresPretes && window.__figuresPretes(chap.querySelector('.panel.active'));
+            if (p) await p;
+          });
           const imp = await page.evaluate(SOUS_BLOC => new Promise(resolve => {
             const garde = setTimeout(() => resolve({ erreur: 'l\'iframe n\'a jamais appelé print() (12 s)' }), 12000);
             printChapter();

@@ -37,8 +37,8 @@
       if(5 * tau < tm){ el('line', { x1: X(5 * tau), y1: y0, x2: X(5 * tau), y2: Y(E), class: 'sk-green', 'stroke-width': 1, 'stroke-dasharray': '3 3' }); texte(f.svg, X(5 * tau) + 4, y0 - 8, '5τ', { class: 'lab-it lab-green' }); }
       const u = E * (1 - Math.exp(-ts / tau)), i = E / (P.R * 1e3) * Math.exp(-ts / tau);
       el('circle', { cx: X(ts), cy: Y(u), r: 5.5, class: 'fl-ink' });
-      texte(f.svg, 12, 22, 'τ = RC = ' + nb(1000 * tau, 0) + ' ms (C = 10 µF, E = 5 V) ; régime établi à 1 % près après 5τ = ' + nb(5000 * tau, 0) + ' ms', { class: 'lab-b' });
-      texte(f.svg, 12, 40, 'à t = ' + nb(1000 * ts, 0) + ' ms : u = ' + nb(u, 2) + ' V (' + nb(100 * u / E, 0) + ' %), i = ' + nb(1000 * i, 3) + ' mA', { class: 'lab-muted' });
+      texte(f.svg, 12, 22, N ? 'τ = RC = ' + nb(1000 * tau, 0) + ' ms ; 5τ = ' + nb(5000 * tau, 0) + ' ms' : 'τ = RC = ' + nb(1000 * tau, 0) + ' ms (C = 10 µF, E = 5 V) ; régime établi à 1 % près après 5τ = ' + nb(5000 * tau, 0) + ' ms', { class: 'lab-b' });
+      texte(f.svg, 12, 40, (N ? '' : 'à t = ' + nb(1000 * ts, 0) + ' ms : ') + 'u = ' + nb(u, 2) + ' V (' + nb(100 * u / E, 0) + ' %), i = ' + nb(1000 * i, 3) + ' mA', { class: 'lab-muted' });
       return {};
     }
   });

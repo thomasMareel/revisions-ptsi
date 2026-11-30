@@ -1268,7 +1268,7 @@ module.exports = {
 
       // chapitres qui ont un fichier interactif (manifeste) : tous testés, au fil des lots
       const interactifs = await page.evaluate(() => Object.keys((window.__CHAPITRES && window.__CHAPITRES.i) || {}).filter(n => n !== 'commun' && CHAPTERS_BY_ID[n])
-        .map(n => ({ id: n, pre: CHAPTERS_BY_ID[n].prefix, simu: CHAPTERS_BY_ID[n].panels.includes('simu') })));
+        .map(n => ({ id: n, pre: CHAPTERS_BY_ID[n].prefix, simu: CHAPTERS_BY_ID[n].panels.includes('simu') && (window.__simulateursADemande || []).includes(n) })));
       if (interactifs.length < 2) pb.push('manifeste : ' + interactifs.length + ' chapitre(s) interactif(s) seulement');
       // c) schémas du cours : montés à l'approche, réglages, rotation, animation
       for (const { id } of interactifs) {

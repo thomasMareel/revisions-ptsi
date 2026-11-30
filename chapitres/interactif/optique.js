@@ -70,9 +70,9 @@
       const disc = D * D - 4 * D;
       if(disc >= 0){ const p1 = (D - Math.sqrt(disc)) / 2, p2 = (D + Math.sqrt(disc)) / 2;
         [p1, p2].forEach(p => { el('circle', { cx: X(p), cy: Y(D), r: 5, class: 'fl-accent' }); el('line', { x1: X(p), y1: Y(D), x2: X(p), y2: y0, class: 'sk-accent', 'stroke-width': 1, 'stroke-dasharray': '3 3' }); });
-        texte(f.svg, 12, 22, D > 4.001 ? 'D > 4f′ : deux positions nettes, distantes de d = √(D² − 4Df′) = ' + nb(Math.sqrt(disc), 2) + ' f′' : 'D = 4f′ : une seule position, p = 2f′ (grandissement −1)', { class: 'lab-b' });
-        texte(f.svg, 12, 40, 'p₁ = ' + nb(p1, 2) + ' f′ (γ = ' + moins(nb(-(D - p1) / p1, 2)) + ') ; p₂ = ' + nb(p2, 2) + ' f′ (γ = ' + moins(nb(-(D - p2) / p2, 2)) + ') ; Bessel : f′ = (D² − d²)/(4D)', { class: 'lab-muted' });
-      } else { texte(f.svg, 12, 22, 'D < 4f′ : aucune position de la lentille ne donne d\'image nette sur l\'écran', { class: 'lab-b' }); texte(f.svg, 12, 40, 'il faut éloigner l\'écran à au moins 4f′ de l\'objet', { class: 'lab-muted' }); }
+        texte(f.svg, 12, 22, D > 4.001 ? (N ? 'deux positions, d = ' + nb(Math.sqrt(disc), 2) + ' f′' : 'D > 4f′ : deux positions nettes, distantes de d = √(D² − 4Df′) = ' + nb(Math.sqrt(disc), 2) + ' f′') : (N ? 'une seule position, p = 2f′' : 'D = 4f′ : une seule position, p = 2f′ (grandissement −1)'), { class: 'lab-b' });
+        texte(f.svg, 12, 40, N ? 'p₁ = ' + nb(p1, 2) + ' f′ ; p₂ = ' + nb(p2, 2) + ' f′' : 'p₁ = ' + nb(p1, 2) + ' f′ (γ = ' + moins(nb(-(D - p1) / p1, 2)) + ') ; p₂ = ' + nb(p2, 2) + ' f′ (γ = ' + moins(nb(-(D - p2) / p2, 2)) + ') ; Bessel : f′ = (D² − d²)/(4D)', { class: 'lab-muted' });
+      } else { texte(f.svg, 12, 22, N ? 'D < 4f′ : aucune image nette' : 'D < 4f′ : aucune position de la lentille ne donne d\'image nette sur l\'écran', { class: 'lab-b' }); texte(f.svg, 12, 40, N ? 'écran à au moins 4f′ de l\'objet' : 'il faut éloigner l\'écran à au moins 4f′ de l\'objet', { class: 'lab-muted' }); }
       return {};
     }
   });
