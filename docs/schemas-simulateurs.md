@@ -161,3 +161,54 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
     compression étagée, turbine à gaz), diagramme (T, s) ; schéma « compression adiabatique » (§7) ;
   - `thermodiff` : schéma « titre et règle des moments » (§6) dans le diagramme (T, s) de l'eau, données
     des tables de saturation.
+- Lot « chimie » (2ᵉ année) :
+  - `electrochimie` : simulateur nouveau (un couple rapide ou lent, Butler-Volmer avec paliers de
+    diffusion ; vagues successives et domaine d'inertie de l'eau ; électrolyse et point de fonctionnement ;
+    corrosion et potentiel mixte) ; schéma « système rapide, système lent » (§2), figure fixe en repli ;
+  - `thermochimie` : schéma « G(ξ), minimum à l'équilibre, pente ΔrG » (§7).
+- Lot « mécanique » (1ʳᵉ année), v143 :
+  - `cinept` : simulateur nouveau (coordonnées polaires et base mobile, accélération constante, repère de
+    Frenet et cercle osculateur, roue qui roule) ; schémas « base polaire » (§3) et « Frenet » (§8) ;
+  - `mecpt` : simulateur nouveau (chute avec frottement linéaire ou quadratique, tir dans l'air, méthode
+    d'Euler et stabilité, pendule de grande amplitude et tension du fil) ; schémas « plan incliné » (§6)
+    et « vitesse limite » (§9, en unités réelles) ;
+  - `energie` : simulateur nouveau (bille sur quatre profils d'énergie potentielle avec portrait de phase,
+    frottement, approximation harmonique) ; schémas « zones accessibles » (§6), « ressort transverse »
+    (§7), « portrait de phase du pendule » (§9) ;
+  - `oscill` : simulateur refait à la demande (régime libre, échelon et temps de réponse, régime forcé,
+    courbes de résonance), ancien code d'`index.html` retiré ; schémas « trois régimes » (§6) et
+    « résonance en élongation » (§10) ;
+  - `chcentral` : simulateur refait à la demande (lancement et nature de la conique, énergie potentielle
+    effective synchronisée, transfert entre orbites et autres lois de force pour aller plus loin), ancien
+    module d'`index.html` retiré ; schémas « loi des aires » (§2) et « énergie potentielle effective »
+    (§4-5).
+- Lot « rotation » (1ʳᵉ année), v143 :
+  - `mcinc` : simulateur nouveau (mouvement rectiligne et loi des aires, palet tiré par un fil, fil qui
+    s'enroule autour d'un poteau : L diminue, Ec se conserve) ; schémas « L = OM ∧ mv » en 3D (§1),
+    « bras de levier » (§5), « palet » (§7) ;
+  - `mvtsolide` : simulateur nouveau (pendule pesant et énergies, treuil, démarrage d'un moteur, tabouret
+    d'inertie) ; schémas « pendule pesant, période selon l'axe » (§6) et « non-isochronisme » (§7).
+- Lot « électrocinétique et signaux » (1ʳᵉ année), v143 :
+  - `premierordre` : simulateur nouveau (RC, bobine et surtension, créneau, deux mailles) ; schémas
+    « charge, tangente, 5τ » (§3) et « bilan d'énergie de la charge » (§8) ;
+  - `signaux` : simulateur nouveau (synthèse de Fourier, moyenne et valeur efficace, système non
+    linéaire) ; schémas « déphasage » et « mode XY » (§2) ;
+  - `rlc`, `filtres` : schémas seulement (résonance en intensité, énergie en régime libre ; Fresnel,
+    carré filtré), simulateurs d'`index.html` gardés (le cours cite leurs réglages).
+- Lot « optique et ondes » (1ʳᵉ année), v143 :
+  - `optgeo` : simulateur nouveau (dioptre plan, profondeur apparente, miroir plan, fibre) ; schémas
+    « Snell-Descartes » (§3) et « fibre » (§8) ;
+  - `optique` : simulateur refait à la demande (une lentille, deux lentilles, œil, lunette), ancien code
+    d'`index.html` retiré ; schémas « construction de l'image » (§3) et « D ≥ 4f′, Bessel » (§5) ;
+  - `optiqued`, `ondes` : schémas seulement (Fresnel, lame ; onde progressive animée, interférences de
+    deux sources), simulateurs d'`index.html` gardés.
+- Lot « thermodynamique » (1ʳᵉ année), v143 :
+  - `thermo1` : simulateur nouveau (pression cinétique d'un gaz de particules, Amagat, compressibilité) ;
+    schémas « loi des vitesses » (§4, nouveau) et « isothermes du CO₂ » (§8, Van der Waals et aires égales) ;
+  - `changement` : simulateur nouveau (courbe d'échauffement, palier (P, v), tube scellé, glaçon) ;
+    schémas « diagramme (P, T) de l'eau » (§2, équations IAPWS) et « règle des moments » (§5) ;
+  - `thermo3` : simulateur nouveau (Joule-Gay-Lussac moléculaire, contact avec un thermostat,
+    compressions, mélange) ; schémas « distribution en 1/√N » (§3) et « chauffage par étapes » (§7) ;
+  - `thermo2`, `machines` : schémas seulement (travail et chemins ; Raveau et Carnot).
+- Correctif v143 : `prechargerChapitres` retire toujours les versions périmées, même pendant un passage
+  déjà en cours (condition de course révélée par la suite `pwa`).

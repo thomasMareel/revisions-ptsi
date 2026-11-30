@@ -1,0 +1,267 @@
+/* ===== Énergie mécanique, 1ʳᵉ année (energie, préfixe eme) =====
+   Schémas interactifs du cours (§6 : zones accessibles selon l'énergie mécanique ; §7 : équilibres du
+   ressort transverse ; §9 : portrait de phase du pendule) et simulateur « Mouvement conservatif » :
+   une bille sur un profil d'énergie potentielle (ressort, pendule, double puits, molécule) avec son
+   portrait de phase, l'effet d'un frottement fluide, et l'approximation harmonique au voisinage d'un
+   équilibre stable. Grandeurs sans dimension (m = 1). Socle : chapitres/interactif/commun.js. */
+(function(){
+  'use strict';
+  const I = window.__interactif;
+  if(!I) return;
+  const nb = I.nb, TAU = 2 * Math.PI;
+  const moins = t => String(t).replace(/-/g, '−');
+
+  /* profils d'énergie potentielle (sans dimension) : Ep, dérivée, domaine, minimum de départ */
+  const POT = {
+    ressort: { nom: 'ressort (Ep = kx²/2)', Ep: x => x * x / 2, d: x => x, xa: -2.6, xb: 2.6, xe: 0, ymax: 3.2 },
+    pendule: { nom: 'pendule (Ep = mgℓ(1 − cos θ))', Ep: x => 1 - Math.cos(x), d: x => Math.sin(x), xa: -1.6 * Math.PI, xb: 1.6 * Math.PI, xe: 0, ymax: 3.2 },
+    double: { nom: 'double puits (ressort transverse comprimé)', Ep: x => x ** 4 - 2 * x * x, d: x => 4 * x ** 3 - 4 * x, xa: -1.9, xb: 1.9, xe: -1, ymax: 2.2 },
+    molecule: { nom: 'molécule diatomique (puits de Morse)', Ep: x => (1 - Math.exp(-(x - 1))) ** 2 - 1, d: x => 2 * (1 - Math.exp(-(x - 1))) * Math.exp(-(x - 1)), xa: 0.35, xb: 6, xe: 1, ymax: 1.2 }
+  };
+  const ordre = ['ressort', 'pendule', 'double', 'molecule'];
+
+  /* ================= Schémas du cours ================= */
+
+  /* §6 — un profil à puits et barrière : zones où Ep ≤ Em, points de rebroussement, nature du mouvement */
+  const EpZ = x => 1 / (x * x) - 2 / x + 1.3 * Math.exp(-((x - 3.2) ** 2) / 0.6);
+  I.figure('eme-zones', {
+    titre: 'Zones accessibles : le mouvement n\'est possible que là où Ep(x) ≤ Em',
+    vue: [580, 290], vueEtroite: [360, 320],
+    reglages: [
+      { id: 'em', lib: 'Énergie mécanique Em', min: -0.9, max: 1.2, pas: 0.02, val: 0.3, fmt: v => moins(nb(v, 2)) },
+      { id: 'x0', lib: 'Position de départ x₀', min: 0.6, max: 6.5, pas: 0.05, val: 1.2, fmt: v => nb(v, 2) }
+    ],
+    dessiner(f){
+      const { P, el, texte } = f, N = f.etroit, xa = 0.55, xb = 7, ya = -1.15, yb = 1.5;
+      const x0 = 30, x1 = f.W - 16, y0 = f.H - 26, y1 = 72, X = x => x0 + (x1 - x0) * (x - xa) / (xb - xa), Y = e => y0 - (y0 - y1) * (e - ya) / (yb - ya);
+      el('line', { x1: x0, y1: Y(0), x2: x1, y2: Y(0), class: 'sk-axis' }); el('line', { x1: x0, y1: y0, x2: x0, y2: y1 - 6, class: 'sk-axis' });
+      texte(f.svg, x1, Y(0) - 6, 'x', { class: 'lab-it', 'text-anchor': 'end' }); texte(f.svg, x0 + 6, y1 - 6, 'énergie', { class: 'lab-muted' });
+      const pts = []; for(let i = 0; i <= 400; i++){ const x = xa + (xb - xa) * i / 400; pts.push([X(x), Y(Math.min(yb, EpZ(x)))]); }
+      el('polyline', { points: I.pts(pts), class: 'sk-ink', 'stroke-width': 2.4, fill: 'none' });
+      const em = P.em, ye = Y(em);
+      el('line', { x1: x0, y1: ye, x2: x1, y2: ye, class: 'sk-dash' });
+      // intervalles où Ep ≤ Em ; on garde celui qui contient x₀
+      const n = 1400, zones = []; let deb = null;
+      for(let i = 0; i <= n; i++){ const x = xa + (xb - xa) * i / n, ok = EpZ(x) <= em; if(ok && deb === null) deb = x; if((!ok || i === n) && deb !== null){ zones.push([deb, ok ? xb : x, ok && i === n]); deb = null; } }
+      const xd = P.x0, accessible = EpZ(xd) <= em;
+      zones.forEach(([a, b, inf]) => {
+        const ici = xd >= a && xd <= b;
+        el('line', { x1: X(a), y1: ye, x2: X(b), y2: ye, class: ici ? 'sk-green' : 'sk-accent2', 'stroke-width': ici ? 4 : 2.4 });
+        if(a > xa + 0.01) el('circle', { cx: X(a), cy: ye, r: 4, class: ici ? 'fl-green' : 'fl-accent2' });
+        if(!inf) el('circle', { cx: X(b), cy: ye, r: 4, class: ici ? 'fl-green' : 'fl-accent2' });
+      });
+      // bille à x₀ : vitesse √(2(Em − Ep))
+      if(accessible){ el('circle', { cx: X(xd), cy: Y(EpZ(xd)), r: 7, class: 'fl-accent' }); el('line', { x1: X(xd), y1: Y(EpZ(xd)), x2: X(xd), y2: ye, class: 'sk-accent', 'stroke-width': 2 }); }
+      else el('circle', { cx: X(xd), cy: Y(Math.min(yb, EpZ(xd))), r: 7, class: 'fl-muted-soft sk-muted' });
+      const z = zones.find(([a, b]) => xd >= a && xd <= b);
+      let msg;
+      if(!accessible) msg = N ? 'x₀ inaccessible : Ep(x₀) > Em' : 'Position de départ inaccessible : Ep(x₀) > Em, il faudrait Ec < 0';
+      else if(z[2]) msg = N ? 'état de diffusion' : 'État de diffusion : la zone accessible s\'étend à l\'infini';
+      else msg = N ? 'état lié : allers-retours' : 'État lié : allers-retours entre deux points de rebroussement';
+      texte(f.svg, 12, 22, msg, { class: 'lab-b' });
+      texte(f.svg, 12, 40, accessible ? (z[2] ? 'rebroussement en x = ' + nb(z[0], 2) + ', puis départ vers l\'infini' : 'x entre ' + nb(z[0], 2) + ' et ' + nb(z[1], 2) + ' ; Ec(x₀) = ' + nb(em - EpZ(xd), 2)) : 'déplace x₀ ou augmente Em', { class: 'lab-muted' });
+      if(!N) texte(f.svg, 12, 58, 'vert : zone du point ; bleu : autres zones accessibles à la même énergie', { class: 'lab-muted' });
+      return {};
+    }
+  });
+
+  /* §7 — ressort transverse : Ep(x) = ½k(√(x² + d²) − ℓ₀)², équilibres et stabilité selon d */
+  I.figure('eme-transverse', {
+    titre: 'Ressort transverse : un ou trois équilibres selon la distance d à la glissière',
+    vue: [620, 300], vueEtroite: [360, 460],
+    reglages: [
+      { id: 'd', lib: 'Distance d du point d\'attache', min: 0.05, max: 0.4, pas: 0.01, val: 0.15, fmt: v => nb(v, 2) + ' m' },
+      { id: 'x', lib: 'Position x de la masse', min: -0.4, max: 0.4, pas: 0.01, val: 0.1, fmt: v => moins(nb(v, 2)) + ' m' }
+    ],
+    dessiner(f){
+      const { P, el, texte } = f, N = f.etroit, k = 50, l0 = 0.25, d = P.d, x = P.x;
+      const Ep = u => 0.5 * k * (Math.hypot(u, d) - l0) ** 2, F = u => -k * u * (1 - l0 / Math.hypot(u, d));
+      // à gauche (ou en haut) : le dispositif
+      const sx = N ? 150 : 135, ox = N ? 180 : 140, oy = N ? 175 : 210, ky = 300;
+      el('rect', { x: ox - (N ? 160 : 125), y: oy, width: N ? 320 : 250, height: 6, class: 'fl-muted-soft' });
+      const ax = ox, ay = oy - ky * d;
+      el('rect', { x: ax - 20, y: ay - 10, width: 40, height: 10, class: 'fl-muted-soft' });
+      const mx = ox + sx * x / 0.4 * (N ? 1 : 0.85), my = oy - 9;
+      // ressort en zigzag de (ax, ay) à (mx, my)
+      const L = Math.hypot(mx - ax, my - ay), ux = (mx - ax) / L, uy = (my - ay) / L, nx = -uy, ny = ux, p = [[ax, ay]];
+      for(let i = 1; i < 14; i++){ const s = L * (0.1 + 0.8 * i / 14), e = (i % 2 ? 1 : -1) * 6; p.push([ax + ux * s + nx * e, ay + uy * s + ny * e]); }
+      p.push([mx, my]); el('polyline', { points: I.pts(p), class: 'sk-ink', fill: 'none', 'stroke-width': 1.6 });
+      el('rect', { x: mx - 12, y: my - 9, width: 24, height: 18, class: 'sk-ink fl-paper' });
+      const Fx = F(x);
+      if(Math.abs(Fx) > 0.05) el('line', { x1: mx, y1: my, x2: mx + Math.max(-70, Math.min(70, Fx * 9)), y2: my, class: 'sk-accent', 'stroke-width': 2.4, 'marker-end': 'url(#sk-arrow-accent)' });
+      texte(f.svg, ax + 24, ay + 2, 'attache', { class: 'lab-muted' });
+      texte(f.svg, ox, oy + 22, 'O', { class: 'lab-it', 'text-anchor': 'middle' });
+      // à droite (ou en bas) : Ep(x)
+      const g = N ? { x0: 34, x1: f.W - 14, y0: f.H - 26, y1: 250 } : { x0: 320, x1: f.W - 14, y0: f.H - 30, y1: 76 };
+      const emax = 0.5 * k * (Math.hypot(0.4, 0.05) - l0) ** 2 * 1.05 + 0.2;
+      const X = u => g.x0 + (g.x1 - g.x0) * (u + 0.42) / 0.84, Y = e => g.y0 - (g.y0 - g.y1) * e / emax;
+      el('line', { x1: g.x0, y1: g.y0, x2: g.x1, y2: g.y0, class: 'sk-axis' }); el('line', { x1: X(0), y1: g.y0, x2: X(0), y2: g.y1 - 6, class: 'sk-axis' });
+      texte(f.svg, g.x1, g.y0 - 6, 'x', { class: 'lab-it', 'text-anchor': 'end' }); texte(f.svg, X(0) + 6, g.y1 - 4, 'Ep (J)', { class: 'lab-muted' });
+      const c = []; for(let i = 0; i <= 300; i++){ const u = -0.42 + 0.84 * i / 300; c.push([X(u), Y(Math.min(emax, Ep(u)))]); }
+      el('polyline', { points: I.pts(c), class: 'sk-chap', 'stroke-width': 2.6, fill: 'none' });
+      // équilibres : x = 0 (stable si d > ℓ₀) et ±√(ℓ₀² − d²) si d < ℓ₀
+      const eq = d < l0 ? [[0, false], [-Math.sqrt(l0 * l0 - d * d), true], [Math.sqrt(l0 * l0 - d * d), true]] : [[0, true]];
+      eq.forEach(([u, st]) => el('circle', { cx: X(u), cy: Y(Ep(u)), r: 5, class: st ? 'fl-green' : 'fl-accent2' }));
+      el('circle', { cx: X(x), cy: Y(Math.min(emax, Ep(x))), r: 6, class: 'fl-accent' });
+      texte(f.svg, 12, 22, d < l0 ? (N ? 'd < ℓ₀ : trois équilibres' : 'd < ℓ₀ : x = 0 devient instable, deux équilibres stables en ±√(ℓ₀² − d²)') : (N ? 'd ≥ ℓ₀ : un seul équilibre' : 'd ≥ ℓ₀ : un seul équilibre, x = 0, stable'), { class: 'lab-b' });
+      texte(f.svg, 12, 40, 'vert : stable ; bleu : instable ; force F = −dEp/dx = ' + moins(nb(Fx, 2)) + ' N', { class: 'lab-muted' });
+      return {};
+    }
+  });
+
+  /* §9 — portrait de phase du pendule : courbes de niveau de Em, séparatrice en Em = 2mgℓ */
+  I.figure('eme-phase', {
+    titre: 'Portrait de phase du pendule : oscillations, séparatrice et révolutions',
+    vue: [560, 300], vueEtroite: [360, 320],
+    reglages: [{ id: 'e', lib: 'Énergie mécanique Em / (mgℓ)', min: 0.1, max: 3.5, pas: 0.05, val: 1, fmt: v => nb(v, 2) }],
+    anim: { auto: false, vitesse: 1 },
+    dessiner(f){
+      const { P, el, texte } = f, N = f.etroit, xa = -1.3 * Math.PI, xb = 1.3 * Math.PI, vm = 2.9;
+      const x0 = N ? 30 : 40, x1 = f.W - 14, ym = (f.H + 60) / 2, h = (f.H - 90) / 2, X = t => x0 + (x1 - x0) * (t - xa) / (xb - xa), Y = v => ym - h * v / vm;
+      el('line', { x1: x0, y1: ym, x2: x1, y2: ym, class: 'sk-axis' }); el('line', { x1: X(0), y1: ym + h, x2: X(0), y2: ym - h - 6, class: 'sk-axis' });
+      texte(f.svg, x1, ym - 6, 'θ', { class: 'lab-it', 'text-anchor': 'end' }); texte(f.svg, X(0) + 6, ym - h - 4, 'vitesse angulaire / ω₀', { class: 'lab-muted' });
+      [[-Math.PI, '−π'], [Math.PI, 'π']].forEach(([t, l]) => texte(f.svg, X(t), ym + 16, l, { class: 'lab-muted', 'text-anchor': 'middle' }));
+      const branche = (e, s, cls, w) => { // v = s √(2(e − (1 − cos θ)))
+        let p = []; const out = [];
+        for(let i = 0; i <= 500; i++){ const t = xa + (xb - xa) * i / 500, r = 2 * (e - (1 - Math.cos(t))); if(r >= 0){ p.push([X(t), Y(s * Math.sqrt(r))]); } else if(p.length){ out.push(p); p = []; } }
+        if(p.length) out.push(p);
+        out.forEach(q => el('polyline', { points: I.pts(q), class: cls, 'stroke-width': w, fill: 'none' }));
+      };
+      [0.3, 0.8, 1.4, 2.6, 3.3].forEach(e => { branche(e, 1, 'sk-grid', 1.2); branche(e, -1, 'sk-grid', 1.2); });
+      branche(2, 1, 'sk-accent', 1.4); branche(2, -1, 'sk-accent', 1.4);
+      const e = P.e, cls = e < 2 ? 'sk-accent2' : 'sk-chap';
+      branche(e, 1, cls, 2.8); branche(e, -1, cls, 2.8);
+      // point qui parcourt la courbe (intégration de θ¨ = −sin θ)
+      const st = f.etat || (f.etat = { e: null });
+      if(st.e !== e){ st.e = e; st.th = 0; st.om = Math.sqrt(2 * e); }
+      const dt = Math.max(0, Math.min(0.05, f.t - (st.tp || 0))); st.tp = f.t;
+      if(dt > 0){ const h2 = dt * 2.2, n = 8; for(let i = 0; i < n; i++){ const a1 = -Math.sin(st.th), om2 = st.om + a1 * h2 / n; st.th += om2 * h2 / n; st.om = om2; } if(st.th > Math.PI) st.th -= TAU; if(st.th < -Math.PI) st.th += TAU; }
+      el('circle', { cx: X(st.th), cy: Y(st.om), r: 6, class: 'fl-accent' });
+      el('circle', { cx: X(0), cy: ym, r: 4, class: 'fl-green' }); el('circle', { cx: X(Math.PI), cy: ym, r: 4, class: 'fl-accent' }); el('circle', { cx: X(-Math.PI), cy: ym, r: 4, class: 'fl-accent' });
+      texte(f.svg, 12, 22, e < 2 ? 'Em < 2mgℓ : oscillations, courbe fermée autour du centre θ = 0' : (Math.abs(e - 2) < 0.03 ? 'Em = 2mgℓ : séparatrice' : 'Em > 2mgℓ : révolutions, θ croît sans cesse'), { class: 'lab-b' });
+      texte(f.svg, 12, 40, e < 2 ? 'amplitude θmax = ' + nb(Math.acos(1 - e) * 180 / Math.PI, 0) + '°' : 'rouge : séparatrice, qui passe par les cols θ = ±π (équilibre instable)', { class: 'lab-muted' });
+      return {};
+    }
+  });
+
+  /* ================= Simulateur ================= */
+  (function(){
+    const $ = id => document.getElementById('eme-' + id);
+    const canvas = $('canvas');
+    if(!canvas) return;
+    let mode = 'conservatif', etat = null, cle = '';
+    const P = {};
+    const CTRL = { conservatif: ['pot', 'E', 'anim'], frottement: ['pot', 'E', 'al', 'anim'], petits: ['pot', 'E', 'anim'] };
+    const TOUS = ['pot', 'E', 'al', 'anim'];
+    function lire(){
+      TOUS.forEach(k => { const e = $(k); if(e) P[k] = e.type === 'checkbox' ? e.checked : +e.value; });
+      P.nom = ordre[Math.round(P.pot)];
+      $('pot-val').textContent = POT[P.nom].nom; $('E-val').textContent = nb(P.E, 2); $('al-val').textContent = nb(P.al, 2); $('anim-val').textContent = P.anim ? 'oui' : 'non';
+    }
+    function info(l){ for(let i = 1; i <= 5; i++){ const x = l[i - 1] || ['', '']; $('l' + i).textContent = x[0]; $('i' + i).textContent = x[1]; $('l' + i).parentNode.style.display = x[0] ? '' : 'none'; } }
+    function badge(txt, cls){ const b = $('badge'); b.textContent = txt; b.className = 'regime-badge' + (cls ? ' ' + cls : ''); }
+    function legende(ctx, C, x, y, items){
+      ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      items.forEach(([lib, c, tiret]) => { const tw = ctx.measureText(lib).width; ctx.fillStyle = C.paper; ctx.globalAlpha = 0.85; ctx.fillRect(x - 4, y - 8, tw + 34, 16); ctx.globalAlpha = 1;
+        ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 20, y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = C.ink; ctx.fillText(lib, x + 26, y); y += 16; });
+    }
+    // état initial : au fond du puits de départ, avec l'énergie cinétique E (au-dessus du minimum)
+    function initial(){
+      const p = POT[P.nom];
+      etat = { x: p.xe, v: Math.sqrt(2 * P.E), t: 0, trace: [], hist: [], xh: p.xe, vh: Math.sqrt(2 * P.E) };
+      // un tour de trajectoire calculé d'emblée : portrait de phase et x(t) visibles même sans animation
+      const n = mode === 'petits' ? 600 : mode === 'frottement' ? 120 : 260;
+      for(let i = 0; i < n; i++) pas(0.05);
+    }
+    function pas(dt){
+      const p = POT[P.nom], al = mode === 'frottement' ? P.al : 0, n = 40, h = dt / n, k2 = mode === 'petits' ? (P.nom === 'double' ? 8 : P.nom === 'molecule' ? 2 : 1) : 0;
+      for(let i = 0; i < n; i++){
+        // Verlet (frottement traité de façon semi-implicite)
+        const a = -p.d(etat.x) - al * etat.v; const vm = etat.v + a * h / 2; etat.x += vm * h; const a2 = -p.d(etat.x); etat.v = (vm + a2 * h / 2) / (1 + al * h / 2);
+        if(mode === 'petits'){ const ah = -k2 * (etat.xh - p.xe); etat.vh += ah * h; etat.xh += etat.vh * h; }
+        etat.t += h;
+      }
+      if(P.nom === 'pendule'){ if(etat.x > Math.PI) etat.x -= TAU; if(etat.x < -Math.PI) etat.x += TAU; }
+      etat.trace.push([etat.x, etat.v]); if(etat.trace.length > 900) etat.trace.shift();
+      etat.hist.push([etat.t, etat.x, etat.v, etat.xh]); if(etat.hist.length > 1500) etat.hist.shift();
+    }
+
+    function dessiner(){
+      if(!I.affiche(canvas)) return;
+      const T = I.toile(canvas);
+      if(!T) return;
+      lire();
+      const k = mode + P.nom + P.E + (mode === 'frottement' ? P.al : '');
+      if(!etat || k !== cle){ cle = k; initial(); }
+      const { ctx, W, H, C } = T, compact = W < 640, p = POT[P.nom], Em = p.Ep(etat.x) + etat.v * etat.v / 2, E0 = p.Ep(p.xe) + P.E;
+      // cadre 1 : profil Ep(x) et bille ; cadre 2 : portrait de phase (ou x(t) en mode petits)
+      const g1 = compact ? { x: 46, y: 30, l: W - 62, h: H * 0.5 - 70 } : { x: 54, y: 30, l: W * 0.5 - 80, h: H - 74 };
+      const g2 = compact ? { x: 46, y: H * 0.5 + 10, l: W - 62, h: H * 0.5 - 48 } : { x: W * 0.5 + 40, y: 30, l: W * 0.5 - 56, h: H - 74 };
+      const emin = p.Ep(p.xe), G1 = I.graphe(T, g1, { xmin: p.xa, xmax: p.xb, ymin: emin - 0.15, ymax: p.ymax, nx: 4, ny: 3, fmtX: v => moins(nb(v, 1)), fmtY: v => moins(nb(v, 1)), titreY: 'énergie', titreX: P.nom === 'pendule' ? 'θ' : 'x' });
+      ctx.save(); ctx.beginPath(); ctx.rect(g1.x, g1.y, g1.l, g1.h); ctx.clip();
+      // zones accessibles (Ep ≤ Em initiale) en fond
+      ctx.fillStyle = C.green; ctx.globalAlpha = 0.12;
+      for(let i = 0; i < 300; i++){ const x = p.xa + (p.xb - p.xa) * i / 300; if(p.Ep(x) <= E0) ctx.fillRect(G1.X(x), g1.y, g1.l / 300 + 1, g1.h); }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = T.chap; ctx.lineWidth = 2.6; ctx.beginPath(); for(let i = 0; i <= 400; i++){ const x = p.xa + (p.xb - p.xa) * i / 400; i ? ctx.lineTo(G1.X(x), G1.Y(p.Ep(x))) : ctx.moveTo(G1.X(x), G1.Y(p.Ep(x))); } ctx.stroke();
+      if(mode === 'petits'){ const k2 = P.nom === 'double' ? 8 : P.nom === 'molecule' ? 2 : 1; ctx.strokeStyle = C.muted; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6; ctx.beginPath(); for(let i = 0; i <= 300; i++){ const x = p.xa + (p.xb - p.xa) * i / 300, e = emin + k2 * (x - p.xe) ** 2 / 2; i ? ctx.lineTo(G1.X(x), G1.Y(e)) : ctx.moveTo(G1.X(x), G1.Y(e)); } ctx.stroke(); ctx.setLineDash([]); }
+      ctx.strokeStyle = C.green; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(g1.x, G1.Y(E0)); ctx.lineTo(g1.x + g1.l, G1.Y(E0)); ctx.stroke(); ctx.setLineDash([]);
+      if(mode === 'frottement'){ ctx.strokeStyle = C.accent; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(g1.x, G1.Y(Em)); ctx.lineTo(g1.x + g1.l, G1.Y(Em)); ctx.stroke(); }
+      const xb = etat.x, yb = G1.Y(p.Ep(xb));
+      if(xb >= p.xa && xb <= p.xb){ ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(G1.X(xb), yb - 7, 7, 0, TAU); ctx.fill();
+        // barres : Ep (jusqu'à la courbe) et Ec (au-dessus)
+        ctx.strokeStyle = C.amber; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(G1.X(xb) + 12, yb); ctx.lineTo(G1.X(xb) + 12, G1.Y(Em)); ctx.stroke(); }
+      ctx.restore();
+      legende(ctx, C, g1.x + 8, g1.y + 12, mode === 'petits' ? [['Ep(x)', T.chap], ['approximation parabolique', C.muted, true]] : [['Ep(x)', T.chap], ['énergie initiale', C.green, true], ['Ec (hauteur au-dessus de la courbe)', C.amber]]);
+      const vmax = Math.sqrt(2 * (p.ymax - emin)) * 1.05;
+      if(mode !== 'petits'){
+        const G2 = I.graphe(T, g2, { xmin: p.xa, xmax: p.xb, ymin: -vmax, ymax: vmax, nx: 4, ny: 2, fmtX: v => moins(nb(v, 1)), fmtY: v => moins(nb(v, 1)), titreY: 'vitesse', titreX: P.nom === 'pendule' ? 'θ' : 'x' });
+        ctx.save(); ctx.beginPath(); ctx.rect(g2.x, g2.y, g2.l, g2.h); ctx.clip();
+        // courbes de niveau Em = constante (fond)
+        const niv = [0.15, 0.5, 1, 1.5, 2, 2.6].map(e => emin + e);
+        niv.forEach(e => [1, -1].forEach(s => { ctx.strokeStyle = C.grid; ctx.lineWidth = 1.2; ctx.beginPath(); let on = false; for(let i = 0; i <= 400; i++){ const x = p.xa + (p.xb - p.xa) * i / 400, r = 2 * (e - p.Ep(x)); if(r >= 0){ const X = G2.X(x), Y = G2.Y(s * Math.sqrt(r)); on ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); on = true; } else on = false; } ctx.stroke(); }));
+        ctx.strokeStyle = C.accent; ctx.lineWidth = 2.2; ctx.beginPath(); etat.trace.forEach((q, i) => { const X = G2.X(q[0]), Y = G2.Y(q[1]); (i && Math.abs(q[0] - etat.trace[i - 1][0]) < 1) ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.stroke();
+        ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(G2.X(etat.x), G2.Y(etat.v), 5, 0, TAU); ctx.fill();
+        ctx.restore();
+        ctx.font = '13px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('portrait de phase', g2.x + g2.l, g2.y - 6);
+      } else {
+        const tm = Math.max(30, etat.t), xs = etat.hist.map(q => q[1]).concat(etat.hist.map(q => q[3])), lo = Math.min(...xs), hi = Math.max(...xs), mg = 0.1 * (hi - lo + 0.1);
+        const G2 = I.graphe(T, g2, { xmin: tm - 30, xmax: tm, ymin: lo - mg, ymax: hi + mg, nx: 3, ny: 2, fmtX: v => nb(v, 0), fmtY: v => moins(nb(v, 2)), titreY: P.nom === 'pendule' ? 'θ(t)' : 'x(t)', titreX: 't' });
+        ctx.save(); ctx.beginPath(); ctx.rect(g2.x, g2.y, g2.l, g2.h); ctx.clip();
+        [[1, T.chap, false], [3, C.muted, true]].forEach(([j, c, tiret]) => { ctx.strokeStyle = c; ctx.lineWidth = tiret ? 1.6 : 2.4; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); etat.hist.forEach((q, i) => i ? ctx.lineTo(G2.X(q[0]), G2.Y(q[j])) : ctx.moveTo(G2.X(q[0]), G2.Y(q[j]))); ctx.stroke(); ctx.setLineDash([]); });
+        ctx.restore();
+        legende(ctx, C, g2.x + 8, g2.y + 12, [['mouvement exact', T.chap], ['oscillateur harmonique équivalent', C.muted, true]]);
+      }
+      // nature du mouvement
+      const barriere = P.nom === 'double' ? 0 : P.nom === 'molecule' ? 0 : P.nom === 'pendule' ? 2 : Infinity, lie = E0 < barriere - 1e-9;
+      const k2 = P.nom === 'double' ? 8 : P.nom === 'molecule' ? 2 : 1, w0 = Math.sqrt(k2);
+      if(mode === 'conservatif'){
+        badge(lie ? (P.nom === 'double' ? 'État lié dans un seul puits : la bille ne franchit pas la barrière' : 'État lié : mouvement périodique entre deux points de rebroussement') : (P.nom === 'pendule' ? 'Révolutions : le pendule fait des tours complets' : P.nom === 'double' ? 'Au-dessus de la barrière : la bille passe d\'un puits à l\'autre' : 'État de diffusion : la molécule se dissocie'), lie ? '' : 'critique');
+        info([['Énergie mécanique (conservée)', moins(nb(Em, 3))], ['Énergie potentielle Ep', moins(nb(p.Ep(etat.x), 3))], ['Énergie cinétique Ec', nb(etat.v * etat.v / 2, 3)],
+          [P.nom === 'ressort' ? 'Points de rebroussement ±√(2E)' : 'Hauteur de la barrière (au-dessus du fond)', P.nom === 'ressort' ? '±' + nb(Math.sqrt(2 * P.E), 2) : nb(barriere - emin, 2)], ['Profil', POT[P.nom].nom]]);
+      } else if(mode === 'frottement'){
+        badge(Em < emin + 0.002 ? 'Énergie dissipée : la bille s\'arrête au fond d\'un puits' : 'Le frottement dissipe l\'énergie : Em diminue, le portrait de phase s\'enroule', '');
+        info([['Énergie initiale', moins(nb(E0, 3))], ['Énergie mécanique maintenant', moins(nb(Em, 3))], ['Énergie dissipée (travail du frottement, au signe près)', nb(E0 - Em, 3)], ['Puits final (signe de x)', P.nom === 'double' ? (etat.x < 0 ? 'gauche' : 'droite') : '—'], ['Facteur de qualité au fond du puits', P.al > 0 ? nb(w0 / P.al, 1) : 'infini']]);
+      } else {
+        // période mesurée sur l'historique (passages par xe en montant)
+        const pa = []; for(let i = 1; i < etat.hist.length; i++) if(etat.hist[i - 1][1] < p.xe && etat.hist[i][1] >= p.xe) pa.push(etat.hist[i][0]);
+        const Tm = pa.length > 1 ? (pa[pa.length - 1] - pa[0]) / (pa.length - 1) : NaN;
+        badge(lie ? (P.E < 0.15 * (barriere === Infinity ? 1 : barriere - emin) ? 'Petites oscillations : l\'approximation harmonique est excellente' : 'Grande amplitude : le mouvement s\'écarte de l\'oscillateur harmonique') : 'Hors du puits : l\'approximation harmonique n\'a plus de sens', lie ? '' : 'critique');
+        info([['Courbure au fond Ep″(xe) = ω₀² (m = 1)', nb(k2, 2)], ['Période harmonique 2π/ω₀', nb(TAU / w0, 3)], ['Période mesurée', isFinite(Tm) ? nb(Tm, 3) + (lie ? ' (' + (Tm >= TAU / w0 ? '+' : '−') + nb(Math.abs(100 * (Tm * w0 / TAU - 1)), 1) + ' %)' : '') : '—'], ['Énergie au-dessus du fond', nb(P.E, 2)], ['Profil', POT[P.nom].nom]]);
+      }
+      dessiner.etat = { mode, Em, E0, x: etat.x, lie };
+    }
+    window.drawEme = dessiner;
+
+    document.querySelectorAll('#eme-simu [data-eme-mode]').forEach(b => b.addEventListener('click', () => {
+      mode = b.dataset.emeMode; cle = '';
+      document.querySelectorAll('#eme-simu [data-eme-mode]').forEach(x => x.classList.toggle('active', x === b));
+      TOUS.forEach(c => { const el = $(c + '-ctrl'); if(el) el.style.display = CTRL[mode].includes(c) ? '' : 'none'; });
+      dessiner();
+    }));
+    document.querySelectorAll('#eme-simu .sim-controls input').forEach(inp => inp.addEventListener(inp.type === 'checkbox' ? 'change' : 'input', () => { dessiner(); if(P.anim) I.relancer(); }));
+    if(I.moinsDAnimations()) $('anim').checked = false;
+    I.animer({ joue: () => P.anim && I.affiche(canvas), avance: dt => { if(etat) pas(dt * 1.6); dessiner(); } });
+    lire();
+  })();
+})();
