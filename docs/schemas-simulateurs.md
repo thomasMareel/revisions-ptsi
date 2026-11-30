@@ -129,3 +129,35 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
     de Lenz » (§3) et « spire tournante » (§9, 3D) ;
   - test : aucun libellé d'un schéma coupé par le bord de sa vue (téléphone) ; les simulateurs du champ
     magnétique (`data-b3-mode`) sont parcourus comme les autres.
+- Lot « ondes et signaux » (2ᵉ année) :
+  - `interf` : simulateur nouveau (deux ondes et contraste, cohérence temporelle avec spectre,
+    interférogramme et franges vues de près à δ = 0, Lc/2, Lc, cohérence spatiale avec fente source
+    devant des trous d'Young, N ondes) ; schémas « construction de Fresnel » (§8) et « N ondes » (§9,
+    figure fixe en repli) ;
+  - `ali` : simulateur nouveau (ALI réel : modèle du premier ordre intégré pas à pas de façon exacte,
+    saturation, vitesse de balayage ; non inverseur, inverseur, Bode en boucle fermée, comparateurs simple
+    et à hystérésis avec un signal bruité, intégrateur et dérive due à la tension de décalage) ; schéma
+    « comparateurs à hystérésis » (§9, inverseur et non inverseur, figure fixe en repli) ;
+  - `oscelec` : simulateur nouveau (pont de Wien : démarrage sur le bruit, saturation, portrait de phase,
+    harmoniques ; multivibrateur astable ; générateur triangle et créneau, avec leurs spectres) ; schéma
+    « démarrage ou extinction selon le signe de σ » (§2) ;
+  - `signum` : simulateur nouveau (échantillonnage et fréquence apparente, spectre répété, quantification
+    et rapport signal sur bruit, moyenne glissante) ; schéma « repliement » (§5) ;
+  - badges : jamais d'indice ni d'exposant écrit avec « _ » ou « ^ » (le badge est une ligne flexible,
+    un indice y deviendrait un bloc séparé) ; dans les dessins sur toile, indices en texte simple.
+- Lot « fluides et thermodynamique » (2ᵉ année) :
+  - `diffth` : simulateur nouveau (échelon de température et fonction erreur, onde thermique d'un jour
+    ou d'un an, paroi composite et résistances, schéma numérique explicite comparé à la solution exacte,
+    instable pour r > 1/2) ; schémas « échelon de température » (§5) et « paroi composite » (§8), figures
+    fixes en repli ;
+  - `ecoulreel` : simulateur nouveau (Poiseuille, laminaire ou turbulent selon Re, ligne de charge d'une
+    installation de pompage avec diagramme de Moody, Venturi) ; schéma « profil de vitesse selon Re » (§3) ;
+  - `fluidstat` : simulateur nouveau (flottaison d'un cube et oscillations, atmosphère isotherme, barrage) ;
+    schéma « flottaison » (§6) ;
+  - `ecoulement` : simulateur nouveau (sept écoulements plans, lignes de courant exactes, particules,
+    divergence et rotationnel en une sonde déplaçable) ; schéma « lignes de courant et trajectoires en
+    régime instationnaire » (§3) ;
+  - `thermoouv` : simulateur nouveau, pour l'air gaz parfait (compresseur et rendement isentropique,
+    compression étagée, turbine à gaz), diagramme (T, s) ; schéma « compression adiabatique » (§7) ;
+  - `thermodiff` : schéma « titre et règle des moments » (§6) dans le diagramme (T, s) de l'eau, données
+    des tables de saturation.
