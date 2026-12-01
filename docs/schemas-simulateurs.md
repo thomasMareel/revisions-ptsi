@@ -268,3 +268,16 @@ présentation des sujets de concours (banque PT).
     une plaque percée : dessin, interprétation exagérée, tableau d'analyse rempli, conformité), contrôler une
     pièce à la machine à mesurer (référence tangente minimax, défauts de forme, d'orientation, de position),
     groupe de trous et zone composée (recalage minimax si le groupe n'est repéré que par A).
+- Mécanique (2ᵉ année), v147 :
+  - `chaines` : simulateur nouveau (bielle-manivelle : position, vitesse, accélération du piston, exactes et
+    approchées ; quadrilatère articulé : loi entrée-sortie, Grashof ; hyperstatisme d'un mécanisme dont on
+    choisit les liaisons : rang des équations de fermeture cinématique calculé sur les torseurs des liaisons,
+    modèles spatial et plan) ; schémas « boucle de la bielle-manivelle » (§2) et « mobilité et hyperstatisme »
+    (§5, même moteur de calcul : `I.chaines.analyse`) ;
+  - `dyn2a` : simulateur nouveau (matrices d'inertie des solides usuels en G et en O par Huygens généralisé,
+    vue 3D ; équilibrage d'un rotor : balourds, efforts tournants dans les paliers, corrections dans deux plans ;
+    couple gyroscopique, précession libre d'une toupie) ; schémas « Huygens » (§4) et « disque calé de
+    travers » (§9) ;
+  - `energ2a` : simulateur nouveau (démarrage d'un moteur à courant continu et bilan d'énergie, rendements et
+    réversibilité d'une chaîne vis-écrou, dimensionnement sur un cycle et rapport optimal) ; schémas « modèle
+    équivalent de l'ascenseur » (§7) et « cycle trapézoïdal, couple thermique » (§9), données du cours.
