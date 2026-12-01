@@ -31,6 +31,7 @@
     vue: [560, 360], vueEtroite: [360, 480],
     reglages: [
       { id: 'ty', type: 'choix', lib: 'Cas de charge', options: [['unif', 'deux appuis, charge uniforme'], ['force', 'deux appuis, force F'], ['console', 'console, force en bout'], ['cunif', 'console, charge uniforme']], val: 'unif' },
+      { id: 'x', lib: 'Abscisse de la coupure x/L', min: 0, max: 1, pas: 0.01, val: 0.3, fmt: v => nb(v, 2) },
       { id: 'a', lib: 'Position de la force a/L (deux appuis)', min: 0.1, max: 0.9, pas: 0.01, val: 0.5, fmt: v => nb(v, 2) }
     ],
     dessiner(f){
@@ -52,10 +53,14 @@
       // maximum du moment
       let xm = 0, vm = 0; for(let i = 0; i <= 400; i++){ const x = i / 400; if(Math.abs(c.M(x)) > Math.abs(vm)){ vm = c.M(x); xm = x; } }
       el('circle', { cx: X(xm), cy: gM - vm / mM * h / 2, r: 4.5, class: 'fl-accent2' });
+      // coupure en x : torseur de cohésion lu sur les diagrammes
+      el('line', { x1: X(P.x), y1: yb - 8, x2: X(P.x), y2: gV + h / 2, class: 'sk-ink', 'stroke-width': 1, 'stroke-dasharray': '3 3' });
+      [[gT, c.T(P.x), mT, 'chap'], [gM, c.M(P.x), mM, 'accent2'], [gV, c.v(P.x), mV, 'green']].forEach(([y0, v, m, cl]) => el('circle', { cx: X(P.x), cy: y0 - v / m * h / 2, r: 4, class: 'fl-' + cl }));
       const Mtxt = P.ty === 'unif' ? 'pL²/8' : P.ty === 'force' ? 'F a (L − a)/L = ' + nb(P.a * (1 - P.a), 3) + ' FL' : P.ty === 'console' ? 'FL (encastrement)' : 'pL²/2 (encastrement)';
       const ftxt = P.ty === 'unif' ? '5pL⁴/(384EI)' : P.ty === 'force' ? nb(mV, 4) + ' FL³/(EI)' + (Math.abs(P.a - 0.5) < 0.005 ? ' = FL³/(48EI)' : '') : P.ty === 'console' ? 'FL³/(3EI)' : 'pL⁴/(8EI)';
       texte(f.svg, 12, 22, '|Mfz|max = ' + Mtxt + ' ; flèche ' + ftxt, { class: 'lab-b' });
-      texte(f.svg, 12, 40, N ? 'Ty = −dMfz/dx : Mfz extrême où Ty s\'annule' : 'Ty = −dMfz/dx : le moment est extrême là où l\'effort tranchant s\'annule (ou change de signe)', { class: 'lab-muted' });
+      const uT = P.ty === 'unif' || P.ty === 'cunif' ? ['pL', 'pL²'] : ['F', 'FL'];
+      texte(f.svg, 12, 40, 'coupure en x = ' + nb(P.x, 2) + ' L : Ty = ' + moins(nb(c.T(P.x), 3)) + ' ' + uT[0] + ', Mfz = ' + moins(nb(c.M(P.x), 3)) + ' ' + uT[1] + (N ? '' : ' (Ty = −dMfz/dx)'), { class: 'lab-muted' });
       return {};
     }
   });

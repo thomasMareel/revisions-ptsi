@@ -204,7 +204,7 @@
     titre: 'Onduleur monophasé : trois commandes, un même pont en H',
     vue: [560, 340], vueEtroite: [360, 470],
     reglages: [
-      { id: 'cmd', type: 'choix', lib: 'Commande', options: [['po', 'pleine onde'], ['dec', 'décalée'], ['mli', 'MLI']], val: 'po' },
+      { id: 'cmd', type: 'choix', lib: 'Commande', options: [['po', 'pleine onde'], ['dec', 'décalée'], ['mli', 'MLI']], val: 'dec' },
       { id: 'd', lib: 'Angle de décalage δ', min: 0, max: 150, pas: 1, val: 60, fmt: v => nb(v, 0) + '°' },
       { id: 'm', lib: 'Indice de modulation m', min: 0.1, max: 1, pas: 0.01, val: 0.8, fmt: v => nb(v, 2) }
     ],

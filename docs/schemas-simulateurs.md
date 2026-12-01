@@ -320,4 +320,8 @@ présentation des sujets de concours (banque PT).
   - Valeurs du cours retrouvées par le calcul (essuie-glace 81,390°, plateau tournant 326 N·m/rad,
     233 et 466 rad/s, vérin 11,8 et 16,5 N/mm, matrice de l'éjecteur 64/58 puis 66/68…). Contrôle
     automatique des textes de schémas sortant du cadre (ordinateur et téléphone) : aucun.
+  - Tests : le délai maximal de la suite `interactions` (garde-fou contre un blocage, pas une vérification) passe
+    de 8 à 14 min : elle durait déjà 7 min 30 s en v148 et son test des schémas parcourt les 148 figures
+    interactives. Le premier curseur d'un schéma doit agir dans le cas affiché par défaut (le test le déplace) :
+    d'où la coupure en x de `rdm-diagrammes` et l'onduleur ouvert sur la commande décalée.
 
