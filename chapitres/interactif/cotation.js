@@ -201,7 +201,7 @@
       { id: 'o', lib: 'Décalage de hauteur par rapport à 50', min: -30, max: 30, pas: 0.5, val: 8, fmt: v => moins(nb(v, 1)) + ' µm' }
     ],
     dessiner(f){
-      const { P, el, texte } = f, N = f.etroit, x0 = N ? 30 : 50, x1 = f.W - (N ? 50 : 80), ya = f.H - 40, yn = 140, s = 2.6;
+      const { P, el, texte } = f, N = f.etroit, x0 = N ? 30 : 50, x1 = f.W - (N ? 90 : 80), ya = f.H - 40, yn = 140, s = 2.6;
       const X = x => x0 + (x1 - x0) * x / 100, Z = z => yn - s * z;     // z : écart à la cote 50 (µm)
       const z = x => P.o + P.i * (x - 50) / 100 + ondulation(x);
       const pts = Array.from({ length: 101 }, (_, k) => [k, z(k)]);
