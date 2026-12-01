@@ -281,3 +281,17 @@ présentation des sujets de concours (banque PT).
   - `energ2a` : simulateur nouveau (démarrage d'un moteur à courant continu et bilan d'énergie, rendements et
     réversibilité d'une chaîne vis-écrou, dimensionnement sur un cycle et rapport optimal) ; schémas « modèle
     équivalent de l'ascenseur » (§7) et « cycle trapézoïdal, couple thermique » (§9), données du cours.
+- Automatique (2ᵉ année), v148 :
+  - `correcteurs` : simulateur nouveau (`drawCorr`, onglet ajouté) : trois processus (moteur de classe 1,
+    deux pôles de classe 0, axe à trois pôles), correcteurs P, PI, avance de phase, PI + avance ; Bode de la
+    FTBO corrigée avec ωc0, Mφ, ωπ, MG ; réponse indicielle et commande (perturbation en échelon en option),
+    dépassement, temps de réponse, écart statique ; « réglage guidé » qui applique les démarches du cours
+    (§3 : ωφ puis Kp ; §4 : Ti = 10/ωc puis Kp ; §5 : φm → a → T → Kp) et écrit les valeurs dans les curseurs.
+    Stabilité par le critère de Routh, réponse exacte du modèle linéaire (exponentielle de matrice) ;
+  - schémas : pôles dominants (§1, troisième pôle réglable, valeurs du cours retrouvées : 12,3 % et 1,47 s
+    pour le modèle réduit, 11,9 % et 1,54 s avec le pôle en −15, 6,7 % et 1,62 s avec le pôle en −4),
+    correcteur P sur l'exemple du §3 (nouveau), PI normalisé (retard en fonction de Ti ωc), avance de phase
+    normalisée (φm, cassures, gain haute fréquence).
+  - Correctif transversal : les classes `.sk-muted` et `.sk-grid`, employées par une vingtaine de schémas
+    déjà publiés (filtres, atome, énergie, chcentral, thermo…), n'étaient stylées nulle part : ces traits
+    étaient invisibles. Styles ajoutés (page et gabarit d'impression).
