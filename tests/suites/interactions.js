@@ -19,7 +19,9 @@ const CHAP_VISIBLE = () => {
 module.exports = {
   nom: 'interactions',
   description: "quiz, recherche, Bilan, Aujourd'hui, sauvegarde, navigation, #hash",
-  delaiMax: () => 8 * 60000,
+  // garde-fou contre un blocage (pas une vérification) : 7 min 30 s en v148 ; le test des schémas parcourt
+  // toutes les figures interactives (148 en v149) et s'allonge avec elles
+  delaiMax: () => 14 * 60000,
 
   async executer(ctx, res) {
     const { page, journal } = await ctx.nouvellePage();
