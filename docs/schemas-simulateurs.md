@@ -249,3 +249,22 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
     pompe à chaleur (efficacités réelle et de Carnot).
   - `rlc` (3 cas) et `filtres` (5 filtres) gardent leurs simulateurs d'`index.html`, déjà complets (le cours cite
     leurs réglages).
+
+## Sciences de l'ingénieur (demande du 2026-12-01)
+
+Même travail pour les chapitres de SI de 2ᵉ année, en commençant par la cotation GPS, avec les notions et la
+présentation des sujets de concours (banque PT).
+
+- Cotation GPS (`cotation`, SI commune aux deux années), v146 :
+  - cours §12 : **tableau d'analyse d'une spécification par zone de tolérance** dans la présentation des sujets
+    (symbole et type ; éléments non idéaux : élément tolérancé, éléments de référence ; éléments idéaux :
+    références spécifiées, zone de tolérance et contraintes ; condition de conformité), modèle vierge et exemple
+    rempli ; méthode 9 et correction C1 de l'exercice de synthèse dans la même présentation ;
+  - schémas interactifs : opérations (§3, extraction et association minimax ou moindres carrés), ajustements
+    (§6, écarts de l'ISO 286 pour 8, 25, 40, 100 mm), exigence de l'enveloppe (§7), zones de forme,
+    d'orientation et de position du même profil (§9), battement radial au comparateur (§10) ; les figures fixes
+    restent en repli ;
+  - simulateur nouveau (`drawCota`) : lire une spécification (douze spécifications sur un support, un arbre et
+    une plaque percée : dessin, interprétation exagérée, tableau d'analyse rempli, conformité), contrôler une
+    pièce à la machine à mesurer (référence tangente minimax, défauts de forme, d'orientation, de position),
+    groupe de trous et zone composée (recalage minimax si le groupe n'est repéré que par A).
