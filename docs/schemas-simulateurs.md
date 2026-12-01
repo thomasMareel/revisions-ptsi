@@ -233,3 +233,19 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
 - Tests, v144 : délai des clics du sélecteur de thème porté à 15 s (`choisirTheme`, `tests/lib/outils.js`) ;
   en fin de suite `site`, la page garde les 778 onglets rendus et le choix du thème y prenait 5,5 à 6 s
   (mesuré), d'où des échecs intermittents avec 5 s. Rien de changé côté site.
+- Lot « simulateurs à compléter » (1ʳᵉ année), v145 : les simulateurs minces gardés dans `index.html` par les
+  lots précédents sont refaits à la demande (anciens codes retirés, noms des `drawFn` conservés) :
+  - `oxred` (« Visualiseur » devenu « Simulateur ») : règle du γ (équation équilibrée, K°), formule de Nernst
+    (concentrations, pH, diagramme de prédominance ou d'existence), pile qui débite (U(Q), capacité, énergie),
+    état final (Qr = K° résolu sur le résidu du réactif limitant ; réaction partielle Fe³⁺/Ag, dismutation de Cu⁺) ;
+  - `optiqued` : fentes d'Young (milieu d'indice n), lumière blanche (teintes et spectre cannelé au point M), lame
+    ou cuve de gaz sur un trajet (franges qui défilent), mesure de λ par la droite i = f(D) ;
+  - `ondes` : onde progressive et déphasage entre deux points (réglages c et λ, cités par le cours), battements,
+    paquet d'ondes dans un milieu dispersif (enveloppe calculée), onde stationnaire, effet Doppler ;
+  - `thermo2` : transformations d'un gaz parfait (dont brutale au contact d'un thermostat), cycle rectangle
+    moteur ou récepteur, calorimétrie (valeur en eau), chauffage avec pertes (premier principe en puissance) ;
+  - `machines` : Carnot, Beau de Rochas, Diesel, Stirling (avec ou sans régénérateur) dans les diagrammes de
+    Clapeyron (échelles linéaires : l'aire est le travail, ou logarithmiques) et entropique ; réfrigérateur et
+    pompe à chaleur (efficacités réelle et de Carnot).
+  - `rlc` (3 cas) et `filtres` (5 filtres) gardent leurs simulateurs d'`index.html`, déjà complets (le cours cite
+    leurs réglages).
