@@ -1,8 +1,9 @@
 /* ===== Premier principe, 1ʳᵉ année (thermo2, préfixe th2) =====
    Schémas interactifs du cours (§3 : travail des forces de pression, aire sous la courbe pour une
    isobare, une isotherme ou une adiabatique réversible ; §7 : deux chemins entre les mêmes états, même
-   ΔU, travaux et transferts thermiques différents). Le simulateur du chapitre (drawTh2) reste dans
-   index.html. Socle : chapitres/interactif/commun.js. */
+   ΔU, travaux et transferts thermiques différents). Simulateur « Premier principe » (drawTh2) : transformations d'un
+   gaz parfait (dont la transformation brutale), cycle, calorimétrie, chauffage avec pertes. Remplace l'ancien
+   simulateur d'index.html. Socle : chapitres/interactif/commun.js. */
 (function(){
   'use strict';
   const I = window.__interactif;
@@ -68,4 +69,166 @@
       return {};
     }
   });
+  /* ================= Simulateur ================= */
+  (function(){
+    const $ = id => document.getElementById('th2-' + id);
+    const canvas = $('canvas');
+    if(!canvas) return;
+    const POL = '"Source Sans 3", system-ui, sans-serif';
+    let mode = 'trans';
+    const P = {};
+    const CTRL = { trans: ['type', 'n', 'T1', 'V1', 'V2', 'T2', 'g'], cycle: ['n', 'V1', 'V2', 'pa', 'pb', 'g', 'rec'], calo: ['m1', 'T1c', 'mat', 'm2', 'T2c', 'mu'], puiss: ['Pw', 'm', 'hS', 'Te'] };
+    const TOUS = ['type', 'n', 'T1', 'V1', 'V2', 'T2', 'g', 'pa', 'pb', 'rec', 'm1', 'T1c', 'mat', 'm2', 'T2c', 'mu', 'Pw', 'm', 'hS', 'Te'];
+    const TYPES = { isotherme: 'isotherme réversible', isobare: 'isobare', isochore: 'isochore', adiab: 'adiabatique réversible', brutale: 'monotherme et monobare (brutale)' };
+    const MAT = [['eau', 4185], ['cuivre', 385], ['fer', 449], ['aluminium', 897]];
+    const ce = 4185;
+    function lire(){
+      TOUS.forEach(k => { const e = $(k); if(e) P[k] = e.type === 'checkbox' ? e.checked : e.tagName === 'SELECT' ? e.value : +e.value; });
+      $('n-val').textContent = nb(P.n, 2) + ' mol'; $('T1-val').textContent = nb(P.T1, 0) + ' K'; $('V1-val').textContent = nb(P.V1, 1) + ' L'; $('V2-val').textContent = nb(P.V2, 1) + ' L'; $('T2-val').textContent = nb(P.T2, 0) + ' K'; $('g-val').textContent = nb(P.g, 2);
+      $('pa-val').textContent = nb(P.pa, 2) + ' bar'; $('pb-val').textContent = nb(P.pb, 2) + ' bar'; $('rec-val').textContent = P.rec ? 'trigonométrique (récepteur)' : 'horaire (moteur)';
+      $('m1-val').textContent = nb(P.m1, 0) + ' g'; $('T1c-val').textContent = nb(P.T1c, 1) + ' °C'; $('mat-val').textContent = MAT[P.mat][0] + ' (c = ' + nb(MAT[P.mat][1], 0) + ' J·kg⁻¹·K⁻¹)'; $('m2-val').textContent = nb(P.m2, 0) + ' g'; $('T2c-val').textContent = nb(P.T2c, 1) + ' °C'; $('mu-val').textContent = nb(P.mu, 0) + ' g';
+      $('Pw-val').textContent = nb(P.Pw, 0) + ' W'; $('m-val').textContent = nb(P.m, 2) + ' kg'; $('hS-val').textContent = nb(P.hS, 1) + ' W/K'; $('Te-val').textContent = nb(P.Te, 0) + ' °C';
+    }
+    function visibles(){ TOUS.forEach(c => { const el = $(c + '-ctrl'); if(!el) return; let v = CTRL[mode].includes(c); if(mode === 'trans' && c === 'V2') v = P.type !== 'isochore'; if(mode === 'trans' && c === 'T2') v = P.type === 'isochore'; el.style.display = v ? '' : 'none'; }); }
+    function info(l){ for(let i = 1; i <= 5; i++){ const x = l[i - 1] || ['', '']; $('l' + i).textContent = x[0]; $('i' + i).textContent = x[1]; $('l' + i).parentNode.style.display = x[0] ? '' : 'none'; } }
+    function badge(txt, cls){ const b = $('badge'); b.textContent = txt; b.className = 'regime-badge' + (cls ? ' ' + cls : ''); }
+    const txt = (ctx, s, x, y, c, al, taille, gras) => { ctx.font = (gras ? '600 ' : '') + (taille || 13) + 'px ' + POL; ctx.fillStyle = c; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); };
+    const point = (ctx, x, y, c, r) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r || 5, 0, 2 * Math.PI); ctx.fill(); };
+    const kJ = w => Math.abs(w) >= 1000 ? moins(nb(w / 1000, 2)) + ' kJ' : moins(nb(w, 0)) + ' J';
+    function legende(ctx, C, x, y, items){
+      items.forEach(([lib, c, tiret]) => { ctx.font = '12px ' + POL; const tw = ctx.measureText(lib).width; ctx.fillStyle = C.paper; ctx.globalAlpha = 0.85; ctx.fillRect(x - 4, y - 8, tw + 34, 16); ctx.globalAlpha = 1;
+        ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 20, y); ctx.stroke(); ctx.setLineDash([]); txt(ctx, lib, x + 26, y, C.ink, 'left', 12); y += 16; });
+    }
+    // diagramme de Clapeyron (P en bar, V en L) avec un chemin [[V, P]…] et l'aire sous la courbe
+    function clapeyron(T, g, vmax, pmax){
+      return I.graphe(T, g, { xmin: 0, xmax: vmax, ymin: 0, ymax: pmax, nx: 5, ny: 4, fmtX: v => nb(v, 0) + ' L', fmtY: v => nb(v, pmax < 5 ? 1 : 0), titreY: 'P (bar)', titreX: 'V (L)' });
+    }
+    const pasRond = v => { const e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * e; };
+
+    function dessiner(){
+      if(!I.affiche(canvas)) return;
+      const T = I.toile(canvas);
+      if(!T) return;
+      lire(); visibles();
+      const { ctx, W, H, C } = T, compact = W < 560, gx = compact ? 50 : 64;
+
+      if(mode === 'trans'){
+        const n = P.n, g = P.g, cv = R / (g - 1), cp = g * cv, T1 = P.T1, V1 = P.V1 * 1e-3, P1 = n * R * T1 / V1, ty = P.type;
+        let V2 = P.V2 * 1e-3, T2, P2, Wr, chemin;
+        if(ty === 'isotherme'){ T2 = T1; P2 = n * R * T1 / V2; Wr = -n * R * T1 * Math.log(V2 / V1); chemin = V => n * R * T1 / V; }
+        if(ty === 'isobare'){ P2 = P1; T2 = T1 * V2 / V1; Wr = -P1 * (V2 - V1); chemin = () => P1; }
+        if(ty === 'isochore'){ V2 = V1; T2 = P.T2; P2 = n * R * T2 / V1; Wr = 0; chemin = null; }
+        if(ty === 'adiab'){ P2 = P1 * Math.pow(V1 / V2, g); T2 = P2 * V2 / (n * R); Wr = (P2 * V2 - P1 * V1) / (g - 1); chemin = V => P1 * Math.pow(V1 / V, g); }
+        if(ty === 'brutale'){ T2 = T1; P2 = n * R * T1 / V2; Wr = -P2 * (V2 - V1); chemin = null; }
+        const dU = n * cv * (T2 - T1), dH = n * cp * (T2 - T1), Q = dU - Wr;
+        const vmax = pasRond(Math.max(V1, V2) * 1e3 * 1.15), pmax = pasRond(Math.max(P1, P2) / 1e5 * 1.25);
+        const gr = { x: gx, y: 34, l: compact ? W - gx - 16 : W * 0.62 - gx, h: H - 80 };
+        const G = clapeyron(T, gr, vmax, pmax), Xv = v => G.X(v * 1e3), Yp = p => G.Y(Math.min(p, pmax * 1e5) / 1e5);
+        // isothermes de référence
+        [T1, T2].forEach((Ti, k) => { if(k && Math.abs(T2 - T1) < 0.5) return; ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); let d = false; for(let i = 1; i <= 300; i++){ const V = vmax * 1e-3 * i / 300, p = n * R * Ti / V; if(p > pmax * 1e5){ d = false; continue; } d ? ctx.lineTo(Xv(V), Yp(p)) : ctx.moveTo(Xv(V), Yp(p)); d = true; } ctx.stroke(); ctx.setLineDash([]); });
+        // aire −∫P dV (ou P_ext ΔV pour la transformation brutale)
+        if(ty !== 'isochore'){
+          const pf = ty === 'brutale' ? () => P2 : chemin;
+          ctx.fillStyle = V2 < V1 ? C.accent : C.accent2; ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.moveTo(Xv(V1), Yp(0));
+          for(let i = 0; i <= 200; i++){ const V = V1 + (V2 - V1) * i / 200; ctx.lineTo(Xv(V), Yp(pf(V))); } ctx.lineTo(Xv(V2), Yp(0)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+        }
+        if(chemin){ ctx.strokeStyle = T.chap; ctx.lineWidth = 3; ctx.beginPath(); for(let i = 0; i <= 200; i++){ const V = V1 + (V2 - V1) * i / 200; i ? ctx.lineTo(Xv(V), Yp(chemin(V))) : ctx.moveTo(Xv(V), Yp(chemin(V))); } ctx.stroke(); I.fleche(ctx, Xv(V1 + (V2 - V1) * 0.48), Yp(chemin(V1 + (V2 - V1) * 0.48)), Xv(V1 + (V2 - V1) * 0.52), Yp(chemin(V1 + (V2 - V1) * 0.52)), T.chap, 3, 11); }
+        else if(ty === 'isochore'){ ctx.strokeStyle = T.chap; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(Xv(V1), Yp(P1)); ctx.lineTo(Xv(V1), Yp(P2)); ctx.stroke(); I.fleche(ctx, Xv(V1), Yp(P1), Xv(V1), Yp((P1 + P2) / 2), T.chap, 3, 11); }
+        else { ctx.strokeStyle = T.chap; ctx.lineWidth = 2; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.moveTo(Xv(V1), Yp(P1)); ctx.bezierCurveTo(Xv(V1), Yp((P1 + P2) / 2 * 1.3), Xv(V2), Yp((P1 + P2) / 2 * 1.1), Xv(V2), Yp(P2)); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = C.amber; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(Xv(Math.min(V1, V2)), Yp(P2)); ctx.lineTo(Xv(Math.max(V1, V2)), Yp(P2)); ctx.stroke(); txt(ctx, 'pression extérieure P₂', Xv(Math.max(V1, V2)) + 6, Yp(P2), C.amber, 'left', 12, true); }
+        point(ctx, Xv(V1), Yp(P1), C.ink, 5); txt(ctx, '1', Xv(V1) + 8, Yp(P1) - 10, C.ink, 'left', 13, true);
+        point(ctx, Xv(V2), Yp(P2), C.ink, 5); txt(ctx, '2', Xv(V2) + 8, Yp(P2) - 10, C.ink, 'left', 13, true);
+        if(!compact){
+          // bilan en barres : W, Q, ΔU
+          const bx = W * 0.66, bl = W - bx - 20, by = 70, bh = H - 160, m = Math.max(Math.abs(Wr), Math.abs(Q), Math.abs(dU), 1), y0 = by + bh / 2;
+          ctx.strokeStyle = C.muted; ctx.beginPath(); ctx.moveTo(bx, y0); ctx.lineTo(bx + bl, y0); ctx.stroke();
+          [['W', Wr, C.accent2], ['Q', Q, C.accent], ['ΔU', dU, C.green]].forEach(([l, v, c], k) => { const x = bx + (k + 0.2) * bl / 3, w = bl / 3 * 0.6, h = (bh / 2 - 20) * v / m;
+            ctx.fillStyle = c; ctx.globalAlpha = 0.6; ctx.fillRect(x, Math.min(y0, y0 - h), w, Math.abs(h)); ctx.globalAlpha = 1;
+            txt(ctx, l, x + w / 2, by + bh + 12, C.ink, 'center', 14, true); txt(ctx, kJ(v), x + w / 2, v >= 0 ? y0 - h - 12 : y0 - h + 12, C.ink, 'center', 12); });
+          txt(ctx, 'bilan : ΔU = W + Q', bx, by - 20, C.muted, 'left', 13);
+        }
+        let bad = '';
+        if(ty === 'brutale'){ const Wrev = -n * R * T1 * Math.log(V2 / V1); bad = V2 < V1 ? 'Compression brutale : W = ' + kJ(Wr) + ', plus que le travail réversible ' + kJ(Wrev) : 'Détente brutale : le gaz fournit moins de travail (' + kJ(-Wr) + ') qu\'en réversible (' + kJ(-Wrev) + ')'; }
+        badge(bad || (ty === 'adiab' ? 'Adiabatique : Q = 0, tout le travail reçu sert à changer U (la température varie)' : ty === 'isotherme' ? 'Isotherme d\'un gaz parfait : ΔU = 0, donc Q = −W' : ty === 'isochore' ? 'Isochore : W = 0, Q = ΔU' : 'Isobare : Q = ΔH'));
+        info([['Travail reçu W', kJ(Wr)], ['Transfert thermique reçu Q', kJ(Q)], ['Variation d\'énergie interne ΔU', kJ(dU)], ['Variation d\'enthalpie ΔH', kJ(dH)], ['État final', nb(T2, 0) + ' K ; ' + nb(P2 / 1e5, 2) + ' bar']]);
+        dessiner.etat = { mode, W: Wr, Q, dU };
+      }
+
+      if(mode === 'cycle'){
+        // cycle rectangle : 1 (V₁, Pa) → 2 (V₂, Pa) → 3 (V₂, Pb) → 4 (V₁, Pb) → 1, ou en sens inverse
+        const n = P.n, g = P.g, cv = R / (g - 1), cp = g * cv, V1 = P.V1 * 1e-3, V2 = P.V2 * 1e-3, Pa = P.pa * 1e5, Pb = P.pb * 1e5;
+        // sens horaire (moteur) ou trigonométrique (récepteur), quelles que soient les pressions choisies
+        const etats = [[V1, Pa], [V2, Pa], [V2, Pb], [V1, Pb]], direct = (V2 - V1) * (Pb - Pa) < 0, ordre = (direct !== !!P.rec) ? [0, 1, 2, 3] : [0, 3, 2, 1];
+        const Tt = ([V, p]) => p * V / (n * R);
+        const vmax = pasRond(Math.max(V1, V2) * 1e3 * 1.2), pmax = pasRond(Math.max(Pa, Pb) / 1e5 * 1.3);
+        const gr = { x: gx, y: 34, l: compact ? W - gx - 16 : W * 0.62 - gx, h: H - 80 };
+        const G = clapeyron(T, gr, vmax, pmax), Xv = v => G.X(v * 1e3), Yp = p => G.Y(p / 1e5);
+        ctx.fillStyle = T.chap; ctx.globalAlpha = 0.14; ctx.fillRect(Xv(Math.min(V1, V2)), Yp(Math.max(Pa, Pb)), Math.abs(Xv(V2) - Xv(V1)), Math.abs(Yp(Pa) - Yp(Pb))); ctx.globalAlpha = 1;
+        const bilans = [];
+        ordre.forEach((i, k) => { const A = etats[i], B = etats[ordre[(k + 1) % 4]], TA = Tt(A), TB = Tt(B);
+          const Wk = -A[1] * (B[0] - A[0]) * (A[1] === B[1] ? 1 : 0), Qk = A[1] === B[1] ? n * cp * (TB - TA) : n * cv * (TB - TA);
+          bilans.push([Wk, Qk]);
+          ctx.strokeStyle = T.chap; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(Xv(A[0]), Yp(A[1])); ctx.lineTo(Xv(B[0]), Yp(B[1])); ctx.stroke();
+          I.fleche(ctx, (Xv(A[0]) * 0.55 + Xv(B[0]) * 0.45), (Yp(A[1]) * 0.55 + Yp(B[1]) * 0.45), (Xv(A[0]) * 0.45 + Xv(B[0]) * 0.55), (Yp(A[1]) * 0.45 + Yp(B[1]) * 0.55), T.chap, 2.6, 11);
+          txt(ctx, Qk > 0 ? 'Q > 0' : 'Q < 0', (Xv(A[0]) + Xv(B[0])) / 2 + (A[0] === B[0] ? (A[0] === V2 ? 34 : -34) : 0), (Yp(A[1]) + Yp(B[1])) / 2 + (A[1] === B[1] ? (A[1] === Math.max(Pa, Pb) ? -14 : 14) : 0), Qk > 0 ? C.accent : C.accent2, 'center', 12, true); });
+        etats.forEach(([V, p], i) => { point(ctx, Xv(V), Yp(p), C.ink, 4.5); txt(ctx, String(i + 1), Xv(V) + 8, Yp(p) - 10, C.ink, 'left', 13, true); });
+        const Wc = bilans.reduce((a, b) => a + b[0], 0), Qr = bilans.filter(b => b[1] > 0).reduce((a, b) => a + b[1], 0), Qc = bilans.reduce((a, b) => a + b[1], 0);
+        if(!compact){ const x = W * 0.66; txt(ctx, 'Sur un cycle :', x, 70, C.ink, 'left', 14, true); txt(ctx, 'ΔU = 0 (U fonction d\'état)', x, 96, C.ink); txt(ctx, 'W = ' + kJ(Wc) + ' ; |W| = aire du cycle', x, 120, C.ink); txt(ctx, 'Q = −W = ' + kJ(Qc), x, 144, C.ink); txt(ctx, Wc < 0 ? 'sens horaire : moteur' : 'sens trigonométrique : récepteur', x, 176, Wc < 0 ? C.green : C.accent, 'left', 13, true); }
+        badge(Wc < 0 ? 'Cycle moteur (horaire dans le diagramme de Clapeyron) : W < 0' : 'Cycle récepteur (trigonométrique) : W > 0');
+        info([['Travail reçu sur le cycle W', kJ(Wc)], ['Transfert thermique total Q = −W', kJ(Qc)], ['Transferts thermiques reçus (Q > 0)', kJ(Qr)], ['Températures extrêmes', nb(Math.min(...etats.map(Tt)), 0) + ' K et ' + nb(Math.max(...etats.map(Tt)), 0) + ' K'], ['Rapport −W/Q reçu', Wc < 0 ? nb(-Wc / Qr, 3) : '—']]);
+        dessiner.etat = { mode, W: Wc };
+      }
+
+      if(mode === 'calo'){
+        // mélange dans un calorimètre de valeur en eau μ : (m₁ + μ) c_e (T_f − T₁) + m₂ c₂ (T_f − T₂) = 0
+        const c2 = MAT[P.mat][1], C1 = (P.m1 + P.mu) * 1e-3 * ce, C2 = P.m2 * 1e-3 * c2, Tf = (C1 * P.T1c + C2 * P.T2c) / (C1 + C2);
+        const tau = 20, th = s => Tf + (P.T1c - Tf) * Math.exp(-s / tau), tc = s => Tf + (P.T2c - Tf) * Math.exp(-s / tau);
+        const g = { x: gx, y: 34, l: compact ? W - gx - 16 : W * 0.6 - gx, h: H - 80 };
+        const tmin = Math.min(P.T1c, P.T2c) - 5, tmax = Math.max(P.T1c, P.T2c) + 5;
+        const G = I.graphe(T, g, { xmin: 0, xmax: 120, ymin: tmin, ymax: tmax, nx: 4, ny: 4, fmtX: v => nb(v, 0) + ' s', fmtY: v => nb(v, 0) + ' °C', titreY: 'températures (évolution d\'allure)', titreX: 't' });
+        const tr = (fn, c) => { ctx.strokeStyle = c; ctx.lineWidth = 2.4; ctx.beginPath(); for(let i = 0; i <= 200; i++){ const s = 120 * i / 200; i ? ctx.lineTo(G.X(s), G.Y(fn(s))) : ctx.moveTo(G.X(s), G.Y(fn(s))); } ctx.stroke(); };
+        tr(th, C.accent2); tr(tc, C.accent);
+        ctx.strokeStyle = C.green; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(g.x, G.Y(Tf)); ctx.lineTo(g.x + g.l, G.Y(Tf)); ctx.stroke(); ctx.setLineDash([]);
+        txt(ctx, 'équilibre : ' + nb(Tf, 2) + ' °C', g.x + g.l - 4, G.Y(Tf) - 10, C.green, 'right', 13, true);
+        legende(ctx, C, g.x + 10, g.y + 14, [['eau et calorimètre', C.accent2], [MAT[P.mat][0] + ' introduit', C.accent]]);
+        const Q1 = C1 * (Tf - P.T1c), Q2 = C2 * (Tf - P.T2c);
+        if(!compact){ const bx = W * 0.64, bl = W - bx - 20, by = 70, bh = H - 150, m = Math.max(Math.abs(Q1), Math.abs(Q2), 1), y0 = by + bh / 2;
+          ctx.strokeStyle = C.muted; ctx.beginPath(); ctx.moveTo(bx, y0); ctx.lineTo(bx + bl, y0); ctx.stroke();
+          [['eau + calorimètre', Q1, C.accent2], [MAT[P.mat][0], Q2, C.accent]].forEach(([l, v, c], k) => { const x = bx + (k + 0.2) * bl / 2, w = bl / 2 * 0.6, h = (bh / 2 - 20) * v / m;
+            ctx.fillStyle = c; ctx.globalAlpha = 0.6; ctx.fillRect(x, Math.min(y0, y0 - h), w, Math.abs(h)); ctx.globalAlpha = 1;
+            txt(ctx, l, x + w / 2, by + bh + 12, C.ink, 'center', 12, true); txt(ctx, kJ(v), x + w / 2, v >= 0 ? y0 - h - 12 : y0 - h + 12, C.ink, 'center', 12); });
+          txt(ctx, 'transferts thermiques reçus (somme nulle)', bx, by - 20, C.muted, 'left', 13); }
+        badge('Système isolé : l\'enthalpie se conserve, Q₁ + Q₂ = 0 ; la température finale est une moyenne pondérée par les capacités thermiques');
+        info([['Température finale', nb(Tf, 2) + ' °C'], ['Capacité thermique eau + calorimètre', nb(C1, 0) + ' J/K'], ['Capacité thermique du corps', nb(C2, 0) + ' J/K'], ['Reçu par l\'eau et le calorimètre', kJ(Q1)], ['Sans calorimètre (μ = 0)', nb((P.m1 * 1e-3 * ce * P.T1c + C2 * P.T2c) / (P.m1 * 1e-3 * ce + C2), 2) + ' °C']]);
+        dessiner.etat = { mode, Tf };
+      }
+
+      if(mode === 'puiss'){
+        // m c dT/dt = P − hS (T − Tair) : T → Tair + P/(hS), constante de temps τ = m c/(hS)
+        const Cth = P.m * ce, hS = Math.max(P.hS, 1e-6), Tinf = P.Te + P.Pw / hS, tau = Cth / hS, Tb = 100;
+        const Tt = s => P.hS > 1e-6 ? Tinf + (P.Te - Tinf) * Math.exp(-s / tau) : P.Te + P.Pw * s / Cth;
+        const tb = P.hS > 1e-6 ? (Tinf > Tb ? -tau * Math.log((Tinf - Tb) / (Tinf - P.Te)) : Infinity) : (Tb - P.Te) * Cth / P.Pw;
+        const t100 = (Tb - P.Te) * Cth / P.Pw, tmx = pasRond(Math.min(isFinite(tb) ? tb * 1.6 : 5 * tau, 5 * tau, 4 * 3600) / 60) * 60;
+        const g = { x: gx, y: 34, l: W - gx - 18, h: H - 80 };
+        const G = I.graphe(T, g, { xmin: 0, xmax: tmx / 60, ymin: 0, ymax: 120, nx: 5, ny: 6, fmtX: v => nb(v, 0) + ' min', fmtY: v => nb(v, 0) + ' °C', titreY: 'température de l\'eau', titreX: 't' });
+        const tr = (fn, c, tiret) => { ctx.strokeStyle = c; ctx.lineWidth = tiret ? 1.6 : 2.6; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); for(let i = 0; i <= 300; i++){ const s = tmx * i / 300, y = Math.min(118, fn(s)); i ? ctx.lineTo(G.X(s / 60), G.Y(y)) : ctx.moveTo(G.X(s / 60), G.Y(y)); } ctx.stroke(); ctx.setLineDash([]); };
+        tr(s => Math.min(Tb, Tt(s)), T.chap); tr(s => Math.min(Tb, P.Te + P.Pw * s / Cth), C.muted, true);
+        ctx.strokeStyle = C.accent; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(g.x, G.Y(Tb)); ctx.lineTo(g.x + g.l, G.Y(Tb)); ctx.stroke(); ctx.setLineDash([]); txt(ctx, 'ébullition', g.x + g.l - 4, G.Y(Tb) - 10, C.accent, 'right', 12);
+        if(P.hS > 1e-6 && Tinf < 118){ ctx.strokeStyle = C.green; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(g.x, G.Y(Tinf)); ctx.lineTo(g.x + g.l, G.Y(Tinf)); ctx.stroke(); ctx.setLineDash([]); txt(ctx, 'régime permanent ' + nb(Tinf, 1) + ' °C', g.x + 8, G.Y(Tinf) - 10, C.green, 'left', 12, true); }
+        legende(ctx, C, g.x + g.l - 230, g.y + g.h - 40, [['avec pertes thermiques', T.chap], ['sans pertes (droite de pente P/(mc))', C.muted, true]]);
+        badge(!isFinite(tb) ? 'Les pertes compensent la puissance avant 100 °C : l\'eau ne bout jamais' : 'Puissance reçue = P − hS(T − Tair) : la montée ralentit à cause des pertes', !isFinite(tb) ? 'critique' : '');
+        info([['Durée pour atteindre 100 °C', isFinite(tb) ? nb(tb / 60, 1) + ' min' : 'jamais'], ['Sans pertes', nb(t100 / 60, 1) + ' min'], ['Température limite Tair + P/(hS)', P.hS > 1e-6 ? nb(Tinf, 1) + ' °C' : '∞'], ['Constante de temps m c/(hS)', P.hS > 1e-6 ? nb(tau / 60, 0) + ' min' : '∞'], ['Capacité thermique m c', nb(Cth / 1000, 2) + ' kJ/K']]);
+        dessiner.etat = { mode, tb, Tinf };
+      }
+    }
+    window.drawTh2 = dessiner;
+
+    document.querySelectorAll('#th2-simu [data-th2-mode]').forEach(b => b.addEventListener('click', () => {
+      mode = b.dataset.th2Mode;
+      document.querySelectorAll('#th2-simu [data-th2-mode]').forEach(x => x.classList.toggle('active', x === b));
+      dessiner();
+    }));
+    document.querySelectorAll('#th2-simu .sim-controls input, #th2-simu .sim-controls select').forEach(inp => inp.addEventListener(inp.tagName === 'SELECT' || inp.type === 'checkbox' ? 'change' : 'input', dessiner));
+    lire(); visibles();
+  })();
 })();

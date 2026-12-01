@@ -1,8 +1,9 @@
 /* ===== Ondes, 1ʳᵉ année (ondes, préfixe ond) =====
    Schémas interactifs du cours (§3 : onde progressive sinusoïdale, double périodicité, profil et signal
    en un point, animés ; §7 : interférences de deux sources en phase dans une cuve à ondes, lignes
-   d'amplitude maximale et nulle). Le simulateur du chapitre (drawWave, onde progressive et stationnaire)
-   reste dans index.html. Socle : chapitres/interactif/commun.js. */
+   d'amplitude maximale et nulle). Simulateur « Ondes » (drawWave) : onde progressive et déphasage
+   entre deux points, battements, paquet d'ondes dans un milieu dispersif, onde stationnaire, effet Doppler.
+   Remplace l'ancien simulateur d'index.html (onde progressive et stationnaire). Socle : chapitres/interactif/commun.js. */
 (function(){
   'use strict';
   const I = window.__interactif;
@@ -71,4 +72,157 @@
       return {};
     }
   });
+  /* ================= Simulateur ================= */
+  (function(){
+    const $ = id => document.getElementById('ond-' + id);
+    const canvas = $('canvas');
+    if(!canvas) return;
+    const POL = '"Source Sans 3", system-ui, sans-serif';
+    let mode = 'prog', t = 0;
+    const P = {};
+    const CTRL = { prog: ['c', 'lam', 'd', 'anim'], battements: ['f1', 'df', 'a2', 'anim'], dispersion: ['milieu', 'anim'], stat: ['c', 'n', 'anim'], doppler: ['fs', 'v', 'anim'] };
+    const TOUS = ['c', 'lam', 'd', 'f1', 'df', 'a2', 'milieu', 'n', 'fs', 'v', 'anim'];
+    const MILIEUX = ['non dispersif (ω = ck)', 'eau profonde (ω = √(gk))', 'ω² = ω₀² + c²k² (plasma, guide d’ondes)'];
+    function lire(){
+      TOUS.forEach(k => { const e = $(k); if(e) P[k] = e.type === 'checkbox' ? e.checked : +e.value; });
+      $('lam-val').textContent = nb(P.lam, 2) + ' m'; $('c-val').textContent = nb(P.c, 2) + ' m/s'; $('d-val').textContent = nb(P.d, 2) + ' m';
+      $('f1-val').textContent = nb(P.f1, 0) + ' Hz'; $('df-val').textContent = nb(P.df, 1) + ' Hz'; $('a2-val').textContent = nb(P.a2, 2);
+      $('milieu-val').textContent = MILIEUX[P.milieu]; $('n-val').textContent = 'n = ' + P.n; $('fs-val').textContent = nb(P.fs, 0) + ' Hz'; $('v-val').textContent = nb(P.v, 2) + ' c'; $('anim-val').textContent = P.anim ? 'oui' : 'non';
+    }
+    function info(l){ for(let i = 1; i <= 5; i++){ const x = l[i - 1] || ['', '']; $('l' + i).textContent = x[0]; $('i' + i).textContent = x[1]; $('l' + i).parentNode.style.display = x[0] ? '' : 'none'; } }
+    function badge(txt, cls){ const b = $('badge'); b.textContent = txt; b.className = 'regime-badge' + (cls ? ' ' + cls : ''); }
+    const txt = (ctx, s, x, y, c, al, taille, gras) => { ctx.font = (gras ? '600 ' : '') + (taille || 13) + 'px ' + POL; ctx.fillStyle = c; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); };
+    function courbe(ctx, G, fn, a, b, c, lw, tiret, n){ ctx.strokeStyle = c; ctx.lineWidth = lw || 2.2; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); n = n || 500; for(let i = 0; i <= n; i++){ const x = a + (b - a) * i / n, y = fn(x); i ? ctx.lineTo(G.X(x), G.Y(y)) : ctx.moveTo(G.X(x), G.Y(y)); } ctx.stroke(); ctx.setLineDash([]); }
+    const point = (ctx, x, y, c, r) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r || 5, 0, 2 * Math.PI); ctx.fill(); };
+    function legende(ctx, C, x, y, items){
+      items.forEach(([lib, c, tiret]) => { ctx.font = '12px ' + POL; const tw = ctx.measureText(lib).width; ctx.fillStyle = C.paper; ctx.globalAlpha = 0.85; ctx.fillRect(x - 4, y - 8, tw + 34, 16); ctx.globalAlpha = 1;
+        ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 20, y); ctx.stroke(); ctx.setLineDash([]); txt(ctx, lib, x + 26, y, C.ink, 'left', 12); y += 16; });
+    }
+    // relations de dispersion (unités réduites : k₀ = 1, vitesse de phase 1 pour le milieu non dispersif)
+    const OMEGA = [k => k, k => Math.sqrt(k), k => Math.sqrt(1 + k * k)];
+
+    function dessiner(){
+      if(!I.affiche(canvas)) return;
+      const T = I.toile(canvas);
+      if(!T) return;
+      lire();
+      const { ctx, W, H, C } = T, compact = W < 560, gx = compact ? 46 : 60, gl = W - gx - 18;
+
+      if(mode === 'prog'){
+        const c = P.c, lam = P.lam, f = c / lam, w = 2 * Math.PI * f, k = 2 * Math.PI / lam, x1 = 1, x2 = 1 + P.d, Tp = 1 / f;
+        const y = (x, s) => x <= c * s ? Math.cos(w * s - k * x) : 0;
+        // l'onde part de x = 0 à t = 0 (front en x = ct) ; sans animation : un instant où tout est établi
+        const tt = P.anim ? t : 6 / c + 3 * Tp;
+        const g1 = { x: gx, y: 34, l: gl, h: (H - 120) * 0.5 }, g2 = { x: gx, y: g1.y + g1.h + 56, l: gl, h: (H - 120) * 0.5 };
+        const G1 = I.graphe(T, g1, { xmin: 0, xmax: 6, ymin: -1.3, ymax: 1.3, nx: 6, ny: 2, fmtX: v => nb(v, 0) + ' m', fmtY: v => moins(nb(v, 1)), titreY: 'profil y(x) à l\'instant t', titreX: 'x' });
+        courbe(ctx, G1, x => (x <= c * tt ? Math.cos(w * tt - k * x) : 0), 0, 6, T.chap, 2.4, false, 900);
+        [[x1, C.accent, 'M₁'], [x2, C.accent2, 'M₂']].forEach(([xx, cl, l]) => { if(xx <= 6){ const yy = G1.Y(xx <= c * tt ? Math.cos(w * tt - k * xx) : 0); point(ctx, G1.X(xx), yy, cl, 6); txt(ctx, l, G1.X(xx) + 8, yy < g1.y + g1.h / 2 ? yy + 16 : yy - 16, cl, 'left', 13, true); } });
+        if(lam < 5.5){ const yb = g1.y + 12, xa = 3 - lam / 2; I.fleche(ctx, G1.X(xa), yb, G1.X(xa + lam), yb, C.ink, 1.2, 7); I.fleche(ctx, G1.X(xa + lam), yb, G1.X(xa), yb, C.ink, 1.2, 7); txt(ctx, 'λ', G1.X(3), yb - 9, C.ink, 'center', 13, true); }
+        const tm = Math.max(3 * Tp, x2 / c + 2 * Tp), tc = P.anim ? Math.min(tt, tm) : tm;
+        const G2 = I.graphe(T, g2, { xmin: 0, xmax: tm, ymin: -1.3, ymax: 1.3, nx: 5, ny: 2, fmtX: v => nb(v, 1) + ' s', fmtY: v => moins(nb(v, 1)), titreY: 'signaux en M₁ et M₂', titreX: 't' });
+        courbe(ctx, G2, s => y(x1, s), 0, tc, C.accent, 2.2, false, 700); courbe(ctx, G2, s => y(x2, s), 0, tc, C.accent2, 2.2, false, 700);
+        ctx.strokeStyle = C.muted; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(G2.X(tc), g2.y); ctx.lineTo(G2.X(tc), g2.y + g2.h); ctx.stroke(); ctx.setLineDash([]);
+        const dphi = (2 * Math.PI * P.d / lam) % (2 * Math.PI), q = P.d / lam, fr = q - Math.floor(q);
+        const rel = fr < 0.03 || fr > 0.97 ? 'en phase (d multiple de λ)' : Math.abs(fr - 0.5) < 0.03 ? 'en opposition de phase (d = (p + 1/2) λ)' : Math.abs(fr - 0.25) < 0.03 || Math.abs(fr - 0.75) < 0.03 ? 'en quadrature' : 'déphasés';
+        badge('M₂ reproduit le signal de M₁ avec un retard d/c : ' + rel);
+        info([['Fréquence f = c/λ', nb(f, 2) + ' Hz'], ['Période T = 1/f', nb(Tp, 2) + ' s'], ['Retard de M₂ sur M₁ τ = d/c', nb(P.d / c, 2) + ' s'], ['Déphasage 2πd/λ (modulo 2π)', nb(dphi, 2) + ' rad = ' + nb(dphi * 180 / Math.PI, 0) + '°'], ['d/λ', nb(q, 2)]]);
+        dessiner.etat = { mode, lam, dphi };
+        dessiner.boucle = tm + 2 * Tp;
+      }
+
+      if(mode === 'battements'){
+        const f1 = P.f1, f2 = P.f1 + P.df, A1 = 1, A2 = P.a2, fb = Math.abs(f2 - f1);
+        const g1 = { x: gx, y: 34, l: gl, h: (H - 120) * 0.36 }, g2 = { x: gx, y: g1.y + g1.h + 56, l: gl, h: (H - 120) * 0.64 };
+        const z = 0.012, t0 = t % 1;
+        const G1 = I.graphe(T, g1, { xmin: 0, xmax: 1000 * z, ymin: -1.2, ymax: 1.2, nx: 6, ny: 2, fmtX: v => nb(v, 0) + ' ms', fmtY: v => moins(nb(v, 0)), titreY: 'les deux signaux (zoom sur 12 ms)', titreX: 't' });
+        courbe(ctx, G1, s => A1 * Math.cos(2 * Math.PI * f1 * s / 1000), 0, 1000 * z, C.accent, 1.8, false, 600);
+        courbe(ctx, G1, s => A2 * Math.cos(2 * Math.PI * f2 * s / 1000), 0, 1000 * z, C.accent2, 1.8, false, 600);
+        const G2 = I.graphe(T, g2, { xmin: 0, xmax: 1, ymin: -2.2, ymax: 2.2, nx: 5, ny: 4, fmtX: v => nb(v, 1) + ' s', fmtY: v => moins(nb(v, 0)), titreY: 'somme s₁ + s₂ et enveloppe', titreX: 't' });
+        // somme échantillonnée finement (porteuse visible comme un remplissage) et enveloppe
+        ctx.strokeStyle = T.chap; ctx.lineWidth = 1; ctx.beginPath();
+        const n = Math.min(12000, Math.round(40 * (f1 + f2) / 2));
+        for(let i = 0; i <= n; i++){ const s = i / n, v = A1 * Math.cos(2 * Math.PI * f1 * s) + A2 * Math.cos(2 * Math.PI * f2 * s); i ? ctx.lineTo(G2.X(s), G2.Y(v)) : ctx.moveTo(G2.X(s), G2.Y(v)); }
+        ctx.stroke();
+        const env = s => Math.sqrt(A1 * A1 + A2 * A2 + 2 * A1 * A2 * Math.cos(2 * Math.PI * (f2 - f1) * s));
+        courbe(ctx, G2, env, 0, 1, C.ink, 1.6, true, 400); courbe(ctx, G2, s => -env(s), 0, 1, C.ink, 1.6, true, 400);
+        if(P.anim){ ctx.strokeStyle = C.accent; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(G2.X(t0), g2.y); ctx.lineTo(G2.X(t0), g2.y + g2.h); ctx.stroke(); }
+        legende(ctx, C, gx + gl - 190, g1.y + 14, [['s₁ (' + nb(f1, 0) + ' Hz)', C.accent], ['s₂ (' + nb(f2, 1) + ' Hz)', C.accent2]]);
+        badge(fb < 0.05 ? 'Fréquences égales : une seule sinusoïde, d\'amplitude fixée par le déphasage' : fb > 15 ? 'Écart trop grand : l\'oreille ne perçoit plus des battements mais un son rugueux' : 'Battements : l\'amplitude oscille à la fréquence |f₂ − f₁|', fb > 15 ? 'critique' : '');
+        info([['Fréquence des battements |f₂ − f₁|', nb(fb, 1) + ' Hz'], ['Période des battements', fb > 0.01 ? nb(1000 / fb, 0) + ' ms' : '∞'], ['Fréquence perçue (f₁ + f₂)/2', nb((f1 + f2) / 2, 1) + ' Hz'], ['Amplitude maximale A₁ + A₂', nb(A1 + A2, 2)], ['Amplitude minimale |A₁ − A₂|', nb(Math.abs(A1 - A2), 2)]]);
+        dessiner.etat = { mode, fb };
+        dessiner.boucle = 1;
+      }
+
+      if(mode === 'dispersion'){
+        const om = OMEGA[P.milieu], k0 = 1, dk = 0.12, N = 61, h = 1e-4;
+        const vphi = om(k0) / k0, vg = (om(k0 + h) - om(k0 - h)) / (2 * h);
+        const L = 70, x0 = 14, per0 = (L - 12) / Math.max(vg, 0.3), s = P.anim ? (t * 6) % per0 : per0 * 0.45;
+        const comp = []; for(let j = 0; j < N; j++){ const kk = k0 + dk * 3 * (2 * j / (N - 1) - 1); comp.push([kk, om(kk), Math.exp(-Math.pow((kk - k0) / dk, 2) / 2)]); }
+        const sw = comp.reduce((a, q) => a + q[2], 0);
+        const y = x => comp.reduce((a, q) => a + q[2] * Math.cos(q[0] * (x - x0) - q[1] * s), 0) / sw;
+        const g = { x: gx, y: 50, l: gl, h: H - 140 };
+        const G = I.graphe(T, g, { xmin: 0, xmax: L, ymin: -1.2, ymax: 1.2, nx: 7, ny: 2, fmtX: v => nb(v / (2 * Math.PI), 0) + ' λ₀', fmtY: null, titreY: 'paquet d\'ondes', titreX: 'x' });
+        courbe(ctx, G, y, 0, L, T.chap, 2, false, 1400);
+        // enveloppe gaussienne (vitesse de groupe) et une crête (vitesse de phase)
+        const xe = x0 + vg * s, env = x => { let re = 0, im = 0; comp.forEach(q => { const ph = q[0] * (x - x0) - q[1] * s; re += q[2] * Math.cos(ph); im += q[2] * Math.sin(ph); }); return Math.hypot(re, im) / sw; };
+        courbe(ctx, G, env, 0, L, C.muted, 1.4, true, 400); courbe(ctx, G, x => -env(x), 0, L, C.muted, 1.4, true, 400);
+        const per = 2 * Math.PI / k0, xc0 = x0 + vphi * s, xc = xe + ((((xc0 - xe) % per) + 1.5 * per) % per) - per / 2;
+        point(ctx, G.X(xc), G.Y(y(xc)), C.accent, 6); point(ctx, G.X(xe), g.y + g.h - 8, C.accent2, 6);
+        txt(ctx, 'crête (vitesse de phase)', Math.min(g.x + g.l - 80, Math.max(g.x + 80, G.X(xc))), g.y + 14, C.accent, 'center', 12, true);
+        txt(ctx, 'centre du paquet (vitesse de groupe)', Math.min(g.x + g.l - 110, Math.max(g.x + 110, G.X(xe))), g.y + g.h - 24, C.accent2, 'center', 12, true);
+        badge(Math.abs(vphi - vg) < 1e-3 ? 'Milieu non dispersif : crêtes et enveloppe avancent ensemble, le paquet garde sa forme' : vphi > vg ? 'Milieu dispersif : les crêtes avancent plus vite que le paquet, apparaissent à l\'arrière et disparaissent à l\'avant' : 'Les crêtes reculent dans le paquet', Math.abs(vphi - vg) < 1e-3 ? '' : 'critique');
+        info([['Relation de dispersion', MILIEUX[P.milieu]], ['Vitesse de phase ω/k', nb(vphi, 2) + ' (unités réduites)'], ['Vitesse de groupe dω/dk', nb(vg, 2)], ['Rapport vitesse de groupe / vitesse de phase', nb(vg / vphi, 2)], ['Étalement du paquet', P.milieu === 0 ? 'aucun' : 'le paquet s\'élargit en avançant']]);
+        dessiner.etat = { mode, vphi, vg };
+        dessiner.boucle = 1e9;
+      }
+
+      if(mode === 'stat'){
+        const L = 1, n = P.n, c = P.c, lam = 2 * L / n, f = c / lam, w = 2 * Math.PI * f, k = 2 * Math.PI / lam, ts = P.anim ? t : 1 / (4 * f);
+        const g = { x: gx, y: 40, l: gl, h: H - 120 };
+        const G = I.graphe(T, g, { xmin: 0, xmax: L, ymin: -2.3, ymax: 2.3, nx: 4, ny: 2, fmtX: v => nb(100 * v, 0) + ' cm', fmtY: null, titreY: 'corde fixée en x = 0 et x = L', titreX: 'x' });
+        courbe(ctx, G, x => Math.cos(w * ts - k * x), 0, L, C.accent, 1.2, true, 600);
+        courbe(ctx, G, x => -Math.cos(w * ts + k * x), 0, L, C.accent2, 1.2, true, 600);
+        courbe(ctx, G, x => 2 * Math.sin(k * x) * Math.sin(w * ts), 0, L, T.chap, 3, false, 600);
+        courbe(ctx, G, x => 2 * Math.abs(Math.sin(k * x)), 0, L, C.muted, 1, true, 400); courbe(ctx, G, x => -2 * Math.abs(Math.sin(k * x)), 0, L, C.muted, 1, true, 400);
+        for(let j = 0; j <= n; j++){ const x = j * lam / 2; point(ctx, G.X(x), G.Y(0), C.ink, 4.5); }
+        for(let j = 0; j < n; j++){ const x = (j + 0.5) * lam / 2; txt(ctx, 'V', G.X(x), G.Y(2.2), C.green, 'center', 12, true); }
+        legende(ctx, C, gx + gl - 200, g.y + 14, [['onde incidente', C.accent, true], ['onde réfléchie', C.accent2, true], ['somme : onde stationnaire', T.chap]]);
+        badge('Mode propre n = ' + n + ' : ' + (n + 1) + ' nœuds, ' + n + ' ventre' + (n > 1 ? 's' : '') + ' ; L = nλ/2');
+        info([['Longueur d\'onde λₙ = 2L/n', nb(100 * lam, 1) + ' cm'], ['Fréquence propre fₙ = nc/(2L)', nb(f, 2) + ' Hz'], ['Fréquence du fondamental c/(2L)', nb(c / 2, 2) + ' Hz'], ['Distance entre deux nœuds λ/2', nb(50 * lam, 1) + ' cm'], ['Nœuds / ventres', (n + 1) + ' / ' + n]]);
+        dessiner.etat = { mode, f };
+        dessiner.boucle = 1e9;
+      }
+
+      if(mode === 'doppler'){
+        // son (c = 340 m/s) émis par une source en mouvement rectiligne uniforme ; fronts d'onde émis à chaque période
+        const c = 340, v = P.v * c, f = P.fs, Tp = 1 / f, zone = { x: 12, y: 40, l: W - 24, h: H - 90 };
+        const ech = zone.l / (12 * c * Tp), duree = 10 * Tp, s = P.anim ? (t * 1.2 * Tp) % (duree * 1.2) : duree;
+        const xs0 = zone.x + zone.l * 0.2, cy = zone.y + zone.h / 2, xs = xs0 + v * s * ech;
+        ctx.save(); ctx.beginPath(); ctx.rect(zone.x, zone.y, zone.l, zone.h); ctx.clip();
+        for(let j = 0; j * Tp <= s; j++){ const te = j * Tp, r = c * (s - te) * ech, xe = xs0 + v * te * ech; ctx.strokeStyle = T.chap; ctx.globalAlpha = Math.max(0.25, 1 - (s - te) / (duree * 1.2)); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(xe, cy, r, 0, 2 * Math.PI); ctx.stroke(); }
+        ctx.globalAlpha = 1; ctx.restore();
+        ctx.strokeStyle = C.muted; ctx.strokeRect(zone.x + 0.5, zone.y + 0.5, zone.l, zone.h);
+        point(ctx, xs, cy, C.accent, 7); I.fleche(ctx, xs, cy - 16, xs + 40, cy - 16, C.accent, 2, 8); txt(ctx, 'source', xs, cy + 22, C.accent, 'center', 12, true);
+        const fav = f / (1 - P.v), far = f / (1 + P.v);
+        point(ctx, zone.x + zone.l - 24, cy, C.green, 6); txt(ctx, 'observateur devant : ' + nb(fav, 0) + ' Hz', zone.x + zone.l - 34, cy - 22, C.green, 'right', 12, true);
+        point(ctx, zone.x + 24, cy, C.accent2, 6); txt(ctx, 'derrière : ' + nb(far, 0) + ' Hz', zone.x + 34, cy - 22, C.accent2, 'left', 12, true);
+        badge(P.v < 0.01 ? 'Source immobile : fronts concentriques, même fréquence partout' : 'Les fronts se resserrent devant la source (son plus aigu) et s\'écartent derrière (plus grave)');
+        info([['Fréquence émise f', nb(f, 0) + ' Hz'], ['Vitesse de la source v', nb(v, 0) + ' m/s (' + nb(3.6 * v, 0) + ' km/h)'], ['Reçue devant f/(1 − v/c)', nb(fav, 0) + ' Hz'], ['Reçue derrière f/(1 + v/c)', nb(far, 0) + ' Hz'], ['Longueur d\'onde devant ; derrière', nb((c - v) / f, 2) + ' m ; ' + nb((c + v) / f, 2) + ' m']]);
+        dessiner.etat = { mode, fav, far };
+        dessiner.boucle = 1e9;
+      }
+    }
+    window.drawWave = dessiner;
+
+    document.querySelectorAll('#ond-simu [data-ond-mode]').forEach(b => b.addEventListener('click', () => {
+      mode = b.dataset.ondMode; t = 0;
+      document.querySelectorAll('#ond-simu [data-ond-mode]').forEach(x => x.classList.toggle('active', x === b));
+      TOUS.forEach(c => { const el = $(c + '-ctrl'); if(el) el.style.display = CTRL[mode].includes(c) ? '' : 'none'; });
+      dessiner(); if(P.anim) I.relancer();
+    }));
+    document.querySelectorAll('#ond-simu .sim-controls input').forEach(inp => inp.addEventListener(inp.type === 'checkbox' ? 'change' : 'input', () => { if(mode === 'prog') t = 0; dessiner(); if(P.anim) I.relancer(); }));
+    if(I.moinsDAnimations()) $('anim').checked = false;
+    I.animer({ joue: () => P.anim && I.affiche(canvas), avance: dt => { t += dt; if(dessiner.boucle && t > dessiner.boucle) t = 0; dessiner(); } });
+    lire();
+  })();
 })();
