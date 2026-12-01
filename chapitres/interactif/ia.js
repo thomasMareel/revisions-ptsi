@@ -18,7 +18,7 @@
   const gauss = r => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(TAU * r());
   function cadre(f, g, o){
     const { el, texte } = f, X = v => g.x + (v - o.xmin) / (o.xmax - o.xmin) * g.l, Y = v => g.y + g.h - (v - o.ymin) / (o.ymax - o.ymin) * g.h;
-    (o.gx || []).forEach(v => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': 'middle' }); });
+    (o.gx || []).forEach((v, i, t) => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': i > 0 && i === t.length - 1 ? 'end' : 'middle' }); });
     (o.gy || []).forEach(v => { el('line', { x1: g.x, y1: Y(v), x2: g.x + g.l, y2: Y(v), class: 'sk-grid' }); if(o.fy) texte(f.svg, g.x - 5, Y(v) + 4, o.fy(v), { class: 'lab-muted', 'text-anchor': 'end' }); });
     el('rect', { x: g.x, y: g.y, width: g.l, height: g.h, class: 'sk-axis', fill: 'none' });
     if(o.ty) texte(f.svg, g.x + 4, g.y - 6, o.ty, { class: 'lab-muted' });
@@ -52,13 +52,13 @@
     reglages: [{ id: 'd', lib: 'Degré du polynôme (complexité)', min: 0, max: 11, pas: 1, val: 3, fmt: v => nb(v, 0) }],
     dessiner(f){
       const { P, el, texte } = f, N = f.etroit, w = ajuste(P.d);
-      const g = N ? { x: 36, y: 78, l: 310, h: 190 } : { x: 36, y: 62, l: 290, h: 210 };
+      const g = N ? { x: 36, y: 78, l: 310, h: 190 } : { x: 36, y: 62, l: 290, h: 200 };
       const G = cadre(f, g, { xmin: -1.05, xmax: 1.05, ymin: -1.8, ymax: 1.8, gy: [0], fy: () => '0', ty: 'données et modèle' });
       DONNEES.va.forEach(([x, y]) => el('circle', { cx: G.X(x), cy: G.Yc(y), r: 3, class: 'fl-muted-soft sk-muted' }));
       DONNEES.tr.forEach(([x, y]) => el('circle', { cx: G.X(x), cy: G.Yc(y), r: 4.5, class: 'fl-chap' }));
       const q = []; for(let i = 0; i <= 300; i++){ const x = -1.05 + 2.1 * i / 300; q.push([G.X(x), G.Yc(poly(w, x))]); } courbe(f, q, 'sk-accent', 2.2);
       // erreurs en fonction du degré
-      const ge = N ? { x: 50, y: 310, l: 296, h: 120 } : { x: 380, y: 62, l: 166, h: 210 };
+      const ge = N ? { x: 50, y: 310, l: 296, h: 116 } : { x: 380, y: 62, l: 166, h: 200 };
       const E = cadre(f, ge, { xmin: 0, xmax: 11, ymin: 0, ymax: 0.8, gx: [0, 3, 6, 9], fx: v => nb(v, 0), gy: [0, 0.4, 0.8], fy: v => nb(v, 1), ty: 'RMSE', tx: 'degré' });
       const et = [], ev = []; for(let d = 0; d <= 11; d++){ const wd = ajuste(d); et.push([E.X(d), E.Yc(rmse(DONNEES.tr.map(p => p[0]), DONNEES.tr.map(p => p[1]), x => poly(wd, x)))]); ev.push([E.X(d), E.Yc(rmse(DONNEES.va.map(p => p[0]), DONNEES.va.map(p => p[1]), x => poly(wd, x)))]); }
       courbe(f, et, 'sk-chap', 2); courbe(f, ev, 'sk-accent2', 2);
@@ -167,6 +167,7 @@
       const C = { sig: 'chap', tanh: 'accent', relu: 'green' };
       Object.keys(ACT).forEach(k => { const q = [], qd = []; for(let i = 0; i <= 240; i++){ const z = -6 + 12 * i / 240; q.push([G.X(z), G.Yc(ACT[k].f(z))]); qd.push([G.X(z), G.Yc(ACT[k].d(z))]); } courbe(f, q, 'sk-' + C[k], 2.4); if(P.der) courbe(f, qd, 'sk-' + C[k], 1.4, '5 4'); el('circle', { cx: G.X(P.z), cy: G.Yc(ACT[k].f(P.z)), r: 5, class: 'fl-' + C[k] }); });
       el('line', { x1: G.X(P.z), y1: g.y, x2: G.X(P.z), y2: g.y + g.h, class: 'sk-ink', 'stroke-width': 1, 'stroke-dasharray': '3 3' });
+      [['sig', -5.5, 'σ'], ['tanh', -5.5, 'tanh'], ['relu', 1.2, 'ReLU']].forEach(([k, z, l]) => texte(f.svg, G.X(z), G.Yc(ACT[k].f(z)) - 8, l, { class: 'lab-b lab-' + C[k] }));
       const v = k => nb(ACT[k].f(P.z), 3) + (P.der ? ' (dérivée ' + nb(ACT[k].d(P.z), 3) + ')' : '');
       texte(f.svg, 12, 22, 'σ(z) = ' + v('sig') + (N ? '' : ' ; tanh z = ' + v('tanh')), { class: 'lab-b' });
       texte(f.svg, 12, 40, (N ? 'tanh z = ' + v('tanh') : 'ReLU(z) = ' + v('relu') + (Math.abs(P.z) > 3 ? ' ; saturation : la dérivée de σ et de tanh est presque nulle' : '')), { class: 'lab-muted' });

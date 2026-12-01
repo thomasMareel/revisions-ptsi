@@ -15,7 +15,7 @@
   const courbe = (f, pts, cls, w, tiret) => f.el('polyline', Object.assign({ points: I.pts(pts), class: cls, fill: 'none', 'stroke-width': w || 2.2 }, tiret ? { 'stroke-dasharray': tiret } : {}));
   function cadre(f, g, o){
     const { el, texte } = f, X = v => g.x + (v - o.xmin) / (o.xmax - o.xmin) * g.l, Y = v => g.y + g.h - (v - o.ymin) / (o.ymax - o.ymin) * g.h;
-    (o.gx || []).forEach(v => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': 'middle' }); });
+    (o.gx || []).forEach((v, i, t) => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': i > 0 && i === t.length - 1 ? 'end' : 'middle' }); });
     (o.gy || []).forEach(v => { el('line', { x1: g.x, y1: Y(v), x2: g.x + g.l, y2: Y(v), class: 'sk-grid' }); if(o.fy) texte(f.svg, g.x - 5, Y(v) + 4, o.fy(v), { class: 'lab-muted', 'text-anchor': 'end' }); });
     el('rect', { x: g.x, y: g.y, width: g.l, height: g.h, class: 'sk-axis', fill: 'none' });
     if(o.ty) texte(f.svg, g.x + 4, g.y - 6, o.ty, { class: 'lab-muted' });
@@ -47,10 +47,13 @@
       const M = m => lg(m[2]) / n - lg(m[1]);          // log de E^(1/n)/ρ
       const yl = x => n * (x + k);
       el('line', { x1: G.X(2.5), y1: G.Yc(yl(2.5)), x2: G.X(4), y2: G.Yc(yl(4)), class: 'sk-accent2', 'stroke-width': 2, 'stroke-dasharray': '7 4' });
-      MAT.forEach((m, i) => { const x = lg(m[1]), y = lg(m[2]), bon = M(m) > k; el('circle', { cx: G.X(x), cy: G.Yc(y), r: 6, class: bon ? 'fl-green' : 'fl-muted-soft sk-muted' });
-        if(!N || bon) texte(f.svg, G.X(x) + 8, G.Yc(y) + 4, m[0].split(' ')[0] === 'alliage' ? m[0].replace('alliage d\'', '').replace('alliage de ', '') : m[0].split(' (')[0], { class: bon ? 'lab-green' : 'lab-muted' }); });
+      // étiquettes : nom court et côté (d : droite, g : gauche) avec décalage vertical, pour éviter les chevauchements
+      const ETIQ = { 'acier': ['acier', 'd', 0], 'fonte': ['fonte', 'd', 12], 'alliage d\'aluminium': ['aluminium', 'd', 6], 'alliage de titane': ['titane', 'g', -8], 'alliage de magnésium': ['magnésium', 'd', 0],
+        'composite carbone-époxy': ['carbone-époxy', 'g', -4], 'composite verre-époxy': ['verre-époxy', 'd', 12], 'bois (fil)': ['bois', 'd', 0], 'polyamide': ['polyamide', 'd', 0], 'béton': ['béton', 'd', -8], 'alumine (céramique)': ['alumine', 'd', 0], 'verre': ['verre', 'g', 10] };
+      MAT.forEach(m => { const x = lg(m[1]), y = lg(m[2]), bon = M(m) > k, e = ETIQ[m[0]]; el('circle', { cx: G.X(x), cy: G.Yc(y), r: 6, class: bon ? 'fl-green' : 'fl-muted-soft sk-muted' });
+        if(!N || bon) texte(f.svg, G.X(x) + (e[1] === 'd' ? 9 : -9), G.Yc(y) + 4 + e[2], e[0], { class: bon ? 'lab-green' : 'lab-muted', 'text-anchor': e[1] === 'd' ? 'start' : 'end' }); });
       const best = MAT.slice().sort((a, b) => M(b) - M(a)).slice(0, 3).map(m => m[0]);
-      texte(f.svg, 12, 22, 'Pente ' + n + ' en échelles logarithmiques : au-dessus de la droite, indice plus grand', { class: 'lab-b' });
+      texte(f.svg, 12, 22, N ? 'Pente ' + n + ' : au-dessus, indice plus grand' : 'Pente ' + n + ' en échelles logarithmiques : au-dessus de la droite, indice plus grand', { class: 'lab-b' });
       texte(f.svg, 12, 40, N ? 'meilleurs : ' + best.slice(0, 2).join(', ') : 'meilleurs pour cet indice : ' + best.join(', '), { class: 'lab-muted' });
       if(!N){ const x = 380; texte(f.svg, x, 90, n === 1 ? 'tirant : m ∝ ρ/E' : n === 2 ? 'poutre : m ∝ ρ/√E' : 'plaque : m ∝ ρ/∛E', { class: 'lab-b' }); texte(f.svg, x, 112, 'plus la puissance est élevée,', { class: 'lab-muted' }); texte(f.svg, x, 128, 'plus les matériaux légers', { class: 'lab-muted' }); texte(f.svg, x, 144, 'sont favorisés', { class: 'lab-muted' }); texte(f.svg, x, 176, 'valeurs : ordres de grandeur', { class: 'lab-muted' }); }
       return {};
@@ -72,8 +75,8 @@
       const inv = mat => { if(mat === 'acier' && P.s <= 250) return Infinity; let a = 3, b = 12; for(let k = 0; k < 50; k++){ const m = (a + b) / 2; if(wohler(mat, Math.pow(10, m)) > P.s) a = m; else b = m; } return Math.pow(10, (a + b) / 2); };
       const na = inv('acier'), nal = inv('alu');
       [[na, 'chap'], [nal, 'accent']].forEach(([n2, c]) => { if(isFinite(n2) && n2 < 1e9) el('circle', { cx: G.X(lg(n2)), cy: G.Y(P.s), r: 5, class: 'fl-' + c }); });
-      texte(f.svg, 12, 22, 'acier : ' + (isFinite(na) ? sci(na, 1) + ' cycles' : 'durée illimitée (σa sous la limite d\'endurance ≈ 250 MPa)'), { class: 'lab-b lab-chap' });
-      texte(f.svg, 12, 40, 'alliage d\'aluminium (tirets) : ' + sci(nal, 1) + ' cycles, pas de palier : durée toujours limitée', { class: 'lab-accent' });
+      texte(f.svg, 12, 22, 'acier : ' + (isFinite(na) ? sci(na, 1) + ' cycles' : N ? 'durée illimitée (σa < σD)' : 'durée illimitée (σa sous la limite d\'endurance ≈ 250 MPa)'), { class: 'lab-b lab-chap' });
+      texte(f.svg, 12, 40, (N ? 'aluminium (tirets) : ' : 'alliage d\'aluminium (tirets) : ') + sci(nal, 1) + ' cycles' + (N ? '' : ', pas de palier : durée toujours limitée'), { class: 'lab-accent' });
       return {};
     }
   });

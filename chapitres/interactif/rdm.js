@@ -80,7 +80,7 @@
       el('line', { x1: cx - 80, y1: cy, x2: cx + 80, y2: cy, class: 'sk-dash', 'stroke-width': 1 }); texte(f.svg, cx - 82, cy + 4, 'z', { class: 'lab-it', 'text-anchor': 'end' });
       fl(f, cx, cy + 95, cx, cy - 100, 'ink', 1.2, 7); texte(f.svg, cx + 6, cy - 96, 'y', { class: 'lab-it' });
       // profil de σ(y) à droite
-      const px = N ? 230 : 300, sc = 90 / 400;     // 400 MPa ↔ 90 px
+      const px = N ? 230 : 300, sc = 120 / 250;     // 250 MPa ↔ 120 px (même échelle pour toutes les sections)
       el('line', { x1: px, y1: cy - 90, x2: px, y2: cy + 90, class: 'sk-axis' });
       const s = y => -M * y / Iz, q2 = [];
       for(let i = 0; i <= 40; i++){ const y = v - 2 * v * i / 40; q2.push([px + Math.max(-130, Math.min(130, s(y) * sc)), cy - y * k]); }

@@ -138,7 +138,7 @@
   /* ---------- schémas SVG : cadre de graphe et courbe écrêtée ---------- */
   function cadreSVG(f, g, o){
     const { el, texte } = f, X = v => g.x + (v - o.xmin) / (o.xmax - o.xmin) * g.l, Y = v => g.y + g.h - (v - o.ymin) / (o.ymax - o.ymin) * g.h;
-    (o.gx || []).forEach(v => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': 'middle' }); });
+    (o.gx || []).forEach((v, i, t) => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': i > 0 && i === t.length - 1 ? 'end' : 'middle' }); });
     (o.gy || []).forEach(v => { el('line', { x1: g.x, y1: Y(v), x2: g.x + g.l, y2: Y(v), class: 'sk-grid' }); texte(f.svg, g.x - 5, Y(v) + 4, o.fy(v), { class: 'lab-muted', 'text-anchor': 'end' }); });
     el('rect', { x: g.x, y: g.y, width: g.l, height: g.h, class: 'sk-axis', fill: 'none' });
     if(o.ty) texte(f.svg, g.x + 4, g.y - 6, o.ty, { class: 'lab-muted' });
@@ -200,7 +200,7 @@
     reglages: [{ id: 'lk', lib: 'Gain du correcteur Kp (échelle logarithmique)', min: -0.5, max: 1.5, pas: 0.01, val: 0.45, fmt: v => nb(dix(v), 2) }],
     dessiner(f){
       const { P, el, texte } = f, N = f.etroit, Kp = dix(P.lk), F = produit(FT(Kp), H3), m = marges(F);
-      const x = N ? 44 : 50, l = f.W - x - 16, y0 = N ? 96 : 70, hg = N ? 140 : 110, hp = N ? 110 : 90;
+      const x = N ? 44 : 50, l = f.W - x - 16, y0 = N ? 96 : 70, hg = N ? 140 : 110, hp = N ? 110 : 84;
       const { GG, GP } = bodeSVG(f, F, H3, { x, y: y0, l, h: hg }, { x, y: y0 + hg + 30, l, h: hp }, { lmin: -1, lmax: 3, gmin: -60, gmax: 60, gy: [-60, -40, -20, 0, 20, 40, 60].filter(v => !N || v % 40 === 0 || v === -20 || v === 20), pmin: -180, pmax: -90, py: [-180, -135, -90] });
       el('line', { x1: x, y1: GG.Y(0), x2: x + l, y2: GG.Y(0), class: 'sk-ink', 'stroke-width': 1 });
       if(m.wc){
@@ -225,7 +225,7 @@
     vue: [560, 330], vueEtroite: [360, 420],
     reglages: [{ id: 'lt', lib: 'Position de la coupure : Ti ωc (échelle logarithmique)', min: -0.3, max: 1.5, pas: 0.01, val: 1, fmt: v => nb(dix(v), 1) }],
     dessiner(f){
-      const { P, el, texte } = f, N = f.etroit, F = FT(1, 1, [1]), x = N ? 44 : 50, l = f.W - x - 16, y0 = N ? 96 : 70, hg = N ? 140 : 110, hp = N ? 110 : 90;
+      const { P, el, texte } = f, N = f.etroit, F = FT(1, 1, [1]), x = N ? 44 : 50, l = f.W - x - 16, y0 = N ? 96 : 70, hg = N ? 140 : 110, hp = N ? 110 : 84;
       const { GG, GP } = bodeSVG(f, F, null, { x, y: y0, l, h: hg }, { x, y: y0 + hg + 30, l, h: hp }, { lmin: -2, lmax: 2, gmin: 0, gmax: 40, gy: [0, 10, 20, 30, 40], pmin: -90, pmax: 0, py: [-90, -45, 0], tx: 'Ti ω' });
       // asymptotes
       courbe(f, [[GG.X(-2), GG.Y(40)], [GG.X(0), GG.Y(0)], [GG.X(2), GG.Y(0)]], 'sk-dash', 1.2);
@@ -252,7 +252,7 @@
     vue: [560, 330], vueEtroite: [360, 420],
     reglages: [{ id: 'a', lib: 'Rapport a des cassures', min: 1.5, max: 20, pas: 0.1, val: 10, fmt: v => nb(v, 1) }],
     dessiner(f){
-      const { P, el, texte } = f, N = f.etroit, a = P.a, F = FT(1, 0, [Math.sqrt(a)], [1 / Math.sqrt(a)]), x = N ? 44 : 50, l = f.W - x - 16, y0 = N ? 96 : 70, hg = N ? 140 : 110, hp = N ? 110 : 90;
+      const { P, el, texte } = f, N = f.etroit, a = P.a, F = FT(1, 0, [Math.sqrt(a)], [1 / Math.sqrt(a)]), x = N ? 44 : 50, l = f.W - x - 16, y0 = N ? 96 : 70, hg = N ? 140 : 110, hp = N ? 110 : 84;
       const { GG, GP } = bodeSVG(f, F, null, { x, y: y0, l, h: hg }, { x, y: y0 + hg + 30, l, h: hp }, { lmin: -2, lmax: 2, gmin: 0, gmax: 30, gy: [0, 10, 20, 30], pmin: 0, pmax: 90, py: [0, 45, 90], tx: 'ω/ωm' });
       const h = lg(a) / 2, phm = DEG * Math.asin((a - 1) / (a + 1));
       courbe(f, [[GG.X(-2), GG.Y(0)], [GG.X(-h), GG.Y(0)], [GG.X(h), GG.Y(20 * lg(a))], [GG.X(2), GG.Y(20 * lg(a))]], 'sk-dash', 1.2);

@@ -15,7 +15,7 @@
   const courbe = (f, pts, cls, w, tiret) => f.el('polyline', Object.assign({ points: I.pts(pts), class: cls, fill: 'none', 'stroke-width': w || 2.2 }, tiret ? { 'stroke-dasharray': tiret } : {}));
   function cadre(f, g, o){
     const { el, texte } = f, X = v => g.x + (v - o.xmin) / (o.xmax - o.xmin) * g.l, Y = v => g.y + g.h - (v - o.ymin) / (o.ymax - o.ymin) * g.h;
-    (o.gx || []).forEach(v => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': 'middle' }); });
+    (o.gx || []).forEach((v, i, t) => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': i > 0 && i === t.length - 1 ? 'end' : 'middle' }); });
     (o.gy || []).forEach(v => { el('line', { x1: g.x, y1: Y(v), x2: g.x + g.l, y2: Y(v), class: 'sk-grid' }); if(o.fy) texte(f.svg, g.x - 5, Y(v) + 4, o.fy(v), { class: 'lab-muted', 'text-anchor': 'end' }); });
     el('rect', { x: g.x, y: g.y, width: g.l, height: g.h, class: 'sk-axis', fill: 'none' });
     if(o.ty) texte(f.svg, g.x + 4, g.y - 6, o.ty, { class: 'lab-muted' });
@@ -58,7 +58,7 @@
       const G = cadre(f, g, { xmin: 0, xmax: tf, ymin: 0, ymax, gx: [0, tf / 2, tf], fx: v => nb(v, 1) + ' s', gy: [0, 1], fy: v => nb(v, 0), ty: 'x/x∞ et q/q∞ (échelon)' });
       el('line', { x1: g.x, y1: G.Y(1), x2: g.x + g.l, y2: G.Y(1), class: 'sk-dash', 'stroke-width': 1 });
       courbe(f, S.map(([t, x]) => [G.X(t), G.Y(x)]), 'sk-chap', 2.6);
-      texte(f.svg, 12, 22, 'ω₀ = √(k/m) = 1/√(LC) = ' + nb(w0, 2) + ' rad/s ; ξ = c/(2√(km)) = (R/2)√(C/L) = ' + nb(xi, 2), { class: 'lab-b' });
+      texte(f.svg, 12, 22, N ? 'ω₀ = ' + nb(w0, 2) + ' rad/s ; ξ = ' + nb(xi, 2) : 'ω₀ = √(k/m) = 1/√(LC) = ' + nb(w0, 2) + ' rad/s ; ξ = c/(2√(km)) = (R/2)√(C/L) = ' + nb(xi, 2), { class: 'lab-b' });
       texte(f.svg, 12, 40, N ? 'même équation, même réponse' : 'même équation différentielle : mêmes ω₀, ξ, même réponse ; masses de même vitesse ↔ dipôles en série', { class: 'lab-muted' });
       return {};
     }
@@ -228,7 +228,7 @@
 
       if(mode === 'nl'){
         // axe : u = sat(Kp (θref − θs)), moteur J θ'' = Kt u /R… simplifié : J θm'' = Ku u − fv θm' − frottement sec ; charge liée par un jeu (inertie négligeable)
-        const J = 2e-3, Ku = 0.02, fv = 2e-3, A = P.amp / 57.2958, j = P.jeu / 57.2958, tf = 1.5, n = 30000, h = tf / n;
+        const J = 2e-3, Ku = 0.02, fv = 0.05, A = P.amp / 57.2958   /* fv : frottement visqueux et f.c.é.m. regroupés */, j = P.jeu / 57.2958, tf = 1.5, n = 30000, h = tf / n;
         const sim = (nl) => { let th = 0, w = 0, ths = 0; const S = []; for(let s = 0; s <= n; s++){ const e = A - (nl ? ths : th); let u = P.Kp * e; if(nl) u = Math.max(-P.Um, Math.min(P.Um, u)); const Cm = Ku * u - fv * w; let acc;
               if(nl && P.Cs > 0){ if(Math.abs(w) < 1e-4 && Math.abs(Cm) <= P.Cs){ acc = 0; w = 0; } else acc = (Cm - P.Cs * Math.sign(Math.abs(w) < 1e-4 ? Cm : w)) / J; } else acc = Cm / J;
               w += h * acc; th += h * w; if(nl){ if(th - ths > j / 2) ths = th - j / 2; else if(ths - th > j / 2) ths = th + j / 2; } else ths = th;

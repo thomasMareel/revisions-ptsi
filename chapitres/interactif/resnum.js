@@ -16,7 +16,7 @@
   const courbe = (f, pts, cls, w, tiret) => f.el('polyline', Object.assign({ points: I.pts(pts), class: cls, fill: 'none', 'stroke-width': w || 2.2 }, tiret ? { 'stroke-dasharray': tiret } : {}));
   function cadre(f, g, o){
     const { el, texte } = f, X = v => g.x + (v - o.xmin) / (o.xmax - o.xmin) * g.l, Y = v => g.y + g.h - (v - o.ymin) / (o.ymax - o.ymin) * g.h;
-    (o.gx || []).forEach(v => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': 'middle' }); });
+    (o.gx || []).forEach((v, i, t) => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': i > 0 && i === t.length - 1 ? 'end' : 'middle' }); });
     (o.gy || []).forEach(v => { el('line', { x1: g.x, y1: Y(v), x2: g.x + g.l, y2: Y(v), class: 'sk-grid' }); texte(f.svg, g.x - 5, Y(v) + 4, o.fy ? o.fy(v) : moins(nb(v, 0)), { class: 'lab-muted', 'text-anchor': 'end' }); });
     el('rect', { x: g.x, y: g.y, width: g.l, height: g.h, class: 'sk-axis', fill: 'none' });
     if(o.ty) texte(f.svg, g.x + 4, g.y - 6, o.ty, { class: 'lab-muted' });
@@ -81,7 +81,7 @@
       }
       el('circle', { cx: G.X(Math.max(-180, Math.min(180, x * DEG))), cy: G.Y(0), r: 5, class: 'fl-green' });
       // erreur en fonction des itérations (échelle logarithmique)
-      const ge = N ? { x: 52, y: 320, l: 294, h: 130 } : { x: 406, y: 64, l: 140, h: 228 };
+      const ge = N ? { x: 52, y: 320, l: 294, h: 116 } : { x: 406, y: 64, l: 140, h: 228 };
       const E = cadre(f, ge, { xmin: 0, xmax: 8, ymin: -16, ymax: 1, gx: [0, 4, 8], fx: v => nb(v, 0), gy: [-15, -10, -5, 0], fy: v => '10' + ['⁻¹⁵', '⁻¹⁰', '⁻⁵', '⁰'][[-15, -10, -5, 0].indexOf(v)], ty: 'erreur (rad)', tx: 'itérations' });
       const qe = err.slice(0, 9).map((e, i) => [E.X(i), E.Yc(Math.log10(Math.max(e, 1e-16)))]); courbe(f, qe, 'sk-accent', 1.8);
       qe.forEach((p, i) => el('circle', { cx: p[0], cy: p[1], r: i === k ? 5 : 2.5, class: i === k ? 'fl-green' : 'fl-accent' }));
@@ -96,7 +96,7 @@
   /* §4 — loi entrée-sortie et mécanisme à l'échelle */
   I.figure('rnum-loi', {
     titre: 'Loi entrée-sortie de l\'essuie-glace : deux solutions de l\'équation de fermeture, deux montages',
-    vue: [560, 300], vueEtroite: [360, 470],
+    vue: [560, 300], vueEtroite: [360, 486],
     anim: { auto: false, vitesse: 1 },
     reglages: [{ id: 'th', lib: 'Angle de la manivelle θ', min: 0, max: 360, pas: 1, val: 90, fmt: v => nb(v, 0) + '°' }],
     dessiner(f){

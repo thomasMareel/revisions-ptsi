@@ -24,7 +24,7 @@
   const courbe = (f, pts, cls, w, tiret) => f.el('polyline', Object.assign({ points: I.pts(pts), class: cls, fill: 'none', 'stroke-width': w || 2.2 }, tiret ? { 'stroke-dasharray': tiret } : {}));
   function cadre(f, g, o){
     const { el, texte } = f, X = v => g.x + (v - o.xmin) / (o.xmax - o.xmin) * g.l, Y = v => g.y + g.h - (v - o.ymin) / (o.ymax - o.ymin) * g.h;
-    (o.gx || []).forEach(v => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); texte(f.svg, X(v), g.y + g.h + 15, o.fx ? o.fx(v) : nb(v, 0), { class: 'lab-muted', 'text-anchor': 'middle' }); });
+    (o.gx || []).forEach((v, i, t) => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); texte(f.svg, X(v), g.y + g.h + 15, o.fx ? o.fx(v) : nb(v, 0), { class: 'lab-muted', 'text-anchor': i > 0 && i === t.length - 1 ? 'end' : 'middle' }); });
     (o.gy || []).forEach(v => { el('line', { x1: g.x, y1: Y(v), x2: g.x + g.l, y2: Y(v), class: 'sk-grid' }); texte(f.svg, g.x - 5, Y(v) + 4, o.fy ? o.fy(v) : moins(nb(v, 0)), { class: 'lab-muted', 'text-anchor': 'end' }); });
     el('rect', { x: g.x, y: g.y, width: g.l, height: g.h, class: 'sk-axis', fill: 'none' });
     if(o.ty) texte(f.svg, g.x + 4, g.y - 6, o.ty, { class: 'lab-muted' });
@@ -83,7 +83,7 @@
         const a = axe(j), c = Math.cos(a), sn = Math.sin(a);
         el('line', { x1: cx - (R + 14) * c, y1: cy + (R + 14) * sn, x2: cx + (R + 14) * c, y2: cy - (R + 14) * sn, class: 'sk-dash', 'stroke-width': 1 });
         [1, -1].forEach(e => el('rect', { x: -9, y: -6, width: 18, height: 12, rx: 3, class: 'fl-' + COUL[j], opacity: 0.25 + 0.6 * Math.abs(ik(j)), transform: `translate(${cx + e * (R + 4) * c} ${cy - e * (R + 4) * sn}) rotate(${-a * DEG + 90})` }));
-        texte(f.svg, cx + (R + 30) * c, cy - (R + 30) * sn + 4, String(j + 1), { class: 'lab-b lab-' + COUL[j], 'text-anchor': 'middle' });
+        texte(f.svg, cx + (R + 26) * c, cy - (R + 26) * sn + 4, String(j + 1), { class: 'lab-b lab-' + COUL[j], 'text-anchor': 'middle' });
         if(P.det){ const v = ik(j); fl(f, cx, cy, cx + k * v * c, cy - k * v * sn, COUL[j], 1.8, 8); }
       }
       // résultante : 3/2 × amplitude d'une bobine, direction ωt (ordre direct) ou −ωt (inverse)
@@ -98,7 +98,7 @@
       const xc = ((wt % TAU) + TAU) % TAU; el('line', { x1: X(xc), y1: g.y, x2: X(xc), y2: g.y + g.h, class: 'sk-ink', 'stroke-width': 1 });
       for(let j = 0; j < 3; j++) el('circle', { cx: X(xc), cy: Y(ik(j)), r: 4, class: 'fl-' + COUL[j] });
       texte(f.svg, g.x, g.y - 6, 'courants i₁, i₂, i₃', { class: 'lab-muted' });
-      texte(f.svg, 12, 22, 'Résultante d\'amplitude constante (3/2 fois celle d\'une bobine), tournant à ω', { class: 'lab-b' });
+      texte(f.svg, 12, 22, N ? 'Résultante constante (× 3/2), tournant à ω' : 'Résultante d\'amplitude constante (3/2 fois celle d\'une bobine), tournant à ω', { class: 'lab-b' });
       texte(f.svg, 12, 40, N ? (s > 0 ? 'sens 1 → 2 → 3' : 'deux phases permutées : sens inversé') : (s > 0 ? 'sens de rotation : de l\'axe 1 vers l\'axe 2 puis l\'axe 3 (succession des phases)' : 'deux phases permutées : le champ tourne en sens inverse'), { class: 'lab-muted' });
       if(N) texte(f.svg, 12, 58, 'chaque bobine seule : champ pulsant', { class: 'lab-muted' });
       return {};
@@ -244,7 +244,7 @@
         const g1 = compact ? { x: gx, y: 30, l: W - gx - 18, h: (H - 130) * 0.5 } : { x: gx, y: 30, l: W * 0.62 - gx, h: (H - 110) * 0.55 };
         const g2 = compact ? { x: gx, y: g1.y + g1.h + 40, l: W - gx - 18, h: (H - 130) * 0.28 } : { x: gx, y: g1.y + g1.h + 44, l: W * 0.62 - gx, h: (H - 110) * 0.45 };
         const G1 = I.graphe(T, g1, { xmin: 0, xmax: 2250, ymin: -50, ymax: 150, nx: 3, ny: 4, fmtX: null, fmtY: v => moins(nb(v, 0)), titreY: 'couple (N·m)' });
-        const G2 = I.graphe(T, g2, { xmin: 0, xmax: 2250, ymin: 0, ymax: 80, nx: 3, ny: 2, fmtX: v => nb(v, 0) + ' tr/min', fmtY: v => nb(v, 0), titreY: 'courant de ligne (A)', titreX: 'N' });
+        const G2 = I.graphe(T, g2, { xmin: 0, xmax: 2250, ymin: 0, ymax: 80, nx: 3, ny: 2, fmtX: v => nb(v, 0), fmtY: v => nb(v, 0), titreY: 'courant de ligne (A)', titreX: 'N (tr/min)' });
         const qC = [], qI = [], qR = [];
         for(let i = 0; i <= 300; i++){ const Om = Math.min(OsMax, Os * 1.15) * i / 300, m = mas(V, fr, P.Rr, Om); qC.push([G1.X(trmin(Om)), G1.Y(Math.max(-50, Math.min(150, m.C)))]); qI.push([G2.X(trmin(Om)), G2.Y(Math.min(80, m.I))]); qR.push([G1.X(trmin(Om)), G1.Y(Math.min(150, Cr(Om)))]); }
         ligne(ctx, [[g1.x, G1.Y(0)], [g1.x + g1.l, G1.Y(0)]], C.muted, 1);
@@ -259,7 +259,7 @@
           point(ctx, G2.X(trmin(st.Om)), G2.Y(Math.min(80, m.I)), C.accent, 5);
           if(!compact){
             const bx = W * 0.62 + 50, bw = W * 0.38 - 80, by = 60, bh = H - 140, mx = Math.max(Pa, 1);
-            txt(ctx, 'bilan des puissances (modèle simplifié)', bx, 36, C.ink, 'left', 13, true);
+            txt(ctx, 'bilan des puissances', bx, 36, C.ink, 'left', 13, true);
             [['Pa = Ptr', Pa, T.chap], ['Pjr = g Ptr', Pjr, C.accent2], ['Pm = (1 − g) Ptr', Pm, C.green]].forEach(([l, v, c], k) => {
               const y = by + k * (bh / 3) + 8, w = bw * v / mx; ctx.fillStyle = c; ctx.globalAlpha = 0.7; ctx.fillRect(bx, y, Math.max(1, w), 26); ctx.globalAlpha = 1;
               txt(ctx, l, bx, y + 42, C.ink, 'left', 13, true); txt(ctx, kW(v), bx, y + 60, C.muted, 'left', 12);
@@ -335,7 +335,7 @@
         const K = 230 / MS.Os, Rs = 0.5, Lh = MS.X / (TAU * 50), Vmax = 230, ps = P.ps / DEG;
         const Vnec = (Om, Ia) => { const w = MS.p * Om, Ex = K * Om; const Vx = Ex * Math.cos(ps) + Rs * Ia, Vy = Ex * Math.sin(ps) + Lh * w * Ia; return Math.hypot(Vx, Vy); };
         const g1 = compact ? { x: gx, y: 30, l: W - gx - 18, h: (H - 130) * 0.5 } : { x: gx, y: 30, l: W * 0.55 - gx, h: H - 90 };
-        const G = I.graphe(T, g1, { xmin: 0, xmax: 3000, ymin: 0, ymax: 400, nx: 3, ny: 4, fmtX: v => nb(v, 0) + ' tr/min', fmtY: v => nb(v, 0), titreY: 'tension par phase nécessaire (V)', titreX: 'N' });
+        const G = I.graphe(T, g1, { xmin: 0, xmax: 3000, ymin: 0, ymax: 400, nx: 3, ny: 4, fmtX: v => nb(v, 0), fmtY: v => nb(v, 0), titreY: 'tension par phase nécessaire (V)', titreX: 'N (tr/min)' });
         [10, 20, 30].forEach((Ia, k) => { const q = []; for(let i = 0; i <= 120; i++){ const N2 = 3000 * i / 120; q.push([G.X(N2), G.Y(Math.min(400, Vnec(N2 * TAU / 60, Ia)))]); } ligne(ctx, q, C.muted, 1, [4, 3]); txt(ctx, Ia + ' A', G.X(3000) - 4, G.Y(Math.min(390, Vnec(3000 * TAU / 60, Ia))) - 8, C.muted, 'right', 12); });
         const q = []; for(let i = 0; i <= 120; i++){ const N2 = 3000 * i / 120; q.push([G.X(N2), G.Y(Math.min(400, Vnec(N2 * TAU / 60, P.Ia)))]); } ligne(ctx, q, T.chap, 2.6);
         ligne(ctx, [[g1.x, G.Y(Vmax)], [g1.x + g1.l, G.Y(Vmax)]], C.accent2, 1.6, [6, 4]); txt(ctx, 'tension maximale de l\'onduleur', g1.x + 8, G.Y(Vmax) - 10, C.accent2, 'left', 12, true);

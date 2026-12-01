@@ -94,7 +94,7 @@
   /* §5 — plaque à bornes : barrettes en étoile ou en triangle, tension de chaque enroulement selon la plaque */
   I.figure('tph-couplage', {
     titre: 'Coupler un moteur sur un réseau 230/400 V : la plaque signalétique décide',
-    vue: [560, 300], vueEtroite: [360, 420],
+    vue: [560, 300], vueEtroite: [360, 444],
     reglages: [
       { id: 'cpl', type: 'choix', lib: 'Couplage', options: [['Y', 'étoile'], ['D', 'triangle']], val: 'Y' },
       { id: 'pl', type: 'choix', lib: 'Plaque du moteur', options: [['230', '230/400 V'], ['400', '400/690 V']], val: '230' }
@@ -102,7 +102,7 @@
     dessiner(f){
       const { P, el, texte } = f, N = f.etroit, Y = P.cpl === 'Y', Vn = +P.pl, Vel = Y ? 230 : 400;
       // plaque : bornes du haut U1 V1 W1, du bas W2 U2 V2 ; enroulements U1-U2, V1-V2, W1-W2
-      const x0 = N ? 70 : 70, dx = N ? 90 : 80, yt = N ? 130 : 130, yb = N ? 220 : 210;
+      const x0 = N ? 70 : 70, dx = N ? 90 : 80, yt = N ? 150 : 130, yb = N ? 236 : 210;
       const haut = ['U1', 'V1', 'W1'], bas = ['W2', 'U2', 'V2'];
       el('rect', { x: x0 - 34, y: yt - 30, width: 2 * dx + 68, height: yb - yt + 60, rx: 10, class: 'sk-axis', fill: 'none' });
       // enroulements (vus par transparence) : de la borne du haut à la borne du bas de même lettre
@@ -115,7 +115,7 @@
       haut.forEach((b, k) => { el('circle', { cx: x0 + k * dx, cy: yt, r: 7, class: 'fl-paper sk-ink' }); texte(f.svg, x0 + k * dx + 12, yt - 10, b, { class: 'lab-muted' }); });
       bas.forEach((b, k) => { el('circle', { cx: x0 + k * dx, cy: yb, r: 7, class: 'fl-paper sk-ink' }); texte(f.svg, x0 + k * dx + 12, yb + 22, b, { class: 'lab-muted' }); });
       // schéma équivalent : étoile ou triangle, tension d'un enroulement
-      const ex = N ? 180 : 430, ey = N ? 330 : 175, r = N ? 52 : 62;
+      const ex = N ? 180 : 430, ey = N ? 340 : 175, r = N ? 46 : 62;
       const S = [0, 1, 2].map(k => [ex + r * Math.cos(-Math.PI / 2 + k * TAU / 3 + Math.PI), ey + r * Math.sin(-Math.PI / 2 + k * TAU / 3 + Math.PI)]);
       const bob = (a, b) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
         el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'sk-ink', 'stroke-width': 1.4 });
@@ -147,10 +147,11 @@
       const { P, el, texte } = f, N = f.etroit, pd3 = P.mt === 'pd3', n = 360;
       // potentiels d'entrée (en V√2) : PD2 : v et 0 de part et d'autre ; PD3 : v₁, v₂, v₃
       const pot = x => pd3 ? [0, 1, 2].map(k => Math.sin(x - k * TAU / 3)) : [Math.sin(x) / 2, -Math.sin(x) / 2];
-      const ymax = pd3 ? 1.85 : 1.1;
-      const g = { x: 40, y: 62, l: f.W - 56, h: P.lig ? (N ? 210 : 170) : (N ? 300 : 230) };
-      const X = x => g.x + g.l * x / TAU, Y = v => g.y + g.h * (ymax - v) / (2 * ymax - (pd3 ? 2.1 : 1.3));
-      const y0 = Y(0), ybas = Y(pd3 ? -1.05 : -0.75);
+      const ymax = pd3 ? 1.9 : 1.2, ymin = -1.15;
+      const g = { x: 40, y: 76, l: f.W - 56, h: P.lig ? (N ? 200 : 150) : (N ? 300 : 220) };
+      const X = x => g.x + g.l * x / TAU, Y = v => g.y + g.h * (ymax - v) / (ymax - ymin);
+      const y0 = Y(0), ybas = Y(ymin);
+      el('rect', { x: g.x, y: g.y, width: g.l, height: g.h, class: 'sk-axis', fill: 'none' });
       el('line', { x1: g.x, y1: y0, x2: g.x + g.l, y2: y0, class: 'sk-axis' });
       el('line', { x1: g.x, y1: ybas, x2: g.x, y2: Y(ymax), class: 'sk-axis' });
       const ent = pd3 ? 3 : 1;
@@ -161,18 +162,18 @@
       const moy = pd3 ? 3 * R3 / Math.PI : 2 / Math.PI;
       el('line', { x1: g.x, y1: Y(moy), x2: g.x + g.l, y2: Y(moy), class: 'sk-green', 'stroke-width': 1.4, 'stroke-dasharray': '6 4' });
       texte(f.svg, g.x + g.l - 4, Y(moy) + 16, '⟨us⟩', { class: 'lab-green lab-b', 'text-anchor': 'end' });
-      texte(f.svg, g.x + 6, Y(ymax) + 2, 'us (unité V√2)', { class: 'lab-muted' });
+      texte(f.svg, g.x + 6, g.y + g.h - 6, 'tensions en unités de V√2', { class: 'lab-muted' });
       // diodes passantes, par intervalles
       const pas = pd3 ? TAU / 6 : Math.PI, debut = pd3 ? TAU / 12 : 0;
       for(let k = -1; k < (pd3 ? 6 : 2); k++){
         const a = Math.max(0, debut + k * pas), b = Math.min(TAU, debut + (k + 1) * pas); if(b <= a) continue;
         const xm = (a + b) / 2, p = pot(xm), hi = p.indexOf(Math.max(...p)), lo = p.indexOf(Math.min(...p));
         const lab = pd3 ? 'D' + (hi + 1) + ' D' + (lo + 1) + '′' : (hi === 0 ? 'D1 D2′' : 'D2 D1′');
-        el('line', { x1: X(a), y1: g.y - 4, x2: X(a), y2: g.y + 4, class: 'sk-axis' });
-        if(!N || pd3 === false || (b - a) > 0.9) texte(f.svg, X(xm), g.y - 2, lab, { class: 'lab-muted', 'text-anchor': 'middle' });
+        if(a > 0) el('line', { x1: X(a), y1: g.y - 14, x2: X(a), y2: g.y, class: 'sk-axis' });
+        if((b - a) > 0.6) texte(f.svg, X(xm), g.y - 4, lab, { class: 'lab-muted', 'text-anchor': 'middle' });
       }
       if(P.lig){
-        const gy = g.y + g.h + 26, hh = N ? 70 : 54, Yi = v => gy + hh / 2 - v * hh / 2 * 0.85;
+        const gy = g.y + g.h + 30, hh = N ? 80 : 56, Yi = v => gy + hh / 2 - v * hh / 2 * 0.85;
         el('line', { x1: g.x, y1: Yi(0), x2: g.x + g.l, y2: Yi(0), class: 'sk-axis' });
         const qi = []; for(let i = 0; i <= n; i++){ const x = TAU * i / n, p = pot(x), hi = p.indexOf(Math.max(...p)), lo = p.indexOf(Math.min(...p)); qi.push([X(x), Yi(hi === 0 ? 1 : lo === 0 ? -1 : 0)]); }
         courbe(f, qi, 'sk-accent', 2.2);
@@ -297,7 +298,7 @@
         let phi2 = phi, Il2 = Il, CD = 0, QC = 0;
         if(P.cmp && Math.tan(phi) > 0.4){ QC = Pt * (Math.tan(phi) - 0.4); CD = QC / (3 * U * U * W); phi2 = Math.atan(0.4); Il2 = Pt / (R3 * U * Math.cos(phi2)); }
         // diagramme de Fresnel : tensions simples et courants de ligne
-        const cx = compact ? Wc / 2 : Wc * 0.25, cy = compact ? 150 : H / 2 + 6, Rv = compact ? 96 : Math.min(130, H / 2 - 50), kI = Rv * 0.8 / Math.max(Il, Il2, 1e-6);
+        const Rv = compact ? Math.min(90, H * 0.18) : Math.min(130, H / 2 - 50), cx = compact ? Wc / 2 : Wc * 0.25, cy = compact ? 40 + Rv : H / 2 + 6, kI = Rv * 0.8 / Math.max(Il, Il2, 1e-6);
         const COUL = [T.chap, C.accent, C.green];
         ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - Rv - 20, cy); ctx.lineTo(cx + Rv + 20, cy); ctx.moveTo(cx, cy - Rv - 20); ctx.lineTo(cx, cy + Rv + 20); ctx.stroke();
         for(let k = 0; k < 3; k++){
@@ -311,10 +312,10 @@
         const r = 34; ctx.strokeStyle = C.amber; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, r, 0, phi2, false); ctx.stroke(); txt(ctx, 'φ', cx + r + 8, cy + 12, C.amber, 'left', 13, true);
         txt(ctx, 'tensions simples et courants de ligne', compact ? 12 : cx - Rv, 22, C.muted, 'left', 12);
         // puissances instantanées sur une période
-        const g = compact ? { x: gx, y: cy + Rv + 64, l: Wc - gx - 18, h: H - cy - Rv - 104 } : { x: Wc * 0.52, y: 40, l: Wc * 0.48 - 24, h: H - 84 };
+        const g = compact ? { x: gx, y: cy + Rv + 50, l: Wc - gx - 18, h: H - cy - Rv - 90 } : { x: Wc * 0.52, y: 40, l: Wc * 0.48 - 24, h: H - 84 };
         // par phase : p_k = v_k i_k (tension simple, courant de ligne) ; somme = 3 V I cos φ = P
         const Ic = P.cmp && QC > 0 ? Il2 : Il, ph2 = P.cmp && QC > 0 ? phi2 : phi, VI = V * Ic / 1000;
-        const G = I.graphe(T, g, { xmin: 0, xmax: 20, ymin: Math.min(0, VI * (Math.cos(ph2) - 1)) * 1.2, ymax: Math.max(3 * VI * Math.cos(ph2), VI * (1 + Math.cos(ph2))) * 1.15, nx: 4, ny: 4, fmtX: v => nb(v, 0) + ' ms', fmtY: v => moins(nb(v, 1)), titreY: 'puissances instantanées (kW)', titreX: 't' });
+        const G = I.graphe(T, g, { xmin: 0, xmax: 20, ymin: Math.min(0, VI * (Math.cos(ph2) - 1)) * 1.2, ymax: Math.max(3 * VI * Math.cos(ph2), VI * (1 + Math.cos(ph2))) * 1.45, nx: 4, ny: 4, fmtX: v => nb(v, 0) + ' ms', fmtY: v => moins(nb(v, 1)), titreY: 'puissances instantanées (kW)', titreX: 't' });
         const pk = (k, tm) => { const x = W * tm / 1000 - k * TAU / 3; return 2 * VI * Math.cos(x) * Math.cos(x - ph2); };
         for(let k = 0; k < 3; k++){ const q = []; for(let i = 0; i <= 200; i++){ const tm = 20 * i / 200; q.push([G.X(tm), G.Y(pk(k, tm))]); } ligne(ctx, q, COUL[k], 1.4); }
         const ptot = [0, 1, 2].reduce((s, k) => s + pk(k, 3.7), 0);

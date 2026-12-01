@@ -15,7 +15,7 @@
   const courbe = (f, pts, cls, w, tiret) => f.el('polyline', Object.assign({ points: I.pts(pts), class: cls, fill: 'none', 'stroke-width': w || 2.2 }, tiret ? { 'stroke-dasharray': tiret } : {}));
   function cadre(f, g, o){
     const { el, texte } = f, X = v => g.x + (v - o.xmin) / (o.xmax - o.xmin) * g.l, Y = v => g.y + g.h - (v - o.ymin) / (o.ymax - o.ymin) * g.h;
-    (o.gx || []).forEach(v => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': 'middle' }); });
+    (o.gx || []).forEach((v, i, t) => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': i > 0 && i === t.length - 1 ? 'end' : 'middle' }); });
     (o.gy || []).forEach(v => { el('line', { x1: g.x, y1: Y(v), x2: g.x + g.l, y2: Y(v), class: 'sk-grid' }); if(o.fy) texte(f.svg, g.x - 5, Y(v) + 4, o.fy(v), { class: 'lab-muted', 'text-anchor': 'end' }); });
     el('rect', { x: g.x, y: g.y, width: g.l, height: g.h, class: 'sk-axis', fill: 'none' });
     if(o.ty) texte(f.svg, g.x + 4, g.y - 6, o.ty, { class: 'lab-muted' });
@@ -50,7 +50,7 @@
       texte(f.svg, c2, yS + 4, s.pn + ' (' + nb(100 * s.pn / s.max, 0) + ' %)', { class: 'lab-b' + (gagne === 'pn' ? ' lab-green' : ''), 'text-anchor': 'middle' });
       texte(f.svg, c3, yS + 4, s.el + ' (' + nb(100 * s.el / s.max, 0) + ' %)', { class: 'lab-b' + (gagne === 'el' ? ' lab-green' : ''), 'text-anchor': 'middle' });
       texte(f.svg, 12, 22, gagne === '=' ? 'Égalité : la matrice ne départage pas les deux solutions' : (gagne === 'pn' ? 'Le vérin pneumatique' : 'Le vérin électrique') + ' l\'emporte', { class: 'lab-b' });
-      texte(f.svg, 12, 40, Math.abs(s.pn - s.el) <= 3 ? 'écart de quelques points : il ne départage rien, justifier les poids' : 'critère éliminatoire (huile interdite) : le vérin hydraulique est écarté avant notation', { class: 'lab-muted' });
+      texte(f.svg, 12, 40, Math.abs(s.pn - s.el) <= 3 ? (N ? 'écart trop faible pour départager' : 'écart de quelques points : il ne départage rien, justifier les poids') : (N ? 'hydraulique écarté (huile interdite)' : 'critère éliminatoire (huile interdite) : le vérin hydraulique est écarté avant notation'), { class: 'lab-muted' });
       return {};
     }
   });
@@ -76,7 +76,7 @@
       el('circle', { cx: G.X(P.al), cy: G.Y(etaD(al, ph)), r: 5, class: 'fl-chap' }); if(al > ph) el('circle', { cx: G.X(P.al), cy: G.Y(etaI(al, ph)), r: 5, class: 'fl-accent' });
       const irr = al <= ph;
       texte(f.svg, 12, 22, 'ηd = tan α / tan(α + φ) = ' + nb(etaD(al, ph), 3) + ' ; ηi = ' + (irr ? '0 (irréversible)' : nb(etaI(al, ph), 3)), { class: 'lab-b' });
-      texte(f.svg, 12, 40, irr ? 'α ≤ φ : la vis tient seule la charge, mais ηd ≤ ' + nb((1 - Math.tan(ph) ** 2) / 2, 3) + ' (moins de 50 %)' : 'α > φ : réversible, la charge peut faire tourner la vis (frein nécessaire)', { class: irr ? 'lab-accent2' : 'lab-muted' });
+      texte(f.svg, 12, 40, irr ? (N ? 'α ≤ φ : irréversible, ηd ≤ ' + nb((1 - Math.tan(ph) ** 2) / 2, 3) : 'α ≤ φ : la vis tient seule la charge, mais ηd ≤ ' + nb((1 - Math.tan(ph) ** 2) / 2, 3) + ' (moins de 50 %)') : (N ? 'α > φ : réversible (frein nécessaire)' : 'α > φ : réversible, la charge peut faire tourner la vis (frein nécessaire)'), { class: irr ? 'lab-accent2' : 'lab-muted' });
       return {};
     }
   });

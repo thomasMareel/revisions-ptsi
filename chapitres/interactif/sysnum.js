@@ -24,10 +24,10 @@
   // filtres : moyenne glissante sur N, passe-bas 1ᵉʳ ordre (différence arrière), 2ᵉ ordre (différences arrière)
   function moyGlis(u, N){ const v = []; let s = 0; for(let k = 0; k < u.length; k++){ s += u[k]; if(k >= N) s -= u[k - N]; v.push(s / Math.min(k + 1, N)); } return v; }
   function pb1(u, Te, tau){ const a = tau / (tau + Te), v = [u[0]]; for(let k = 1; k < u.length; k++) v.push(a * v[k - 1] + (1 - a) * u[k]); return v; }
-  function pb2(u, Te, w0, xi){ const x = w0 * Te, D = 1 + 2 * xi * x + x * x, v = [u[0], u[1]]; for(let k = 2; k < u.length; k++) v.push(((2 + 2 * xi * x) * v[k - 1] - v[k - 2] + x * x * u[k]) / D); return v; }
+  function pb2(u, Te, w0, xi){ const x = w0 * Te, D = 1 + 2 * xi * x + x * x, v = [u[0], u[0]];   /* départ à l'équilibre, comme le programme du cours */ for(let k = 2; k < u.length; k++) v.push(((2 + 2 * xi * x) * v[k - 1] - v[k - 2] + x * x * u[k]) / D); return v; }
   function cadre(f, g, o){
     const { el, texte } = f, X = v => g.x + (v - o.xmin) / (o.xmax - o.xmin) * g.l, Y = v => g.y + g.h - (v - o.ymin) / (o.ymax - o.ymin) * g.h;
-    (o.gx || []).forEach(v => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': 'middle' }); });
+    (o.gx || []).forEach((v, i, t) => { el('line', { x1: X(v), y1: g.y, x2: X(v), y2: g.y + g.h, class: 'sk-grid' }); if(o.fx) texte(f.svg, X(v), g.y + g.h + 15, o.fx(v), { class: 'lab-muted', 'text-anchor': i > 0 && i === t.length - 1 ? 'end' : 'middle' }); });
     (o.gy || []).forEach(v => { el('line', { x1: g.x, y1: Y(v), x2: g.x + g.l, y2: Y(v), class: 'sk-grid' }); texte(f.svg, g.x - 5, Y(v) + 4, o.fy ? o.fy(v) : moins(nb(v, 1)), { class: 'lab-muted', 'text-anchor': 'end' }); });
     el('rect', { x: g.x, y: g.y, width: g.l, height: g.h, class: 'sk-axis', fill: 'none' });
     if(o.ty) texte(f.svg, g.x + 4, g.y - 6, o.ty, { class: 'lab-muted' });
@@ -97,9 +97,9 @@
       const G = cadre(f, g, { xmin: 0, xmax: 1.5, ymin: -1.2, ymax: 1.2, gx: [0, 0.5, 1, 1.5], fx: v => nb(v, 1) + ' T', gy: [-1, 0, 1], fy: v => moins(nb(v, 0)) });
       const q = [], qd = [], qb = []; for(let i = 0; i <= 600; i++){ const t = 1.5 * i / 600; q.push([G.X(t), G.Y(sig(t))]); qd.push([G.X(t), G.Y(sig(t - Te / 2))]); }
       for(let k = 0; k * Te < 1.5; k++){ const t0 = k * Te, t1 = Math.min(1.5, t0 + Te), v = sig(t0); qb.push([G.X(t0), G.Y(v)], [G.X(t1), G.Y(v)]); el('circle', { cx: G.X(t0), cy: G.Y(v), r: 3.5, class: 'fl-ink' }); }
-      courbe(f, q, 'sk-muted', 1.4); courbe(f, qd, 'sk-green', 1.6, '6 4'); courbe(f, qb, 'sk-accent2', 2.4);
+      courbe(f, q, 'sk-muted', 1.4); courbe(f, qd, 'sk-green', 1.6, '6 4'); courbe(f, qb, 'sk-accent', 2.4);
       const dphi = 180 / P.n;       // ω Te/2 en degrés, à la fréquence du signal
-      texte(f.svg, 12, 22, 'Te = T/' + nb(P.n, 0) + ' : retard moyen Te/2, déphasage ω Te/2 = ' + nb(dphi, 1) + '° à cette fréquence', { class: 'lab-b' });
+      texte(f.svg, 12, 22, 'Te = T/' + nb(P.n, 0) + ' : retard moyen Te/2' + (N ? ', soit ' + nb(dphi, 1) + '°' : ', déphasage ω Te/2 = ' + nb(dphi, 1) + '° à cette fréquence'), { class: 'lab-b' });
       texte(f.svg, 12, 40, N ? 'escalier rouge ; tirets : signal retardé de Te/2' : 'escalier (rouge) : sortie du bloqueur ; tirets : signal retardé de Te/2 ; dans une boucle, Mφ perd ωc0 Te/2', { class: 'lab-muted' });
       return { dphi };
     }
@@ -127,7 +127,7 @@
       const ec = a => { const z = a.slice(200); const m = z.reduce((s, x) => s + x, 0) / z.length; return Math.sqrt(z.reduce((s, x) => s + (x - m) ** 2, 0) / (z.length - 1)); };
       const t95 = a => { const k = a.findIndex((x, i) => i > 50 && x >= 0.95); return k < 0 ? null : (k - 50); };
       const tm = t95(vm), t2 = t95(v2);
-      texte(f.svg, 12, 22, 'tirets : moyenne glissante (N = ' + nb(P.N, 0) + ') ; trait plein : 2ᵉ ordre (f₀ = ' + nb(P.f0, 0) + ' Hz)', { class: 'lab-b' });
+      texte(f.svg, 12, 22, N ? 'tirets : moyenne (N = ' + nb(P.N, 0) + ') ; plein : 2ᵉ ordre' : 'tirets : moyenne glissante (N = ' + nb(P.N, 0) + ') ; trait plein : 2ᵉ ordre (f₀ = ' + nb(P.f0, 0) + ' Hz)', { class: 'lab-b' });
       const l2 = 'bruit résiduel ' + nb(ec(vm), 3) + ' et ' + nb(ec(v2), 3) + ' (entrée 0,1)' + (N ? '' : ' ; 95 % atteints en ' + (tm === null ? '—' : tm + ' ms') + ' et ' + (t2 === null ? '—' : t2 + ' ms'));
       texte(f.svg, 12, 40, l2, { class: 'lab-muted' });
       if(N) texte(f.svg, 12, 58, '95 % en ' + (tm === null ? '—' : tm + ' ms') + ' et ' + (t2 === null ? '—' : t2 + ' ms'), { class: 'lab-muted' });

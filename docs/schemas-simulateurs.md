@@ -295,3 +295,29 @@ présentation des sujets de concours (banque PT).
   - Correctif transversal : les classes `.sk-muted` et `.sk-grid`, employées par une vingtaine de schémas
     déjà publiés (filtres, atome, énergie, chcentral, thermo…), n'étaient stylées nulle part : ces traits
     étaient invisibles. Styles ajoutés (page et gabarit d'impression).
+- Dix derniers chapitres de SI de 2ᵉ année, v149 (onglet Simulateur ajouté à neuf d'entre eux) :
+  - électrotechnique : `triphase` (`drawTph` : récepteur triphasé équilibré, puissance instantanée constante,
+    compensation ; pont PD2 ou PD3 sur charge R-L-E, conduction continue ou discontinue ; onduleur monophasé en
+    pleine onde, commande décalée ou MLI, spectres ; schémas : vecteurs de Fresnel tournants, plaque à bornes
+    et couplages, ponts de diodes, onduleur) et `machalt` (`drawMca` : MAS en régime permanent et bilan des
+    puissances, démarrages direct, étoile-triangle et rampe V/f, machine synchrone sur le réseau et décrochage,
+    moteur autopiloté ; schémas : champ tournant (nouveau), caractéristique mécanique, V/f, Fresnel de la MS) ;
+  - numérique : `sysnum` (`drawSnx` : échantillonnage et quantification, filtres numériques, discrétisation,
+    commande échantillonnée ; schémas : repliement et quantification (nouveaux), bloqueur, filtres), `resnum`
+    (`drawRnum` : dichotomie et Newton sur l'essuie-glace, Euler sur la barrière levante et sur un moteur raide,
+    balayage et réglage par dichotomie ; schémas : méthodes pas à pas, loi entrée-sortie, Euler), `ia` (`drawIa` :
+    régression, k plus proches voisins et matrice de confusion, réseau de neurones entraîné dans la page ;
+    schémas : complexité, descente de gradient et k-NN (nouveaux), activations), `multiphy` (`drawMph` :
+    convoyeur, transmission élastique, non-linéarités ; schémas : analogie force-tension et raideur d'un vérin
+    (nouveaux), deux inerties, non-linéarités) ;
+  - conception : `conception` (`drawCpl` : arc-boutement, palier à deux roulements, clavette et frettage ;
+    schémas : montages en X et O, arc-boutement, durée de vie (nouveau)), `chfonc` (`drawChf` : matrice de
+    décision, vis-écrou, chaîne de mesure ; schémas : matrice de décision (nouveau), rendements d'une vis,
+    justesse et fidélité), `ppm` (`drawPpm` : indices de performance, puissance de coupe, taille de série ;
+    schémas : Wöhler, Ashby) ;
+  - `rdm` : schémas seulement (`chapitres/interactif/rdm.js` sans `window.drawX` : le simulateur `drawRdm`
+    d'`index.html` reste en place) : diagrammes T et Mf des cas de référence, contraintes de flexion.
+  - Valeurs du cours retrouvées par le calcul (essuie-glace 81,390°, plateau tournant 326 N·m/rad,
+    233 et 466 rad/s, vérin 11,8 et 16,5 N/mm, matrice de l'éjecteur 64/58 puis 66/68…). Contrôle
+    automatique des textes de schémas sortant du cadre (ordinateur et téléphone) : aucun.
+
