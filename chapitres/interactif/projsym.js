@@ -18,7 +18,7 @@
   const proj = (f, g, x) => { const d = f[0] * g[1] - f[1] * g[0]; if(Math.abs(d) < 1e-9) return null; const al = (x[0] * g[1] - x[1] * g[0]) / d; return [al * f[0], al * f[1]]; };
   const matProj = (f, g) => { const d = f[0] * g[1] - f[1] * g[0]; return [[f[0] * g[1] / d, -f[0] * g[0] / d], [f[1] * g[1] / d, -f[1] * g[0] / d]]; };
   const repere2 = (f, g, L) => M.repere(f, g, { xmin: -L * g.l / g.h, xmax: L * g.l / g.h, ymin: -L, ymax: L, gx: [-3, -2, -1, 1, 2, 3].filter(v => Math.abs(v) < L * g.l / g.h), gy: [-3, -2, -1, 1, 2, 3].filter(v => Math.abs(v) < L), nomX: 'x', nomY: 'y' });
-  const nomPt = (f, R, p, t, cls, dx, dy) => f.texte(f.svg, R.X(p[0]) + (dx === undefined ? 7 : dx), R.Y(p[1]) + (dy === undefined ? -7 : dy), t, { class: 'lab-it lab-b ' + (cls || '') });
+  const nomPt = (f, R, p, t, cls, dx, dy) => M.etiquette(f, R, p, t, 'lab-it lab-b ' + (cls || ''), dx, dy);
 
   /* ---------- §1 : projection sur un plan parallèlement à une droite ---------- */
   I.figure('psy-projection', {

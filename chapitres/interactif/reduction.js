@@ -32,8 +32,8 @@
       pa(al, be, 'sk-muted'); pa(al, 4 * be, 'sk-accent');
       M.vecteur(f, R, [0, 0], V1, 'accent2', 2); M.vecteur(f, R, [0, 0], V2, 'green', 2);
       M.vecteur(f, R, [0, 0], x, 'ink', 2.4); M.vecteur(f, R, [0, 0], fx, 'accent', 2.4);
-      f.texte(f.svg, R.X(V1[0]) + 6, R.Y(V1[1]) + 14, 'v₁', { class: 'lab-it lab-b lab-accent2' }); f.texte(f.svg, R.X(V2[0]) - 6, R.Y(V2[1]) - 6, 'v₂', { class: 'lab-it lab-b lab-green', 'text-anchor': 'end' });
-      f.texte(f.svg, R.X(x[0]) + 6, R.Y(x[1]) - 6, 'x', { class: 'lab-it lab-b' }); f.texte(f.svg, R.X(fx[0]) + 6, R.Y(fx[1]) - 6, 'f(x)', { class: 'lab-it lab-b lab-accent' });
+      M.etiquette(f, R, [V1[0], V1[1]], 'v₁', 'lab-it lab-b lab-accent2', 6, 14); M.etiquette(f, R, [V2[0], V2[1]], 'v₂', 'lab-it lab-b lab-green', -6, -6, 'end');
+      M.etiquette(f, R, [x[0], x[1]], 'x', 'lab-it lab-b', 6, -6); M.etiquette(f, R, [fx[0], fx[1]], 'f(x)', 'lab-it lab-b lab-accent', 6, -6);
       const tx = Nn ? 14 : 380, ty = Nn ? 336 : 50, dy = 21;
       texte(f.svg, tx, ty, 'A = (2 −2 ; −1 3)', { class: 'lab-b' });
       texte(f.svg, tx, ty + dy, 'f(v₁) = v₁, f(v₂) = 4v₂', { class: 'lab-muted' });

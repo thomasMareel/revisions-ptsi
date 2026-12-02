@@ -139,10 +139,19 @@
     });
   };
   /* flèche SVG (trait et pointe de la même couleur) */
-  M.fleche = function(f, x1, y1, x2, y2, coul, w){
+  M.fleche = function(f, x1, y1, x2, y2, coul, w, R){
     const c = coul || 'ink', a = Math.atan2(y2 - y1, x2 - x1), t = 8;
-    f.el('line', { x1, y1, x2: x2 - 0.6 * t * Math.cos(a), y2: y2 - 0.6 * t * Math.sin(a), class: 'sk-' + c, 'stroke-width': w || 1.8 });
-    f.el('polygon', { points: I.pts([[x2, y2], [x2 - t * Math.cos(a - 0.4), y2 - t * Math.sin(a - 0.4)], [x2 - t * Math.cos(a + 0.4), y2 - t * Math.sin(a + 0.4)]]), class: 'fl-' + c });
+    f.el('line', M.coupe(R, { x1, y1, x2: x2 - 0.6 * t * Math.cos(a), y2: y2 - 0.6 * t * Math.sin(a), class: 'sk-' + c, 'stroke-width': w || 1.8 }));
+    f.el('polygon', M.coupe(R, { points: I.pts([[x2, y2], [x2 - t * Math.cos(a - 0.4), y2 - t * Math.sin(a - 0.4)], [x2 - t * Math.cos(a + 0.4), y2 - t * Math.sin(a + 0.4)]]), class: 'fl-' + c }));
+  };
+  /* étiquette d'un point du repère, ramenée dans le cadre quand le point en sort (largeur estimée du texte) */
+  M.etiquette = function(f, R, p, t, cls, dx, dy, ancre){
+    const g = R.g, w = 7.4 * String(t).length, fin = ancre === 'end';
+    let x = R.X(p[0]) + (dx === undefined ? 7 : dx), y = R.Y(p[1]) + (dy === undefined ? -7 : dy);
+    x = fin ? Math.max(g.x + w + 2, Math.min(g.x + g.l - 2, x)) : Math.max(g.x + 2, Math.min(g.x + g.l - w, x));
+    y = Math.max(g.y + 14, Math.min(g.y + g.h - 4, y));
+    const at = { class: cls || '' }; if(fin) at['text-anchor'] = 'end';
+    return f.texte(f.svg, x, y, t, at);
   };
 
   /* ---------- algèbre linéaire du plan : matrices 2 × 2 [[a, b], [c, d]] ----------
@@ -175,7 +184,7 @@
   /* droite vectorielle (ou affine, par p) dirigée par d, découpée au cadre */
   M.droite = (f, R, d, cls, w, tiret, p) => { p = p || [0, 0]; const L = 1e3, at = { x1: R.X(p[0] - L * d[0]), y1: R.Y(p[1] - L * d[1]), x2: R.X(p[0] + L * d[0]), y2: R.Y(p[1] + L * d[1]), class: cls || 'sk-dash', 'stroke-width': w || 1.2 }; if(tiret) at['stroke-dasharray'] = tiret; return f.el('line', M.coupe(R, at)); };
   /* vecteur d'origine a (coordonnées du repère) et d'extrémité b */
-  M.vecteur = (f, R, a, b, coul, w) => { if(Math.hypot(R.X(b[0]) - R.X(a[0]), R.Y(b[1]) - R.Y(a[1])) > 2) M.fleche(f, R.X(a[0]), R.Y(a[1]), R.X(b[0]), R.Y(b[1]), coul || 'ink', w || 2.2); };
+  M.vecteur = (f, R, a, b, coul, w) => { if(Math.hypot(R.X(b[0]) - R.X(a[0]), R.Y(b[1]) - R.Y(a[1])) > 2) M.fleche(f, R.X(a[0]), R.Y(a[1]), R.X(b[0]), R.Y(b[1]), coul || 'ink', w || 2.2, R); };
 
   /* ---------- toile des simulateurs ---------- */
   M.txt = (ctx, s, x, y, c, al, taille, gras, ital) => { ctx.font = (ital ? 'italic ' : '') + (gras ? '600 ' : '') + (taille || 13) + 'px ' + POL; ctx.fillStyle = c; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); return ctx.measureText(s).width; };

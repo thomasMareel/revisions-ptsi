@@ -36,7 +36,7 @@
       M.vecteur(f, R, [0, 0], e1, 'ink', 2); M.vecteur(f, R, [0, 0], e2, 'ink', 2);
       M.vecteur(f, R, [0, 0], pr, 'amber', 2); M.vecteur(f, R, [0, 0], v2, 'green', 2.2);
       M.vecteur(f, R, [0, 0], eps1, 'accent2', 2.6); M.vecteur(f, R, [0, 0], eps2, 'accent', 2.6);
-      const lab = (p, t, c, dx, dy) => f.texte(f.svg, R.X(p[0]) + dx, R.Y(p[1]) + dy, t, { class: 'lab-it lab-b ' + c });
+      const lab = (p, t, c, dx, dy) => M.etiquette(f, R, p, t, 'lab-it lab-b ' + c, dx, dy);
       lab(e1, 'e₁', '', 6, 14); lab(e2, 'e₂', '', 6, -6); lab(eps1, 'ε₁', 'lab-accent2', -4, 18); lab(eps2, 'ε₂', 'lab-accent', -18, -4); lab(v2, 'v₂', 'lab-green', -22, 0);
       const tx = Nn ? 14 : 370, ty = Nn ? 320 : 50, dy = 21;
       texte(f.svg, tx, ty, 'ε₁ = e₁ / ‖e₁‖ (bleu)', { class: 'lab-accent2' });

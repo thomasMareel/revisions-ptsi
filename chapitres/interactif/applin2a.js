@@ -77,10 +77,10 @@
       M.droite(f, R, [1, 1], 'sk-accent', 1.2, '6 4'); M.droite(f, R, [1, -1], 'sk-accent2', 1.2, '6 4');
       M.droite(f, R, x, 'sk-muted', 0.8, '2 4');
       M.vecteur(f, R, [0, 0], ux, 'chap', 2.4); M.vecteur(f, R, [0, 0], x, 'ink', 2.4);
-      f.texte(f.svg, R.X(x[0]) + 6, R.Y(x[1]) + 16, 'x', { class: 'lab-it lab-b' });
-      f.texte(f.svg, R.X(ux[0]) + 6, R.Y(ux[1]) - 6, 'u(x)', { class: 'lab-it lab-b lab-chap' });
-      f.texte(f.svg, R.X(2.3) + 4, R.Y(2.3) + 14, 'Vect(a)', { class: 'lab-b lab-accent' });
-      f.texte(f.svg, R.X(-2.3) + 6, R.Y(2.3) - 4, 'Vect(b)', { class: 'lab-b lab-accent2' });
+      M.etiquette(f, R, [x[0], x[1]], 'x', 'lab-it lab-b', 6, 16);
+      M.etiquette(f, R, [ux[0], ux[1]], 'u(x)', 'lab-it lab-b lab-chap', 6, -6);
+      M.etiquette(f, R, [2.3, 2.3], 'Vect(a)', 'lab-b lab-accent', 4, 14);
+      M.etiquette(f, R, [-2.3, 2.3], 'Vect(b)', 'lab-b lab-accent2', 6, -4);
       // courbe θ ↦ det(x, u(x)) = cos 2θ
       const g2 = Nn ? { x: 50, y: 330, l: 290, h: 110 } : { x: 360, y: 50, l: 180, h: 130 };
       const R2 = M.repere(f, g2, { xmin: 0, xmax: 180, ymin: -1.2, ymax: 1.2, gx: [45, 90, 135], gy: [-1, 1], fx: v => nb(v, 0) + '°', fy: v => nb(v, 0), nomX: 'θ', nomY: '' });

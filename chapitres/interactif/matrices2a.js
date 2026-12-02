@@ -43,8 +43,8 @@
         const a = mul(Xp[0], e1);
         M.ligne(f, R, [[0, 0], a], 'sk-accent', 1.6, '6 4'); M.ligne(f, R, [a, x], 'sk-accent2', 1.6, '6 4');
         M.vecteur(f, R, [0, 0], e1, 'accent', 2.6); M.vecteur(f, R, [0, 0], e2, 'accent2', 2.6); M.vecteur(f, R, [0, 0], x, 'ink', 2.4);
-        f.texte(f.svg, R.X(e1[0]) + 6, R.Y(e1[1]) - 6, 'e′₁', { class: 'lab-b lab-accent' }); f.texte(f.svg, R.X(e2[0]) + 6, R.Y(e2[1]) + 16, 'e′₂', { class: 'lab-b lab-accent2' });
-        f.texte(f.svg, R.X(x[0]) + 6, R.Y(x[1]) - 6, 'x', { class: 'lab-it lab-b' });
+        M.etiquette(f, R, [e1[0], e1[1]], 'e′₁', 'lab-b lab-accent', 6, -6); M.etiquette(f, R, [e2[0], e2[1]], 'e′₂', 'lab-b lab-accent2', 6, 16);
+        M.etiquette(f, R, [x[0], x[1]], 'x', 'lab-it lab-b', 6, -6);
         texte(f.svg, tx, ty + 3 * dy, 'X′ = P⁻¹X = (' + fm(Xp[0]) + ' ; ' + fm(Xp[1]) + ')', { class: 'lab-b lab-chap' });
         texte(f.svg, tx, ty + 4 * dy, 'x = ' + fm(Xp[0]) + ' e′₁ + ' + fm(Xp[1]) + ' e′₂ (tirets)', { class: 'lab-muted' });
       } else {

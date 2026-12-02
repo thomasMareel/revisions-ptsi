@@ -29,9 +29,9 @@
       el('line', M.coupe(R, { x1: R.X(d + 0.4), y1: R.Y(-0.4), x2: R.X(-0.4), y2: R.Y(d + 0.4), class: 'sk-green', 'stroke-width': 10, opacity: 0.25 }));
       const pts = []; for(let k = 0; k <= n; k++) pts.push(couple(k));
       M.ligne(f, R, pts, 'sk-accent', 1.6);
-      for(let k = 0; k < 36; k++){ const [a, b] = couple(k); M.point(f, R, a, b, k <= n ? 'fl-accent' : 'fl-axis', k <= n ? 3.5 : 2.5); if(k <= n && k !== n) texte(f.svg, R.X(a) + 5, R.Y(b) - 5, String(k), { class: 'lab-muted' }); }
+      for(let k = 0; k < 36; k++){ const [a, b] = couple(k); M.point(f, R, a, b, k <= n ? 'fl-accent' : 'fl-axis', k <= n ? 3.5 : 2.5); if(k <= n && k !== n) M.etiquette(f, R, [a, b], String(k), 'lab-muted', 5, -5); }
       M.point(f, R, p, q, 'fl-chap', 7);
-      texte(f.svg, R.X(p) + 8, R.Y(q) - 8, String(n), { class: 'lab-b lab-chap' });
+      M.etiquette(f, R, [p, q], String(n), 'lab-b lab-chap', 8, -8);
       const tx = Nn ? 20 : 360, ty = Nn ? 370 : 60, dy = 22;
       texte(f.svg, tx, ty, 'n = ' + n + ' ↔ (p, q) = (' + p + ', ' + q + ')', { class: 'lab-b lab-chap' });
       texte(f.svg, tx, ty + dy, 'diagonale d = p + q = ' + d + ' (en vert)', { class: 'lab-green' });

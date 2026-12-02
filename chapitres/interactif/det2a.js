@@ -33,7 +33,7 @@
       para(u, v0, 'sk-muted', 1, '4 3'); para(u, v, D >= 0 ? 'sk-green' : 'sk-accent', 1.6);
       M.droite(f, R, u, 'sk-muted', 0.8, '2 4', v0);
       M.vecteur(f, R, [0, 0], u, 'accent2', 2.4); M.vecteur(f, R, [0, 0], v, 'chap', 2.4);
-      f.texte(f.svg, R.X(u[0]) + 6, R.Y(u[1]) + 14, 'u', { class: 'lab-it lab-b lab-accent2' }); f.texte(f.svg, R.X(v[0]) - 6, R.Y(v[1]) - 6, 'v + λu', { class: 'lab-it lab-b lab-chap', 'text-anchor': 'end' });
+      M.etiquette(f, R, [u[0], u[1]], 'u', 'lab-it lab-b lab-accent2', 6, 14); M.etiquette(f, R, [v[0], v[1]], 'v + λu', 'lab-it lab-b lab-chap', -6, -6, 'end');
       const tx = Nn ? 14 : 380, ty = Nn ? 316 : 50, dy = 21;
       texte(f.svg, tx, ty, 'u = (3, 1)', { class: 'lab-accent2' });
       texte(f.svg, tx, ty + dy, '[u, v] = ' + nb(D0, 2) + ' (tirets)', { class: 'lab-muted' });
@@ -62,7 +62,7 @@
       el('polygon', M.coupe(R, { points: I.pts(img.map(p => [R.X(p[0]), R.Y(p[1])])), class: D >= 0 ? 'fl-green-soft' : 'fl-accent-soft' }));
       M.ligne(f, R, car.concat([[0, 0]]), 'sk-ink', 1.6); M.ligne(f, R, img.concat([img[0]]), D >= 0 ? 'sk-green' : 'sk-accent', 2.2);
       M.vecteur(f, R, [0, 0], img[1], 'accent2', 2.4); M.vecteur(f, R, [0, 0], img[3], 'chap', 2.4);
-      f.texte(f.svg, R.X(img[1][0]) + 6, R.Y(img[1][1]) + 14, 'f(e₁)', { class: 'lab-it lab-b lab-accent2' }); f.texte(f.svg, R.X(img[3][0]) - 6, R.Y(img[3][1]) - 6, 'f(e₂)', { class: 'lab-it lab-b lab-chap', 'text-anchor': 'end' });
+      M.etiquette(f, R, [img[1][0], img[1][1]], 'f(e₁)', 'lab-it lab-b lab-accent2', 6, 14); M.etiquette(f, R, [img[3][0], img[3][1]], 'f(e₂)', 'lab-it lab-b lab-chap', -6, -6, 'end');
       const tx = Nn ? 14 : 380, ty = Nn ? 316 : 50, dy = 21;
       texte(f.svg, tx, ty, 'det f = a₁₁a₂₂ − a₁₂a₂₁', { class: 'lab-b' });
       texte(f.svg, tx, ty + dy, '= ' + nb(D, 3), { class: 'lab-b ' + (D >= 0 ? 'lab-green' : 'lab-accent') });

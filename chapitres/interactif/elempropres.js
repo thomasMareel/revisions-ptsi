@@ -33,7 +33,7 @@
       if(pr.valeurs) pr.vecteurs.forEach((v, i) => { if(v) M.droite(f, R, v, i ? 'sk-green' : 'sk-accent2', 1.4, '6 4'); });
       M.vecteur(f, R, [0, 0], x, 'ink'); M.vecteur(f, R, [0, 0], y, 'accent');
       const col = Math.abs(x[0] * y[1] - x[1] * y[0]) < 0.02 * Math.hypot(...y);
-      f.texte(f.svg, R.X(x[0] * 1.12), R.Y(x[1] * 1.12), 'x', { class: 'lab-it lab-b', 'text-anchor': 'middle' }); f.texte(f.svg, R.X(y[0]) + 7, R.Y(y[1]) - 6, 'f(x)', { class: 'lab-it lab-b lab-accent' });
+      M.etiquette(f, R, [x[0] * 1.12, x[1] * 1.12], 'x', 'lab-it lab-b', -4, 0); M.etiquette(f, R, [y[0], y[1]], 'f(x)', 'lab-it lab-b lab-accent', 7, -6);
       const tx = Nn ? 14 : 382, ty = Nn ? 336 : 50, dy = 21;
       texte(f.svg, tx, ty, 'A = (' + A.map(r => r.join(' ')).join(' ; ') + ')', { class: 'lab-b' });
       if(pr.valeurs){

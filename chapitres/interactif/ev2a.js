@@ -17,7 +17,7 @@
   const unit = a => { const n = Math.hypot(...a); return n < 1e-12 ? a : mul(1 / n, a); };
   const det3 = m => dot(m[0], cross(m[1], m[2]));
   const repere2 = (f, g, L) => M.repere(f, g, { xmin: -L * g.l / g.h, xmax: L * g.l / g.h, ymin: -L, ymax: L, gx: [-3, -2, -1, 1, 2, 3].filter(v => Math.abs(v) < L * g.l / g.h), gy: [-3, -2, -1, 1, 2, 3].filter(v => Math.abs(v) < L), nomX: 'x', nomY: 'y' });
-  const nomPt = (f, R, p, t, cls, dx, dy) => f.texte(f.svg, R.X(p[0]) + (dx === undefined ? 7 : dx), R.Y(p[1]) + (dy === undefined ? -7 : dy), t, { class: 'lab-it lab-b ' + (cls || '') });
+  const nomPt = (f, R, p, t, cls, dx, dy) => M.etiquette(f, R, p, t, 'lab-it lab-b ' + (cls || ''), dx, dy);
   // décomposition d'un vecteur du plan sur (a, b) : x = αa + βb
   const coord2 = (a, b, x) => { const d = a[0] * b[1] - a[1] * b[0]; if(Math.abs(d) < 1e-9) return null; return [(x[0] * b[1] - x[1] * b[0]) / d, (a[0] * x[1] - a[1] * x[0]) / d]; };
   // carré d'un plan vectoriel engendré par deux vecteurs unitaires orthogonaux
@@ -54,7 +54,7 @@
         M.vecteur(f, R, [0, 0], w, 'green', 2.6);
         texte(f.svg, tx, ty, 'D₃ confondue avec une autre droite', { class: 'lab-b lab-accent' });
       }
-      [[u1, 'D₁', 'lab-accent'], [u2, 'D₂', 'lab-accent2'], [w, 'D₃', 'lab-green']].forEach(([u, t, cls]) => { const k = 0.9 * Math.min(R.o.xmax / Math.abs(u[0] || 1e-9), R.o.ymax / Math.abs(u[1] || 1e-9)) * Math.sign(u[1] || 1); f.texte(f.svg, R.X(k * u[0]) + 8, R.Y(k * u[1]) + 4, t, { class: 'lab-b ' + cls }); });
+      [[u1, 'D₁', 'lab-accent'], [u2, 'D₂', 'lab-accent2'], [w, 'D₃', 'lab-green']].forEach(([u, t, cls]) => { const k = 0.9 * Math.min(R.o.xmax / Math.abs(u[0] || 1e-9), R.o.ymax / Math.abs(u[1] || 1e-9)) * Math.sign(u[1] || 1); M.etiquette(f, R, [k * u[0], k * u[1]], t, 'lab-b ' + cls, 8, 4); });
       return {};
     }
   });
