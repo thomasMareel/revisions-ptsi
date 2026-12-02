@@ -139,11 +139,52 @@
     });
   };
   /* flèche SVG (trait et pointe de la même couleur) */
-  M.fleche = function(f, x1, y1, x2, y2, coul, w){
+  M.fleche = function(f, x1, y1, x2, y2, coul, w, R){
     const c = coul || 'ink', a = Math.atan2(y2 - y1, x2 - x1), t = 8;
-    f.el('line', { x1, y1, x2: x2 - 0.6 * t * Math.cos(a), y2: y2 - 0.6 * t * Math.sin(a), class: 'sk-' + c, 'stroke-width': w || 1.8 });
-    f.el('polygon', { points: I.pts([[x2, y2], [x2 - t * Math.cos(a - 0.4), y2 - t * Math.sin(a - 0.4)], [x2 - t * Math.cos(a + 0.4), y2 - t * Math.sin(a + 0.4)]]), class: 'fl-' + c });
+    f.el('line', M.coupe(R, { x1, y1, x2: x2 - 0.6 * t * Math.cos(a), y2: y2 - 0.6 * t * Math.sin(a), class: 'sk-' + c, 'stroke-width': w || 1.8 }));
+    f.el('polygon', M.coupe(R, { points: I.pts([[x2, y2], [x2 - t * Math.cos(a - 0.4), y2 - t * Math.sin(a - 0.4)], [x2 - t * Math.cos(a + 0.4), y2 - t * Math.sin(a + 0.4)]]), class: 'fl-' + c }));
   };
+  /* étiquette d'un point du repère, ramenée dans le cadre quand le point en sort (largeur estimée du texte) */
+  M.etiquette = function(f, R, p, t, cls, dx, dy, ancre){
+    const g = R.g, w = 7.4 * String(t).length, fin = ancre === 'end';
+    let x = R.X(p[0]) + (dx === undefined ? 7 : dx), y = R.Y(p[1]) + (dy === undefined ? -7 : dy);
+    x = fin ? Math.max(g.x + w + 2, Math.min(g.x + g.l - 2, x)) : Math.max(g.x + 2, Math.min(g.x + g.l - w, x));
+    y = Math.max(g.y + 14, Math.min(g.y + g.h - 4, y));
+    const at = { class: cls || '' }; if(fin) at['text-anchor'] = 'end';
+    return f.texte(f.svg, x, y, t, at);
+  };
+
+  /* ---------- algèbre linéaire du plan : matrices 2 × 2 [[a, b], [c, d]] ----------
+     ap(A, x) : image ; det, inv, mul ; propres(A) : valeurs propres réelles (triées) et vecteurs propres
+     unitaires, ou { complexes: [re, im] } ; grilleLin : image d'un quadrillage par A dans un schéma SVG */
+  const L2 = {
+    ap: (A, x) => [A[0][0] * x[0] + A[0][1] * x[1], A[1][0] * x[0] + A[1][1] * x[1]],
+    det: A => A[0][0] * A[1][1] - A[0][1] * A[1][0],
+    tr: A => A[0][0] + A[1][1],
+    mul: (A, B) => [[A[0][0] * B[0][0] + A[0][1] * B[1][0], A[0][0] * B[0][1] + A[0][1] * B[1][1]], [A[1][0] * B[0][0] + A[1][1] * B[1][0], A[1][0] * B[0][1] + A[1][1] * B[1][1]]],
+    inv: A => { const d = A[0][0] * A[1][1] - A[0][1] * A[1][0]; return [[A[1][1] / d, -A[0][1] / d], [-A[1][0] / d, A[0][0] / d]]; },
+    propres(A){
+      const t = A[0][0] + A[1][1], d = A[0][0] * A[1][1] - A[0][1] * A[1][0], D = t * t / 4 - d;
+      if(D < -1e-12) return { complexes: [t / 2, Math.sqrt(-D)] };
+      const r = Math.sqrt(Math.max(0, D)), ls = [t / 2 + r, t / 2 - r];
+      const v = l => { const w = Math.abs(A[0][1]) > 1e-12 || Math.abs(A[0][0] - l) > 1e-12 ? [A[0][1], l - A[0][0]] : [l - A[1][1], A[1][0]]; let n = Math.hypot(w[0], w[1]); if(n < 1e-12){ const z = [l - A[1][1], A[1][0]]; n = Math.hypot(z[0], z[1]); return n < 1e-12 ? null : [z[0] / n, z[1] / n]; } return [w[0] / n, w[1] / n]; };
+      const vs = ls.map(v);
+      return { valeurs: ls, vecteurs: vs, double: r < 1e-9 };
+    }
+  };
+  M.L2 = L2;
+  M.grilleLin = function(f, R, A, n, cls){
+    n = n || 4; const at = c => M.coupe(R, { class: cls || 'sk-muted', fill: 'none', 'stroke-width': 1 });
+    for(let k = -n; k <= n; k++){
+      const p1 = L2.ap(A, [k, -n]), p2 = L2.ap(A, [k, n]), q1 = L2.ap(A, [-n, k]), q2 = L2.ap(A, [n, k]);
+      f.el('line', Object.assign(at(), { x1: R.X(p1[0]), y1: R.Y(p1[1]), x2: R.X(p2[0]), y2: R.Y(p2[1]) }));
+      f.el('line', Object.assign(at(), { x1: R.X(q1[0]), y1: R.Y(q1[1]), x2: R.X(q2[0]), y2: R.Y(q2[1]) }));
+    }
+  };
+  /* droite vectorielle (ou affine, par p) dirigée par d, découpée au cadre */
+  M.droite = (f, R, d, cls, w, tiret, p) => { p = p || [0, 0]; const L = 1e3, at = { x1: R.X(p[0] - L * d[0]), y1: R.Y(p[1] - L * d[1]), x2: R.X(p[0] + L * d[0]), y2: R.Y(p[1] + L * d[1]), class: cls || 'sk-dash', 'stroke-width': w || 1.2 }; if(tiret) at['stroke-dasharray'] = tiret; return f.el('line', M.coupe(R, at)); };
+  /* vecteur d'origine a (coordonnées du repère) et d'extrémité b */
+  M.vecteur = (f, R, a, b, coul, w) => { if(Math.hypot(R.X(b[0]) - R.X(a[0]), R.Y(b[1]) - R.Y(a[1])) > 2) M.fleche(f, R.X(a[0]), R.Y(a[1]), R.X(b[0]), R.Y(b[1]), coul || 'ink', w || 2.2, R); };
 
   /* ---------- toile des simulateurs ---------- */
   M.txt = (ctx, s, x, y, c, al, taille, gras, ital) => { ctx.font = (ital ? 'italic ' : '') + (gras ? '600 ' : '') + (taille || 13) + 'px ' + POL; ctx.fillStyle = c; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); return ctx.measureText(s).width; };

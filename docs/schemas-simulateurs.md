@@ -387,4 +387,48 @@ Même travail pour les 27 chapitres de mathématiques de 2ᵉ année, en quatre 
     aires et, par `M.coupe(R)`, aux droites tracées directement : tangentes et asymptotes ne débordent plus
     sur les textes voisins. Contrôles numériques : entiers p et q des sept points stationnaires du simulateur,
     asymptotes y = x/2 + 1/4, y = x − 1, x + y + 1 = 0, F(1) et F''(1) + F(1) = 1, etc.
+- Lots algèbre et probabilités, v152 (onglet Simulateur ajouté aux treize chapitres ; aucun n'en avait) :
+  - `projsym` (`drawPsy` : projecteur, projecteur associé et symétrie dans le plan, trace = rang ; projection
+    orthogonale sur un plan de l'espace, matrice I₃ − nnᵀ ; reconnaître un projecteur ou une symétrie à sa
+    matrice) ; schémas : projection sur un plan parallèlement à une droite (3D), symétrie oblique, projection et
+    symétrie orthogonales ;
+  - `elempropres` (`drawElp` : droites propres et image du cercle unité ; multiplicité et dimension des
+    sous-espaces propres sur les matrices 3 × 3 du cours ; puissance itérée) ; schémas : droites stables,
+    polynôme caractéristique et racine double ;
+  - `reduction` (`drawRed` : A = PDP⁻¹ et quadrillage de la base propre ; suites Xₖ₊₁ = AXₖ ; valeur propre
+    double, limite non diagonalisable) ; schémas : lecture dans la base propre, suite de populations ;
+  - `prehilb` (`drawPhb` : Gram-Schmidt en 3D ; approximation polynomiale par les polynômes de Legendre ;
+    moindres carrés) ; schémas : Gram-Schmidt, projection sur un plan (3D), approximation de t², droite des
+    moindres carrés ;
+  - `isometries` (`drawIso` : composée de deux réflexions ; rotation de l'espace d'axe et d'angle donnés,
+    Rodrigues ; reconnaître une matrice orthogonale 3 × 3) ; schémas : symétrie par rapport à un plan (3D),
+    isométries du plan, rotation de l'espace (3D) ;
+  - `ev2a` (`drawEv2` : formule de Grassmann pour deux sous-espaces de ℝ³ ; somme non directe de trois droites,
+    une infinité de décompositions ; systèmes 3 × 3 vus comme trois plans, rang et compatibilité) ; schémas :
+    trois droites, plan et droite supplémentaires (3D), deux hyperplans de ℝ³ (3D) ;
+  - `applin2a` (`drawAl2` : noyau et image selon le rang ; forme linéaire et hyperplans de niveau ; application
+    définie par les images d'une base) ; schémas : stabilité lue sur la matrice par blocs (3D), droites stables
+    et det(x, u(x)) = cos 2θ ;
+  - `matrices2a` (`drawMx2` : A′ = P⁻¹AP, trace et déterminant invariants ; polynôme annulateur en taille 2,
+    Aⁿ = αₙA + βₙI₂ et inverse ; produit et déterminant par blocs) ; deux schémas nouveaux (le chapitre n'en avait
+    pas) : coordonnées dans deux bases, rang = dimension de l'espace des colonnes (3D) ;
+  - `det2a` (`drawDt2` : aire orientée ; volume orienté en 3D ; pivot de Gauss pas à pas) ; schémas : aire
+    orientée et invariance par ajout d'un multiple, image du carré unité ;
+  - `tribus` (`drawTrb` : énumérations de ℕ², ℤ et ℚ₊* ; tribu engendrée par une partition finie ; événements
+    du pile ou face infini décidés, ou non, au vu des premiers lancers) ; schémas : diagonales de ℕ², arbre de
+    quatre lancers et cylindres ;
+  - `espproba` (`drawEpb` : Bayes sur 1 000 personnes ; indépendance lue sur le carré unité ; continuité
+    monotone) ; schémas : suites monotones d'événements, probabilités totales, arbre du dépistage ;
+  - `vadisc1` (`drawVd1` : lois usuelles et fréquences d'un échantillon ; loi d'une somme indépendante
+    (convolution) ; minimum et maximum) ; schémas : lois géométrique et de Poisson, approximation binomiale,
+    loi conjointe des deux premiers succès ;
+  - `vadisc2` (`drawVd2` : fonction génératrice et tangente en 1 ; covariance et variance d'une somme ;
+    Bienaymé-Tchebychev comparé à la probabilité exacte) ; schémas : E(X) = Σ P(X ≥ n), inégalités de Markov
+    et de Bienaymé-Tchebychev, loi faible des grands nombres.
+  - `trace-maths.js` : algèbre 2 × 2 (`M.L2`), droite et vecteur dans un repère (`M.droite`, `M.vecteur`, flèche
+    découpée au cadre), image d'un quadrillage (`M.grilleLin`), étiquette de point ramenée dans le cadre quand le
+    point en sort (`M.etiquette` : la suite `interactions` pousse le premier réglage de chaque schéma à son
+    extrême, puis vérifie au téléphone qu'aucun libellé ne sort du dessin). Valeurs contrôlées : déterminants des matrices du pivot (−20, −5, 0,
+    2), P(M | +) ≈ 0,324, écart binomiale-Poisson < 0,013 pour n = 30, P(X ≥ 8) ≈ 0,051 et
+    P(|X − 4| ≥ 4) ≈ 0,069 pour 𝒫(4), axes et angles des rotations, etc.
 
