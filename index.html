@@ -37330,9 +37330,38 @@ document.getElementById('skip-link')?.addEventListener('click', e => {
   function defilerVers(el){
     if(!el) return;
     if(window.__composerJusqua) window.__composerJusqua(el);   // formules composées jusqu'à la cible
-    const y = Math.max(0, el.getBoundingClientRect().top + (window.scrollY || 0) - decalage());
-    try { window.scrollTo({ top:y, behavior:window.__reduceMotion ? 'auto' : 'smooth' }); }
-    catch(e){ window.scrollTo(0, y); }
+    const vise = () => Math.max(0, el.getBoundingClientRect().top + (window.scrollY || 0) - decalage());
+    const aller = y => { try { window.scrollTo({ top:y, behavior:window.__reduceMotion ? 'auto' : 'smooth' }); } catch(e){ window.scrollTo(0, y); } };
+    const y = vise();
+    aller(y);
+    suivreCible(vise, aller, y);
+  }
+  /* La page peut encore bouger pendant le trajet (schémas interactifs montés à l'approche de l'écran,
+     plus hauts que la place réservée ; formules) : la cible est suivie, et la destination corrigée,
+     jusqu'à ce que la page soit immobile ; le suivi cesse dès que le lecteur reprend la main. */
+  let finSuivi = null;
+  const GESTES = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+  function suivreCible(vise, aller, y){
+    if(finSuivi) finSuivi();
+    const t0 = performance.now();
+    let raf = 0, immobile = 0, avant = -1;
+    const fin = () => {
+      cancelAnimationFrame(raf);
+      GESTES.forEach(g => window.removeEventListener(g, fin, true));
+      if(finSuivi === fin) finSuivi = null;
+    };
+    GESTES.forEach(g => window.addEventListener(g, fin, { capture:true, passive:true }));
+    finSuivi = fin;
+    const pas = () => {
+      const v = vise();
+      if(Math.abs(v - y) > 2){ y = v; aller(y); immobile = 0; }
+      const sy = window.scrollY || 0;
+      immobile = Math.abs(sy - avant) < 1 ? immobile + 1 : 0;
+      avant = sy;
+      if(immobile > 30 || performance.now() - t0 > 5000) return fin();
+      raf = requestAnimationFrame(pas);
+    };
+    raf = requestAnimationFrame(pas);
   }
 
   /* ══ Rail droit (≥ 1 360 px) : sommaire, « Mes cartes », exercices (SPEC §4.4, §7.10) ══ */
