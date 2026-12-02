@@ -360,4 +360,31 @@ Même travail pour les 27 chapitres de mathématiques de 2ᵉ année, en quatre 
     exp(−t²), polynômes de Taylor de cos, intégrales de Wallis.
   - Légendes des figures enveloppées réécrites pour décrire la version interactive. Valeurs du cours
     retrouvées par le calcul (F(1) ≈ 0,6214 et F''(1) + F(1) = 1, ∫ ln(1 + t)/t^(3/2) = 2π, Γ(1/2)² = π…).
+- Lot géométrie et plusieurs variables, v151 (onglet Simulateur ajouté à six chapitres ; les anciens simulateurs
+  de `coniques` et `courbes`, à un seul cas, sont remplacés par des simulateurs à trois cas dans
+  `chapitres/interactif/` : leur code est retiré d'`index.html`, `drawConiques` et `drawCourbesParam` gardent
+  leur nom) :
+  - `fxvect` (`drawFv` : vitesse, accélération tangentielle et normale ; Taylor-Young ; fonctions de norme
+    constante, en 3D) ; schémas : cycloïde (animable), hélice et mouvement circulaire accéléré ;
+  - `fpv` (`drawFpv` : lignes de niveau, champ de gradient et dérivée directionnelle ; points critiques par la
+    méthode de Newton et leur nature, surface en 3D ; règle de la chaîne) ; schémas : ouverts et boules,
+    gradient, lignes de niveau autour des points critiques, hessienne en 3D, extremums sur le disque fermé ;
+  - `edo2a` (`drawEd2` : problème de Cauchy et plan de phase ; wronskien et formule de Liouville ; variation
+    des constantes, Runge-Kutta comparé à la formule intégrale) ; schémas : solutions de y'' + ty = 0,
+    recollement, série entière solution ;
+  - `conred` (`drawCrd` : réduction complète de ax² + 2bxy + cy² + dx + ey + f = 0 ; classification ;
+    théorème spectral comparé à une matrice non symétrique) ; schémas : repère réduit, théorème spectral (nouveau) ;
+  - `geoplane` (`drawGpl` : repère de Frenet et courbure ; développée ; enveloppes) ; six schémas (longueur,
+    Frenet, cercle osculateur, développée de l'ellipse, enveloppes, normales de la parabole) ;
+  - `courbes` (`drawCourbesParam` : tracé, vitesse et points stationnaires ; étude locale avec p et q calculés
+    par différences finies ; asymptotes des branches infinies) ; sept schémas (podaire, tangente limite des
+    sécantes, symétries, allure locale, branches infinies, cardioïde, asymptote et rebroussement) ;
+  - `coniques` (`drawConiques` : foyer et directrice ; définition bifocale ; tangentes et réflexion) ; cinq
+    schémas (lignes de niveau, excentricité, parabole, ellipse, hyperbole) ;
+  - `surfaces` (`drawSrf` : nappes usuelles et plan tangent, surfaces réglées, sections planes, en 3D) ;
+    schémas : nappe et plan tangent (3D), surface de révolution (3D), lignes de niveau de x² − y².
+  - `trace-maths.js` : chaque repère SVG porte une découpe (`clipPath`) à son cadre, appliquée aux courbes, aux
+    aires et, par `M.coupe(R)`, aux droites tracées directement : tangentes et asymptotes ne débordent plus
+    sur les textes voisins. Contrôles numériques : entiers p et q des sept points stationnaires du simulateur,
+    asymptotes y = x/2 + 1/4, y = x − 1, x + y + 1 = 0, F(1) et F''(1) + F(1) = 1, etc.
 

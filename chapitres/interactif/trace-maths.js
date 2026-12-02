@@ -67,8 +67,14 @@
     if(ax === 0 && ay === 0 && o.origine !== false) texte(f.svg, X(0) - 5, Y(0) + 15, 'O', { class: 'lab-muted', 'text-anchor': 'end' });
     if(o.nomX) texte(f.svg, g.x + g.l + 6, Y(ay) - 8, o.nomX, { class: 'lab-it', 'text-anchor': 'end' });
     if(o.nomY) texte(f.svg, X(ax) + 8, g.y + 6, o.nomY, { class: 'lab-it' });
-    return { X, Y, g, o, ax, ay };
+    // découpe au cadre : courbes, droites et aires ne débordent pas sur les textes voisins
+    const id = (f.id || 'fig') + '-c' + (++nDecoupe), cp = el('clipPath', { id });
+    el('rect', { x: g.x, y: g.y - 3, width: g.l, height: g.h + 6 }, cp);
+    return { X, Y, g, o, ax, ay, clip: 'url(#' + id + ')' };
   };
+  let nDecoupe = 0;
+  /* attribut de découpe au cadre du repère R (à ajouter aux traits tracés directement) */
+  M.coupe = (R, at) => Object.assign(at || {}, R && R.clip ? { 'clip-path': R.clip } : {});
 
   /* morceaux d'une courbe y = fn(x) sur [a, b] : coupée hors de [ymin, ymax] (avec le point de sortie)
      et aux sauts (asymptotes, discontinuités) ; points en coordonnées du repère */
@@ -106,14 +112,14 @@
       if(m.length < 2) return;
       const at = { points: I.pts(m.map(p => [R.X(p[0]), R.Y(p[1])])), class: opt.cls || 'sk-chap', fill: 'none', 'stroke-width': opt.w || 2.2 };
       if(opt.tiret) at['stroke-dasharray'] = opt.tiret;
-      f.el('polyline', at);
+      f.el('polyline', M.coupe(R, at));
     });
   };
   /* ligne brisée SVG à partir de points du repère */
   M.ligne = function(f, R, pts, cls, w, tiret){
     const at = { points: I.pts(pts.map(p => [R.X(p[0]), R.Y(p[1])])), class: cls || 'sk-ink', fill: 'none', 'stroke-width': w || 1.6 };
     if(tiret) at['stroke-dasharray'] = tiret;
-    return f.el('polyline', at);
+    return f.el('polyline', M.coupe(R, at));
   };
   /* aire entre la courbe et l'axe des abscisses (valeurs ramenées au cadre) */
   M.aire = function(f, R, fn, a, b, cls, n){
@@ -121,7 +127,7 @@
     const o = R.o, c = v => Math.max(o.ymin, Math.min(o.ymax, v)), y0 = c(0), pts = [[R.X(a), R.Y(y0)]];
     for(let i = 0; i <= n; i++){ const x = a + (b - a) * i / n, y = fn(x); pts.push([R.X(x), R.Y(c(isFinite(y) ? y : (y > 0 ? o.ymax : o.ymin)))]); }
     pts.push([R.X(b), R.Y(y0)]);
-    return f.el('polygon', { points: I.pts(pts), class: cls || 'fl-accent-soft' });
+    return f.el('polygon', M.coupe(R, { points: I.pts(pts), class: cls || 'fl-accent-soft' }));
   };
   M.point = (f, R, x, y, cls, r) => f.el('circle', { cx: R.X(x), cy: R.Y(y), r: r || 4.5, class: cls || 'fl-chap' });
   /* légende SVG : items = [[libellé, classe du trait, tiret]] */
