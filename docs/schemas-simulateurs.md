@@ -325,3 +325,39 @@ présentation des sujets de concours (banque PT).
     interactives. Le premier curseur d'un schéma doit agir dans le cas affiché par défaut (le test le déplace) :
     d'où la coupure en x de `rdm-diagrammes` et l'onduleur ouvert sur la commande décalée.
 
+## Mathématiques de 2ᵉ année (demande du 2026-12-01)
+
+Même travail pour les 27 chapitres de mathématiques de 2ᵉ année, en quatre lots (analyse ; géométrie et analyse
+à plusieurs variables ; algèbre ; probabilités).
+
+- Module partagé **`chapitres/interactif/trace-maths.js`** (`I.maths`, ligne « dépend : trace-maths » en tête de
+  chaque fichier de maths) : repère à axes passant par l'origine (schéma SVG `M.repere` ou toile
+  `M.repereToile`, titre de graphe replié sur deux lignes s'il ne tient pas), courbe coupée au bord du cadre et
+  aux sauts (`M.trace`, `M.courbe` : asymptotes de tan, domaines de ln et √), aire sous une courbe, légendes,
+  exposants et indices Unicode (`M.exp`, `M.ind`), fonction Γ (Lanczos), méthode de Simpson, et la mécanique
+  commune des simulateurs (`M.simulateur(pre, { mode, modes, fmt, dessiner })` : cas, réglages visibles par cas,
+  valeurs affichées, mesures, badge ; renvoie la fonction rangée dans `window.drawX`).
+- Lot analyse, v150 (onglet Simulateur ajouté aux six chapitres) :
+  - `serient` (`drawSen` : sommes partielles dans le plan complexe selon la position de z par rapport au disque
+    de convergence ; développements usuels et erreur en échelle logarithmique ; développement par une équation
+    différentielle, dont x²y' − y = −x de rayon nul) ; schémas : lemme d'Abel et termes |aₙzⁿ|, règle de
+    d'Alembert sur les exemples du cours (nouveau), sommes partielles des développements usuels ;
+  - `intgene` (`drawIg` : nature des intégrales du cours en échelles logarithmiques, où une puissance est une
+    droite, et intégrale partielle quand on repousse les bornes ; ∫ sin t/tᵅ, convergence sans convergence
+    absolue ; fonction Γ) ; schémas : intégrales de Riemann en +∞ et en 0⁺, intégration terme à terme,
+    intégrande de Γ ;
+  - `intparam` (`drawIpa` : F(x) = ∫ e⁻ˣᵗ/(1 + t²) dt dérivée deux fois sous l'intégrale, F'' + F = 1/x ;
+    preuve de l'intégrale de Gauss par u + v = π/4 ; transformée de Laplace) ; schémas : x e⁻ˣᵗ sans
+    domination, domination globale et locale, fonction Γ et sa tangente ;
+  - `series2a` (`drawSr2` : séries de Riemann encadrées par des intégrales, ζ(α) par Euler-Maclaurin ; règle
+    de d'Alembert sur les exemples du cours, y compris ℓ = 1 ; produit de Cauchy et contre-exemple sans
+    convergence absolue) ; schémas : comparaison série-intégrale, constante d'Euler, séries alternées ;
+  - `suites2a` (`drawS2a` : uₙ₊₁ = f(uₙ) avec points fixes attractifs ou répulsifs et suite logistique ;
+    récurrences linéaires d'ordre 2 et racines caractéristiques ; comparaison somme-intégrale) ; schémas :
+    solutions de tan x = x, escalier et spirale, vitesse de convergence ;
+  - `integ2a` (`drawI2a` : rectangles, point milieu et trapèzes avec l'ordre de l'erreur ; Taylor-Lagrange ;
+    Cauchy-Schwarz par le trinôme ∫ (f + λg)²) ; schémas : sommes de Riemann, F(x) = ∫ de x à 2x de
+    exp(−t²), polynômes de Taylor de cos, intégrales de Wallis.
+  - Légendes des figures enveloppées réécrites pour décrire la version interactive. Valeurs du cours
+    retrouvées par le calcul (F(1) ≈ 0,6214 et F''(1) + F(1) = 1, ∫ ln(1 + t)/t^(3/2) = 2π, Γ(1/2)² = π…).
+
