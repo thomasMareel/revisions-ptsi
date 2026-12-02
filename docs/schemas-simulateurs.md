@@ -425,8 +425,10 @@ Même travail pour les 27 chapitres de mathématiques de 2ᵉ année, en quatre 
   - `vadisc2` (`drawVd2` : fonction génératrice et tangente en 1 ; covariance et variance d'une somme ;
     Bienaymé-Tchebychev comparé à la probabilité exacte) ; schémas : E(X) = Σ P(X ≥ n), inégalités de Markov
     et de Bienaymé-Tchebychev, loi faible des grands nombres.
-  - `trace-maths.js` : algèbre 2 × 2 (`M.L2`), droite et vecteur dans un repère (`M.droite`, `M.vecteur`),
-    image d'un quadrillage (`M.grilleLin`). Valeurs contrôlées : déterminants des matrices du pivot (−20, −5, 0,
+  - `trace-maths.js` : algèbre 2 × 2 (`M.L2`), droite et vecteur dans un repère (`M.droite`, `M.vecteur`, flèche
+    découpée au cadre), image d'un quadrillage (`M.grilleLin`), étiquette de point ramenée dans le cadre quand le
+    point en sort (`M.etiquette` : la suite `interactions` pousse le premier réglage de chaque schéma à son
+    extrême, puis vérifie au téléphone qu'aucun libellé ne sort du dessin). Valeurs contrôlées : déterminants des matrices du pivot (−20, −5, 0,
     2), P(M | +) ≈ 0,324, écart binomiale-Poisson < 0,013 pour n = 30, P(X ≥ 8) ≈ 0,051 et
     P(|X − 4| ≥ 4) ≈ 0,069 pour 𝒫(4), axes et angles des rotations, etc.
 
