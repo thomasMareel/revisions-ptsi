@@ -1426,7 +1426,7 @@ module.exports = {
       if (!s.actif) pb.push('panneau #thc-video non affiché après navigation');
       if (s.attendu < 3 || s.n !== s.attendu) pb.push(s.n + ' vidéo(s) affichée(s) pour ' + s.attendu + ' dans la table window.__VIDEOS');
       if (s.iframes) pb.push(s.iframes + ' lecteur(s) créé(s) avant tout clic');
-      if (s.ordre !== 'cours,video,meth,flash,exos') pb.push('ordre des onglets : ' + s.ordre + ' (Vidéos attendu entre Cours et Méthodes)');
+      if (s.ordre !== 'cours,fiche,video,meth,flash,exos') pb.push('ordre des onglets : ' + s.ordre + ' (Vidéos attendu entre Fiche et Méthodes)');
       if (s.onglet !== 'video') pb.push('data-onglet = ' + s.onglet + ' sur la feuille');
       if (parseInt(s.cnt, 10) !== s.attendu) pb.push('effectif de l\'onglet Vidéos : « ' + s.cnt + ' » pour ' + s.attendu + ' vidéos');
       if (!s.img || !/^media\/videos\//.test(s.img.src) || !s.img.w) pb.push('aperçu local non chargé : ' + JSON.stringify(s.img));
@@ -1474,6 +1474,75 @@ module.exports = {
       journal.externes = journal.externes.filter((e, i) => i < ext0 || !LECTEUR.test(e.url));
       await page.unroute(LECTEUR);
       await naviguer(page, 'thermochimie', 'cours');
+      return pb;
+    });
+
+    /* ---------- Onglet Fiche (maxwell) ---------- */
+    await etape('onglet Fiche : pages en images, Télécharger le PDF (vrai PDF, nom lisible), Imprimer et Ctrl+P (repli sans visionneuse : PDF dans un onglet), rail', async () => {
+      const pb = [];
+      await naviguer(page, 'maxwell', 'fiche');
+      await pause(500);
+      const s = await page.evaluate(() => {
+        const p = document.getElementById('mxw-fiche'), f = (window.__FICHES || {}).maxwell;
+        const tab = document.querySelector('.tab[data-panel="mxw-fiche"]');
+        const dl = p && p.querySelector('.fiche-act[data-action="telecharger"]');
+        const ouv = p && p.querySelector('.fiche-act[data-action="ouvrir"]');
+        return { actif: !!(p && p.classList.contains('active')), f, pages: p ? p.querySelectorAll('.fiche-page img').length : 0,
+          dl: dl ? { href: dl.getAttribute('href'), nom: dl.getAttribute('download') } : null,
+          ouvrir: ouv ? { href: ouv.getAttribute('href'), cible: ouv.getAttribute('target') } : null,
+          cnt: tab && tab.querySelector('.cnt') ? tab.querySelector('.cnt').textContent : '',
+          ordre: Array.from(document.querySelectorAll('#chap-maxwell > nav.tabs > .tab')).map(t => t.dataset.panel.split('-').pop()).join(','),
+          titre: document.title, hash: location.hash };
+      });
+      if (!s.actif) pb.push('panneau #mxw-fiche non affiché après navigation');
+      if (!s.f || !s.f.p) pb.push('registre window.__FICHES sans la fiche maxwell');
+      else if (s.pages !== s.f.p) pb.push(s.pages + ' page(s) affichée(s) pour ' + s.f.p + ' dans le registre');
+      if (s.ordre !== 'cours,fiche,video,meth,flash,exos') pb.push('ordre des onglets : ' + s.ordre + ' (Fiche attendu juste après Cours)');
+      if (!/^PDF/.test(s.cnt)) pb.push('pastille de l\'onglet Fiche : « ' + s.cnt + ' » (PDF attendu)');
+      if (!s.dl || !/^fiches\/pdf\/maxwell\.pdf\?v=\w+$/.test(s.dl.href) || s.dl.nom !== 'Fiche PT - Équations de Maxwell et ARQS.pdf') pb.push('lien Télécharger : ' + JSON.stringify(s.dl));
+      if (!s.ouvrir || s.ouvrir.href !== (s.dl && s.dl.href) || s.ouvrir.cible !== '_blank') pb.push('lien Ouvrir : ' + JSON.stringify(s.ouvrir));
+      if (!/Fiche/.test(s.titre) || s.hash !== '#maxwell/fiche') pb.push('titre / hash : ' + s.titre + ' · ' + s.hash);
+      // les pages s'affichent (images chargées à l'approche de l'écran)
+      await page.evaluate(() => { const d = document.querySelector('#mxw-fiche .fiche-page:last-child'); if (d) d.scrollIntoView(); });
+      const imgs = await page.waitForFunction(() => Array.from(document.querySelectorAll('#mxw-fiche .fiche-page img')).every(i => i.complete && i.naturalWidth > 1000), null, { timeout: 10000 })
+        .then(() => true, () => false);
+      if (!imgs) pb.push('pages de la fiche non affichées (aperçus fiches/apercus/ non chargés)');
+      // Télécharger : un vrai PDF, sous un nom lisible
+      try {
+        const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('#mxw-fiche .fiche-act[data-action="telecharger"]')]);
+        const chemin = await dl.path();
+        const debut = require('fs').readFileSync(chemin).subarray(0, 5).toString('latin1');
+        if (dl.suggestedFilename() !== 'Fiche PT - Équations de Maxwell et ARQS.pdf') pb.push('nom du fichier téléchargé : ' + dl.suggestedFilename());
+        if (debut !== '%PDF-') pb.push('le fichier téléchargé n\'est pas un PDF (« ' + debut + ' »)');
+      } catch (e) { pb.push('Télécharger le PDF : aucun téléchargement (' + String(e.message).split('\n')[0] + ')'); }
+      // Imprimer, sans visionneuse PDF intégrée (Chromium sans écran) : le PDF s'ouvre dans un onglet, un message le dit
+      const ouvreFiche = async (geste, nom) => {
+        try {
+          const [pop] = await Promise.all([page.waitForEvent('popup', { timeout: 8000 }), geste()]);
+          const u = pop.url();
+          await pop.close().catch(() => {});
+          if (!/\/fiches\/pdf\/maxwell\.pdf\?v=\w+$/.test(u)) pb.push(nom + ' : onglet ouvert sur ' + u);
+        } catch (e) { pb.push(nom + ' : la fiche ne s\'ouvre pas (' + String(e.message).split('\n')[0] + ')'); }
+      };
+      await ouvreFiche(() => page.click('#mxw-fiche .fiche-act[data-action="imprimer"]'), 'Imprimer');
+      const toast = await page.evaluate(() => Array.from(document.querySelectorAll('.toast')).map(t => t.textContent).join(' | '));
+      if (!/imprimez-la|imprimer/i.test(toast)) pb.push('Imprimer : aucun message pour guider l\'impression (« ' + toast + ' »)');
+      // Ctrl+P sur l'onglet Fiche : la fiche elle-même, pas une copie de la page
+      await page.click('#mxw-fiche .fiche-meta');
+      await ouvreFiche(() => page.keyboard.press('Control+p'), 'Ctrl+P');
+      const copie = await page.evaluate(() => { const d = (document.getElementById('print-iframe') || {}).contentDocument; return !!(d && d.body && /Fiche de révision/.test(d.body.innerText || '')); });
+      if (copie) pb.push('Ctrl+P sur l\'onglet Fiche imprime une copie de la page au lieu de la fiche');
+      // rail du chapitre (grand écran) : les actions restent sous la main
+      const rail = await page.evaluate(() => { const r = document.querySelector('#chap-rail .rail-fiche'); return r ? { dl: !!r.querySelector('[data-action="telecharger"][download]'), imp: !!r.querySelector('[data-action="imprimer"]'), vu: r.offsetParent !== null } : null; });
+      if ((page.viewportSize() || {}).width >= 1360 && (!rail || !rail.vu || !rail.dl || !rail.imp)) pb.push('rail du chapitre sans les actions de la fiche : ' + JSON.stringify(rail));
+      // touche 2 : l'onglet Fiche ; touche 7 : jusqu'au septième onglet quand il existe
+      await naviguer(page, 'maxwell', 'cours');
+      await page.click('#mxw-cours', { position: { x: 5, y: 5 } }).catch(() => {});
+      await page.keyboard.press('2');
+      await pause(300);
+      const k2 = await page.evaluate(() => (document.querySelector('#chap-maxwell .panel.active') || {}).id);
+      if (k2 !== 'mxw-fiche') pb.push('touche 2 : onglet ' + k2 + ' (mxw-fiche attendu)');
+      await naviguer(page, 'maxwell', 'cours');
       return pb;
     });
 

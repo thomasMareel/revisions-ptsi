@@ -17,7 +17,7 @@
   if(window.__assistant) return;
 
   const SCHEMA = 1;
-  const ONGLETS = { cours:'Cours', video:'Vidéos', meth:'Méthodes', simu:'Simulateur', flash:'Cartes', exos:'Exercices' };
+  const ONGLETS = { cours:'Cours', fiche:'Fiche', video:'Vidéos', meth:'Méthodes', simu:'Simulateur', flash:'Cartes', exos:'Exercices' };
   const MATIERES = { physique:'Physique', maths:'Maths', si:'SI', info:'Info', anglais:'Anglais' };
   const $ = id => document.getElementById(id);
   const chapitres = () => (typeof CHAPTERS_BY_ID !== 'undefined' ? CHAPTERS_BY_ID : {});
@@ -245,7 +245,7 @@
     if(chapEl && window.__deplierChapitre) window.__deplierChapitre(chapEl);
     const carte = carteTeX(), parties = [];
     for(const p of c.panels || []){
-      if(p === 'simu' || p === 'video') continue;
+      if(p === 'simu' || p === 'video' || p === 'fiche') continue;   // fiche : résumé du cours, en PDF
       if(p === 'flash'){
         const cartes = (window.FLASH_REGISTRY && window.FLASH_REGISTRY[c.prefix]) || [];
         if(!cartes.length) continue;

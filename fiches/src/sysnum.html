@@ -1,0 +1,208 @@
+<article data-mat="si" data-titre="Systèmes numériques — acquisition, filtrage et commande" data-domaine="Automatique" data-resume="Une chaîne numérique échantillonne, quantifie, calcule puis bloque la commande. On choisit la période d'échantillonnage et le nombre de bits, on transforme une équation différentielle en relation de récurrence (filtres, intégration, dérivation) et on programme les correcteurs P, PI et à avance de phase, en mesurant ce que coûte la période sur la stabilité.">
+
+<div class="essentiel">
+  <div class="titre-e">Échantillonner, quantifier, bloquer, discrétiser</div>
+  <div class="duo" style="gap:3mm">
+    <div class="f" style="background:#fff"><span class="nom">Échantillonnage <small>\(s_k=s(kT_e)\), \(f_e=1/T_e\)</small></span>
+      $$f_e\gt2\,f_{max}\qquad f_{app}=|f-n\,f_e|$$
+      <p>Au-delà de \(f_e/2\) (Nyquist), repliement : \(n\) entier tel que \(0\leq f_{app}\leq f_e/2\). Filtre anti-repliement <strong>analogique</strong>, avant l'échantillonneur. En commande : \(f_e\) de 10 à 30 fois la bande passante.</p></div>
+    <div class="f" style="background:#fff"><span class="nom">Quantification <small>plage \(\Delta s\), \(N\) bits, \(2^N\) codes</small></span>
+      $$q=\frac{\Delta s}{2^N}\qquad N\geq\log_2\frac{\Delta s}{\delta}$$
+      <p>\(q\) : quantum (1 LSB). Erreur \(\lt q\) (troncature), \(\leq q/2\) (arrondi). Résolution sur la grandeur physique : \(q/K_c\).</p></div>
+    <div class="f" style="background:#fff"><span class="nom">Bloqueur d'ordre 0 <small>\(u(t)=u_k\) sur \([kT_e,(k+1)T_e[\)</small></span>
+      $$B_0(p)=\frac{1-e^{-T_ep}}{p}\qquad\Delta\varphi\approx-\omega\,\frac{T_e}{2}$$
+      <p>Retard pur d'environ \(T_e/2\) (gain statique 1) : la marge de phase baisse d'environ \(\omega_{c0}T_e/2\), plus le retard de calcul.</p></div>
+    <div class="f" style="background:#fff"><span class="nom">Discrétiser <small>dérivée par différence arrière (temps réel)</small></span>
+      $$\frac{\mathrm ds}{\mathrm dt}\Big|_{kT_e}\approx\frac{s_k-s_{k-1}}{T_e}$$
+      $$v_k=a\,v_{k-1}+K(1-a)\,u_k,\quad a=\frac{\tau}{\tau+T_e}$$
+      <p>Passe-bas \(\dfrac{K}{1+\tau p}\) : stable pour tout \(T_e\), gain statique \(K\) ; fidèle si \(T_e\leq\tau/10\).</p></div>
+  </div>
+</div>
+
+<div class="corps">
+
+<section class="bloc"><h2><span class="n">§1</span>La chaîne numérique</h2>
+  <ul class="pts">
+    <li>Capteur → conditionnement (gain, décalage, filtre anti-repliement) → échantillonneur-bloqueur + <strong>CAN</strong> (valeur prise toutes les \(T_e\), codée sur \(N\) bits) → <strong>calculateur</strong> (algorithme une fois par période) → <strong>CNA</strong> + bloqueur → préactionneur → actionneur.</li>
+    <li>Codeur incrémental ou absolu : déjà numérique (pas de CAN), mais quantifié (un pas) et lu à la cadence du calculateur.</li>
+  </ul>
+  <table class="tab compacte">
+    <thead><tr><th>Signal</th><th>Défini</th><th>Valeurs</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">analogique</td><td>à chaque instant</td><td>continuum</td></tr>
+      <tr><td class="nom">échantillonné</td><td>en \(t_k=kT_e\) : \(s_k=s(kT_e)\)</td><td>quelconques</td></tr>
+      <tr><td class="nom">numérique</td><td>en \(t_k\)</td><td>entier sur \(N\) bits</td></tr>
+    </tbody>
+  </table>
+  <ul class="pts">
+    <li><strong>Atouts</strong> : loi reprogrammable, non-linéarités, saturations et séquences faciles, aucune dérive, communication. <strong>Prix</strong> : rien n'est connu entre deux échantillons, valeurs arrondies, retard (conversion, calcul, blocage) qui dégrade la stabilité.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§2</span>Échantillonnage</h2>
+  <div class="f"><span class="nom">Repliement <small>\(nf_e\cdot kT_e\) est entier</small></span>
+  $$\cos(2\pi f\,kT_e)=\cos\big(2\pi(f-nf_e)\,kT_e\big),\ n\in\mathbb Z$$
+  <p>Deux fréquences distantes d'un multiple de \(f_e\) ont les mêmes échantillons : aucun traitement numérique ultérieur ne les distingue.</p></div>
+  <ul class="pts">
+    <li><strong>Shannon</strong> : spectre limité à \(f_{max}\) → signal déterminé par ses échantillons si \(f_e\gt2f_{max}\) ; borne théorique (reconstruction idéale).</li>
+    <li><strong>Choix de \(T_e\)</strong> en commande : \(f_e\) de 10 à 30 fois la bande passante de la boucle, ou \(T_e\approx\tau_{min}/10\). Trop petite : plus de calculs, de données, et des dérivées plus bruitées.</li>
+    <li>Ordres de grandeur : audio 44,1 kHz ; boucle de courant 10 à 20 kHz ; vitesse ou position d'un axe 1 à 10 kHz ; thermique 0,1 à 10 Hz.</li>
+    <li>Exemple : 70 Hz échantillonné à 100 Hz → \(f_{app}=|70-100|=30\) Hz ; il faudrait \(f_e\gt140\) Hz et un anti-repliement.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§3</span>Quantification</h2>
+  <div class="f"><span class="nom">Code et valeur reconstituée <small>\(\mathrm E\) : partie entière (troncature)</small></span>
+  $$n=\mathrm E\!\left(\frac{s-s_{min}}{q}\right)\qquad\tilde s=s_{min}+n\,q$$
+  <p>Erreur \(\varepsilon_q=s-\tilde s\) : \(0\leq\varepsilon_q\lt q\) (troncature), \(|\varepsilon_q|\leq q/2\) (arrondi). Bit de poids fort : \(\Delta s/2\). Variante \(q=\Delta s/(2^N-1)\), écart négligeable dès 8 bits.</p></div>
+  <table class="tab zebre compacte">
+    <thead><tr><th class="c">\(N\)</th><th class="c">\(2^N\)</th><th class="c">\(q\) (5 V)</th><th class="c">\(q\) (3,3 V)</th></tr></thead>
+    <tbody>
+      <tr><td class="c">8</td><td class="c">256</td><td class="c">19,5 mV</td><td class="c">12,9 mV</td></tr>
+      <tr><td class="c">10</td><td class="c">1 024</td><td class="c">4,88 mV</td><td class="c">3,22 mV</td></tr>
+      <tr><td class="c">12</td><td class="c">4 096</td><td class="c">1,22 mV</td><td class="c">0,81 mV</td></tr>
+      <tr><td class="c">16</td><td class="c">65 536</td><td class="c">76 µV</td><td class="c">50 µV</td></tr>
+    </tbody>
+  </table>
+  <div class="methode"><span class="lab">Dimensionner un CAN</span>
+    <ol class="etapes">
+      <li>Résolution exigée \(\delta_{phys}\), convertie en tension : \(\delta=K_c\,\delta_{phys}\).</li>
+      <li>\(N=\left\lceil\log_2\dfrac{\Delta s}{K_c\,\delta_{phys}}\right\rceil\), \(\Delta s\) = plage du CAN, puis format standard (8, 10, 12, 16).</li>
+      <li>Signal sur une partie de la plage : régler gain et décalage du conditionnement plutôt qu'augmenter \(N\).</li>
+    </ol>
+  </div>
+  <ul class="pts">
+    <li>Exemple : 0 à 150 °C au dixième → 1 500 paliers ; \(2^{11}=2048\) : \(N=11\) (12 bits en pratique). Repère \(2^{10}\approx10^3\).</li>
+    <li><strong>Résolution n'est pas précision</strong> : capteur, bruit, dérives comptent aussi.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§4</span>CNA et bloqueur d'ordre 0</h2>
+  <ul class="pts">
+    <li>CNA : \(u=n\,q\) (à un décalage près). Le bloqueur maintient \(u_k\) pendant \(T_e\) : commande en escalier.</li>
+    <li>\(B_0\) : réponse impulsionnelle = créneau de durée \(T_e\), échelon moins échelon retardé (théorème du retard).</li>
+  </ul>
+  <div class="f"><span class="nom">Effet du bloqueur <small>\(\omega T_e\ll1\)</small></span>
+  $$\frac{B_0(p)}{T_e}=e^{-T_ep/2}\,\frac{\sinh(T_ep/2)}{T_ep/2}\approx e^{-T_ep/2}$$
+  <p>Perte de marge \(\omega_{c0}T_e/2\) ; moins de 5° si \(T_e\leq0{,}17/\omega_{c0}\) (\(f_e\approx35\) fois \(\omega_{c0}/2\pi\)). Commande appliquée à la période suivante : retard supplémentaire \(T_e\).</p></div>
+  <ul class="pts">
+    <li>Exemple : \(\omega_{c0}=200\) rad/s, \(M_\varphi=50°\), \(T_e=2\) ms → perte 0,2 rad ≈ 11,5°, \(M_\varphi\approx38{,}5°\) ; avec le retard de calcul, encore 23° : \(M_\varphi\approx16°\).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§5</span>Filtrage numérique</h2>
+  <div class="f"><span class="nom">Filtre linéaire causal <small>\(n\) entrées et \(m\) sorties passées mémorisées</small></span>
+  $$v_k=\sum_{i=0}^{n}a_i\,u_{k-i}-\sum_{i=1}^{m}b_i\,v_{k-i}$$
+  $$V=\frac{\sum_ia_i}{1+\sum_ib_i}\,U$$
+  <p>Gain statique : \(u_k=U\), \(v_k\to V\). Causal : présent et passé seulement, d'où le temps réel.</p></div>
+  <ul class="pts">
+    <li><strong>RIF</strong> (non récursif, \(b_i=0\)) : réponse impulsionnelle finie \(a_0,\dots,a_n\), toujours stable. <strong>RII</strong> (récursif) : stabilité à vérifier ; \(v_k=\alpha v_{k-1}+\beta u_k\) stable ssi \(|\alpha|\lt1\) (oscillant à \(f_e/2\) si \(\alpha\lt0\)).</li>
+  </ul>
+  <div class="f"><span class="nom">Moyenne glissante <small>RIF, gain statique 1, \(k\geq N-1\)</small></span>
+  $$v_k=\frac1N\sum_{i=0}^{N-1}u_{k-i}\qquad v_k=v_{k-1}+\frac{u_k-u_{k-N}}{N}$$
+  <p>Écart type du bruit divisé par \(\sqrt N\) ; annule toute sinusoïde de période \(NT_e\) (20 ms contre le secteur à 50 Hz) ; retard moyen \((N-1)T_e/2\), réponse à un échelon en \(N-1\) périodes.</p></div>
+  <div class="f"><span class="nom">Série de mesures <small>\(N\) valeurs \(x_i\), mêmes conditions</small></span>
+  $$\bar x=\frac1N\sum_{i=1}^{N}x_i\qquad s=\sqrt{\frac{1}{N-1}\sum_{i=1}^{N}(x_i-\bar x)^2}$$
+  $$s_{\bar x}=\frac{s}{\sqrt N}$$
+  <p>\(s\) : dispersion (fidélité) ; \(s_{\bar x}\) : incertitude-type de la moyenne si mesures indépendantes. Ex. : 8 efforts de vérin, \(\bar F=250{,}5\) N, \(s\approx2{,}45\) N, \(s_{\bar x}\approx0{,}87\) N.</p></div>
+<pre class="code">d = np.loadtxt('essai.csv', delimiter=';',
+               skiprows=1)        # en-tête sauté
+t, F = d[:, 0], d[:, 1]
+m, s = np.mean(F), np.std(F, ddof=1)
+Fg = np.convolve(F, np.ones(N)/N, mode='valid')
+tg = t[N-1:]   # daté comme en temps réel</pre>
+  <ul class="pts">
+    <li><code>np.std</code> divise par \(N\) par défaut : <code>ddof=1</code>. Écarter d'abord le transitoire (<code>F[k0:]</code>). <code>mode='valid'</code> rend \(N-1\) valeurs de moins.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§6</span>Discrétisation</h2>
+  <div class="f"><span class="nom">Dérivées en \(kT_e\) <small>arrière (causale), avant, seconde</small></span>
+  $$\frac{s_k-s_{k-1}}{T_e}\qquad\frac{s_{k+1}-s_k}{T_e}\qquad\frac{s_k-2s_{k-1}+s_{k-2}}{T_e^2}$$
+  <p>Partir d'une \(H(p)\) : revenir à l'équation différentielle (\(p\) ↔ dériver, conditions initiales nulles).</p></div>
+  <div class="f"><span class="nom">Passe-bas 1<sup>er</sup> ordre, différence avant <small>\(\tau\dot v+v=Ku\)</small></span>
+  $$v_{k+1}=\left(1-\frac{T_e}{\tau}\right)v_k+K\,\frac{T_e}{\tau}\,u_k$$
+  <p>Stable ssi \(T_e\lt2\tau\), sans oscillation si \(T_e\leq\tau\) : peut diverger alors que le filtre continu est stable. (Différence arrière : voir l'essentiel.) Garder \(f_c=1/(2\pi\tau)\ll f_e/2\).</p></div>
+  <div class="f"><span class="nom">Passe-bas 2<sup>e</sup> ordre, différences arrière <small>\(x=\omega_0T_e\)</small></span>
+  $$\frac{1}{\omega_0^2}\ddot v+\frac{2\xi}{\omega_0}\dot v+v=Ku$$
+  $$v_k=\frac{(2+2\xi x)\,v_{k-1}-v_{k-2}+Kx^2u_k}{1+2\xi x+x^2}$$
+  <p>Deux sorties mémorisées ; gain statique \(K\) ; stable pour tout \(T_e\), fidèle si \(\omega_0T_e\leq0{,}1\) (sinon plus lent et plus amorti).</p></div>
+  <ul class="pts">
+    <li>Moyenne glissante ou 2<sup>e</sup> ordre ? La première annule un parasite de fréquence connue et ne dépasse jamais ; le second filtre mieux un bruit étalé vers les hautes fréquences et ne mémorise que deux valeurs.</li>
+    <li>Hors programme : intégration exacte sur une période, \(v_{k+1}=e^{-T_e/\tau}v_k+K(1-e^{-T_e/\tau})u_k\).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§7</span>Intégrer et dériver en temps réel</h2>
+  <div class="f"><span class="nom">Intégration récursive <small>\(I(t)=\int_0^te\,\mathrm d\theta\), seul \(I_{k-1}\) mémorisé</small></span>
+  $$I_k=I_{k-1}+T_e\,e_{k-1}\qquad I_k=I_{k-1}+T_e\,e_k$$
+  $$I_k=I_{k-1}+\frac{T_e}{2}\,(e_k+e_{k-1})$$
+  <p>Rectangles à gauche (différence avant), à droite (différence arrière), trapèzes, plus précis : erreur en \(T_e^2\) contre \(T_e\).</p>
+  <p>Ex. : \(e_0=0\), \(e_1=1\), \(e_2=3\), \(T_e=0{,}1\) s : trapèzes \(I_2=0{,}25\) ; \(D_2=(3-1)/0{,}1=20\ \text{s}^{-1}\).</p></div>
+  <ul class="pts">
+    <li>Dérivée en temps réel : \(D_k=(e_k-e_{k-1})/T_e\) seulement. Bruit \(\pm\delta\) → jusqu'à \(2\delta/T_e\) ; quantification → paliers de \(q/T_e\). Remèdes : filtrer, ou \((e_k-e_{k-m})/(mT_e)\), au prix d'un retard.</li>
+    <li>Codeur 1 000 incréments/tour lu toutes les ms : vitesse multiple de 6,3 rad/s (60 tr/min) ; réduire \(T_e\) l'aggrave.</li>
+    <li>Intégrer accumule : un décalage de zéro donne une dérive proportionnelle au temps.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§8</span>Correcteurs numériques</h2>
+  <p>Réglage pensé en continu (Bode, marges) tant que \(T_e\) est petite, puis récurrence entre \(\varepsilon_k=c_k-s_k\) et \(u_k\). P : \(u_k=K_p\varepsilon_k\).</p>
+  <div class="f"><span class="nom">PI, forme position <small>intégrale par rectangles à droite</small></span>
+  $$u_k=K_p\left(\varepsilon_k+\frac{T_e}{T_i}\sum_{j=0}^{k}\varepsilon_j\right)$$</div>
+  <div class="f"><span class="nom">PI, forme incrémentale <small>différence arrière sur \(\dot u=K_p(\dot\varepsilon+\varepsilon/T_i)\)</small></span>
+  $$u_k=u_{k-1}+K_p\left(1+\frac{T_e}{T_i}\right)\varepsilon_k-K_p\,\varepsilon_{k-1}$$
+  <p>Même suite, mais seules \(u_{k-1}\) et \(\varepsilon_{k-1}\) sont gardées ; saturer \(u_k\) avant de le mémoriser évite l'emballement de l'intégrale (anti-windup) ; pas d'à-coup à un changement de réglage.</p></div>
+  <div class="f"><span class="nom">Avance de phase <small>différence arrière sur \(u+T\dot u=K_p(\varepsilon+aT\dot\varepsilon)\)</small></span>
+  $$u_k=\alpha\,u_{k-1}+b_0\,\varepsilon_k+b_1\,\varepsilon_{k-1}$$
+  $$\alpha=\frac{T}{T+T_e}\quad b_0=K_p\frac{T_e+aT}{T+T_e}\quad b_1=-K_p\frac{aT}{T+T_e}$$
+  <p>Stable pour tout \(T_e\) ; \(b_0+b_1=K_p(1-\alpha)\) : gain statique \(K_p\) ; pic \(u_0=b_0\varepsilon_0\to aK_p\varepsilon_0\). Garder \(T_e\leq T/10\), sinon l'avance fond (dérivée mal estimée, retard \(\omega_mT_e/2\)).</p></div>
+<pre class="code">q0, q1 = Kp*(1 + Te/Ti), -Kp     # une fois
+u_prec, eps_prec = 0.0, 0.0
+while True:
+    attendre_top_horloge()       # toutes les Te
+    eps = lire_consigne() - lire_CAN()
+    u = u_prec + q0*eps + q1*eps_prec
+    u = min(max(u, U_MIN), U_MAX)  # saturation
+    ecrire_CNA(u)
+    u_prec, eps_prec = u, eps</pre>
+  <ul class="pts">
+    <li>Période strictement constante (interruption d'horloge), calcul bien plus court que \(T_e\) ; coefficients à recalculer si \(T_e\) change.</li>
+    <li>Exemple (\(K_p=2\), \(a=4\), \(T=25\) ms, \(\omega_m=20\) rad/s) : avance nette ≈ 36° à \(T_e=1\) ms, ≈ 28° à 10 ms, 15° à 25 ms.</li>
+  </ul>
+  <div class="f"><span class="nom">Intégrateur commandé en P <small>\(\dot s=K_0u\), \(u\) bloquée, \(K=K_pK_0\)</small></span>
+  $$\varepsilon_{k+1}=(1-KT_e)\,\varepsilon_k$$
+  <p>Stable ssi \(0\lt KT_e\lt2\), sans oscillation si \(KT_e\leq1\) (consigne atteinte en une période si \(KT_e=1\)) ; en continu, stable pour tout \(K\gt0\).</p></div>
+</section>
+
+<section class="bloc"><h2><span class="n">§9</span>Influence de la période</h2>
+  <div class="methode"><span class="lab">Étudier la stabilité selon \(T_e\)</span>
+    <ol class="etapes">
+      <li><strong>Exacte</strong> : récurrence de la boucle fermée sur l'écart. \(\varepsilon_{k+1}=r\,\varepsilon_k\) stable ssi \(|r|\lt1\) ; \(\varepsilon_{k+2}+\alpha\varepsilon_{k+1}+\beta\varepsilon_k=0\) : racines de \(r^2+\alpha r+\beta=0\) de module \(\lt1\).</li>
+      <li><strong>Fréquentielle</strong> : retard \(T_r\) (\(T_e/2\), plus \(T_e\) si la commande attend la période suivante), perte de marge \(\omega_{c0}T_r\) ; fiable si \(\omega_{c0}T_e\ll1\).</li>
+      <li>Conclure par une période maximale \(T_{e,max}\) : augmenter \(T_e\) dégrade les marges jusqu'à l'instabilité ; la diminuer rapproche du correcteur continu, dans la limite du calcul et du bruit.</li>
+    </ol>
+  </div>
+  <div class="methode"><span class="lab">Faire tourner une récurrence à la main</span>
+    <ol class="etapes">
+      <li>Tableau \(k\), \(u_k\), \(v_k\), en commençant par les valeurs passées nécessaires (souvent nulles).</li>
+      <li>Impulsion (\(u_0=1\), puis 0 : finie ⇒ RIF) ou échelon (\(u_k=1\)) ; avancer ligne par ligne.</li>
+      <li>Conclure : valeur finale (gain statique), durée en périodes × \(T_e\), oscillation (coefficient négatif), divergence.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloc"><h2><span class="n alerte">!</span>Pièges classiques</h2>
+  <div class="piege"><ul>
+    <li>Écrire \(q=\Delta s/N\) au lieu de \(\Delta s/2^N\) ; confondre la plage du CAN et l'étendue du signal.</li>
+    <li>Proposer un filtre anti-repliement numérique : il est analogique, avant l'échantillonneur.</li>
+    <li>Oublier que la différence avant peut diverger : au 1<sup>er</sup> ordre, dès que \(T_e\geq2\tau\).</li>
+    <li>Écrire un \(u_k\) qui utilise une valeur encore inconnue à l'instant \(kT_e\).</li>
+    <li>Garder les mêmes coefficients après un changement de période.</li>
+    <li>Oublier <code>ddof=1</code>, ou calculer un écart type sur le transitoire.</li>
+    <li>Oublier le retard \((N-1)T_e/2\) d'une moyenne glissante dans le bilan des retards d'une boucle.</li>
+  </ul></div>
+</section>
+
+</div>
+</article>

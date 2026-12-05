@@ -117,6 +117,26 @@ module.exports = {
     });
     res.verifier('version périmée d\'un chapitre retirée du cache', !perime, 'chapitres/rlc.html?v=00000000 toujours en cache');
 
+    /* Fiches (onglet « Fiche ») : un PDF demandé comme une page (téléchargement, nouvel onglet) reçoit
+       le PDF et non index.html ; il est rangé dans « ptsi-fiches » (pas de préchargement : rempli à la
+       consultation) ; une version périmée est retirée au démarrage suivant */
+    const fiche = await page.evaluate(async () => {
+      const id = Object.keys(window.__FICHES || {})[0];
+      if (!id || !window.__urlFiche) return { absent: true };
+      const url = new URL(window.__urlFiche(id), location.href).href;
+      const r = await fetch(url, { headers: { accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' } });
+      const debut = String.fromCharCode.apply(null, new Uint8Array(await r.arrayBuffer()).slice(0, 5));
+      const c = await caches.open('ptsi-fiches');
+      const range = !!(await c.match(url));
+      const vieux = new URL('fiches/pdf/' + id + '.pdf?v=0000000000', location.href).href;
+      await c.put(vieux, new Response('%PDF-'));
+      if (window.__nettoyerFiches) window.__nettoyerFiches();
+      await new Promise(ok => setTimeout(ok, 1000));
+      return { id, url, type: r.headers.get('content-type') || '', pdf: debut === '%PDF-', range, perime: !!(await c.match(vieux)) };
+    });
+    res.verifier('fiche PDF servie telle quelle par le service worker (pas index.html), mise en cache « ptsi-fiches », version périmée retirée',
+      !fiche.absent && fiche.pdf && fiche.range && !fiche.perime, JSON.stringify(fiche));
+
     /* ---------- 3) Rechargement hors-ligne ---------- */
     journal.lieu = 'hors-ligne';
     const pbHL = [];
@@ -153,6 +173,11 @@ module.exports = {
           return n ? '' : 'toile vide';
         }, ia);
         if (sim) pbHL.push('simulateur ' + ia.id + ' hors-ligne : ' + sim);
+      }
+      // fiche déjà consultée en ligne : toujours disponible hors ligne
+      if (fiche && fiche.url) {
+        const ok = await page.evaluate(async u => { try { const r = await fetch(u); return r.ok && /pdf/.test(r.headers.get('content-type') || ''); } catch (e) { return false; } }, fiche.url);
+        if (!ok) pbHL.push('fiche ' + fiche.id + ' (déjà consultée) indisponible hors-ligne');
       }
       journal.echecs.slice(nbEchecs).forEach(e => pbHL.push('requête échouée hors-ligne : ' + e.url + ' (' + e.erreur + ')'));
     } catch (e) {

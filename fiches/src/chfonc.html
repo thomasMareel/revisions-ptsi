@@ -1,0 +1,157 @@
+<article data-mat="si" data-titre="Chaînes fonctionnelles : choisir et dimensionner les composants" data-domaine="Analyse système" data-resume="Passer du cahier des charges aux constituants : allouer les exigences, comparer des solutions, puis dimensionner la chaîne de puissance (batterie, vérin, transmetteur, moteur sur un cycle) et la chaîne d'information (capteur, carte, mémoire, débit), sans oublier l'écoconception.">
+
+<div class="essentiel">
+  <div class="titre-e">Les comptes de dimensionnement à savoir refaire</div>
+  <div class="duo" style="gap:4mm">
+    <table class="tab">
+      <thead><tr><th style="width:34%">Chaîne de puissance</th><th>Formule</th></tr></thead>
+      <tbody>
+        <tr><td class="nom">Batterie \(n_s\,\text{s}\,n_p\,\text{p}\)</td><td>\(U_n=n_sU_c\quad Q=n_pQ_c\quad W=U_nQ\)</td></tr>
+        <tr><td class="nom">Autonomie</td><td>\(\Delta t=\dfrac{\delta\,W}{P_{moy}}\quad P_{moy}=\dfrac{P_{utile}}{\eta_{chaîne}}\)</td></tr>
+        <tr><td class="nom">Vérin idéal</td><td>\(F=p\,S\quad v=\dfrac{Q_v}{S}\quad pQ_v=Fv\)</td></tr>
+        <tr><td class="nom">Transmetteur</td><td>\(C_s=\dfrac{\eta}{k}\,C_e\quad F=\dfrac{2\pi\,\eta}{p}\,C_e\)</td></tr>
+        <tr><td class="nom">Couple efficace</td><td>\(C_{eff}=\sqrt{\dfrac{\sum_i C_i^2\,t_i}{T}}\le C_n\)</td></tr>
+      </tbody>
+    </table>
+    <table class="tab">
+      <thead><tr><th style="width:34%">Chaîne d'information</th><th>Formule</th></tr></thead>
+      <tbody>
+        <tr><td class="nom">Score d'une solution</td><td>\(S_i=\sum_j p_j\,n_{ij}\)</td></tr>
+        <tr><td class="nom">Quantum CAN</td><td>\(q=\dfrac{\Delta s}{2^N}\), soit \(q/S\) sur le mesurande</td></tr>
+        <tr><td class="nom">Codeur, quadrature</td><td>\(4N\) incréments/tour, pas \(p\) : \(p/(4N)\)</td></tr>
+        <tr><td class="nom">Enregistrement</td><td>\(M=n_v\,n_o\,f_e\,\Delta t\) (octets)</td></tr>
+        <tr><td class="nom">Débit</td><td>\(n_t\,f\le D\iff f\,t_t\le1\), avec \(t_t=n_t/D\)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" style="margin:1.2mm 0 0">Unités : 1 A·h = 3 600 C ; 1 W·h = 3 600 J ; 1 bar = \(10^5\) Pa ; 1 ko = 1 000 octets, 1 kio = 1 024 octets. Efforts en pression <strong>relative</strong>, consommation d'air en pression <strong>absolue</strong>.</p>
+</div>
+
+<div class="corps">
+
+<section class="bloc"><h2><span class="n">§1</span>De l'exigence au composant</h2>
+  <ul class="pts">
+    <li><strong>Architecture fonctionnelle</strong> : fonctions et flux, sans technologie ; <strong>organique</strong> : constituants et liaisons. Passage = <strong>allocation</strong> (« satisfy ») ; tableau exigences × blocs : aucune exigence orpheline.</li>
+    <li>Information : acquérir, traiter, communiquer. Puissance : alimenter, moduler, convertir, transmettre, agir.</li>
+    <li>SysML : bdd (constituants), ibd (ports et flux : les interfaces), req (exigences). <strong>Interfaces</strong> : nature du flux, niveaux maximaux, format (TOR, 0–10 V, 4–20 mA, protocole).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§2</span>Matrice de décision</h2>
+  <div class="f"><span class="nom">Score pondéré <small>note \(n_{ij}\) de la solution \(i\) sur le critère \(j\), poids \(p_j\)</small></span>
+  $$S_i=\sum_j p_j\,n_{ij}\qquad\frac{S_i}{n_{max}\sum_j p_j}\ \text{(en }\%\text{)}$$</div>
+  <ul class="pts">
+    <li><strong>Critère éliminatoire</strong> (norme, tension, huile interdite…) : solution écartée avant toute notation. Sensibilité : le classement ne doit pas basculer si les poids varient un peu.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§3</span>Alimenter et stocker l'énergie</h2>
+  <ul class="pts">
+    <li>Cellule : 3,6 V (Li-ion), 2 V (plomb), 1,2 V (NiMH) ; « 2C » = 2 fois la capacité. \(W\) ne dépend que du nombre de cellules. Véhicule : \(d=\delta W/c\) (\(c\) en W·h/km).</li>
+  </ul>
+  <div class="f"><span class="nom">Supercondensateur, volant <small>utile : jusqu'à \(U_{max}/2\) ou \(\omega_{max}/2\)</small></span>
+  $$W_{sc}=\tfrac12\,C\,U^2\qquad W_{vol}=\tfrac12\,J\,\omega^2\qquad W_{utile}=\tfrac34\,W_{max}$$</div>
+  <div class="f"><span class="nom">Accumulateur hydraulique <small>isotherme, pressions absolues</small></span>
+  $$\Delta V=p_0V_0\left(\frac1{p_1}-\frac1{p_2}\right)\qquad W=p_0V_0\ln\frac{p_2}{p_1}$$</div>
+  <div class="methode"><span class="lab">Dimensionner une batterie</span>
+    <ol class="etapes">
+      <li>\(P_{moy}\) côté batterie, puis \(W\ge P_{moy}\,\Delta t/\delta\).</li>
+      <li>\(n_s\) par la tension du convertisseur, \(n_p\) par \(Q=W/U_n\) (entiers supérieurs).</li>
+      <li>Vérifier \(I/n_p\), masse, durée de charge, cycles.</li>
+    </ol>
+  </div>
+  <p class="note">Peu de cycles, beaucoup d'énergie : batterie. Pointes répétées : supercondensateurs, volant, accumulateur.</p>
+</section>
+
+<section class="bloc"><h2><span class="n">§4</span>Moduler et convertir</h2>
+  <ul class="pts">
+    <li>Préactionneur TOR ou continu. MCC : hacheur (pont en H) ; synchrone : onduleur autopiloté ; asynchrone : contacteur ou variateur ; vérin : distributeur.</li>
+  </ul>
+  <table class="tab compacte">
+    <thead><tr><th></th><th>Électrique</th><th>Pneumatique</th><th>Hydraulique</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">Pression</td><td>—</td><td>4 à 8 bar</td><td>100 à 350 bar</td></tr>
+      <tr><td class="nom">Efforts</td><td>dizaines de kN</td><td>≈ 30 kN max</td><td>plusieurs MN</td></tr>
+      <tr><td class="nom">Rendement</td><td>0,7 à 0,9</td><td>souvent &lt; 0,2</td><td>0,5 à 0,8</td></tr>
+    </tbody>
+  </table>
+  <div class="retenir"><span class="lab">Chaîne réversible</span>Charge entraînante : l'énergie ne remonte que si <em>tous</em> les maillons sont réversibles (batterie oui ; redresseur à diodes, réseau d'air non). Sinon : résistance de freinage, frein.</div>
+</section>
+
+<section class="bloc"><h2><span class="n">§5</span>Pneumatique et hydraulique</h2>
+  <div class="f"><span class="nom">Vérin idéal <small>alésage \(D\), tige \(d\), pression relative \(p\)</small></span>
+  $$F_{sortie}=p\,\frac{\pi D^2}{4}\qquad F_{rentrée}=p\,\frac{\pi(D^2-d^2)}{4}$$
+</div>
+  <div class="f"><span class="nom">Consommation d'air <small>aller-retour de course \(c\), \(S_a=\pi(D^2-d^2)/4\)</small></span>
+  $$V_N=(S+S_a)\,c\,\frac{p+p_{atm}}{p_{atm}}$$
+  <p>En litres normaux (sous 6 bar, 1 L de chambre ≈ 7 NL).</p></div>
+  <div class="f"><span class="nom">Pompe, moteur hydraulique <small>cylindrée \(V_{cyl}\), \(N\) en tr/s</small></span>
+  $$Q_v=V_{cyl}\,N\qquad C=\frac{\Delta p\,V_{cyl}}{2\pi}$$
+  <p>Réel : \(Q_v=\eta_vV_{cyl}N\), puissance absorbée \(\Delta p\,Q_v/\eta\).</p></div>
+  <ul class="pts">
+    <li>Choix : \(S\ge F/(\tau\,p)\), taux de charge \(\tau\) de 0,5 à 0,7 en pneumatique, alésage normalisé supérieur, vérifier la rentrée.</li>
+    <li>Distributeur : une case par position, conduites sur la case de repos ; orifices 1 (alimentation), 2 et 4 (utilisation), 3 et 5 (échappement) ; P, T, A, B en hydraulique. Coupure d'énergie : monostable → repos, bistable → dernière position.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§6</span>Transmettre</h2>
+  <ul class="pts">
+    <li>\(k=\omega_s/\omega_e\) (\(k\lt1\) : réducteur) ; \(v=\lambda\,\omega_e\) avec \(\lambda=p/(2\pi)\) (vis de pas \(p\)) ou \(\lambda=R\) (crémaillère, courroie). Charge entraînante : \(P_e=\eta'P_s\) (rendement inverse).</li>
+  </ul>
+  <div class="f"><span class="nom">Rendements d'une vis <small>\(\tan\alpha=p/(\pi d_m)\), \(f=\tan\varphi\)</small></span>
+  $$\eta_d=\frac{\tan\alpha}{\tan(\alpha+\varphi)}\qquad\eta_i=\frac{\tan(\alpha-\varphi)}{\tan\alpha}$$
+  <p>Irréversible \(\iff\alpha\le\varphi\) (tester avec le frottement le plus faible) ; alors \(\eta_d\lt0{,}5\). Réversible (vis à billes) : frein obligatoire pour une charge suspendue.</p></div>
+</section>
+
+<section class="bloc"><h2><span class="n">§7</span>Rapport et moteur sur un cycle</h2>
+  <div class="f"><span class="nom">Mouvement ramené à l'arbre moteur <small>marche motrice</small></span>
+  $$\left(J_m+\frac{k^2J_c}{\eta}\right)\frac{\mathrm d\omega_m}{\mathrm dt}=C_m-\frac{k\,C_r}{\eta}$$
+  <p>Translation : \(m\lambda^2\) au lieu de \(k^2J_c\), \(\lambda F_r\) au lieu de \(kC_r\).</p></div>
+  <div class="f"><span class="nom">Adaptation d'inertie <small>\(C_r=0\), \(\eta=1\), accélération \(\dot\omega_c\) imposée</small></span>
+  $$C_m=\left(\frac{J_m}{k}+k\,J_c\right)\dot\omega_c\qquad k_{opt}=\sqrt{\frac{J_m}{J_c}}$$
+  <p>Optimum : \(k^2J_c=J_m\) ; minimum plat (la vitesse max tranche).</p></div>
+  <div class="methode"><span class="lab">Vérifier un moteur sur un cycle</span>
+    <ol class="etapes">
+      <li>Profil de vitesse ; \(k\ge\omega_{c,max}/\omega_{m,max}\), à comparer à \(k_{opt}\).</li>
+      <li>Couple par phase : \(\lambda F/\eta\) (motrice), \(\lambda F\eta\) (entraînante), plus \((J_m+J_{arbres})\,\dot\omega_m\).</li>
+      <li>Vitesse max, couple crête \(\max|C|\le C_{max}\), \(C_{eff}\le C_n\) ; reprendre avec le \(J_m\) réel.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloc"><h2><span class="n">§8</span>Choisir un capteur</h2>
+  <ul class="pts">
+    <li>Étendue de mesure (EM) juste suffisante ; sensibilité \(S=\Delta s/\Delta m\) ; linéarité en % de l'EM.</li>
+    <li><strong>Justesse</strong> : biais (systématique, corrigé par étalonnage) ; <strong>fidélité</strong> : dispersion (aléatoire) ; <strong>précision</strong> = juste et fidèle.</li>
+    <li>Résolution 4 à 10 fois plus fine que la tolérance ; somme des erreurs (linéarité, hystérésis, dérive, quantification) sous la tolérance ; CAN : \(N\ge\log_2(\Delta s/\delta)\) après conditionnement.</li>
+    <li>4–20 mA : insensible aux câbles, révèle une coupure.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§9</span>Carte, mémoire, débit</h2>
+  <ul class="pts">
+    <li>Calcul dans la période d'échantillonnage. Flash : programme ; RAM : variables (volatile) ; SD : enregistrements. Échantillon de 10 à 16 bits : 2 octets.</li>
+    <li>Trame : en-tête + données + contrôle, bits réels par octet (10 en série). Efficacité = bits utiles / transmis. Bus partagé : occupation \(n_tf/D\) sous 50 à 70 %.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§10</span>Écoconception</h2>
+  <ul class="pts">
+    <li>Cycle de vie : matériaux, fabrication, distribution, utilisation, fin de vie. <strong>Phase dominante</strong> : l'utilisation pour un système qui consomme longtemps (le rendement devient critère environnemental), sinon matériaux et fabrication.</li>
+    <li>Énergie d'usage = (travail utile / rendement) × cycles sur la durée de vie. Leviers : concept, énergie grise, juste besoin, réparabilité, fin de vie.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n alerte">!</span>Pièges classiques</h2>
+  <div class="piege"><ul>
+    <li>Choisir un composant avant d'écrire les fonctions ; compenser un critère impératif (il est éliminatoire).</li>
+    <li>Confondre A·h (charge) et W·h (énergie) ; vider tout le supercondensateur (oublier le facteur 3/4).</li>
+    <li>\(F=pS\) en pression absolue, ou \(pV=p_0V_0\) en pression relative.</li>
+    <li>Confondre résolution et précision ; ko et kio ; oublier les bits de service d'une trame.</li>
+    <li>Compter sur une vis irréversible à l'arrêt : en mouvement ou sous vibrations, le frottement baisse.</li>
+    <li>Déplacer l'impact au lieu de le réduire (batterie surdimensionnée « par sécurité »).</li>
+  </ul></div>
+</section>
+
+</div>
+</article>

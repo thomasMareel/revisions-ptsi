@@ -1,0 +1,160 @@
+<article data-mat="si" data-titre="Intelligence artificielle — apprentissage automatique" data-domaine="Intelligence artificielle" data-resume="Apprendre un modèle à partir de données : préparer et séparer les données, choisir entre régression linéaire, \(k\) plus proches voisins et réseau de neurones, entraîner par moindres carrés ou descente de gradient, puis juger le modèle sur des données jamais vues.">
+
+<div class="essentiel">
+  <div class="titre-e">Évaluer et entraîner un modèle (§4 à §6)</div>
+  <div class="duo" style="gap:3mm">
+    <div class="f" style="background:#fff"><span class="nom">Régression <small>\(N\) données de test, moyenne \(\bar y\)</small></span>
+      $$\mathrm{MSE}=\frac1N\sum_{i=1}^N\left(y_i-\hat y_i\right)^2\qquad\mathrm{RMSE}=\sqrt{\mathrm{MSE}}$$
+      $$R^2=1-\frac{\sum_i\left(y_i-\hat y_i\right)^2}{\sum_i\left(y_i-\bar y\right)^2}$$
+      <p>RMSE dans l'unité de \(y\) ; \(R^2\le1\), \(R^2=0\) : pas mieux que prédire \(\bar y\).</p></div>
+    <div class="f" style="background:#fff"><span class="nom">Classification binaire <small>matrice de confusion, classe positive = ce qu'on détecte</small></span>
+      <table class="tab compacte" style="margin:1mm 0 1.2mm">
+        <thead><tr><th></th><th class="c">prédit positif</th><th class="c">prédit négatif</th></tr></thead>
+        <tbody>
+          <tr><td class="nom">réel positif</td><td class="c">VP</td><td class="c">FN</td></tr>
+          <tr><td class="nom">réel négatif</td><td class="c">FP</td><td class="c">VN</td></tr>
+        </tbody>
+      </table>
+      $$\text{exactitude}=\frac{VP+VN}{VP+VN+FP+FN}\qquad\text{précision}=\frac{VP}{VP+FP}$$
+      $$\text{rappel}=\frac{VP}{VP+FN}\qquad\text{spécificité}=\frac{VN}{VN+FP}$$</div>
+    <div class="f" style="background:#fff"><span class="nom">Moindres carrés <small>\(X\) augmentée (colonne de 1), \(X^{\mathsf T}X\) inversible</small></span>
+      $$\hat y=Xw\qquad\hat w=\left(X^{\mathsf T}X\right)^{-1}X^{\mathsf T}y$$
+      <p>Équations normales \(X^{\mathsf T}X\,w=X^{\mathsf T}y\) ; en Python <code>np.linalg.solve(X.T @ X, X.T @ y)</code>.</p></div>
+    <div class="f" style="background:#fff"><span class="nom">Descente de gradient <small>taux d'apprentissage \(\eta\gt0\)</small></span>
+      $$w^{(p+1)}=w^{(p)}-\eta\,\nabla J\big(w^{(p)}\big)$$
+      <p>Pour \(J=\mathrm{MSE}\) : \(\nabla J(w)=-\dfrac2N\,X^{\mathsf T}\left(y-Xw\right)\), sans inverser de matrice.</p></div>
+  </div>
+</div>
+
+<div class="corps">
+
+<section class="bloc"><h2><span class="n">§1</span>Vocabulaire</h2>
+  <ul class="pts">
+    <li>Exemple \(i\) : caractéristiques \(x_i\in\mathbb R^n\) (ligne de \(X\), \(N\times n\)), étiquette éventuelle \(y_i\).</li>
+    <li>Modèle \(\hat y=f_w(x)\) : <strong>apprentissage</strong> = minimiser une perte \(J(w)\) ; <strong>inférence</strong> = prédire sur du neuf. <strong>Hyperparamètre</strong> : fixé avant (\(k\), \(\eta\), couches).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§2</span>Familles d'apprentissage</h2>
+  <table class="tab compacte">
+    <thead><tr><th>Famille</th><th>Données</th><th>But</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">Supervisé, régression</td><td>\((x_i,y_i)\), \(y_i\) réel</td><td>prédire une valeur</td></tr>
+      <tr><td class="nom">Supervisé, classification</td><td>\((x_i,y_i)\), \(y_i\) catégorie</td><td>attribuer une classe</td></tr>
+      <tr><td class="nom">Non supervisé</td><td>\(x_i\) seuls</td><td>partitionner, réduire la dimension</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Renforcement (états, actions, récompenses) : hors programme, à savoir reconnaître.</p>
+  <ul class="pts">
+    <li><strong>Régression linéaire</strong> : sortie continue, modèle interprétable. <strong>\(k\)-NN</strong> : peu de caractéristiques, aucune hypothèse de forme, inférence lente. <strong>Réseau</strong> : relation très non linéaire, beaucoup de données, peu interprétable.</li>
+    <li>Découper le problème (extraire des caractéristiques, puis classer) ; le modèle le plus simple sert de référence.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§3</span>Prétraitement, généralisation</h2>
+  <div class="duo">
+    <div class="f"><span class="nom">Normalisation</span>$$x'=\frac{x-x_{\min}}{x_{\max}-x_{\min}}$$</div>
+    <div class="f"><span class="nom">Standardisation</span>$$x'=\frac{x-\mu}{\sigma}$$</div>
+  </div>
+  <ul class="pts">
+    <li>Indispensable pour \(k\)-NN (distance) et la descente de gradient ; inutile pour la solution analytique des moindres carrés.</li>
+    <li>Mélanger, puis séparer : entraînement ≈ 70 à 80 %, test ≈ 30 à 20 %. Hyperparamètres réglés sur un jeu de <strong>validation</strong> (ou validation croisée) ; le test ne sert qu'une fois, à la fin.</li>
+    <li><strong>Sous-apprentissage</strong> : erreurs fortes partout → modèle plus riche, caractéristiques transformées (\(x^2\), \(\ln x\)).</li>
+    <li><strong>Surapprentissage</strong> : erreur faible en entraînement, forte en test → plus de données, modèle plus simple (\(k\) plus grand, moins de neurones), arrêt précoce.</li>
+  </ul>
+  <div class="piege"><span class="lab">Fuite d'information</span>\(x_{\min}\), \(x_{\max}\), \(\mu\), \(\sigma\) se calculent sur l'<strong>entraînement seul</strong>, puis la même transformation s'applique au test et aux données nouvelles.</div>
+</section>
+
+<section class="bloc"><h2><span class="n">§4</span>Lire les indicateurs</h2>
+  <ul class="pts">
+    <li>RMSE à comparer à l'écart type des \(y_i\) (modèle constant \(\hat y=\bar y\)) et à la tolérance. Sur le test, \(R^2\) peut être négatif.</li>
+    <li><strong>Précision</strong> : l'alarme a-t-elle raison ? <strong>Rappel</strong> : rate-t-on des défauts ? Multiclasse : exactitude = diagonale / total.</li>
+  </ul>
+  <div class="retenir"><span class="lab">Seuil d'un classifieur</span>Abaisser le seuil sur le score : le rappel ne peut qu'augmenter, la spécificité ne peut que diminuer (la précision baisse en général). Régler selon le coût d'un faux négatif face à un faux positif, sur la validation.</div>
+</section>
+
+<section class="bloc"><h2><span class="n">§5</span>Régression linéaire</h2>
+  <div class="f"><span class="nom">Modèle linéaire multiple <small>poids \(w_1\dots w_n\), biais \(w_0\)</small></span>
+  $$\hat y=w_0+w_1x_1+\cdots+w_nx_n=\tilde x^{\mathsf T}w$$
+  <p>Linéaire en \(w\), pas forcément en les grandeurs : \(v^2\), \(N^3\), \(\sin\theta\) sont des caractéristiques possibles.</p></div>
+  <div class="f"><span class="nom">Droite des moindres carrés <small>\(\hat y=w_0+w_1x\)</small></span>
+  $$\hat w_1=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sum_i(x_i-\bar x)^2}=\frac{\operatorname{cov}(x,y)}{\operatorname{var}(x)}\qquad\hat w_0=\bar y-\hat w_1\bar x$$</div>
+  <ul class="pts">
+    <li>Perte \(J(w)=\sum_i\left(y_i-\tilde x_i^{\mathsf T}w\right)^2\) ; avec biais, la somme des résidus est nulle.</li>
+    <li>Colonnes orthogonales : \(X^{\mathsf T}X\) diagonale ; presque colinéaires : poids instables.</li>
+    <li>Vérifier la cohérence physique : pas de puissance négative, pas d'extrapolation lointaine.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§6</span>Descente de gradient</h2>
+  <ul class="pts">
+    <li>\(\eta\) trop petit : convergence lente ; trop grand : oscillations, divergence. Standardiser accélère.</li>
+    <li>Arrêt : nombre maximal d'itérations, \(\lVert\nabla J\rVert\lt\epsilon\), faible variation de \(J\) ou \(w\), erreur de validation qui remonte.</li>
+    <li>Composante : \(\partial J/\partial w_j=-\frac2N\sum_ix_{ij}(y_i-\hat y_i)\), \(x_{i0}=1\). Prendre \(\tfrac12\mathrm{MSE}\) ne déplace pas le minimum mais change l'échelle de \(\eta\).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§7</span>\(k\) plus proches voisins</h2>
+  <p>Distance euclidienne \(d(a,b)=\sqrt{\sum_j(a_j-b_j)^2}\) (racine inutile pour comparer).</p>
+  <div class="methode"><span class="lab">Algorithme</span>
+    <ol class="etapes">
+      <li>Mettre à l'échelle (valeurs de l'entraînement), donnée à classer comprise.</li>
+      <li>Distances aux \(N\) exemples, tri croissant, garder les \(k\) premiers.</li>
+      <li>Vote majoritaire (classification) ou moyenne (régression).</li>
+    </ol>
+  </div>
+  <ul class="pts">
+    <li>Pas d'apprentissage ; inférence ≈ \(Nn\) opérations plus le tri, tout le jeu stocké.</li>
+    <li>\(k=1\) colle au bruit (surapprentissage) ; \(k\) très grand → classe majoritaire. \(k\) impair en binaire, réglé sur validation.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§8</span>Réseaux de neurones</h2>
+  <div class="f"><span class="nom">Neurone <small>poids \(w_j\), biais \(b\), activation \(f\)</small></span>
+  $$z=w^{\mathsf T}x+b\qquad s=f(z)$$
+  <p>Perceptron (Heaviside) : frontière hyperplan \(w^{\mathsf T}x+b=0\) ; un neurone seul ne fait pas le OU exclusif.</p></div>
+  <table class="tab compacte zebre">
+    <thead><tr><th>Activation</th><th>\(f(z)\)</th><th>\(f'(z)\)</th><th>Usage</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">Identité</td><td>\(z\)</td><td>\(1\)</td><td>régression</td></tr>
+      <tr><td class="nom">Sigmoïde</td><td>\(\dfrac{1}{1+e^{-z}}\)</td><td>\(\sigma(1-\sigma)\)</td><td>sortie binaire</td></tr>
+      <tr><td class="nom">tanh</td><td>\(\tanh z\)</td><td>\(1-\tanh^2z\)</td><td>couches cachées</td></tr>
+      <tr><td class="nom">ReLU</td><td>\(\max(0,z)\)</td><td>0 ou 1</td><td>cachées (défaut)</td></tr>
+    </tbody>
+  </table>
+  <div class="f"><span class="nom">Propagation avant <small>\(W^{(\ell)}\) de taille \(n_\ell\times n_{\ell-1}\)</small></span>
+  $$a^{(0)}=x\qquad z^{(\ell)}=W^{(\ell)}a^{(\ell-1)}+b^{(\ell)}\qquad a^{(\ell)}=f_\ell\big(z^{(\ell)}\big)$$</div>
+  <ul class="pts">
+    <li>Couche de \(p\) vers \(q\) neurones : \((p+1)\,q\) paramètres (\(pq\) poids, \(q\) biais). Ex. 4–10–10–3 : 193.</li>
+    <li>Sans activation non linéaire, le réseau reste affine. Softmax (\(m\) classes) : \(\hat y_j=e^{z_j}/\sum_ke^{z_k}\).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§9</span>Apprentissage d'un réseau</h2>
+  <div class="f"><span class="nom">Entropie croisée binaire <small>\(y\in\{0,1\}\), sortie sigmoïde</small></span>
+  $$L(\hat y,y)=-\Big(y\ln\hat y+(1-y)\ln(1-\hat y)\Big)$$
+  <p>Multiclasse (softmax) : \(L=-\sum_jy_j\ln\hat y_j=-\ln\hat y_c\) ; régression : \((\hat y-y)^2\). Erreur de sortie (sigmoïde ou softmax + entropie croisée) : \(\partial L/\partial z=\hat y-y\).</p></div>
+  <div class="methode"><span class="lab">Une itération (rétropropagation)</span>
+    <ol class="etapes">
+      <li>Propagation avant jusqu'à \(\hat y\) et \(L\), en mémorisant les \(z\), \(a\).</li>
+      <li>Erreur de sortie \(\partial L/\partial z\), puis remontée couche par couche (dérivées composées) : \(\partial L/\partial w_j=(\partial L/\partial z)\,x_j\).</li>
+      <li>Mise à jour de tous les poids et biais ; une époque = toutes les données.</li>
+    </ol>
+  </div>
+  <ul class="pts">
+    <li>Poids initiaux aléatoires (égaux : neurones identiques) ; ReLU dans les couches cachées (la sigmoïde, de dérivée \(\le\tfrac14\), fait s'évanouir le gradient).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n alerte">!</span>Pièges classiques</h2>
+  <div class="piege"><ul>
+    <li>Mettre à l'échelle avant de séparer, ou avec \(\mu\), \(\sigma\) de tout le jeu.</li>
+    <li>Juger un modèle sur l'entraînement : seule compte l'erreur sur des données jamais vues.</li>
+    <li>Exactitude élevée avec des classes déséquilibrées : comparer au classifieur « toujours majoritaire ».</li>
+    <li>Vocabulaire : « précision » parfois employé pour l'exactitude, « sensibilité » pour le rappel. scikit-learn affiche \(\begin{pmatrix}VN&amp;FP\\FN&amp;VP\end{pmatrix}\) (réel en ligne).</li>
+    <li>Croire continue une sortie codée 0, 1, 2 : ce sont des numéros de classes.</li>
+  </ul></div>
+</section>
+
+</div>
+</article>

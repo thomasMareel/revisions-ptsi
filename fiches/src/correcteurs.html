@@ -1,0 +1,206 @@
+<article data-mat="si" data-titre="Correction des SLCI — réglage des correcteurs" data-domaine="Automatique" data-resume="Le cahier des charges se traduit en objectifs sur la boucle ouverte : marges, pulsation de coupure, classe et gain. On simplifie le modèle par ses pôles dominants, puis on règle un correcteur proportionnel, proportionnel intégral ou à avance de phase sur le Bode, avant de valider sur la réponse indicielle et d'emboîter les boucles d'un axe.">
+
+<div class="essentiel">
+  <div class="titre-e">Les trois correcteurs au programme</div>
+  <table class="tab zebre">
+    <colgroup><col style="width:15%"><col style="width:24%"><col style="width:29%"><col style="width:32%"></colgroup>
+    <thead><tr><th></th><th>P</th><th>PI</th><th>Avance de phase</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">\(C(p)\)</td><td>\(K_p\)</td><td>\(K_p\,\dfrac{1+T_ip}{T_ip}\)</td><td>\(K_p\,\dfrac{1+aTp}{1+Tp}\), \(a\gt1\)</td></tr>
+      <tr><td class="nom">Bode</td><td>phase inchangée, gain translaté de \(20\log K_p\)</td><td>intégrateur sous \(1/T_i\) (\(-90°\)), gain \(K_p\) au-dessus</td><td>bosse de phase \(\varphi_m\) en \(\omega_m=\dfrac{1}{T\sqrt a}\), gain \(K_p\sqrt a\)</td></tr>
+      <tr><td class="nom">Apporte</td><td>précision en classe 0, rapidité</td><td>classe + 1 : écart statique nul</td><td>marge de phase, rapidité</td></tr>
+      <tr><td class="nom">Coûte</td><td>les marges</td><td>phase en BF, convergence lente</td><td>bruit HF, pic de commande \(aK_p\varepsilon_0\)</td></tr>
+      <tr><td class="nom">Réglage</td><td>\(\omega_\varphi\) puis \(K_p=\dfrac{1}{|H(j\omega_\varphi)|}\)</td><td>\(T_i\) d'abord (\(10/\omega_c\) ou \(\tau\) dominant), puis \(K_p\)</td><td>\(\varphi_m\to a\to T\to K_p\)</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Repères (FTBO \(K/(p(1+\tau p))\), sinon ordres de grandeur) : \(\xi\approx M_\varphi(°)/100\) · \(t_{r5\%}\approx3/\omega_{c0}\) (à un facteur 2 près) · bande passante de la BF \(\approx\omega_{c0}\) · marges usuelles \(M_\varphi\geq45°\), \(M_G\geq6\) à \(10\) dB.</p>
+</div>
+
+<div class="corps">
+
+<section class="bloc"><h2><span class="n">§1</span>Du cahier des charges à la FTBO</h2>
+  <div class="f"><span class="nom">Boucle ouverte, boucle fermée <small>retour unitaire, capteur ramené dans \(H\)</small></span>
+  $$H_{BO}(p)=C(p)\,H(p)\qquad H_{BF}=\frac{H_{BO}}{1+H_{BO}}$$
+  $$H_{BO}(p)=\frac{K_{BO}}{p^{\alpha}}\cdot\frac{1+b_1p+\cdots}{1+a_1p+\cdots}$$
+  <p>Classe \(\alpha\), gain \(K_{BO}\). \(\omega_{c0}\) : \(|H_{BO}(j\omega_{c0})|=1\) ; \(\omega_\pi\) : phase de \(-180°\).</p></div>
+  <table class="tab compacte">
+    <thead><tr><th>Exigence</th><th>Lecture sur la FTBO</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">stabilité (\(M_\varphi\), \(M_G\))</td><td>phase à \(\omega_{c0}\), gain à \(\omega_\pi\)</td></tr>
+      <tr><td class="nom">dépassement \(D\%\)</td><td>\(M_\varphi\) plus grande → \(D\%\) plus faible</td></tr>
+      <tr><td class="nom">rapidité \(t_{r5\%}\)</td><td>\(\omega_{c0}\) : \(t_{r5\%}\) varie comme \(1/\omega_{c0}\)</td></tr>
+      <tr><td class="nom">précision \(\varepsilon_s\), \(\varepsilon_v\)</td><td>basses pulsations : \(\alpha\) et \(K_{BO}\)</td></tr>
+      <tr><td class="nom">bruit, effort</td><td>hautes pulsations : gain faible</td></tr>
+    </tbody>
+  </table>
+  <table class="tab zebre compacte">
+    <thead><tr><th class="c">\(M_\varphi\)</th><th class="c">\(\xi\) de la BF</th><th class="c">Dépassement</th><th class="c">\(t_{r5\%}\,\omega_{c0}\)</th></tr></thead>
+    <tbody>
+      <tr><td class="c">45°</td><td class="c">0,42</td><td class="c">≈ 23 %</td><td class="c">≈ 6</td></tr>
+      <tr><td class="c">50°</td><td class="c">0,48</td><td class="c">≈ 18 %</td><td class="c">≈ 4</td></tr>
+      <tr><td class="c">60°</td><td class="c">0,61</td><td class="c">≈ 9 %</td><td class="c">≈ 3,7</td></tr>
+      <tr><td class="c">70°</td><td class="c">0,80</td><td class="c">≈ 1,5 %</td><td class="c">≈ 2</td></tr>
+    </tbody>
+  </table>
+  <ul class="pts">
+    <li>Trois zones : <strong>basses pulsations</strong> (précision, gain élevé), <strong>voisinage de \(\omega_{c0}\)</strong> (pente ≈ \(-20\) dB/déc au passage de 0 dB, phase loin de \(-180°\)), <strong>hautes pulsations</strong> (bruit, gain faible). Le correcteur « sculpte » la FTBO zone par zone.</li>
+    <li>Précision : écart statique nul → classe \(\geq1\) (intégrateur en amont de la perturbation si elle doit aussi être rejetée) ; écart borné → condition sur \(K_{BO}\) : \(\varepsilon_s=E_0/(1+K_{BO})\) en classe 0, \(\varepsilon_v=V/K_{BO}\) en classe 1.</li>
+    <li>Exemple : \(D\leq10\,\%\) → \(M_\varphi\approx60°\) ; \(t_{r5\%}\leq0{,}2\) s → \(\omega_{c0}\geq3{,}7/0{,}2\approx19\) rad/s.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§2</span>Réduire l'ordre : pôles dominants</h2>
+  <ul class="pts">
+    <li>Chaque pôle stable donne un mode en \(e^{\mathrm{Re}(p_i)\,t}\) ; les <strong>pôles dominants</strong> ont la partie réelle la plus proche de 0 : modes les plus lents.</li>
+    <li>Réduire : remplacer par 1 le facteur canonique d'un pôle rapide, \((1+\tau_rp)\) ou \(\left(1+\frac{2\xi_r}{\omega_r}p+\frac{p^2}{\omega_r^2}\right)\) : le <strong>gain statique est conservé</strong>.</li>
+  </ul>
+  <div class="retenir"><span class="lab">Règle pratique</span>On néglige un pôle dont \(|\mathrm{Re}|\) est au moins 5 fois (par prudence 10 fois) celle des pôles dominants, si aucun zéro n'est voisin des pôles dominants. Valeur finale exacte, transitoire approché.</div>
+  <div class="f"><span class="nom">Réponse indicielle par modes <small>pôles simples, gain statique \(K\)</small></span>
+  $$s(t)=KE_0\Big(1+\sum_iA_i\,e^{p_it}\Big)$$
+  <p>Pour \(\dfrac{K}{(1+\tau_1p)(1+\tau_2p)}\), \(|A_2/A_1|=\tau_2/\tau_1\) : le mode rapide s'éteint vite et pèse peu.</p></div>
+  <ul class="pts">
+    <li><strong>Limites</strong> : zéro voisin des pôles dominants (à garder) ; dipôle pôle-zéro presque compensé : mode lent de faible amplitude, « traîne » ; paire complexe peu amortie : comparer \(\xi_r\omega_r\), pas \(\omega_r\).</li>
+    <li>Pour les <strong>marges</strong>, garder un pôle seulement 5 fois plus rapide que la coupure : il y retire encore \(\arctan(1/5)\approx11°\).</li>
+    <li>Exemple : \(H_{BF}=\dfrac{90}{(p+10)(p^2+2p+9)}\), pôles \(-1\pm2{,}83j\) et \(-10\) (rapport 10) ; \((p+10)\) devient 10 : \(H_r=\dfrac{9}{p^2+2p+9}\), \(\omega_0=3\) rad/s, \(\xi=1/3\), dépassement prévu ≈ 33 % (modèle complet ≈ 31 %).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§3</span>Actions P, I et D</h2>
+  <table class="tab compacte">
+    <thead><tr><th>Action</th><th>Bode</th><th>Précision</th><th>Rapidité, stabilité</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">P : \(K_p\)</td><td>gain \(+20\log K_p\)</td><td>meilleure si \(K_p\) ↑ (\(\varepsilon_s\) non nul en classe 0)</td><td>plus rapide ; marges réduites</td></tr>
+      <tr><td class="nom">I : \(\dfrac{1}{T_ip}\)</td><td>\(-20\) dB/déc, \(-90°\)</td><td>classe + 1 : \(\varepsilon_s\) annulé</td><td>plus lent ; marges réduites</td></tr>
+      <tr><td class="nom">D : \(T_dp\)</td><td>\(+20\) dB/déc, \(+90°\)</td><td>seule : classe − 1</td><td>plus rapide ; plus stable ; bruit amplifié</td></tr>
+    </tbody>
+  </table>
+  <ul class="pts">
+    <li>Indiciel : P ↑ → plus raide, plus oscillant ; I → consigne atteinte, dépassement accru ; D → plus amorti, commande nerveuse.</li>
+    <li>Chaque action là où elle sert : intégration en <strong>basses pulsations</strong> (PI), dérivée <strong>autour de \(\omega_{c0}\)</strong> (avance de phase = dérivée filtrée : une dérivée pure est irréalisable).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§4</span>Correcteur proportionnel</h2>
+  <p>\(K_p\) translate le gain sans toucher la phase : la phase de \(H\) dit où couper, \(K_p\) y place la coupure.</p>
+  <div class="f"><span class="nom">Marge de phase imposée</span>
+  $$\arg H(j\omega_\varphi)=-180°+M_\varphi\qquad K_p=\frac{1}{|H(j\omega_\varphi)|}$$
+  <p>Pour \(H=\dfrac{K}{p(1+\tau p)}\) : \(\tau\,\omega_\varphi=\dfrac{1}{\tan M_\varphi}\).</p></div>
+  <div class="f"><span class="nom">Marge de gain imposée <small>\(\omega_\pi\) indépendante de \(K_p\)</small></span>
+  $$K_{lim}=\frac{1}{|H(j\omega_\pi)|}\qquad 20\log K_p=-M_G-G_{dB,H}(\omega_\pi)$$
+  <p>Deux marges imposées : garder le plus petit \(K_p\), vérifier l'autre.</p></div>
+  <ul class="pts">
+    <li>\(\omega_\pi\) d'une FTBO à numérateur constant : annuler la partie imaginaire du dénominateur.</li>
+    <li>Limite : un seul réglage pour tout. En classe 0, \(\varepsilon_s=\dfrac{E_0}{1+K_pK}\) réclame \(K_p\) grand, les marges le plafonnent → PI. Si la marge exige \(K_p\lt1\), la réponse s'alourdit : relever la phase plutôt.</li>
+    <li>Exemple : \(H=\dfrac{5}{p(1+0{,}1p)}\), \(M_\varphi=45°\) → \(\omega_\varphi=10\) rad/s, \(K_p=2\sqrt2\approx2{,}83\) ; \(M_G\) infinie.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§5</span>Correcteur PI</h2>
+  <div class="f"><span class="nom">Loi et transmittance <small>\(T_i\) : constante de temps d'intégration</small></span>
+  $$u(t)=K_p\left(\varepsilon(t)+\frac{1}{T_i}\int_0^t\varepsilon(\theta)\,\mathrm d\theta\right)$$
+  $$C(p)=K_p\left(1+\frac{1}{T_ip}\right)=K_p\,\frac{1+T_ip}{T_ip}$$
+  <p>Variante \(C=K_p+K_i/p\), \(K_i=K_p/T_i\).</p></div>
+  <div class="f"><span class="nom">Bode du PI <small>à la cassure : + 3 dB et \(-45°\)</small></span>
+  $$|C(j\omega)|=K_p\sqrt{1+\frac{1}{(T_i\omega)^2}}\qquad \varphi=-\arctan\frac{1}{T_i\omega}$$
+  <p>Retard : 5,7° pour \(T_i\omega=10\), 11,3° pour 5, 45° pour 1. Perte \(\leq10°\) à \(\omega_c=15\) rad/s : \(T_i\omega_c\geq1/\tan10°\approx5{,}7\), \(T_i\geq0{,}38\) s.</p></div>
+  <div class="methode"><span class="lab">Régler un PI : \(T_i\) d'abord, \(K_p\) ensuite</span>
+    <ol class="etapes">
+      <li><strong>Cassure sous la coupure</strong> : réserver ≈ 6° ; trouver \(\omega_c\) où \(\arg H=-180°+M_\varphi+6°\) ; \(T_i=10/\omega_c\) (ou \(5/\omega_c\)) ; \(K_p\approx1/|H(j\omega_c)|\).</li>
+      <li><strong>Compensation</strong> du pôle dominant stable \(\tau_1\) : \(T_i=\tau_1\), d'où \(H_{BO}=\dfrac{K_pK}{\tau_1\,p\,(1+\tau_2p)\cdots}\), classe 1 ; régler \(K_p\) comme un P. Fragile : si \(\tau_1\) dérive, il reste un mode lent ; une perturbation entrant après le correcteur garde la lenteur de \(\tau_1\).</li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloc"><h2><span class="n">§6</span>Correcteur à avance de phase</h2>
+  <div class="f"><span class="nom">Dérivée filtrée <small>zéro en \(-1/(aT)\), pôle en \(-1/T\)</small></span>
+  $$C(p)=K_p\,\frac{1+aTp}{1+Tp},\quad a\gt1$$
+  $$\varphi=\arctan(aT\omega)-\arctan(T\omega)$$
+  <p>Phase entre 0° et 90° ; gain \(20\log K_p\) avant \(1/(aT)\), \(+20\) dB/déc entre les cassures, \(20\log(aK_p)\) après \(1/T\).</p></div>
+  <div class="f"><span class="nom">Avance maximale <small>milieu logarithmique des cassures</small></span>
+  $$\omega_m=\frac{1}{T\sqrt a}\qquad|C(j\omega_m)|=K_p\sqrt a$$
+  $$\sin\varphi_m=\frac{a-1}{a+1}\qquad a=\frac{1+\sin\varphi_m}{1-\sin\varphi_m}$$</div>
+  <table class="tab compacte">
+    <tbody>
+      <tr><td class="nom">\(a\)</td><td class="c">2</td><td class="c">3</td><td class="c">4</td><td class="c">6</td><td class="c">10</td><td class="c">15</td></tr>
+      <tr><td class="nom">\(\varphi_m\)</td><td class="c">19,5°</td><td class="c">30°</td><td class="c">36,9°</td><td class="c">45,6°</td><td class="c">54,9°</td><td class="c">61°</td></tr>
+    </tbody>
+  </table>
+  <ul class="pts">
+    <li>Classe inchangée ; en régime permanent, il se réduit à \(K_p\). Échelon d'écart \(\varepsilon_0\) : \(u(0^+)=\lim_{p\to\infty}pC(p)\dfrac{\varepsilon_0}{p}=aK_p\varepsilon_0\).</li>
+    <li>Au-delà de \(\varphi_m\approx60°\) (\(a\gt14\) environ) : deux cellules en série, chacune la moitié de la phase.</li>
+  </ul>
+  <div class="methode"><span class="lab">Dimensionner une avance de phase</span>
+    <ol class="etapes">
+      <li>Fixer \(\omega_c\) (rapidité exigée, ou \(\omega_{c0}\) conservée).</li>
+      <li>\(\varphi_m=M_\varphi-180°-\arg H(j\omega_c)\), plus quelques degrés de sécurité.</li>
+      <li>\(a\) par la formule (arrondi par excès), puis \(T=\dfrac{1}{\omega_c\sqrt a}\).</li>
+      <li>\(K_p=\dfrac{1}{\sqrt a\,|H(j\omega_c)|}\) ; si \(\omega_c=\omega_{c0}\), \(K_p=1/\sqrt a\) (précision à revoir).</li>
+      <li>Contrôler \(M_G\) (gain HF accru) et le pic de commande.</li>
+    </ol>
+  </div>
+  <ul class="pts">
+    <li>Exemple : 35° manquants à 20 rad/s → \(a\approx3{,}7\), \(T\approx26\) ms ; cassures à 10,4 et 38,5 rad/s.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§7</span>Vérifier, puis choisir</h2>
+  <ul class="pts">
+    <li>Valider par simulation ou essai : marges de la FTBO corrigée (\(M_G\) surtout après une avance) ; \(D\%=(s_{max}-s_\infty)/s_\infty\) ; \(t_{r5\%}\) = dernière entrée dans la bande \(s_\infty\pm5\,\%\) ; valeur finale ; pic de \(u(t)\) face à la saturation (\(K_p\varepsilon_0\) pour P et PI). Conclure dans un tableau exigé / obtenu / validé.</li>
+  </ul>
+  <table class="tab compacte">
+    <thead><tr><th>Défaut du système non corrigé</th><th>Correcteur</th></tr></thead>
+    <tbody>
+      <tr><td>marges larges, un peu lent, précis</td><td>P : \(K_p\) ↑</td></tr>
+      <tr><td>trop oscillant, pas d'exigence de rapidité</td><td>P : \(K_p\) ↓</td></tr>
+      <tr><td>écart statique (classe 0), dynamique correcte</td><td>PI, cassure sous la coupure</td></tr>
+      <tr><td>précis, \(M_\varphi\) trop faible ou trop lent</td><td>avance de phase</td></tr>
+      <tr><td>imprécis et marges ou rapidité insuffisantes</td><td>PI + avance en série</td></tr>
+    </tbody>
+  </table>
+  <div class="retenir"><span class="lab">Compromis</span>Précision ↔ stabilité ; rapidité ↔ bruit et effort de commande. Le PI gagne la précision au prix de la lenteur, l'avance de phase la rapidité au prix du bruit.</div>
+</section>
+
+<section class="bloc"><h2><span class="n">§8</span>Boucles imbriquées</h2>
+  <div class="methode"><span class="lab">Axe : chaque correcteur donne la consigne de la boucle intérieure</span>
+    <ol class="etapes">
+      <li>Boucle de courant (souvent un PI qui compense \(L/R\)), puis la remplacer par sa FTBF.</li>
+      <li>Boucle de vitesse (P ou PI) sur ce modèle, puis sa FTBF.</li>
+      <li>Boucle de position : un P suffit souvent (l'intégration vitesse → position donne la classe 1 vis-à-vis de la consigne).</li>
+    </ol>
+  </div>
+  <ul class="pts">
+    <li>Découplage : chaque boucle intérieure <strong>5 à 10 fois plus rapide</strong> que celle qui l'entoure ; vue de l'extérieur, presque un gain.</li>
+    <li>Intérêts : perturbations corrigées près de leur entrée ; courant et vitesse limitables (saturer leur consigne) ; réglage boucle par boucle.</li>
+  </ul>
+  <div class="f"><span class="nom">P sur un 1<sup>er</sup> ordre <small>\(\dfrac{K}{1+\tau p}\), gain \(K_c\), retour unitaire</small></span>
+  $$H_{BF}=\frac{K'}{1+\tau'p}\qquad K'=\frac{K_cK}{1+K_cK}\qquad\tau'=\frac{\tau}{1+K_cK}$$
+  <p>Boucle interne d'autant plus rapide que son gain de boucle est grand.</p></div>
+  <p class="note">Hors programme : anticipation de consigne, PID parallèle, Ziegler-Nichols, critères de Routh et de Nyquist.</p>
+</section>
+
+<section class="bloc"><h2><span class="n">§9</span>Démarche à l'écrit</h2>
+  <p>Analyser le système non corrigé (classe, marges, \(\omega_{c0}\)), repérer les critères non satisfaits, choisir le correcteur, le dimensionner sur le Bode, puis revérifier <strong>toutes</strong> les exigences.</p>
+  <div class="methode"><span class="lab">Bode asymptotique d'une FTBO corrigée</span>
+    <ol class="etapes">
+      <li>Écrire \(C(p)H(p)\) en briques : gain, \(1/p^\alpha\), \((1+\tau p)^{\pm1}\), 2<sup>e</sup> ordre ; ranger les cassures.</li>
+      <li>Gain : pente initiale \(-20\alpha\) dB/déc, passant par \(20\log K_{BO}\) en \(\omega=1\) ; à chaque cassure, \(+20\) (zéro) ou \(-20\) dB/déc (pôle).</li>
+      <li>Phase : départ à \(-90°\,\alpha\) ; un pôle retire 90° (\(-45°\) à sa cassure), un zéro en ajoute 90° ; courbe réelle en sommant les arctangentes.</li>
+      <li>Contrôle : pente finale \(-20\times\)(degré du dénominateur \(-\) degré du numérateur).</li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloc"><h2><span class="n alerte">!</span>Pièges classiques</h2>
+  <div class="piege"><ul>
+    <li>Lire \(M_\varphi\) et \(M_G\) sur la FTBF : les marges se lisent sur la FTBO.</li>
+    <li>Confondre \(\omega_{c0}\) (FTBO à 0 dB) et la pulsation de cassure d'un bloc.</li>
+    <li>Oublier le gain \(\sqrt a\) de l'avance en \(\omega_m\) en réglant \(K_p\).</li>
+    <li>Appliquer \(\sin\varphi_m=\frac{a-1}{a+1}\) à la convention \(\frac{1+Tp}{1+aTp}\), \(a\lt1\) : pour une avance, la plus grande constante de temps est au numérateur.</li>
+    <li>Régler le \(K_p\) d'un PI sur la phase de \(H\) seule : le PI retire de la phase à \(\omega_c\).</li>
+    <li>Annoncer un écart nul face à une perturbation constante grâce à un intégrateur situé <strong>en aval</strong> de son entrée : seul un intégrateur entre l'écart et la perturbation l'annule.</li>
+    <li>Conclure sur la seule \(M_\varphi\), ou ignorer la saturation de \(u(t)\) dans une simulation linéaire.</li>
+  </ul></div>
+</section>
+
+</div>
+</article>

@@ -2,24 +2,70 @@
 /* Fiches de révision en PDF : fiches/src/<id>.html → <sortie>/<id>.pdf
    La fiche est composée par Chromium (Playwright, comme les tests) avec les polices
    et MathJax du site (aucune requête externe), puis contrôlée : formules non composées,
-   formules plus larges que leur bloc, texte qui déborde.
-   Usage : node tools/fiches.js [id …] [--sortie=dossier] [--apercu]   (--apercu : PNG des pages)
-   Sans id : toutes les fiches de fiches/src/. */
+   formules plus larges que leur bloc, requête externe.
+   Usage :
+     node tools/fiches.js [id …] [--sortie=dossier] [--apercu]   essai (--apercu : PNG des pages)
+     node tools/fiches.js [id …] --site [--force]                fiches du site : fiches/pdf/<id>.pdf,
+         aperçus fiches/apercus/<id>-<n>.webp et registre window.__FICHES d'index.html (entre
+         « FICHES:début » et « FICHES:fin ») ; une fiche dont la source n'a pas changé est gardée
+     node tools/fiches.js --verifier                             registre à jour ? (n'écrit rien)
+   Sans id : toutes les fiches de fiches/src/. Aperçus : pdftoppm (poppler) et Python avec Pillow. */
 'use strict';
-const fs = require('fs'), path = require('path'), http = require('http');
+const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto');
 const { execFileSync } = require('child_process');
-const { chromium } = require('playwright');
 
 const RACINE = path.resolve(__dirname, '..');
 const SRC = path.join(RACINE, 'fiches', 'src');
 const args = process.argv.slice(2);
 const opt = k => { const a = args.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=').slice(1).join('=') : null; };
-const SORTIE = path.resolve(opt('sortie') || path.join(RACINE, 'fiches', 'pdf'));
+const SITE = args.includes('--site'), FORCE = args.includes('--force'), VERIFIER = args.includes('--verifier');
+const SORTIE = SITE ? path.join(RACINE, 'fiches', 'pdf') : path.resolve(opt('sortie') || path.join(RACINE, 'fiches', 'essai'));
+const APERCUS = path.join(RACINE, 'fiches', 'apercus');
 const APERCU = args.includes('--apercu');
 let ids = args.filter(a => !a.startsWith('--'));
-if (!ids.length) ids = fs.readdirSync(SRC).filter(f => f.endsWith('.html')).map(f => f.replace(/\.html$/, '')).sort();
+const TOUTES = fs.readdirSync(SRC).filter(f => f.endsWith('.html')).map(f => f.replace(/\.html$/, '')).sort();
+if (!ids.length) ids = TOUTES.slice();
 
-const MATIERES = { physique: 'Physique-chimie', maths: 'Mathématiques', si: "Sciences de l'ingénieur" };
+/* Empreinte d'une fiche : source + feuille de style + version de ce gabarit (à augmenter si la page
+   générée ci-dessous change). Même calcul dans tools/validate.py. */
+const VERSION_GABARIT = 'fiches-4';
+const lireLF = f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');   // fins de ligne normalisées (Windows)
+const empreinte = id => crypto.createHash('sha1').update(VERSION_GABARIT + '\n' + lireLF(path.join(RACINE, 'fiches', 'fiche.css')) + '\n' + lireLF(path.join(SRC, id + '.html'))).digest('hex').slice(0, 10);
+const INDEX = path.join(RACINE, 'index.html');
+const REG = /(\/\* FICHES:début[^\n]*\n)([\s\S]*?)(\s*\/\* FICHES:fin \*\/)/;
+function lireRegistre(){
+  const m = fs.readFileSync(INDEX, 'utf8').match(REG);
+  if (!m) throw new Error('marqueurs FICHES:début / FICHES:fin absents d\'index.html');
+  const j = m[2].match(/window\.__FICHES\s*=\s*(\{[\s\S]*\});/);
+  return j ? JSON.parse(j[1]) : {};
+}
+function ecrireRegistre(reg){
+  const ordre = Object.keys(reg).sort(), o = {};
+  ordre.forEach(k => { o[k] = reg[k]; });
+  const h = fs.readFileSync(INDEX, 'utf8');
+  // une fiche par ligne (diffs lisibles)
+  const corps = ordre.map(k => '    ' + JSON.stringify(k) + ': ' + JSON.stringify(o[k])).join(',\n');
+  const n = h.replace(REG, (x, a, b, c) => a + '  window.__FICHES = {' + (ordre.length ? '\n' + corps + '\n  ' : '') + '};' + c);
+  if (n !== h) fs.writeFileSync(INDEX, n);
+}
+
+if (VERIFIER){
+  const reg = lireRegistre(), pb = [];
+  TOUTES.forEach(id => {
+    const e = reg[id];
+    if (!e) pb.push(id + ' : absente du registre');
+    else if (e.v !== empreinte(id)) pb.push(id + ' : source modifiée depuis la dernière génération');
+    if (!fs.existsSync(path.join(RACINE, 'fiches', 'pdf', id + '.pdf'))) pb.push(id + ' : PDF manquant');
+    for (let k = 1; e && k <= e.p; k++) if (!fs.existsSync(path.join(APERCUS, id + '-' + k + '.webp'))) pb.push(id + ' : aperçu ' + k + ' manquant');
+  });
+  Object.keys(reg).forEach(id => { if (!TOUTES.includes(id)) pb.push(id + ' : dans le registre sans source'); });
+  pb.forEach(x => console.log('  ! ' + x));
+  console.log(pb.length ? '✗ fiches : régénérer avec node tools/fiches.js --site' : '✓ fiches à jour (' + TOUTES.length + ')');
+  process.exit(pb.length ? 1 : 0);
+}
+const { chromium } = require('playwright');
+
+const MATIERES = { physique: 'Physique-chimie', maths: 'Mathématiques', si: "Sciences de l'ingénieur", info: 'Informatique' };
 const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.woff': 'font/woff', '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml' };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const cssChaine = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
@@ -44,16 +90,17 @@ window.MathJax = {
   tex: { inlineMath: [['\\\\(', '\\\\)']], displayMath: [['$$', '$$']],
     macros: { oiint: '\\\\mathop{\\\\vcenter{\\\\mathchoice{\\\\LARGE ∯}{∯}{∯}{∯}}}\\\\nolimits' } },
   options: { renderActions: { addMenu: [] } },
-  chtml: { scale: 1.0, minScale: 0.6, matchFontHeight: false, mtextInheritFont: false }
+  // caractère absent des fontes TeX (é d'un \\text{…}) : la police du texte, pas la serif du système
+  chtml: { scale: 1.0, minScale: 0.6, matchFontHeight: false, mtextInheritFont: false, unknownFamily: "'Source Serif 4', serif" }
 };
 </script>
 <script src="/vendor/mathjax/tex-mml-chtml.js"></script>
 </head><body>
 <header class="tete">
+  <div class="marque"><b>PT</b><span>fiche de révision · 2ᵉ année</span></div>
   <div class="kicker">${esc(MATIERES[at.mat] || at.mat)} · ${esc(at.domaine)}</div>
   <h1>${esc(at.titre)}</h1>
   ${at.resume ? '<p class="resume">' + at.resume + '</p>' : ''}
-  <div class="marque"><b>PT</b>fiche de révision<br>2ᵉ année</div>
 </header>
 ${src}
 </body></html>`;
@@ -81,7 +128,10 @@ function serveur(){
   // largeur de la fenêtre = largeur utile d'une page A4 (210 − 2 × 13 mm) : les contrôles voient la mise en page imprimée
   const ctx = await nav.newContext({ serviceWorkers: 'block', viewport: { width: Math.round(184 / 25.4 * 96), height: 1000 } });
   let erreurs = 0;
+  const reg = SITE ? lireRegistre() : null;
   for (const id of ids){
+    const v = empreinte(id);
+    if (SITE && !FORCE && reg[id] && reg[id].v === v && fs.existsSync(path.join(SORTIE, id + '.pdf'))){ console.log('= ' + id + ' (à jour)'); continue; }
     const p = await ctx.newPage();
     const ext = [];
     p.on('request', r => { if (!r.url().startsWith('http://127.0.0.1:' + port)) ext.push(r.url()); });
@@ -115,7 +165,23 @@ function serveur(){
     try { pages = execFileSync('pdfinfo', [sortie]).toString().match(/Pages:\s+(\d+)/)[1]; } catch (e) {}
     console.log((pb.length ? '✗ ' : '✓ ') + id + ' → ' + path.relative(process.cwd(), sortie) + ' (' + pages + ' page' + (pages === '1' ? '' : 's') + ', ' + Math.round(fs.statSync(sortie).size / 1024) + ' Ko)');
     if (APERCU){ try { execFileSync('pdftoppm', ['-r', '110', '-png', sortie, path.join(SORTIE, id)]); } catch (e) { console.log('  (pdftoppm indisponible)'); } }
+    if (SITE && !pb.length){
+      // aperçus du site : une image WebP par page, 1 653 px de large (200 ppp : net sur un écran haute densité)
+      fs.mkdirSync(APERCUS, { recursive: true });
+      const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'fiche-'));
+      execFileSync('pdftoppm', ['-r', '200', '-png', sortie, path.join(tmp, 'p')]);
+      const pngs = fs.readdirSync(tmp).filter(f => f.endsWith('.png')).sort();
+      execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\nfor a, b in zip(sys.argv[1::2], sys.argv[2::2]): Image.open(a).convert("RGB").save(b, "WEBP", quality=70, method=6)',
+        ...pngs.flatMap((f, i) => [path.join(tmp, f), path.join(APERCUS, id + '-' + (i + 1) + '.webp')])]);
+      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.readdirSync(APERCUS).filter(f => f.startsWith(id + '-') && +f.slice(id.length + 1, -5) > pngs.length).forEach(f => fs.unlinkSync(path.join(APERCUS, f)));
+      reg[id] = { p: +pages, ko: Math.round(fs.statSync(sortie).size / 1024), v };
+    }
     await p.close();
+  }
+  if (SITE){
+    Object.keys(reg).forEach(id => { if (!TOUTES.includes(id)) delete reg[id]; });
+    ecrireRegistre(reg);
   }
   await nav.close(); srv.close();
   process.exit(erreurs ? 1 : 0);
