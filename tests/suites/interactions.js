@@ -1515,14 +1515,17 @@ module.exports = {
         if (dl.suggestedFilename() !== 'Fiche PT - Équations de Maxwell et ARQS.pdf') pb.push('nom du fichier téléchargé : ' + dl.suggestedFilename());
         if (debut !== '%PDF-') pb.push('le fichier téléchargé n\'est pas un PDF (« ' + debut + ' »)');
       } catch (e) { pb.push('Télécharger le PDF : aucun téléchargement (' + String(e.message).split('\n')[0] + ')'); }
-      // Imprimer, sans visionneuse PDF intégrée (Chromium sans écran) : le PDF s'ouvre dans un onglet, un message le dit
+      // Imprimer, sans visionneuse PDF intégrée (Chromium sans écran) : le PDF s'ouvre dans un onglet, un message le dit.
+      // Sans visionneuse, l'onglet télécharge le PDF au lieu de l'afficher (son adresse reste vide) :
+      // on vérifie donc qu'un onglet s'ouvre ET qu'il va chercher la fiche (requête de navigation).
       const ouvreFiche = async (geste, nom) => {
         try {
-          const [pop] = await Promise.all([page.waitForEvent('popup', { timeout: 8000 }), geste()]);
-          const u = pop.url();
+          const [pop] = await Promise.all([
+            page.waitForEvent('popup', { timeout: 8000 }),
+            page.context().waitForEvent('request', { predicate: r => /\/fiches\/pdf\/maxwell\.pdf\?v=\w+$/.test(r.url()) && r.isNavigationRequest(), timeout: 8000 }),
+            geste()]);
           await pop.close().catch(() => {});
-          if (!/\/fiches\/pdf\/maxwell\.pdf\?v=\w+$/.test(u)) pb.push(nom + ' : onglet ouvert sur ' + u);
-        } catch (e) { pb.push(nom + ' : la fiche ne s\'ouvre pas (' + String(e.message).split('\n')[0] + ')'); }
+        } catch (e) { pb.push(nom + ' : la fiche ne s\'ouvre pas dans un nouvel onglet (' + String(e.message).split('\n')[0] + ')'); }
       };
       await ouvreFiche(() => page.click('#mxw-fiche .fiche-act[data-action="imprimer"]'), 'Imprimer');
       const toast = await page.evaluate(() => Array.from(document.querySelectorAll('.toast')).map(t => t.textContent).join(' | '));

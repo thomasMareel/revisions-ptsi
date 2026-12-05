@@ -6,11 +6,11 @@
     <table class="tab compacte">
       <thead><tr><th style="width:20%"></th><th>\(k\) plus proches voisins</th><th>\(k\)-moyennes</th></tr></thead>
       <tbody>
-        <tr><td class="nom">Cadre</td><td><strong>supervisé</strong> : données étiquetées</td><td><strong>non supervisé</strong> : sans étiquettes</td></tr>
-        <tr><td class="nom">But</td><td>prédire la classe d'une donnée nouvelle</td><td>répartir \(N\) points en \(k\) groupes</td></tr>
-        <tr><td class="nom">Principe</td><td>vote majoritaire des \(k\) exemples les plus proches</td><td>affecter au centre le plus proche, puis centres = barycentres, jusqu'à stabilité</td></tr>
-        <tr><td class="nom">Coût</td><td>\(O(N(d+k))\) par prédiction, aucun apprentissage</td><td>\(O(Nkd)\) par tour</td></tr>
-        <tr><td class="nom">Juger</td><td>matrice de confusion, exactitude</td><td>inertie (minimum local possible)</td></tr>
+        <tr><td class="nom">Cadre</td><td><strong>supervisé</strong></td><td><strong>non supervisé</strong></td></tr>
+        <tr><td class="nom">But</td><td>prédire une classe</td><td>former \(k\) groupes</td></tr>
+        <tr><td class="nom">Principe</td><td>vote des \(k\) plus proches exemples</td><td>centre le plus proche, puis barycentres</td></tr>
+        <tr><td class="nom">Coût</td><td>\(O(N(d+k))\) par prédiction</td><td>\(O(Nkd)\) par tour</td></tr>
+        <tr><td class="nom">Juger</td><td>matrice de confusion</td><td>inertie (minimum local)</td></tr>
       </tbody>
     </table>
     <div>
@@ -18,9 +18,9 @@
       $$\begin{aligned}A_{i+1}=A_i&amp;\cup\{s\in S_1\text{ non final, un successeur dans }A_i\}\\&amp;\cup\{s\in S_2\text{ non final, tous ses successeurs dans }A_i\}\end{aligned}$$</div>
       <div class="f" style="background:#fff"><span class="nom">Valeur minimax à la profondeur \(p\) <small>heuristique \(h\)</small></span>
       $$v_p(s)=\begin{cases}h(s)&amp;\text{si }p=0\text{ ou }s\text{ final}\\\max_{s\to t}v_{p-1}(t)&amp;\text{si }s\in S_1\\\min_{s\to t}v_{p-1}(t)&amp;\text{si }s\in S_2\end{cases}$$</div>
+    <p class="note" style="margin:1.2mm 0 0">Distance euclidienne \(d(p,q)=\sqrt{\sum_k(p_k-q_k)^2}\) ; exactitude = diagonale / total ; inertie \(I=\sum_i d(x_i,c_{g(i)})^2\). Stratégie gagnante sur l'attracteur : jouer vers un successeur de rang strictement inférieur. Minimax visite environ \(b^p\) états.</p>
     </div>
   </div>
-  <p class="note" style="margin:1.2mm 0 0">Distance euclidienne \(d(p,q)=\sqrt{\sum_k(p_k-q_k)^2}\) ; exactitude = diagonale / total ; inertie \(I=\sum_i d(x_i,c_{g(i)})^2\). Stratégie gagnante sur l'attracteur : jouer vers un successeur de rang strictement inférieur. Minimax visite environ \(b^p\) états.</p>
 </div>
 
 <div class="corps">
@@ -34,11 +34,11 @@
   $$d(p,q)=\sqrt{\sum_{k=1}^{d}(p_k-q_k)^2}$$</div>
   <ul class="pts">
     <li>Pour seulement <strong>comparer</strong> des distances, comparer leurs carrés (racine inutile).</li>
-    <li>Ramener les caractéristiques à une <strong>même échelle</strong> : sinon celle qui varie de 0 à 1 000 décide seule.</li>
+    <li>Ramener les caractéristiques à une <strong>même échelle</strong> : sinon celle qui varie de 0 à 1&nbsp;000 décide seule.</li>
   </ul>
 </section>
 
-<section class="bloc"><h2><span class="n">§2</span>Les \(k\) plus proches voisins</h2>
+<section class="bloc"><h2><span class="n">§2</span>Les k plus proches voisins</h2>
   <div class="methode"><span class="lab">Algorithme (jeu étiqueté \((X,Y)\), \(1\leq k\leq N\), donnée \(x\))</span><ol class="etapes">
     <li>Calculer les \(N\) distances \(d(x,X_i)\).</li>
     <li>Retenir les \(k\) exemples les plus proches de \(x\).</li>
@@ -46,6 +46,18 @@
   </ol></div>
   <ul class="pts">
     <li>Sélection : \(k\) étapes du tri par sélection sur les couples (distance, indice), comparés dans l'ordre <strong>lexicographique</strong> ; vote : compter les étiquettes dans un dictionnaire (égalité : règle de l'énoncé, par exemple le voisin le plus proche).</li>
+  </ul>
+  <pre class="code"><code>def k_plus_proches(X, x, k):
+    d = [(distance(X[i], x), i)
+         for i in range(len(X))]
+    for a in range(k):      # k étapes du tri
+        m = a               # par sélection
+        for b in range(a + 1, len(d)):
+            if d[b] &lt; d[m]:
+                m = b
+        d[a], d[m] = d[m], d[a]
+    return [d[a][1] for a in range(k)]</code></pre>
+  <ul class="pts">
     <li>Coût par donnée : distances \(O(Nd)\), sélection \(O(kN)\) (ou \(O(N\log N)\) par un tri complet), vote \(O(k)\) : \(O(N(d+k))\). Pas de phase d'apprentissage : tout le jeu d'exemples est conservé.</li>
     <li>\(k\) petit : suit le bruit (<strong>surapprentissage</strong>) ; \(k\) grand : tend vers la classe la plus nombreuse (<strong>sous-apprentissage</strong>), toujours la même pour \(k=N\). Deux classes : \(k\) impair évite les égalités.</li>
   </ul>
@@ -64,7 +76,7 @@
   </ul>
 </section>
 
-<section class="bloc"><h2><span class="n">§4</span>Les \(k\)-moyennes</h2>
+<section class="bloc"><h2><span class="n">§4</span>Les k-moyennes</h2>
   <ul class="pts">
     <li>\(N\) points en \(k\) groupes (\(k\) fixé) : centre \(c_j\) du groupe \(j\), groupe \(g(i)\) du point \(x_i\).</li>
   </ul>
@@ -75,6 +87,24 @@
     <li><strong>Affectation</strong> : chaque point rejoint le groupe du centre le plus proche.</li>
     <li><strong>Mise à jour</strong> : chaque centre devient le barycentre (moyenne coordonnée par coordonnée) de son groupe ; répéter 2 et 3 tant que l'affectation change.</li>
   </ol></div>
+  <pre class="code"><code>def kmoyennes(points, centres):
+    centres = [c for c in centres]
+    groupe = [-1] * len(points)
+    change = True
+    while change:
+        change = False
+        for i in range(len(points)):  # affecter
+            j = plus_proche(centres, points[i])
+            if j != groupe[i]:
+                groupe[i] = j
+                change = True
+        for j in range(len(centres)): # centres
+            m = [points[i]
+                 for i in range(len(points))
+                 if groupe[i] == j]
+            if len(m) &gt; 0:
+                centres[j] = barycentre(m)
+    return centres, groupe</code></pre>
   <ul class="pts">
     <li>Groupe vide : il garde son centre (convention du cours ; l'énoncé précise la sienne).</li>
     <li>Un tour : \(O(Nkd)\) ; nombre de tours petit en pratique, sans borne simple a priori.</li>
@@ -107,6 +137,12 @@
     <li>\(s_0\) <strong>position gagnante</strong> pour \(J_1\) : il existe une stratégie gagnante depuis \(s_0\). Jamais gagnante pour les deux joueurs ; parfois pour aucun.</li>
     <li>Allumettes (retirer 1 ou 2, qui prend la dernière gagne) : retirer \(a\bmod3\) pour laisser un multiple de 3 ; gagnant depuis \((a,1)\) si \(a\) n'est pas multiple de 3.</li>
   </ul>
+  <div class="methode"><span class="lab">Prouver qu'une stratégie est gagnante</span><ol class="etapes">
+    <li><strong>Invariant</strong> : propriété des états atteints après chaque coup du joueur qui applique la stratégie («&nbsp;un multiple de 3 allumettes reste&nbsp;»).</li>
+    <li><strong>Conservation</strong> : après un coup quelconque de l'adversaire, la stratégie peut encore s'appliquer et rétablit l'invariant.</li>
+    <li><strong>Terminaison</strong> : un entier positif qui décroît à chaque coup (variant).</li>
+    <li><strong>Conclusion</strong> : l'état final atteint vérifie l'invariant, donc il est gagnant.</li>
+  </ol></div>
 </section>
 
 <section class="bloc"><h2><span class="n">§8</span>Calcul des attracteurs</h2>
@@ -118,6 +154,30 @@
   <ul class="pts">
     <li>Hors de l'attracteur, \(J_2\) peut maintenir la partie hors de \(F_1\). Trois issues : attracteur de \(F_1\), attracteur de \(F_2\), et les autres états (bien joué : nul ou partie infinie).</li>
     <li>Programme : à chaque étape, parcourir les états hors de l'attracteur et ranger les nouveaux, puis les ajouter <strong>après</strong> le parcours (le numéro d'étape est alors le rang) ; arrêt quand une étape n'ajoute rien.</li>
+  </ul>
+  <pre class="code"><code>rang = [-1] * n         # -1 : hors attracteur
+for s in cibles:
+    rang[s] = 0
+etape, change = 0, True
+while change:
+    etape = etape + 1
+    nouveaux = []
+    for s in range(n):
+        if rang[s] == -1 and len(G[s]) &gt; 0:
+            dedans = 0  # successeurs dedans
+            for t in G[s]:
+                if rang[t] != -1:
+                    dedans = dedans + 1
+            if joueur[s] == j:  # un successeur
+                entre = dedans &gt; 0
+            else:               # tous
+                entre = dedans == len(G[s])
+            if entre:
+                nouveaux.append(s)
+    for s in nouveaux:  # après le parcours
+        rang[s] = etape
+    change = len(nouveaux) &gt; 0</code></pre>
+  <ul class="pts">
     <li>Une étape \(O(n+m)\) (\(n\) états, \(m\) arcs), au plus \(n+1\) étapes : \(O(n(n+m))\) ; \(O(n+m)\) avec les prédécesseurs et un compteur de successeurs par état.</li>
   </ul>
 </section>
@@ -129,14 +189,14 @@
     <li>\(J_1\) maximise en supposant que \(J_2\) répond au mieux pour lui, en minimisant (formule de l'encadré).</li>
   </ul>
   <pre class="code"><code>def minimax(G, joueur, h, s, p):
-    if p =&#8204;= 0 or len(G[s]) =&#8204;= 0:
+    if p == 0 or len(G[s]) == 0:
         return h[s]
     valeurs = [minimax(G, joueur, h, t, p - 1)
                for t in G[s]]
     v = valeurs[0]
     for x in valeurs:
-        if ((joueur[s] =&#8204;= 1 and x &gt; v)
-                or (joueur[s] =&#8204;= 2 and x &lt; v)):
+        if ((joueur[s] == 1 and x &gt; v)
+                or (joueur[s] == 2 and x &lt; v)):
             v = x
     return v</code></pre>
   <ul class="pts">
@@ -150,7 +210,7 @@
     <li>Grille = <strong>tuple</strong> de 9 cases (<code>'X'</code>, <code>'O'</code>, <code>' '</code>) : jouer crée une nouvelle grille, et la grille peut servir de clé de dictionnaire.</li>
     <li>\(h\) = (lignes encore possibles pour X) − (lignes encore possibles pour O) : grille vide 0, X au centre 4, dans un coin 3, au milieu d'un bord 2 ; victoire \(\pm100\), nul 0.</li>
     <li>Effet d'horizon : à profondeur 1, O ne voit pas que X gagne au coup suivant ; à profondeur 2, il pare la menace.</li>
-    <li>Résolution exacte : 549 946 parties partielles, mais 5 478 couples (grille, joueur au trait) : on <strong>mémoïse</strong> la valeur de chaque couple dans un dictionnaire. Valeur 0 : bien joué, le morpion finit nul.</li>
+    <li>Résolution exacte : 549&nbsp;946 parties partielles, mais 5&nbsp;478 couples (grille, joueur au trait) : on <strong>mémoïse</strong> la valeur de chaque couple dans un dictionnaire. Valeur&nbsp;0 : bien joué, le morpion finit nul.</li>
   </ul>
   <p class="note">Hors programme : élagage alpha-bêta, preuve de la convergence des \(k\)-moyennes, stratégies avec mémoire.</p>
 </section>

@@ -45,9 +45,14 @@ son empreinte (adresses `?v=…`). Il est **écrit par l'outil**, jamais à la m
    `.f` (formule-clé : `<span class="nom">Nom <small>condition</small></span>$$…$$`, unité
    `<span class="unite">…</span>`), `.duo` / `.trio`, `ul.pts`, `.methode` (`<span class="lab">`,
    `ol.etapes`), `.retenir`, `.piege`, `table.tab` (`.zebre`, `.compacte`, `td.nom`, `.c`), `.note`,
-   `pre.code` / `code` (informatique). Pleine largeur : seulement le bandeau `.essentiel`.
+   `pre.code` / `code` (informatique : ligatures coupées par `fiche.css`, donc `==`, `!=`, `<=` s'écrivent
+   tels quels, sans caractère invisible qui fausserait le code copié depuis le PDF). Pleine largeur :
+   seulement le bandeau `.essentiel`.
 4. Formules : `\( … \)` et `$$ … $$` (jamais `\[ … \]`), `\lt` / `\gt`, pas de macro d'extension
    (`\cancel`, `\ce`, `\si`…) ; une colonne fait ≈ 88 mm : couper une formule longue en deux blocs.
+5. En-tête (écrit par l'outil d'après `data-titre`, `data-domaine`, `data-resume`) : la mention
+   « PT · fiche de révision · 2ᵉ année » est sur la ligne du surtitre, le titre a toute la largeur ;
+   `data-domaine` s'écrit en clair (« Ondes & signaux » : l'outil échappe lui-même).
 
 ## Composer
 

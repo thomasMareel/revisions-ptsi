@@ -291,7 +291,7 @@ Chapitres qui ont l'onglet et dates : `docs/historique-contenu.md` › « Cours 
 - **Hors ligne** : branche `/fiches/` du service worker, AVANT la branche HTML (un PDF ouvert ou téléchargé est une navigation, qui recevrait sinon `index.html`) : cache d'abord, cache **`ptsi-fiches`** gardé d'une version à l'autre, rempli **à la consultation** (aucun préchargement : une soixantaine de PDF) ; au démarrage, `nettoyerFiches` (module d'enregistrement du SW, `window.__nettoyerFiches`) retire les versions absentes du registre.
 - **Assistant** : onglet déclaré (`ONGLETS`), contenu non collecté (résumé du cours, en PDF).
 - **Raccourcis** : touches 1 à 7 (jusqu'à sept onglets : Cours, Fiche, Vidéos, Méthodes, Simulateur, Cartes, Exercices).
-- Tests : `interactions` › « onglet Fiche » (pages, téléchargement d'un vrai PDF sous son nom, Imprimer et Ctrl+P en repli, rail, touche 2) ; `pwa` (PDF servi tel quel, cache `ptsi-fiches`, version périmée retirée, fiche consultée lisible hors ligne).
+- Tests : `interactions` › « onglet Fiche » (pages, téléchargement d'un vrai PDF sous son nom, Imprimer et Ctrl+P en repli : un onglet s'ouvre et va chercher la fiche — sans visionneuse, il la télécharge et son adresse reste vide —, rail, touche 2) ; `pwa` (PDF servi tel quel, cache `ptsi-fiches`, version périmée retirée, fiche consultée lisible hors ligne). Nom accentué du téléchargement : sous Linux sans locale UTF-8 (conteneur), Chromium le remplace par « download » ; `tests/run.js` lance donc le navigateur avec `LC_CTYPE=C.UTF-8` (les navigateurs des utilisateurs ne sont pas concernés).
 
 ## Assistant IA
 
