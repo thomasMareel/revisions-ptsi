@@ -1,0 +1,217 @@
+<article data-mat="info" data-titre="Dictionnaires et programmation dynamique" data-domaine="Programmation" data-resume="Les dictionnaires et le hachage, puis la programmation dynamique : sous-problèmes qui se chevauchent, mémoïsation, calcul de bas en haut, sous-structure optimale, reconstruction, coûts ; partition, tâches pondérées, PLSC, Levenshtein, Floyd-Warshall.">
+
+<div class="essentiel">
+  <div class="titre-e">Dictionnaires et coûts des programmations dynamiques du cours</div>
+  <div class="duo" style="gap:4mm">
+    <table class="tab compacte">
+      <thead><tr><th style="width:30%">Écriture</th><th>Effet</th><th style="width:17%">Coût</th></tr></thead>
+      <tbody>
+        <tr><td class="nom"><code>{c1: v1}</code>, <code>{}</code></td><td>crée un dictionnaire</td><td>\(O(n)\)</td></tr>
+        <tr><td class="nom"><code>d[c]</code></td><td>valeur de <code>c</code> ; <code>KeyError</code> si absente</td><td>\(O(1)^{\ast}\)</td></tr>
+        <tr><td class="nom"><code>d[c] = v</code></td><td>ajoute <code>c</code>, ou remplace sa valeur</td><td>\(O(1)^{\ast}\)</td></tr>
+        <tr><td class="nom"><code>c in d</code></td><td>présence de la <strong>clé</strong> (pas d'une valeur)</td><td>\(O(1)^{\ast}\)</td></tr>
+        <tr><td class="nom"><code>len(d)</code></td><td>nombre de clés</td><td>\(O(1)\)</td></tr>
+        <tr><td class="nom"><code>d.copy()</code></td><td>copie superficielle</td><td>\(O(n)\)</td></tr>
+        <tr><td class="nom"><code>d.keys()</code>, <code>d.items()</code></td><td>parcours des clés, des couples</td><td>\(O(n)\)</td></tr>
+      </tbody>
+    </table>
+    <table class="tab compacte">
+      <thead><tr><th style="width:31%">Problème</th><th>Temps</th><th>Mémoire</th></tr></thead>
+      <tbody>
+        <tr><td class="nom">Grille \(p\times q\)</td><td>\(O(pq)\)</td><td>\(O(pq)\) ; \(O(q)\) en une ligne</td></tr>
+        <tr><td class="nom">Partition</td><td>\(O(nS)\)</td><td>\(O(nS)\)</td></tr>
+        <tr><td class="nom">Tâches pondérées</td><td>\(O(n^2)\) ; \(O(n\log n)\) par dichotomie</td><td>\(O(n)\)</td></tr>
+        <tr><td class="nom">PLSC</td><td>\(O(nm)\)</td><td>\(O(nm)\)</td></tr>
+        <tr><td class="nom">Levenshtein</td><td>\(O(nm)\)</td><td>\(O(nm)\) ; \(O(m)\) en deux lignes</td></tr>
+        <tr><td class="nom">Floyd-Warshall</td><td>\(O(n^3)\)</td><td>\(O(n^2)\)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" style="margin:1.2mm 0 0">\(\ast\) en moyenne (hachage, §2). Temps = nombre de sous-problèmes × coût propre de chacun (+ reconstruction) ; mémoire = table ou mémo (+ pile d'appels en mémoïsation). Python : environ \(10^7\) opérations simples par seconde, au moins 8 octets par case de liste.</p>
+</div>
+
+<div class="corps">
+
+<section class="bloc"><h2><span class="n">§1</span>Les dictionnaires</h2>
+  <ul class="pts">
+    <li><strong>Dictionnaire</strong> (<code>dict</code>) : ensemble fini de couples clé : valeur, clés <strong>deux à deux distinctes</strong> ; une même valeur peut avoir plusieurs clés.</li>
+    <li>Parcours dans l'ordre de <strong>première insertion</strong> ; <code>for c in d.keys():</code> ou <code>for c, v in d.items():</code>.</li>
+    <li><code>alias = d</code> ne copie rien ; <code>d.copy()</code> crée un nouveau dictionnaire, mais une valeur mutable (liste) reste <strong>partagée</strong>.</li>
+    <li>Pendant un parcours : modifier la valeur d'une clé présente, permis ; <strong>ajouter</strong> une clé → <code>RuntimeError</code> (ranger les ajouts dans un second dictionnaire).</li>
+    <li><strong>Liste</strong> si les clés sont exactement \(0,\dots,n-1\) ; <strong>dictionnaire</strong> pour des noms, des tuples, des entiers dispersés, des clés inconnues d'avance, des tests d'appartenance fréquents (\(O(n)\) dans une liste).</li>
+  </ul>
+  <pre class="code"><code>def regrouper(couples):
+    d = {}
+    for x, g in couples:
+        if g in d:
+            d[g].append(x)   # groupe déjà vu
+        else:
+            d[g] = [x]       # première rencontre
+    return d</code></pre>
+</section>
+
+<section class="bloc"><h2><span class="n">§2</span>Le hachage et ses limites</h2>
+  <ul class="pts">
+    <li><strong>Table de hachage</strong> : tableau de \(m\) <strong>alvéoles</strong> ; une <strong>fonction de hachage</strong> associe à la clé \(c\) un entier \(0\leq h(c)\leq m-1\), et \((c,v)\) est rangé dans l'alvéole \(h(c)\).</li>
+    <li><strong>Collision</strong> : deux clés distinctes de même image. <strong>Chaînage</strong> : l'alvéole contient la liste des couples qui y sont envoyés.</li>
+  </ul>
+  <div class="f"><span class="nom">Coût d'une recherche ou d'une insertion <small>\(\ell\) : longueur de l'alvéole \(h(c)\)</small></span>
+  $$\text{coût}\propto1+\ell\qquad\alpha=\frac nm\ \text{(facteur de charge)}$$</div>
+  <ul class="pts">
+    <li>Clés réparties uniformément et \(\alpha\) borné : \(O(1)\) en moyenne. Python agrandit la table (au moins ×2) et range à nouveau les clés : \(O(n)\), mais rare. Pire cas (une seule alvéole) : \(O(n)\).</li>
+    <li>Bonne fonction : rapide, toujours le même résultat pour une clé, dispersion uniforme. Somme des codes : mauvaise (anagrammes ensemble) ; mieux, <code>s&nbsp;=&nbsp;(31&nbsp;*&nbsp;s&nbsp;+&nbsp;ord(c))&nbsp;%&nbsp;m</code> (position prise en compte). Python : <code>hash</code>.</li>
+    <li><strong>Clés hachables</strong> : \(h(c)\) ne doit jamais changer → clés <strong>immuables</strong> : entiers, flottants, booléens, chaînes, tuples d'éléments hachables. Liste, dictionnaire, tuple contenant une liste : <code>TypeError: unhashable type</code> (une clé modifiée serait cherchée dans une autre alvéole : perdue).</li>
+    <li>Couple d'indices : <code>memo[(i, j)]</code>, ou <code>memo[i, j]</code> ; liste : <code>tuple(t)</code>. <code>1</code>, <code>1.0</code>, <code>True</code> : une seule clé. Flottants calculés : mauvaises clés (\(0{,}1+0{,}2\neq0{,}3\)), préférer des entiers.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§3</span>Chevauchement et mémoïsation</h2>
+  <div class="f"><span class="nom">Chemins dans une grille <small>pas à droite ou en bas, cases interdites</small></span>
+  $$N(i,j)=N(i-1,j)+N(i,j-1)$$</div>
+  <ul class="pts">
+    <li>\(N(0,0)=1\), \(N(i,j)=0\) sur une case interdite, terme absent compté 0 (première ligne ou colonne).</li>
+    <li><strong>Chevauchement</strong> : la récursion retombe plusieurs fois sur les mêmes sous-problèmes ; \(pq\) distincts, mais environ \(4^n\) appels naïfs pour une grille \(n\times n\).</li>
+    <li><strong>Mémoïser</strong> : ranger dans un dictionnaire (le <strong>mémo</strong>), avec le sous-problème pour clé, chaque résultat la première fois qu'il est calculé ; regarder avant tout calcul s'il y est déjà.</li>
+  </ul>
+  <pre class="code"><code>def f(g, i, j, memo):
+    if (i, j) not in memo:
+        r = ...   # récurrence (appels à f)
+        memo[(i, j)] = r
+    return memo[(i, j)]
+# appel : f(g, p - 1, q - 1, {})</code></pre>
+  <ul class="pts">
+    <li>Un calcul par case, \(O(1)\) en plus des appels : temps et mémoire \(O(pq)\), pile de profondeur au plus \(p+q-1\).</li>
+    <li><strong>De bas en haut</strong> : résoudre tous les sous-problèmes, des plus petits aux plus grands, dans un ordre où chacun ne lit que des résultats déjà rangés dans un tableau (ici ligne par ligne, de gauche à droite) ; aucun appel récursif. Table : <code>N&nbsp;=&nbsp;[[0]&nbsp;*&nbsp;q&nbsp;for&nbsp;i&nbsp;in&nbsp;range(p)]</code>.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§4</span>Sous-structure optimale</h2>
+  <ul class="pts">
+    <li>Propriété de <strong>sous-structure optimale</strong> : toute solution optimale est formée de solutions optimales de sous-problèmes (de même nature, plus petits).</li>
+  </ul>
+  <div class="f"><span class="nom">Récolte maximale <small>\(g_{i,j}\) pièces sur la case \((i,j)\)</small></span>
+  $$R(i,j)=g_{i,j}+\max\big(R(i-1,j),\ R(i,j-1)\big)$$</div>
+  <ul class="pts">
+    <li>\(R(0,0)=g_{0,0}\) ; première ligne ou colonne : un seul prédécesseur.</li>
+    <li><strong>Reconstruction</strong> : remonter depuis la case finale vers le prédécesseur qui a fourni le maximum (ou relire une table des choix remplie pendant le calcul) : \(O(p+q)\), puis renverser la liste.</li>
+    <li><strong>Glouton</strong> : un seul choix, le meilleur localement, jamais remis en cause ; il faut la sous-structure optimale <strong>et</strong> la propriété du choix glouton ; coût faible (souvent un tri). <strong>Programmation dynamique</strong> : tous les choix, comparés par les valeurs des sous-problèmes ; sous-structure optimale seule.</li>
+    <li>Non automatique : plus long chemin sans sommet répété (un sommet pris dans un morceau est interdit dans l'autre).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§5</span>Mémoïsation ou bas en haut ? Mémoire</h2>
+  <table class="tab compacte zebre">
+    <thead><tr><th style="width:22%"></th><th>Mémoïsation</th><th>De bas en haut</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">Écriture</td><td>calquée sur la récurrence</td><td>ordre compatible avec les dépendances</td></tr>
+      <tr><td class="nom">Calculés</td><td>les seuls utiles</td><td>tout le tableau</td></tr>
+      <tr><td class="nom">Rangement</td><td>dictionnaire, clés quelconques</td><td>liste de listes, indices entiers</td></tr>
+      <tr><td class="nom">Pile</td><td>plus longue chaîne de dépendances</td><td>aucune</td></tr>
+      <tr><td class="nom">Économie</td><td>difficile</td><td>dernières lignes seulement</td></tr>
+    </tbody>
+  </table>
+  <ul class="pts">
+    <li>Pile limitée à un millier d'appels imbriqués : case \((999,999)\) mémoïsée → <code>RecursionError</code> ; de bas en haut, aucun problème.</li>
+    <li>Mémoire = nombre de sous-problèmes rangés × taille d'un résultat ; elle limite souvent avant le temps (\(10^{10}\) cases pour deux textes de \(10^5\) caractères).</li>
+    <li>Une ligne suffit pour compter les chemins : \(O(pq)\to O(q)\), même temps, mais plus de reconstruction.</li>
+  </ul>
+  <div class="methode"><span class="lab">Résoudre un problème par programmation dynamique</span><ol class="etapes">
+    <li><strong>Sous-problèmes</strong> : paramètres (préfixe, case, capacité…) et valeur définie par une phrase complète.</li>
+    <li><strong>Récurrence</strong> : tous les choix pour la dernière décision ; justifier par la sous-structure optimale ; cas de base.</li>
+    <li><strong>Calcul</strong> : de bas en haut dans un ordre compatible, ou mémoïsation avec un dictionnaire.</li>
+    <li><strong>Reconstruction</strong> : remonter les choix depuis le problème complet.</li>
+    <li><strong>Coûts</strong> : temps = sous-problèmes × coût de chacun ; mémoire = taille de la table (ou du mémo).</li>
+  </ol></div>
+</section>
+
+<section class="bloc"><h2><span class="n">§6</span>Partition équilibrée</h2>
+  <ul class="pts">
+    <li>Durées entières \(t_0,\dots,t_{n-1}\), somme \(S\) ; une part de somme \(s\) laisse l'écart \(|S-2s|\) : chercher la plus grande somme <strong>atteignable</strong> \(s\leq S/2\).</li>
+  </ul>
+  <div class="f"><span class="nom">Sommes atteignables <small>\(A(i,s)\) : une partie de \(t_0,\dots,t_{i-1}\) a pour somme \(s\)</small></span>
+  $$\begin{aligned}A(i,s)={}&amp;A(i-1,s)\ \text{ ou }\\&amp;\big(t_{i-1}\leq s\ \text{ et }\ A(i-1,s-t_{i-1})\big)\end{aligned}$$</div>
+  <ul class="pts">
+    <li>\(A(0,s)\) vrai pour \(s=0\) seulement ; colonnes \(s=0\) à \(\lfloor S/2\rfloor\). En Python, le <code>and</code> paresseux évite de lire un indice négatif quand \(t_{i-1}\gt s\).</li>
+    <li>Reconstruction : depuis la plus grande \(s\) avec \(A(n,s)\) vrai ; si \(A(i-1,s)\) est vrai, \(t_{i-1}\) est laissé, sinon il est pris et \(s\leftarrow s-t_{i-1}\).</li>
+    <li>\((n+1)(\lfloor S/2\rfloor+1)\) cases : \(O(nS)\), selon la <strong>valeur</strong> des données (irréalisable pour des durées de l'ordre de \(10^9\)). Le glouton (plus grande durée sur la machine la moins chargée) n'est pas optimal.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§7</span>Tâches pondérées</h2>
+  <ul class="pts">
+    <li>\(T_k=(d_k,f_k,w_k)\), \(f_k\gt d_k\), \(w_k\gt0\) ; compatibles si \(f_i\leq d_j\) ou \(f_j\leq d_i\). Tâches <strong>triées par date de fin</strong> croissante.</li>
+    <li>\(M(i)\) : plus grand poids d'un ensemble compatible parmi \(T_0,\dots,T_{i-1}\) ; \(c(k)\) : nombre de tâches finies au plus tard quand \(T_k\) commence (ce sont \(T_0,\dots,T_{c(k)-1}\)).</li>
+  </ul>
+  <div class="f"><span class="nom">Avec ou sans la dernière tâche <small>\(M(0)=0\)</small></span>
+  $$M(i)=\max\big(M(i-1),\ w_{i-1}+M(c(i-1))\big)$$</div>
+  <ul class="pts">
+    <li>Reconstruction depuis \(i=n\) : \(T_{i-1}\) retenue si \(w_{i-1}+M(c(i-1))\gt M(i-1)\), puis \(i\leftarrow c(i-1)\) ; sinon \(i\leftarrow i-1\).</li>
+    <li>\(c(k)\) en \(O(n)\) : \(O(n^2)\) ; par dichotomie sur les fins triées, \(O(\log n)\), d'où \(O(n\log n)\) avec le tri.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§8</span>Plus longue sous-suite commune</h2>
+  <ul class="pts">
+    <li><strong>Sous-suite</strong> : on efface des éléments sans changer l'ordre des autres (pas forcément consécutifs : ce n'est pas un facteur). PLSC : sous-suite commune de longueur maximale, pas toujours unique (GTACCA, TCAGCA : TACA ou TCCA).</li>
+  </ul>
+  <div class="f"><span class="nom">Récurrence sur les préfixes <small>\(L(i,0)=L(0,j)=0\)</small></span>
+  $$L(i,j)=\begin{cases}L(i-1,j-1)+1&amp;\text{si }a_{i-1}=b_{j-1}\\\max\big(L(i-1,j),\,L(i,j-1)\big)&amp;\text{sinon}\end{cases}$$</div>
+  <ul class="pts">
+    <li>Table remplie ligne par ligne. Remontée depuis \((n,m)\) : lettres égales, on garde la lettre et on recule en diagonale ; sinon vers une voisine de même valeur. \(O(nm)\), remontée \(O(n+m)\).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§9</span>Distance de Levenshtein</h2>
+  <ul class="pts">
+    <li>Insérer, supprimer, remplacer une lettre : coût 1 chacune ; \(d(a,b)\) = nombre minimal d'opérations, symétrique. \(d(\text{ECRAN},\text{TRAIN})=3\).</li>
+  </ul>
+  <div class="f"><span class="nom">Récurrence <small>\(D(i,0)=i\), \(D(0,j)=j\) ; \(\delta=0\) si \(a_{i-1}=b_{j-1}\), 1 sinon</small></span>
+  $$\begin{aligned}D(i,j)=\min\big(&amp;D(i-1,j)+1,\ D(i,j-1)+1,\\&amp;D(i-1,j-1)+\delta\big)\end{aligned}$$</div>
+  <ul class="pts">
+    <li>Termes : \(a_{i-1}\) supprimée, \(b_{j-1}\) insérée, dernières lettres en face (conservées ou substituées).</li>
+    <li>Remontée : suivre un terme qui réalise le minimum ; lettres égales : la diagonale convient toujours. Mémoire \(O(m)\) avec deux lignes, sans reconstruction.</li>
+    <li>Sans substitution : \(n+m-2L(n,m)\) (ECRAN, TRAIN : 4).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§10</span>Floyd-Warshall</h2>
+  <ul class="pts">
+    <li>Graphe orienté, poids positifs ou nuls, matrice \(M\) : \(M[i][j]\) poids de l'arc, \(+\infty\) (<code>float('inf')</code>) s'il n'existe pas, \(M[i][i]=0\).</li>
+    <li>\(D_k(i,j)\) : plus petit poids d'un chemin de \(i\) à \(j\) d'intermédiaires parmi \(0,\dots,k-1\) ; \(D_0=M\), \(D_n\) = distances.</li>
+  </ul>
+  <div class="f"><span class="nom">Passer ou non par \(k\) <small>\(0\leq k\lt n\)</small></span>
+  $$D_{k+1}(i,j)=\min\big(D_k(i,j),\ D_k(i,k)+D_k(k,j)\big)$$</div>
+  <pre class="code"><code>for k in range(n):        # D : copie de M
+    for i in range(n):
+        for j in range(n):
+            if D[i][k] + D[k][j] &lt; D[i][j]:
+                D[i][j] = D[i][k] + D[k][j]
+                S[i][j] = S[i][k]</code></pre>
+  <ul class="pts">
+    <li>Une seule matrice, mise à jour sur place : ligne et colonne \(k\) inchangées à l'étape \(k\) (\(D(k,k)=0\)). Temps \(O(n^3)\), mémoire \(O(n^2)\).</li>
+    <li>\(S[i][j]\) : sommet qui suit \(i\) sur un plus court chemin (au départ \(j\) s'il y a un arc, \(-1\) sinon) ; chemin : \(i\leftarrow S[i][j]\) jusqu'à \(j\).</li>
+    <li><code>float('inf')</code> : \(\infty+3=\infty\) et \(\infty\lt\infty\) est faux : le test marche même sans chemin.</li>
+  </ul>
+  <div class="methode"><span class="lab">Dérouler une table à la main</span><ol class="etapes">
+    <li>Grille : \(a\) en lignes, \(b\) en colonnes, plus une ligne et une colonne pour le préfixe vide (0 pour la PLSC ; \(i\) et \(j\) pour Levenshtein) ; Floyd-Warshall : \(M\), avec \(\infty\) et une diagonale nulle.</li>
+    <li>PLSC, ligne par ligne : diagonale + 1 si les lettres sont égales, sinon maximum du dessus et de la gauche. Levenshtein : minimum de dessus + 1, gauche + 1, diagonale + \(\delta\).</li>
+    <li>Floyd-Warshall : pour \(k=0,1,\dots\), comparer chaque \(D[i][j]\) à \(D[i][k]+D[k][j]\).</li>
+    <li>Contrôler : PLSC croissante le long des lignes et des colonnes ; Levenshtein, deux cases voisines diffèrent d'au plus 1 ; Floyd-Warshall, diagonale nulle.</li>
+  </ol></div>
+</section>
+
+<section class="bloc"><h2><span class="n alerte">!</span>Pièges classiques</h2>
+  <div class="piege"><ul>
+    <li><code>[[0]&nbsp;*&nbsp;q]&nbsp;*&nbsp;p</code> : \(p\) fois la même ligne ; écrire <code>[[0]&nbsp;*&nbsp;q&nbsp;for&nbsp;i&nbsp;in&nbsp;range(p)]</code>.</li>
+    <li><code>def f(n, memo={})</code> : mémo créé une seule fois et partagé par tous les appels du programme ; passer <code>{}</code> explicitement.</li>
+    <li>Lire <code>d[c]</code> avant d'avoir créé la clé : <code>KeyError</code>. <code>x in d</code> teste les clés, pas les valeurs.</li>
+    <li>Mémoïser avec une liste en paramètre : clé en tuple, ou indices entiers.</li>
+    <li>Indices décalés : la dernière lettre de <code>a[0:i]</code> est <code>a[i - 1]</code> ; la table a \(n+1\) lignes.</li>
+    <li>Économie de mémoire (deux lignes) alors que la solution elle-même est demandée.</li>
+    <li>Tâches non triées par date de fin : la récurrence est fausse.</li>
+    <li>Croire un glouton optimal sans preuve : pièces 1, 4, 6, 9 pour 12, il rend 9 + 1 + 1 + 1 au lieu de 6 + 6.</li>
+  </ul></div>
+</section>
+
+</div>
+</article>

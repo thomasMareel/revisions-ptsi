@@ -1,0 +1,171 @@
+<article data-mat="info" data-titre="Algorithmes pour l'IA et les jeux" data-domaine="Programmation" data-resume="Apprentissage supervisé (k plus proches voisins, matrice de confusion) et non supervisé (k-moyennes, minima locaux) ; jeux d'accessibilité à deux joueurs sur une arène : stratégies, attracteurs et positions gagnantes, heuristique et minimax.">
+
+<div class="essentiel">
+  <div class="titre-e">Deux algorithmes d'apprentissage, deux outils pour les jeux</div>
+  <div class="duo" style="gap:4mm">
+    <table class="tab compacte">
+      <thead><tr><th style="width:20%"></th><th>\(k\) plus proches voisins</th><th>\(k\)-moyennes</th></tr></thead>
+      <tbody>
+        <tr><td class="nom">Cadre</td><td><strong>supervisé</strong> : données étiquetées</td><td><strong>non supervisé</strong> : sans étiquettes</td></tr>
+        <tr><td class="nom">But</td><td>prédire la classe d'une donnée nouvelle</td><td>répartir \(N\) points en \(k\) groupes</td></tr>
+        <tr><td class="nom">Principe</td><td>vote majoritaire des \(k\) exemples les plus proches</td><td>affecter au centre le plus proche, puis centres = barycentres, jusqu'à stabilité</td></tr>
+        <tr><td class="nom">Coût</td><td>\(O(N(d+k))\) par prédiction, aucun apprentissage</td><td>\(O(Nkd)\) par tour</td></tr>
+        <tr><td class="nom">Juger</td><td>matrice de confusion, exactitude</td><td>inertie (minimum local possible)</td></tr>
+      </tbody>
+    </table>
+    <div>
+      <div class="f" style="background:#fff"><span class="nom">Attracteur de \(F_1\) pour \(J_1\) <small>\(A_0=F_1\) ; positions gagnantes de \(J_1\)</small></span>
+      $$\begin{aligned}A_{i+1}=A_i&amp;\cup\{s\in S_1\text{ non final, un successeur dans }A_i\}\\&amp;\cup\{s\in S_2\text{ non final, tous ses successeurs dans }A_i\}\end{aligned}$$</div>
+      <div class="f" style="background:#fff"><span class="nom">Valeur minimax à la profondeur \(p\) <small>heuristique \(h\)</small></span>
+      $$v_p(s)=\begin{cases}h(s)&amp;\text{si }p=0\text{ ou }s\text{ final}\\\max_{s\to t}v_{p-1}(t)&amp;\text{si }s\in S_1\\\min_{s\to t}v_{p-1}(t)&amp;\text{si }s\in S_2\end{cases}$$</div>
+    </div>
+  </div>
+  <p class="note" style="margin:1.2mm 0 0">Distance euclidienne \(d(p,q)=\sqrt{\sum_k(p_k-q_k)^2}\) ; exactitude = diagonale / total ; inertie \(I=\sum_i d(x_i,c_{g(i)})^2\). Stratégie gagnante sur l'attracteur : jouer vers un successeur de rang strictement inférieur. Minimax visite environ \(b^p\) états.</p>
+</div>
+
+<div class="corps">
+
+<section class="bloc"><h2><span class="n">§1</span>Apprendre à partir d'exemples</h2>
+  <ul class="pts">
+    <li><strong>Donnée</strong> : point \(x=(x_1,\dots,x_d)\) de \(\mathbb R^d\), coordonnées = caractéristiques mesurées ; en Python un tuple de flottants, un jeu de \(N\) données = une liste <code>X</code> de tuples.</li>
+    <li><strong>Supervisé</strong> : chaque exemple a son <strong>étiquette</strong> (<code>Y[i]</code> classe de <code>X[i]</code>) ; on prédit la classe d'une donnée nouvelle. <strong>Non supervisé</strong> : données seules ; on y cherche une structure (groupes).</li>
+  </ul>
+  <div class="f"><span class="nom">Distance euclidienne</span>
+  $$d(p,q)=\sqrt{\sum_{k=1}^{d}(p_k-q_k)^2}$$</div>
+  <ul class="pts">
+    <li>Pour seulement <strong>comparer</strong> des distances, comparer leurs carrés (racine inutile).</li>
+    <li>Ramener les caractéristiques à une <strong>même échelle</strong> : sinon celle qui varie de 0 à 1 000 décide seule.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§2</span>Les \(k\) plus proches voisins</h2>
+  <div class="methode"><span class="lab">Algorithme (jeu étiqueté \((X,Y)\), \(1\leq k\leq N\), donnée \(x\))</span><ol class="etapes">
+    <li>Calculer les \(N\) distances \(d(x,X_i)\).</li>
+    <li>Retenir les \(k\) exemples les plus proches de \(x\).</li>
+    <li>Prédire l'étiquette la plus fréquente parmi eux (<strong>vote majoritaire</strong>).</li>
+  </ol></div>
+  <ul class="pts">
+    <li>Sélection : \(k\) étapes du tri par sélection sur les couples (distance, indice), comparés dans l'ordre <strong>lexicographique</strong> ; vote : compter les étiquettes dans un dictionnaire (égalité : règle de l'énoncé, par exemple le voisin le plus proche).</li>
+    <li>Coût par donnée : distances \(O(Nd)\), sélection \(O(kN)\) (ou \(O(N\log N)\) par un tri complet), vote \(O(k)\) : \(O(N(d+k))\). Pas de phase d'apprentissage : tout le jeu d'exemples est conservé.</li>
+    <li>\(k\) petit : suit le bruit (<strong>surapprentissage</strong>) ; \(k\) grand : tend vers la classe la plus nombreuse (<strong>sous-apprentissage</strong>), toujours la même pour \(k=N\). Deux classes : \(k\) impair évite les égalités.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§3</span>Matrice de confusion</h2>
+  <ul class="pts">
+    <li>Tester sur des <strong>données de test</strong>, qui n'ont pas servi d'exemples (avec \(k=1\), chaque exemple est son propre voisin).</li>
+    <li>\(c\) classes : \(M\) de taille \(c\times c\), \(M_{i,j}\) = nombre de données de test de classe <strong>réelle \(i\)</strong> (ligne) <strong>prédites \(j\)</strong> (colonne). Diagonale : prédictions justes ; hors diagonale : une confusion précise.</li>
+  </ul>
+  <div class="f"><span class="nom">Exactitude <small>proportion de prédictions justes</small></span>
+  $$\text{exactitude}=\frac{\sum_iM_{i,i}}{\sum_{i,j}M_{i,j}}$$</div>
+  <ul class="pts">
+    <li>Somme d'une ligne : nombre de données de test de la classe ; d'une colonne : nombre de prédictions de la classe. Un dictionnaire associe à chaque classe son numéro.</li>
+    <li>Comparer à un classifieur naïf (toujours la classe la plus fréquente) ; la matrice permet de pondérer les erreurs selon leurs conséquences, l'exactitude seule non.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§4</span>Les \(k\)-moyennes</h2>
+  <ul class="pts">
+    <li>\(N\) points en \(k\) groupes (\(k\) fixé) : centre \(c_j\) du groupe \(j\), groupe \(g(i)\) du point \(x_i\).</li>
+  </ul>
+  <div class="f"><span class="nom">Inertie <small>petite : groupes serrés autour de leurs centres</small></span>
+  $$I=\sum_{i=1}^{N}d\big(x_i,\ c_{g(i)}\big)^2$$</div>
+  <div class="methode"><span class="lab">Algorithme</span><ol class="etapes">
+    <li>Choisir \(k\) centres initiaux (par exemple \(k\) points du nuage).</li>
+    <li><strong>Affectation</strong> : chaque point rejoint le groupe du centre le plus proche.</li>
+    <li><strong>Mise à jour</strong> : chaque centre devient le barycentre (moyenne coordonnée par coordonnée) de son groupe ; répéter 2 et 3 tant que l'affectation change.</li>
+  </ol></div>
+  <ul class="pts">
+    <li>Groupe vide : il garde son centre (convention du cours ; l'énoncé précise la sienne).</li>
+    <li>Un tour : \(O(Nkd)\) ; nombre de tours petit en pratique, sans borne simple a priori.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§5</span>Convergence et minima locaux</h2>
+  <ul class="pts">
+    <li><strong>Admis</strong> : l'inertie décroît (au sens large) et l'algorithme s'arrête en un nombre fini de tours, sur un <strong>minimum local</strong>, pas toujours le minimum global (démonstration hors programme).</li>
+    <li>Exemple : 1, 2, 4, 5, 11, 12, 13, 19, 20, \(k=3\). Depuis 1, 2, 4 : centres 1,5 ; 4,5 ; 15, inertie 71. Depuis 1, 12, 20 : centres 3 ; 12 ; 19,5, inertie 12,5.</li>
+    <li>Remède : relancer depuis plusieurs initialisations au hasard (<code>random.sample(L, k)</code> : \(k\) éléments distincts de <code>L</code>) et garder la plus petite inertie.</li>
+    <li>Choix de \(k\) : l'inertie minimale diminue toujours avec \(k\) (nulle pour \(k=N\)) ; chercher le <strong>coude</strong> au-delà duquel elle ne baisse plus guère.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§6</span>Jeux à deux joueurs sur une arène</h2>
+  <ul class="pts">
+    <li><strong>Arène</strong> : graphe orienté \(G=(S,A)\), \(S=S_1\cup S_2\), \(S_1\cap S_2=\emptyset\) ; dans \(S_1\), \(J_1\) joue, dans \(S_2\), \(J_2\). Chaque arc change de joueur : graphe <strong>biparti</strong>.</li>
+    <li><strong>États finals</strong> (sans successeur) : gagnants pour \(J_1\) (\(F_1\)), pour \(J_2\) (\(F_2\)), match nul. Tout état non final a au moins un successeur.</li>
+    <li><strong>Partie</strong> : chemin \(s_0\to s_1\to\cdots\), chaque coup choisi par le joueur qui contrôle l'état ; une partie infinie compte comme un nul. <strong>Jeu d'accessibilité</strong> : \(J_1\) veut atteindre \(F_1\), \(J_2\) veut atteindre \(F_2\).</li>
+    <li>Python : états \(0,\dots,n-1\), <code>G[s]</code> liste des successeurs (vide si final), <code>joueur[s]</code> vaut 1 ou 2, listes des finals.</li>
+    <li>État = <strong>tout ce qui détermine la suite</strong>, joueur compris : allumettes, \((a,j)\) avec \(a\) allumettes restantes et \(j\) qui doit jouer, numérotés par un dictionnaire à clés tuples.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§7</span>Stratégies et positions gagnantes</h2>
+  <ul class="pts">
+    <li><strong>Stratégie</strong> (sans mémoire) de \(J_1\) : fonction \(\sigma\) qui associe à chaque état non final \(s\in S_1\) un successeur \(\sigma(s)\) ; elle ne dépend que de l'état courant. En Python : dictionnaire {état : état suivant}.</li>
+    <li>Partie <strong>jouée selon \(\sigma\)</strong> : en tout état de \(J_1\), le coup est \(s\to\sigma(s)\) ; ceux de \(J_2\) sont quelconques. \(\sigma\) <strong>gagnante depuis \(s_0\)</strong> : toute partie depuis \(s_0\) jouée selon \(\sigma\) atteint \(F_1\).</li>
+    <li>\(s_0\) <strong>position gagnante</strong> pour \(J_1\) : il existe une stratégie gagnante depuis \(s_0\). Jamais gagnante pour les deux joueurs ; parfois pour aucun.</li>
+    <li>Allumettes (retirer 1 ou 2, qui prend la dernière gagne) : retirer \(a\bmod3\) pour laisser un multiple de 3 ; gagnant depuis \((a,1)\) si \(a\) n'est pas multiple de 3.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§8</span>Calcul des attracteurs</h2>
+  <ul class="pts">
+    <li>Partir de \(F_1\) et remonter les arcs (formule de l'encadré) : un état de \(J_1\) entre s'il a <strong>un</strong> successeur dans l'ensemble, un état de \(J_2\) si <strong>tous</strong> ses successeurs y sont.</li>
+    <li><strong>Rang</strong> de \(s\) : plus petit \(i\) tel que \(s\in A_i\). La suite croissante est constante à partir d'un rang au plus \(|S|\).</li>
+  </ul>
+  <div class="retenir"><span class="lab">Théorème</span>Les positions gagnantes de \(J_1\) sont exactement les états de l'attracteur de \(F_1\). Depuis \(s\in S_1\) de rang \(r\geq1\), jouer vers un successeur de rang strictement inférieur est gagnant, en au plus \(r\) coups.</div>
+  <ul class="pts">
+    <li>Hors de l'attracteur, \(J_2\) peut maintenir la partie hors de \(F_1\). Trois issues : attracteur de \(F_1\), attracteur de \(F_2\), et les autres états (bien joué : nul ou partie infinie).</li>
+    <li>Programme : à chaque étape, parcourir les états hors de l'attracteur et ranger les nouveaux, puis les ajouter <strong>après</strong> le parcours (le numéro d'étape est alors le rang) ; arrêt quand une étape n'ajoute rien.</li>
+    <li>Une étape \(O(n+m)\) (\(n\) états, \(m\) arcs), au plus \(n+1\) étapes : \(O(n(n+m))\) ; \(O(n+m)\) avec les prédécesseurs et un compteur de successeurs par état.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§9</span>Heuristique et minimax</h2>
+  <ul class="pts">
+    <li>Arène trop grande (dames \(10^{20}\) états, échecs plus de \(10^{40}\)) : explorer depuis l'état courant jusqu'à une profondeur limitée et estimer les états atteints.</li>
+    <li><strong>Heuristique</strong> \(h\) : estimation rapide de l'intérêt d'un état pour \(J_1\) (grande : favorable à \(J_1\)) ; sur un état final, valeur exacte : très grande si gagnant pour \(J_1\), très petite pour \(J_2\), 0 si nul.</li>
+    <li>\(J_1\) maximise en supposant que \(J_2\) répond au mieux pour lui, en minimisant (formule de l'encadré).</li>
+  </ul>
+  <pre class="code"><code>def minimax(G, joueur, h, s, p):
+    if p =&#8204;= 0 or len(G[s]) =&#8204;= 0:
+        return h[s]
+    valeurs = [minimax(G, joueur, h, t, p - 1)
+               for t in G[s]]
+    v = valeurs[0]
+    for x in valeurs:
+        if ((joueur[s] =&#8204;= 1 and x &gt; v)
+                or (joueur[s] =&#8204;= 2 and x &lt; v)):
+            v = x
+    return v</code></pre>
+  <ul class="pts">
+    <li>Environ \(b\) successeurs par état : de l'ordre de \(b^p\) états visités (échecs, \(b\approx35\) : \(p=4\), environ \(1{,}5\times10^6\)). La qualité du jeu dépend de \(h\) autant que de \(p\).</li>
+    <li><strong>Effet d'horizon</strong> : ce qui se passe au-delà de \(p\) est invisible (une menace immédiate peut échapper). Exploré jusqu'aux finals, minimax donne la valeur exacte et retrouve les positions gagnantes.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§10</span>Le morpion</h2>
+  <ul class="pts">
+    <li>Grille = <strong>tuple</strong> de 9 cases (<code>'X'</code>, <code>'O'</code>, <code>' '</code>) : jouer crée une nouvelle grille, et la grille peut servir de clé de dictionnaire.</li>
+    <li>\(h\) = (lignes encore possibles pour X) − (lignes encore possibles pour O) : grille vide 0, X au centre 4, dans un coin 3, au milieu d'un bord 2 ; victoire \(\pm100\), nul 0.</li>
+    <li>Effet d'horizon : à profondeur 1, O ne voit pas que X gagne au coup suivant ; à profondeur 2, il pare la menace.</li>
+    <li>Résolution exacte : 549 946 parties partielles, mais 5 478 couples (grille, joueur au trait) : on <strong>mémoïse</strong> la valeur de chaque couple dans un dictionnaire. Valeur 0 : bien joué, le morpion finit nul.</li>
+  </ul>
+  <p class="note">Hors programme : élagage alpha-bêta, preuve de la convergence des \(k\)-moyennes, stratégies avec mémoire.</p>
+</section>
+
+<section class="bloc"><h2><span class="n alerte">!</span>Pièges classiques</h2>
+  <div class="piege"><ul>
+    <li>Trier les distances sans leur indice : on ne sait plus à quel exemple, donc à quelle étiquette, elles correspondent.</li>
+    <li>Évaluer sur les exemples d'apprentissage, ou mélanger des caractéristiques d'échelles très différentes.</li>
+    <li>Choisir \(k\) (\(k\)-moyennes) en minimisant l'inertie : elle décroît toujours avec \(k\).</li>
+    <li>Croire le résultat des \(k\)-moyennes optimal : il dépend des centres initiaux.</li>
+    <li>Oublier le joueur dans l'état : la même situation est perdante pour l'un, gagnante pour l'autre.</li>
+    <li>Traiter les deux joueurs pareil dans l'attracteur : pour l'adversaire, <strong>tous</strong> ses coups doivent y mener.</li>
+    <li>Minimax : viser la meilleure feuille sans tenir compte de la réponse de \(J_2\).</li>
+  </ul></div>
+</section>
+
+</div>
+</article>
