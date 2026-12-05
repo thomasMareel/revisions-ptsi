@@ -79,7 +79,8 @@ self.addEventListener('message', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_VERSION && k !== CACHE_CHAPITRES).map(k => caches.delete(k))))
+      // les caches des chapitres et des fiches sont gardés d'une version à l'autre (voir plus haut)
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_VERSION && k !== CACHE_CHAPITRES && k !== CACHE_FICHES).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

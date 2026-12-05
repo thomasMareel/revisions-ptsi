@@ -30,6 +30,13 @@ module.exports = {
       absents.map(p => 'fichier absent (l\'installation du SW échouerait) : ' + p));
     const horsCache = listerFichiers(racine, 'vendor').concat(listerFichiers(racine, 'icons'))
       .filter(f => !sw.precache.includes(f) && !/\.(md|txt|map)$/i.test(f));
+    // caches gardés d'une version à l'autre : l'activation d'un nouveau service worker ne doit pas
+    // les purger (sinon chapitres et fiches déjà consultés disparaîtraient à chaque mise à jour)
+    const texteSw = fs.readFileSync(path.join(racine, 'sw.js'), 'utf8');
+    const activation = (texteSw.match(/addEventListener\(\s*['"]activate['"][\s\S]*?\n\}\);/) || [''])[0];
+    const purges = ['CACHE_CHAPITRES', 'CACHE_FICHES'].filter(k => texteSw.includes('const ' + k) && !new RegExp('!==\\s*' + k + '\\b').test(activation));
+    res.verifier('activation du service worker : caches des chapitres et des fiches gardés', !!activation && !purges.length,
+      activation ? purges.map(k => k + ' purgé à chaque mise à jour (absent du filtre de l\'activation)') : 'gestionnaire « activate » introuvable dans sw.js');
     if (horsCache.length) res.avertir('fichier(s) de vendor/ ou icons/ absents de PRECACHE (non disponibles hors-ligne) : ' + horsCache.slice(0, 6).join(', ') + (horsCache.length > 6 ? '…' : ''));
 
     let manifeste = null, pbMan = [];
