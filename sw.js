@@ -3,11 +3,15 @@
    IMPORTANT : à chaque modification d'un asset mis en cache (index.html, polices,
    MathJax…), incrémenter CACHE_VERSION pour forcer le rafraîchissement chez les
    utilisateurs déjà installés. */
-const CACHE_VERSION = 'ptsi-cache-v152';
+const CACHE_VERSION = 'ptsi-cache-v153';
 /* Contenu des chapitres (chapitres/<id>.html?v=<empreinte>, chapitres/recherche.json?v=…) : cache à part,
    GARDÉ d'une version à l'autre (une mise à jour ne retélécharge que les chapitres modifiés, dont
    l'empreinte change) ; la page retire les versions qui ne figurent plus à son manifeste. */
 const CACHE_CHAPITRES = 'ptsi-chapitres';
+/* Fiches de révision (fiches/pdf/<id>.pdf?v=…, fiches/apercus/<id>-<n>.webp?v=…) : cache à part,
+   rempli à la consultation (rien d'avance : une soixantaine de PDF), gardé d'une version à
+   l'autre ; la page retire les versions qui ne figurent plus à son registre (window.__FICHES). */
+const CACHE_FICHES = 'ptsi-fiches';
 
 const PRECACHE = [
   './',
@@ -75,7 +79,8 @@ self.addEventListener('message', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_VERSION && k !== CACHE_CHAPITRES).map(k => caches.delete(k))))
+      // les caches des chapitres et des fiches sont gardés d'une version à l'autre (voir plus haut)
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_VERSION && k !== CACHE_CHAPITRES && k !== CACHE_FICHES).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -92,6 +97,18 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       caches.open(CACHE_CHAPITRES).then(cache => cache.match(req).then(cached => cached || fetch(req).then(res => {
         if (res && res.ok && url.search) cache.put(req, res.clone());
+        return res;
+      })))
+    );
+    return;
+  }
+
+  // Fiches : même règle (cache d'abord, adresse à empreinte), avant la branche HTML : un PDF ouvert
+  // dans un onglet ou téléchargé est une « navigation », qui recevrait sinon index.html.
+  if (url.pathname.indexOf('/fiches/') >= 0) {
+    event.respondWith(
+      caches.open(CACHE_FICHES).then(cache => cache.match(req, { ignoreVary: true }).then(cached => cached || fetch(req).then(res => {
+        if (res && res.ok && res.status === 200 && url.search) cache.put(req, res.clone());
         return res;
       })))
     );

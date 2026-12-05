@@ -1,0 +1,143 @@
+<article data-mat="si" data-titre="Modélisation multiphysique" data-domaine="Analyse système" data-resume="Construire le modèle d'une chaîne de puissance mêlant électricité, mécanique, fluides et thermique : modèle de connaissance ou de comportement, causal (schéma-blocs) ou acausal (composants à ports), analogies effort–flux, puis choix du niveau de modèle, simulation et validation par l'essai.">
+
+<div class="essentiel">
+  <div class="titre-e">Effort, flux et composants passifs dans chaque domaine (§5)</div>
+  <table class="tab compacte">
+    <thead><tr><th style="width:12%">Domaine</th><th>Effort \(e\)</th><th>Flux \(f\)</th><th>Dissipation \(e=Rf\)</th><th>Stockage « potentiel »</th><th>Stockage « cinétique »</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">Électricité</td><td>tension \(u\) (V)</td><td>courant \(i\) (A)</td><td>résistance \(u=Ri\)</td><td>condensateur \(i=C\dfrac{\mathrm du}{\mathrm dt}\), \(\tfrac12Cu^2\)</td><td>inductance \(u=L\dfrac{\mathrm di}{\mathrm dt}\), \(\tfrac12Li^2\)</td></tr>
+      <tr><td class="nom">Translation</td><td>force \(F\) (N)</td><td>vitesse \(v\) (m/s)</td><td>amortisseur \(F=c\,v\)</td><td>ressort \(v=\dfrac1k\dfrac{\mathrm dF}{\mathrm dt}\), \(\tfrac12kx^2\)</td><td>masse \(F=m\dfrac{\mathrm dv}{\mathrm dt}\), \(\tfrac12mv^2\)</td></tr>
+      <tr><td class="nom">Rotation</td><td>couple \(C\) (N·m)</td><td>\(\omega\) (rad/s)</td><td>frottement \(C=f_v\,\omega\)</td><td>torsion \(\omega=\dfrac1{k_\theta}\dfrac{\mathrm dC}{\mathrm dt}\), \(\tfrac12k_\theta\theta^2\)</td><td>inertie \(C=J\dfrac{\mathrm d\omega}{\mathrm dt}\), \(\tfrac12J\omega^2\)</td></tr>
+      <tr><td class="nom">Hydraulique</td><td>pression \(p\) (Pa)</td><td>débit \(Q_v\) (m³/s)</td><td>perte de charge \(\Delta p=R_hQ_v\)</td><td>accumulateur \(Q_v=C_h\dfrac{\mathrm dp}{\mathrm dt}\)</td><td>inertance \(\Delta p=I_h\dfrac{\mathrm dQ_v}{\mathrm dt}\)</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin:1.2mm 0 0">Puissance d'un lien \(\mathcal P=e\times f\) (W). Pneumatique : \(p\) et débit massique \(q_m\) (ou \(Q_v\)) ; thermique : \(T\) et flux d'entropie \(\dot S\) (W/K), ou en pratique le pseudo-couple \(T\), \(\Phi\) (W), dont le produit n'est pas une puissance.</p>
+</div>
+
+<div class="corps">
+
+<section class="bloc"><h2><span class="n">§1</span>Du système au modèle</h2>
+  <ul class="pts">
+    <li>L'ibd (SysML) donne la topologie : un bloc devient un composant, un connecteur un lien. Usages : dimensionner, prévoir, tester une commande, expliquer un écart.</li>
+  </ul>
+  <div class="retenir"><span class="lab">Trois systèmes, trois écarts</span>Souhaité–simulé : la solution répond-elle au besoin ? Réel–simulé : le modèle est-il fidèle ? Souhaité–réel : le produit est-il conforme ?</div>
+</section>
+
+<section class="bloc"><h2><span class="n">§2</span>Connaissance ou comportement</h2>
+  <ul class="pts">
+    <li><strong>Connaissance</strong> : lois physiques, paramètres physiques (\(R\), \(J\), \(k\)) ; valable hors des essais tant que les hypothèses tiennent.</li>
+    <li><strong>Comportement</strong> (boîte noire) : structure choisie, paramètres ajustés sur des essais (<strong>identification</strong>) ; fiable seulement dans le domaine exploré.</li>
+  </ul>
+  <div class="f"><span class="nom">Modèles de comportement usuels</span>
+  $$H(p)=\frac{K}{1+\tau p}\qquad H(p)=\frac{K}{1+\dfrac{2\xi}{\omega_0}\,p+\dfrac{p^2}{\omega_0^2}}$$</div>
+  <ul class="pts">
+    <li><strong>Parcimonie</strong> : le bon modèle est le plus simple qui répond à la question. Paramètres : documentation, CAO, calcul, puis essais (recalage).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§3</span>Modélisation causale</h2>
+  <ul class="pts">
+    <li><strong>Causalité intégrale</strong> : une grandeur stockée ne varie pas instantanément ; on l'obtient en intégrant sa cause, \(i(t)=i(0)+\frac1L\int_0^tu_L\,\mathrm d\tau\).</li>
+    <li>Schéma-blocs : un bloc = une fonction de transfert, une flèche = un seul signal orienté.</li>
+  </ul>
+  <div class="f"><span class="nom">Fonction de transfert <small>conditions de Heaviside</small></span>
+  $$H(p)=\frac{S(p)}{E(p)}=\frac{b_mp^m+\dots+b_1p+b_0}{a_np^n+\dots+a_1p+a_0}$$
+  <p>Conditions initiales nulles : travailler sur les variations \(\Delta e\), \(\Delta s\) autour d'un équilibre.</p></div>
+  <div class="duo">
+    <div class="f"><span class="nom">Linéarisation <small>autour de \(x_0\)</small></span>$$\Delta y\approx g'(x_0)\,\Delta x$$</div>
+    <div class="f"><span class="nom">Euler explicite <small>pas \(h\)</small></span>$$x_{k+1}=x_k+h\,f(x_k,u_k)$$</div>
+  </div>
+  <ul class="pts">
+    <li>Gain linéarisé valable près du point de fonctionnement seulement. Pas trop grand devant la plus petite constante de temps : résultat faux, voire divergent. Constantes de temps très différentes : modèle <strong>raide</strong>.</li>
+    <li>Boucle sans intégrateur ni retard : <strong>boucle algébrique</strong> (avertissement du solveur).</li>
+  </ul>
+  <div class="methode"><span class="lab">Préparer une simulation</span>
+    <ol class="etapes">
+      <li>Observer les critères du cahier des charges et les grandeurs internes (courant, couple, tension).</li>
+      <li>Durée : 3 à 5 fois la plus grande constante de temps (ou un cycle). Pas \(h\approx\tau_{\min}/10\) ; \(h/2\) ne doit rien changer.</li>
+      <li>Un seul paramètre à la fois (balayage).</li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloc"><h2><span class="n">§4</span>Modélisation acausale</h2>
+  <ul class="pts">
+    <li>Composant à <strong>ports</strong> d'un domaine ; lien non orienté entre deux ports du même domaine, portant \(e\) et \(f\) ; signe de \(\mathcal P\) = sens du transfert d'énergie.</li>
+    <li>Nœud : égalité des grandeurs <strong>transversales</strong> (across) et somme nulle des grandeurs <strong>traversantes</strong> (through) : Kirchhoff généralisé.</li>
+    <li>Changement de domaine : convertisseur (moteur, vis-écrou, pompe, vérin). Commande : sources pilotées et capteurs (signaux sans puissance).</li>
+    <li>Une <strong>référence</strong> par domaine (masse, bâti, réservoir, ambiance). Source d'effort ou de flux imposé.</li>
+    <li>Architecture conservée, toutes les puissances disponibles ; mais simulation lourde, pas de Bode immédiat.</li>
+  </ul>
+  <div class="piege"><span class="lab">Across/through ≠ effort/flux</span>Électricité, hydraulique : l'effort (tension, pression) est transversal. Mécanique : l'inverse, la vitesse (flux) est commune et la somme des forces nulle.</div>
+</section>
+
+<section class="bloc"><h2><span class="n">§5</span>Analogies et convertisseurs</h2>
+  <div class="f"><span class="nom">Analogie force–tension <small>\(m\leftrightarrow L\), \(k\leftrightarrow1/C\), \(c\leftrightarrow R\), \(x\leftrightarrow q\)</small></span>
+  $$m\ddot x+c\,\dot x+kx=F(t)\ \longleftrightarrow\ L\ddot q+R\,\dot q+\frac qC=u(t)$$
+  $$\omega_0=\sqrt{\frac km}\leftrightarrow\frac1{\sqrt{LC}}\qquad\xi=\frac{c}{2\sqrt{km}}\leftrightarrow\frac R2\sqrt{\frac CL}$$
+</div>
+  <ul class="pts">
+    <li><strong>Transformateur</strong> (effort ↔ effort, flux ↔ flux) : réducteur \(\omega_2=k\omega_1\), \(C_2=C_1/k\) ; pignon-crémaillère \(v=R_p\omega\), \(F=C/R_p\) ; vérin \(F=pS\), \(Q_v=Sv\).</li>
+    <li><strong>Gyrateur</strong> (croise effort et flux) : MCC, \(e=K\omega\), \(C_m=Ki\), d'où \(e\,i=C_m\,\omega\).</li>
+  </ul>
+  <div class="f"><span class="nom">Raideur d'une chambre de vérin <small>\(pV^n\) constant, \(p\) absolue</small></span>
+  $$k=\frac{n\,p\,S^2}{V}$$
+  <p>\(n=1\) (lent), \(n=\gamma=1{,}4\) (rapide) ; huile : \(k=BS^2/V\).</p></div>
+</section>
+
+<section class="bloc"><h2><span class="n">§6</span>Motorisation d'un convoyeur</h2>
+  <div class="f"><span class="nom">Réduction à l'arbre moteur <small>\(v=k\,r\,\omega_m\)</small></span>
+  $$J_{eq}=J_m+M\,k^2r^2\qquad C_{r,eq}=k\,r\,F_r$$</div>
+  <div class="f"><span class="nom">Modèle causal de la MCC</span>
+  $$u=e+Ri+L\frac{\mathrm di}{\mathrm dt}\qquad e=K\omega_m\qquad C_m=Ki$$
+  $$J_{eq}\frac{\mathrm d\omega_m}{\mathrm dt}=C_m-C_{r,eq}-f_v\,\omega_m$$</div>
+  <div class="f"><span class="nom">Fonction de transfert <small>\(C_{r,eq}=0\), boucle interne de f.é.m.</small></span>
+  $$\frac{\Omega_m(p)}{U(p)}=\frac{K}{(R+Lp)(J_{eq}p+f_v)+K^2}\approx\frac{1/K}{1+\tau_mp}$$
+  <p>Réduit si \(\tau_e=L/R\ll\tau_m=RJ_{eq}/K^2\) et \(f_v\) négligeable. Ordres de grandeur : \(\tau_e\approx1\) ms, \(\tau_m\approx40\) ms.</p></div>
+  <div class="methode"><span class="lab">Ramener sur l'arbre moteur</span>
+    <ol class="etapes">
+      <li>Avec \(\omega_i=\lambda_i\omega_m\), \(v_j=\mu_j\omega_m\) : \(J_{eq}=\sum J_i\lambda_i^2+\sum m_j\mu_j^2\) (énergies), \(C_{r,eq}=\sum C_i\lambda_i+\sum F_j\mu_j\) (puissances).</li>
+      <li>Rendement : diviser par \(\eta\) en marche motrice, multiplier si la charge est entraînante.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloc"><h2><span class="n">§7</span>Choisir, paramétrer, valider</h2>
+  <table class="tab compacte zebre">
+    <thead><tr><th>Objectif</th><th>Modèle adapté</th></tr></thead>
+    <tbody>
+      <tr><td>régler un correcteur, stabilité</td><td>causal linéarisé</td></tr>
+      <tr><td>dimensionner un actionneur</td><td>non linéaire, acausal</td></tr>
+      <tr><td>consommation, échauffement</td><td>acausal sur un cycle</td></tr>
+      <tr><td>mécanisme (came, bras)</td><td>acausal multicorps</td></tr>
+    </tbody>
+  </table>
+  <div class="f"><span class="nom">Deux inerties et une raideur <small>\(k_\theta=GI_0/\ell\), \(I_0=\pi d^4/32\)</small></span>
+  $$\omega_r=\sqrt{k_\theta\,\frac{J_m+J_c}{J_m\,J_c}}\qquad\omega_a=\sqrt{\frac{k_\theta}{J_c}}$$
+  <p>Vue du moteur : antirésonance \(\omega_a\), puis résonance \(\omega_r\). Modèle rigide si \(\omega_a\ge5\) à \(10\,\omega_{c0}\) ; sinon raidir, réduire la bande passante ou filtrer.</p></div>
+  <ul class="pts">
+    <li>Non-linéarités : saturation (palier, windup), frottement sec (seuil, erreur statique), jeu (oscillations entretenues), courbure (gain variable), hystérésis, retard pur (phase \(-\omega\tau\)).</li>
+    <li>Valider : simuler l'essai réel, chiffrer \(\varepsilon_r=(x_{sim}-x_{mes})/x_{mes}\) ; écart final → gain, non-linéarité statique ; écart de forme → inertie, constante de temps, élément négligé. Recaler, puis valider sur un <strong>autre</strong> essai.</li>
+  </ul>
+  <div class="methode"><span class="lab">Identifier sur une réponse indicielle</span>
+    <ol class="etapes">
+      <li>Tangente non nulle, pas de dépassement : 1ᵉʳ ordre ; tangente horizontale ou dépassement : 2ᵉ ordre.</li>
+      <li>\(K=\Delta s_\infty/\Delta e\) ; 1ᵉʳ ordre : \(\tau\) à 63 %, \(t_{r5\%}\approx3\tau\).</li>
+      <li>2ᵉ ordre : \(D=e^{-\pi\xi/\sqrt{1-\xi^2}}\), \(T_p=\dfrac{2\pi}{\omega_0\sqrt{1-\xi^2}}\).</li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloc"><h2><span class="n alerte">!</span>Pièges classiques</h2>
+  <div class="piege"><ul>
+    <li>Dériver une position pour obtenir une vitesse (bloc \(p\) seul) : préférer l'intégrale.</li>
+    <li>Prendre un lien de schéma-blocs (une seule grandeur) pour un lien de puissance.</li>
+    <li>Quand la charge devient entraînante, le rendement multiplie au lieu de diviser.</li>
+    <li>Oublier la masse ou le bâti ; deux sources d'effort en parallèle, deux sources de flux en série.</li>
+    <li>Croire qu'un modèle linéaire prévoit la limitation du courant ou le seuil du frottement sec.</li>
+    <li>Valider un réglage sur la seule sortie alors que le courant sature ; recaler sur un seul essai.</li>
+  </ul></div>
+</section>
+
+</div>
+</article>

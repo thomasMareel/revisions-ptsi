@@ -299,7 +299,15 @@ async function main() {
   let navigateur;
   try {
     // handleSIGINT: false → Ctrl+C est géré ci-dessous (et non par Playwright)
-    navigateur = await pw.chromium.launch({ headless: !options.visible, handleSIGINT: false });
+    // Linux sans locale UTF-8 (conteneur) : Chromium remplacerait un nom de téléchargement
+    // accentué (« Fiche PT - Équations….pdf ») par « download » ; on lui donne une locale UTF-8
+    const utf8 = v => /utf-?8/i.test(v || '');
+    let env;
+    if (process.platform === 'linux' && !utf8(process.env.LC_ALL || process.env.LC_CTYPE || process.env.LANG)) {
+      env = Object.assign({}, process.env, { LC_CTYPE: 'C.UTF-8' });
+      delete env.LC_ALL;
+    }
+    navigateur = await pw.chromium.launch(Object.assign({ headless: !options.visible, handleSIGINT: false }, env ? { env } : {}));
   } catch (e) {
     await serveur.fermer();
     console.error(rouge(gras('\nImpossible de lancer Chromium.')) + '\n' + String(e.message).split('\n').slice(0, 4).join('\n') + `

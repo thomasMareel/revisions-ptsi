@@ -19,6 +19,10 @@ quand on ajoute un chapitre :
      <style> ni </template> parasite.
   8. Données dérivées à jour : le manifeste window.__CHAPITRES porte l'empreinte de chaque
      fichier de chapitre et de chapitres/recherche.json → sinon lancer node tools/chapitres.js.
+  9. Fiches de révision (onglet « Fiche ») : chaque source fiches/src/<id>.html a son PDF, ses
+     aperçus et une entrée à jour du registre window.__FICHES (même empreinte que
+     tools/fiches.js), et son chapitre porte l'onglet 'fiche' (et lui seul) → sinon lancer
+     node tools/fiches.js --site.
 
 Les contrôles 2, 5, 6 et --souligne portent sur index.html ET les fichiers de chapitre.
 
@@ -279,6 +283,55 @@ def main():
                 for x in l:
                     if "-" not in x or x not in i_attendu:
                         errors.append(f"chapitres/interactif/{nom}.js dépend de « {x} » : module partagé introuvable")
+
+    # --- 9. Fiches de révision (fiches/src/<id>.html → PDF, aperçus, registre ; tools/fiches.js) ---
+    if target.name == "index.html":
+        racine = target.parent
+        d_src = racine / "fiches" / "src"
+        m_f = re.search(r"window\.__FICHES = (\{.*?\});\s*/\* FICHES:fin", html, re.S)
+        ids_src = sorted(f.stem for f in d_src.glob("*.html")) if d_src.is_dir() else []
+        if not m_f:
+            if ids_src:
+                errors.append("registre window.__FICHES introuvable (marqueurs FICHES:début / FICHES:fin d'index.html)")
+        else:
+            try:
+                reg = json.loads(m_f.group(1))
+            except ValueError:
+                reg = None
+                errors.append("registre window.__FICHES illisible : lancer node tools/fiches.js --site")
+            if reg is not None:
+                outil = load(racine / "tools" / "fiches.js")
+                gab = re.search(r"VERSION_GABARIT = '([^']+)'", outil).group(1)
+                css = load(racine / "fiches" / "fiche.css").replace("\r\n", "\n")
+                par_id = {c["id"]: c for c in chapters}
+                for fid in ids_src:
+                    source = load(d_src / f"{fid}.html").replace("\r\n", "\n")
+                    v = hashlib.sha1((gab + "\n" + css + "\n" + source).encode("utf-8")).hexdigest()[:10]
+                    e = reg.get(fid)
+                    if fid not in par_id:
+                        errors.append(f"fiches/src/{fid}.html ne correspond à aucun chapitre")
+                    if not e:
+                        errors.append(f"fiche {fid} absente du registre window.__FICHES : lancer node tools/fiches.js --site")
+                        continue
+                    if e.get("v") != v:
+                        errors.append(f"fiche {fid} périmée (source, fiche.css ou gabarit modifiés) : lancer node tools/fiches.js --site")
+                    if not (racine / "fiches" / "pdf" / f"{fid}.pdf").exists():
+                        errors.append(f"fiches/pdf/{fid}.pdf manquant : lancer node tools/fiches.js --site")
+                    for k in range(1, int(e.get("p") or 0) + 1):
+                        if not (racine / "fiches" / "apercus" / f"{fid}-{k}.webp").exists():
+                            errors.append(f"fiches/apercus/{fid}-{k}.webp manquant : lancer node tools/fiches.js --site")
+                for fid in reg:
+                    if fid not in ids_src:
+                        errors.append(f"fiche {fid} dans le registre sans source fiches/src/{fid}.html")
+                # l'onglet « Fiche » : exactement les chapitres qui ont une fiche
+                for c in chapters:
+                    a_onglet = "fiche" in c["panels"]
+                    if a_onglet and c["id"] not in reg:
+                        errors.append(f"{c['id']} : onglet 'fiche' sans fiche (fiches/src/{c['id']}.html, puis node tools/fiches.js --site)")
+                    elif not a_onglet and c["id"] in reg:
+                        errors.append(f"{c['id']} : fiche prête mais pas d'onglet 'fiche' dans CHAPTERS.panels")
+                    if a_onglet and f'data-fiche="{c["id"]}"' not in html:
+                        errors.append(f"{c['id']} : panneau .fiche-doc[data-fiche=\"{c['id']}\"] absent")
 
     # --- Option : notations « X_y » hors formule et hors code (information) ---
     if souligne:

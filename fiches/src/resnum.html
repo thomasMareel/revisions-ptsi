@@ -1,0 +1,209 @@
+<article data-mat="si" data-titre="Résolution numérique en sciences de l'ingénieur" data-domaine="Automatique" data-resume="Un problème d'ingénierie se découpe en sous-problèmes de types connus : équation non linéaire, système linéaire, problème de Cauchy, signal échantillonné. À chacun sa méthode (dichotomie, Newton, bibliothèque, Euler explicite, différences et trapèzes), ses réglages, et une validation systématique du résultat.">
+
+<div class="essentiel">
+  <div class="titre-e">Quatre types de sous-problèmes, quatre méthodes</div>
+  <table class="tab zebre">
+    <colgroup><col style="width:19%"><col style="width:23%"><col style="width:17%"><col style="width:41%"></colgroup>
+    <thead><tr><th>Sous-problème</th><th>Forme</th><th>Méthode</th><th>Formule ou outil</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">équation non linéaire</td><td>\(f(x)=0\), une inconnue réelle</td><td>dichotomie, Newton</td><td>\(n\geq\log_2\dfrac{b-a}{\varepsilon}\) ; \(x_{n+1}=x_n-\dfrac{f(x_n)}{f'(x_n)}\)</td></tr>
+      <tr><td class="nom">système linéaire</td><td>\(A\,X=B\), \(A\) carrée indépendante de \(X\)</td><td>bibliothèque</td><td><code>numpy.linalg.solve(A, B)</code>, jamais \(A^{-1}B\)</td></tr>
+      <tr><td class="nom">équations différentielles</td><td>\(\dfrac{\mathrm dX}{\mathrm dt}=F(t,X)\), \(X(t_0)=X_0\)</td><td>Euler explicite</td><td>\(X_{k+1}=X_k+h\,F(t_k,X_k)\), \(h\leq\tau_{\min}/10\)</td></tr>
+      <tr><td class="nom">signal échantillonné</td><td>suite \(y_k=y(t_k)\), pas \(h\)</td><td>différences, rectangles, trapèzes</td><td>\(y'(t_k)\approx\dfrac{y_k-y_{k-1}}{h}\) ; \(I\approx h\left(\dfrac{y_0+y_n}{2}+\displaystyle\sum_{k=1}^{n-1}y_k\right)\)</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Toujours valider (§9) : homogénéité et ordre de grandeur, cas limite connu, relation indépendante, convergence en divisant le pas par 2, comparaison à l'expérience.</p>
+</div>
+
+<div class="corps">
+
+<section class="bloc"><h2><span class="n">§1</span>Démarche de résolution numérique</h2>
+  <p>Valeur <strong>approchée</strong>, fonction du modèle, de la méthode et de ses réglages (pas, tolérance, départ) : toujours à valider.</p>
+  <div class="methode"><span class="lab">Décomposer (ex. : motorisation d'un essuie-glace)</span>
+    <ol class="etapes">
+      <li><strong>Géométrie</strong> : \(f(\varphi)=0\) par position (§3, §4) ; <strong>cinématique</strong> : \(\mathrm d\varphi/\mathrm d\theta\) par dérivation (§8).</li>
+      <li><strong>Efforts</strong> : PFS par position, \(A\,X=B\) (§5) ; <strong>mouvement</strong> si l'inertie compte : Euler (§6).</li>
+      <li><strong>Synthèse</strong> : couple maximal, énergie par cycle, validation (§9). Tester chaque brique sur un cas connu.</li>
+    </ol>
+  </div>
+  <ul class="pts">
+    <li>Outil, par ordre de préférence : solution analytique lisible ; fonction de bibliothèque éprouvée (numpy, scipy, non exigibles : l'énoncé les rappelle) ; algorithme écrit soi-même pour maîtriser chaque étape (arrêt, embarqué, temps réel).</li>
+    <li>Un flottant approche un réel (0,1 n'a pas d'écriture binaire finie) : comparer à une tolérance, jamais par une égalité exacte (une boucle qui l'attend peut ne jamais finir).</li>
+  </ul>
+<pre class="code">0.1 + 0.2 == 0.3               # False
+abs(0.1 + 0.2 - 0.3) &lt; 1e-12   # True</pre>
+</section>
+
+<section class="bloc"><h2><span class="n">§2</span>Réécrire les équations</h2>
+  <ul class="pts">
+    <li><strong>Vecteur d'état</strong> : plus petit ensemble de grandeurs qui, avec les entrées, détermine toute la suite. Il contient ce qui stocke l'énergie : positions, vitesses, courants dans les inductances, tensions des condensateurs. Une équation d'ordre \(n\) en donne \(n\) composantes.</li>
+  </ul>
+  <div class="f"><span class="nom">Barrière levante <small>\(J\), déséquilibre \(C_0\cos\theta\), moteur \(C_d(1-\omega/\omega_0)\)</small></span>
+  $$J\,\ddot\theta=C_d\left(1-\frac{\dot\theta}{\omega_0}\right)-C_0\cos\theta$$
+  $$\frac{\mathrm d}{\mathrm dt}\begin{pmatrix}\theta\\ \omega\end{pmatrix}=\begin{pmatrix}\omega\\ \dfrac{C_d(1-\omega/\omega_0)-C_0\cos\theta}{J}\end{pmatrix}$$
+  <p>État \(X=(\theta,\omega)\), \(X(0)=(0,0)\) : ordre 2, deux composantes.</p></div>
+<pre class="code">def F(t, X, C0):
+    theta, omega = X
+    Cm = Cd*(1 - omega/w0)      # moteur
+    dw = (Cm - C0*cos(theta))/J
+    return np.array([omega, dw])</pre>
+  <div class="f"><span class="nom">Représentation d'état <small>modèle linéaire, ex. moteur à courant continu</small></span>
+  $$\dot X=A\,X+B\,u(t)$$
+  $$\frac{\mathrm d}{\mathrm dt}\begin{pmatrix}i\\ \omega\end{pmatrix}=\begin{pmatrix}-R/L&-K/L\\ K/J&-f_v/J\end{pmatrix}\begin{pmatrix}i\\ \omega\end{pmatrix}+\begin{pmatrix}1/L\\ 0\end{pmatrix}u$$
+  <p>Depuis \(u=Ri+L\,\frac{\mathrm di}{\mathrm dt}+K\omega\) et \(J\,\frac{\mathrm d\omega}{\mathrm dt}=Ki-f_v\omega\). En Python : <code>A @ X + B*U</code>. Un couple résistant ajoute une colonne à \(B\).</p></div>
+  <ul class="pts">
+    <li>\(F(t,X)\) n'utilise que \(t\), \(X\) et des entrées connues : jamais une dérivée au second membre. Deux accélérations couplées : résoudre le petit système linéaire à chaque appel de \(F\).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§3</span>Équation f(x) = 0 : dichotomie</h2>
+  <div class="f"><span class="nom">Fermeture de l'essuie-glace <small>longueur \(AB=L\) imposée, entrée \(\theta\), sortie \(\varphi\)</small></span>
+  $$f(\varphi)=\left(d+r_3\cos\varphi-r_1\cos\theta\right)^2$$
+  $$\qquad+\left(r_3\sin\varphi-r_1\sin\theta\right)^2-L^2$$
+  <p>En général deux solutions : les deux modes d'assemblage.</p></div>
+  <div class="f"><span class="nom">Dichotomie <small>\(f\) continue, \(f(a)\,f(b)\leq0\)</small></span>
+  $$n\geq\log_2\frac{b-a}{\varepsilon}\ \text{itérations}$$
+  <p>On garde la moitié où \(f\) change de signe : largeur \((b-a)/2^n\). Nombre de pas connu d'avance, indépendant de \(f\) (précieux en embarqué).</p></div>
+<pre class="code">def dichotomie(f, a, b, eps, p):
+    fa = f(a, p)
+    while b - a &gt; eps:
+        m = (a + b)/2
+        fm = f(m, p)
+        if fa*fm &lt;= 0:      # signe change
+            b = m           # dans [a, m]
+        else:
+            a, fa = m, fm   # dans [m, b]
+    return (a + b)/2</pre>
+  <ul class="pts">
+    <li>Ne demande que le <strong>signe</strong> : \(f\) bruitée, tabulée, non dérivable. Lente (un chiffre décimal toutes les 3,3 itérations) ; l'intervalle choisit la solution (le mode d'assemblage).</li>
+    <li>Exemple \(\theta=90°\) : \([0,\pi]\), \(\varepsilon=10^{-6}\) rad → 22 itérations, \(\varphi\approx81{,}39°\).</li>
+  </ul>
+  <div class="retenir"><span class="lab">Critères d'arrêt</span>Sur l'inconnue (largeur, ou \(|x_{n+1}-x_n|\lt\varepsilon\), même unité que \(x\) ; relatif \(\varepsilon|x_{n+1}|\) si l'ordre de grandeur est inconnu) ; sur le résidu \(|f(x_n)|\lt\varepsilon_f\) (dépend de l'écriture et des unités de \(f\)) ; nombre maximal d'itérations, dont l'atteinte signale un <strong>échec</strong>.</div>
+</section>
+
+<section class="bloc"><h2><span class="n">§4</span>Méthode de Newton</h2>
+  <div class="f"><span class="nom">Itération de Newton <small>zéro de la tangente en \(x_n\)</small></span>
+  $$x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}$$
+  <p>Départ \(x_0\) proche, \(f'(x_n)\neq0\). Dérivée inconnue : taux d'accroissement \(\big(f(x_n+\delta)-f(x_n)\big)/\delta\), \(\delta\approx10^{-6}|x|\).</p></div>
+<pre class="code">def newton(f, df, x0, p, eps=1e-9, nmax=50):
+    x, n, dx = x0, 0, 2*eps
+    while abs(dx) &gt; eps and n &lt; nmax:
+        dx = f(x, p)/df(x, p)
+        x, n = x - dx, n + 1
+    assert abs(dx) &lt;= eps   # sinon échec
+    return x</pre>
+  <ul class="pts">
+    <li>Chiffres exacts <strong>doublés</strong> à chaque itération : précision machine en 3 itérations depuis \(\pi/2\), contre 22 pour \(10^{-6}\) par dichotomie.</li>
+    <li>Le départ <strong>choisit la solution</strong> : depuis \(\varphi_0=0\), convergence vers \(-107°\), l'autre mode d'assemblage.</li>
+    <li>\(f'\approx0\) (bielle et balancier alignés) : saut énorme ; départ lointain : divergence ou oscillation, d'où \(n_{max}\).</li>
+    <li>Loi entrée-sortie sur un tour : une résolution par position, chacune <strong>partant de la précédente</strong> (2 ou 3 itérations, même mode d'assemblage).</li>
+  </ul>
+  <table class="tab compacte">
+    <thead><tr><th></th><th>Dichotomie</th><th>Newton</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">hypothèses</td><td>\(f\) continue, changement de signe</td><td>\(f\) dérivable, \(f'\neq0\), départ proche</td></tr>
+      <tr><td class="nom">convergence</td><td>garantie, lente</td><td>très rapide, non garantie</td></tr>
+      <tr><td class="nom">par itération</td><td>une valeur de \(f\)</td><td>\(f\) et \(f'\)</td></tr>
+      <tr><td class="nom">usage</td><td>localiser ; \(f\) bruitée ou simulée</td><td>affiner ; suivre une solution</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="bloc"><h2><span class="n">§5</span>Système linéaire A·X = B</h2>
+  <div class="methode"><span class="lab">Statique d'un mécanisme plan</span>
+    <ol class="etapes">
+      <li>Lister les inconnues (actions de liaison, effort moteur) dans un ordre fixé : vecteur \(X\).</li>
+      <li>Trois équations par solide (PFS plan ; \(3n\) pour \(n\) solides, \(A\) inversible si isostatique), inconnues à gauche, données à droite, <strong>unités SI</strong>.</li>
+      <li>Ligne \(i\) de \(A\) : coefficients de l'équation \(i\) (colonne \(j\) : inconnue \(j\)) ; \(B_i\) : second membre.</li>
+      <li><code>numpy.linalg.solve(A, B)</code> (pivot de Gauss, plus rapide et plus précis que \(A^{-1}B\)).</li>
+      <li>Contrôler par une relation indépendante : bilan de puissance, solide soumis à deux forces.</li>
+    </ol>
+  </div>
+  <ul class="pts">
+    <li>Moment en \(Q\) d'une force \((F_x,F_y)\) appliquée en \(P\) : \((x_P-x_Q)F_y-(y_P-y_Q)F_x\).</li>
+    <li><strong>Matrice singulière</strong> (<code>LinAlgError</code>) : hyperstatisme, inconnue motrice oubliée, ou position singulière (efforts infinis, résultats très sensibles : vrai défaut de conception).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§6</span>Euler explicite</h2>
+  <div class="f"><span class="nom">Schéma d'Euler explicite <small>\(t_k=t_0+kh\), \(h\) : pas</small></span>
+  $$X_{k+1}=X_k+h\,F(t_k,X_k)\qquad t_{k+1}=t_k+h$$
+  <p>Différence avant, ou rectangle à gauche ; toutes les composantes avancent avec les valeurs de \(t_k\). Linéaire : \(X_{k+1}=X_k+h(AX_k+Bu_k)\).</p></div>
+<pre class="code">def euler(F, X0, h, n, p):
+    T = np.zeros(n + 1)
+    X = np.zeros((n + 1, len(X0)))
+    X[0] = X0
+    for k in range(n):
+        X[k+1] = X[k] + h*F(T[k], X[k], p)
+        T[k+1] = T[k] + h
+    return T, X</pre>
+  <div class="retenir"><span class="lab">Choisir le pas</span>\(h\leq\tau_{\min}/10\) (plus petite constante de temps, ou période la plus rapide) ; vérifier en refaisant le calcul avec \(h/2\). Erreur à peu près proportionnelle à \(h\) ; pas trop grand : oscillations parasites, puis divergence.</div>
+  <ul class="pts">
+    <li>Barrière : \(\tau=J\omega_0/C_d=0{,}225\) s, \(h\approx0{,}02\) s ; \(t_o=2{,}074\) s pour \(h=0{,}05\), 2,062 s en référence ; oscillation à \(h=0{,}4\) s, divergence à 0,5 s.</li>
+    <li>Constantes très différentes (moteur : \(\tau_e=L/R=1\) ms, \(\tau_m\approx40\) ms) : la plus petite impose le pas, même si seule la vitesse intéresse ; ou négliger \(L\) (modèle réduit) si la pointe de courant est inutile.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§7</span>Mener une simulation</h2>
+  <div class="methode"><span class="lab">Préparer une simulation</span>
+    <ol class="etapes">
+      <li><strong>Grandeurs observées</strong> : critères du cahier des charges et grandeurs de diagnostic (courant, puissances) ; <strong>scénario</strong> : conditions initiales, entrées.</li>
+      <li><strong>Durée</strong> : jusqu'à l'événement attendu, ou plusieurs \(\tau_{\max}\) (\(5\tau\) : 1er ordre à 1 %), plusieurs cycles.</li>
+      <li><strong>Solveur</strong> : pas fixe \(h\leq\tau_{\min}/10\) ; pas variable : tolérance et pas maximal.</li>
+      <li><strong>Événement</strong> franchi entre deux pas : le dater par interpolation linéaire.</li>
+    </ol>
+  </div>
+  <ul class="pts">
+    <li><strong>Balayage</strong> : un paramètre varie, les autres fixés ; tracer la performance. <strong>Sensibilité</strong> : variation relative pour +10 % sur chaque paramètre (barrière : \(J\) +1,4 %, \(C_0\) +3,8 %, \(C_d\) −4,4 % sur \(t_o\)).</li>
+    <li><strong>Valeur limite</strong> : dichotomie sur \(g(p)=\) performance simulée \(-\) exigence (une simulation par évaluation ; Newton demanderait une dérivée). Ex. : \(t_o\leq2{,}5\) s → \(C_0\leq43{,}7\) N·m.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§8</span>Dériver et intégrer des mesures</h2>
+  <div class="f"><span class="nom">Dérivation <small>arrière : seule possible en temps réel</small></span>
+  $$y'(t_k)\approx\frac{y_k-y_{k-1}}{h}\qquad y'(t_k)\approx\frac{y_{k+1}-y_k}{h}$$
+  <p>Chacune estime bien la dérivée au milieu de son intervalle ; centrée \((y_{k+1}-y_{k-1})/(2h)\) : plus précise (post-traitement).</p></div>
+  <div class="f"><span class="nom">Intégration <small>\(I=\int_{t_0}^{t_n}y\,\mathrm dt\), \(t_n=t_0+nh\)</small></span>
+  $$I\approx h\sum_{k=0}^{n-1}y_k\qquad I\approx h\sum_{k=1}^{n}y_k$$
+  $$I\approx h\left(\frac{y_0+y_n}{2}+\sum_{k=1}^{n-1}y_k\right)$$
+  <p>Rectangles à gauche (= Euler avant sur \(\dot I=y\)), à droite (schéma arrière), trapèzes (moyenne, plus précis).</p></div>
+<pre class="code">def trapezes(t, y):        # pas quelconque
+    S = 0.0
+    for k in range(1, len(t)):
+        S = S + (t[k]-t[k-1])*(y[k]+y[k-1])/2
+    return S</pre>
+  <ul class="pts">
+    <li><strong>Dériver amplifie le bruit</strong> : \(\delta\) sur chaque mesure donne jusqu'à \(2\delta/h\) (filtrer, dériver sur plusieurs pas, ne pas prendre \(h\) trop petit).</li>
+    <li><strong>Intégrer accumule</strong> : un décalage \(b\) donne une dérive \(b\,(t-t_0)\) (vitesse tirée d'un accéléromètre). Unités : 1 W·h = 3 600 J.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§9</span>Valider les résultats</h2>
+  <div class="methode"><span class="lab">Valider un résultat numérique</span>
+    <ol class="etapes">
+      <li>Homogénéité, signes, ordre de grandeur à la main ; cas limite à solution analytique.</li>
+      <li>Relation indépendante : bilan de puissance \(C_m=C_r\,\mathrm d\varphi/\mathrm d\theta\), autre méthode.</li>
+      <li>Convergence : pas ou tolérance divisés par 2.</li>
+      <li>Expérience : simuler l'essai réel, chiffrer l'écart, chercher les causes, recaler, valider sur un <strong>autre</strong> essai.</li>
+    </ol>
+  </div>
+  <div class="f"><span class="nom">Écart relatif simulation-mesure</span>
+  $$\varepsilon_r=\frac{x_{\text{sim}}-x_{\text{mes}}}{x_{\text{mes}}}$$
+  <p>Il cumule l'erreur <strong>numérique</strong> (rendue négligeable d'abord, par l'essai de convergence) et l'erreur de <strong>modèle</strong> (hypothèses, paramètres) : seule la seconde justifie d'enrichir ou de recaler le modèle.</p></div>
+  <p class="note">Hors programme : stabilité d'Euler (\(h\lt2\tau\) pour \(\dot x=-x/\tau\)), ordre des méthodes, conditionnement, Euler implicite.</p>
+</section>
+
+<section class="bloc"><h2><span class="n alerte">!</span>Pièges classiques</h2>
+  <div class="piege"><ul>
+    <li>Comparer deux flottants par une égalité exacte, par exemple sur le temps dans une boucle.</li>
+    <li>Laisser une dérivée dans \(F(t,X)\), ou oublier une composante d'état (vitesse, courant).</li>
+    <li>Rendre le résultat d'un Newton arrêté par \(n_{max}\) : c'est un échec.</li>
+    <li>Accepter la solution trouvée sans vérifier le mode d'assemblage (intervalle, départ).</li>
+    <li>Mélanger mm et m dans un PFS ; calculer \(A^{-1}B\) au lieu de résoudre.</li>
+    <li>Choisir \(h\) sur la constante de temps qui intéresse et non sur la plus petite.</li>
+    <li>Dériver une mesure bruitée à pas très petit ; recaler un modèle sur l'essai qui sert à le valider.</li>
+  </ul></div>
+</section>
+
+</div>
+</article>

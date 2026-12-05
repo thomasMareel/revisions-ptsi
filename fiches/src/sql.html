@@ -1,0 +1,168 @@
+<article data-mat="info" data-titre="Bases de données et SQL" data-domaine="Programmation" data-resume="Ranger des données dans plusieurs tables reliées par des clés, puis les interroger en SQL : sélection, projection, tri, opérations ensemblistes, jointures, agrégats avec GROUP BY et HAVING, requêtes imbriquées.">
+
+<div class="essentiel">
+  <div class="titre-e">Squelette d'une requête et rôle de chaque clause</div>
+  <div class="duo" style="gap:4mm">
+    <div>
+      <pre class="code"><code>SELECT DISTINCT a.x, AVG(b.y) AS moy
+FROM T1 AS a
+JOIN T2 AS b ON a.cle = b.id
+WHERE condition_sur_une_ligne
+GROUP BY a.x
+HAVING condition_sur_un_agrégat
+ORDER BY moy DESC, a.x
+LIMIT n OFFSET k;</code></pre>
+      <p class="note">Ordre d'évaluation : FROM (et JOIN) → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. Un alias de SELECT est donc inconnu dans WHERE, mais utilisable dans ORDER BY ; dans HAVING, récrire l'agrégat.</p>
+    </div>
+    <table class="tab compacte">
+      <thead><tr><th style="width:44%">Mot-clé</th><th>Effet</th></tr></thead>
+      <tbody>
+        <tr><td class="nom"><code>JOIN … ON</code></td><td>recolle les lignes liées</td></tr>
+        <tr><td class="nom"><code>WHERE</code></td><td>filtre les <strong>lignes</strong></td></tr>
+        <tr><td class="nom"><code>GROUP BY</code></td><td>une ligne par groupe</td></tr>
+        <tr><td class="nom"><code>HAVING</code></td><td>filtre les <strong>groupes</strong></td></tr>
+        <tr><td class="nom"><code>ORDER BY</code></td><td>tri (<code>ASC</code> par défaut, <code>DESC</code>)</td></tr>
+        <tr><td class="nom"><code>LIMIT n OFFSET k</code></td><td>saute \(k\) lignes, garde \(n\)</td></tr>
+        <tr><td class="nom"><code>COUNT(*)</code></td><td>nombre de lignes</td></tr>
+        <tr><td class="nom"><code>COUNT(DISTINCT a)</code></td><td>nombre de valeurs distinctes</td></tr>
+        <tr><td class="nom"><code>SUM AVG MIN MAX</code></td><td>somme, moyenne, extrema</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="corps">
+
+<section class="bloc"><h2><span class="n">§1</span>Tables, attributs, clé primaire</h2>
+  <ul class="pts">
+    <li><strong>Table</strong> (relation) = ensemble de <strong>lignes</strong> (enregistrements) de même structure ; <strong>attribut</strong> (colonne) à valeurs dans un <strong>domaine</strong> : entier, flottant, chaîne.</li>
+    <li><strong>Schéma</strong> : nom et attributs typés, ex. Station(<u>id_station</u> : entier, nom : chaîne, quartier : chaîne, capacite : entier).</li>
+    <li>Ordre des lignes sans signification ; une case = <strong>une seule valeur</strong>, jamais une liste. Dates 'AAAA-MM-JJ' : ordre alphabétique = ordre chronologique.</li>
+    <li><strong>Clé primaire</strong> (soulignée) : un ou plusieurs attributs qui identifient chaque ligne, sans attribut superflu. Propriété du <strong>schéma</strong> (tout contenu futur), pas du contenu actuel : deux homonymes possibles → nom n'est pas une clé.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§3</span>Associations, clés étrangères</h2>
+  <ul class="pts">
+    <li><strong>Clé étrangère</strong> : attribut dont chaque valeur est une valeur de la clé primaire d'une autre table (ou de la même) ; elle doit y exister.</li>
+  </ul>
+  <table class="tab compacte">
+    <thead><tr><th style="width:20%">Cardinalité</th><th>Traduction en tables</th></tr></thead>
+    <tbody>
+      <tr><td class="nom c">\(1-\ast\)</td><td>clé étrangère du côté « \(\ast\) », vers la clé primaire du côté « 1 »</td></tr>
+      <tr><td class="nom c">\(1-1\)</td><td>fusionner les tables, ou clé étrangère à valeurs deux à deux distinctes</td></tr>
+      <tr><td class="nom c">\(\ast-\ast\)</td><td><strong>table d'association</strong> : deux clés étrangères, clé primaire = leur couple (ou un identifiant si un couple peut revenir) ; deux associations \(1-\ast\)</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Base du cours : Abonne(<u>id_abonne</u>, …), Velo(<u>id_velo</u>, …), Trajet(<u>id_trajet</u>, abonne, velo, depart, arrivee, jour, duree, distance), Favori(<u>id_abonne, id_station</u>).</p>
+</section>
+
+<section class="bloc"><h2><span class="n">§4</span>Sélection, projection, renommage</h2>
+  <ul class="pts">
+    <li>Opérateurs ci-dessous ; égalité <code>=</code> (un seul signe), chaînes entre apostrophes droites. <code>AND</code> est prioritaire sur <code>OR</code> : parenthèses autour de chaque « ou ».</li>
+  </ul>
+  <pre class="code"><code>+ - * /   = &lt;&gt; &lt; &lt;= &gt; &gt;=   AND OR NOT</code></pre>
+  <pre class="code"><code>SELECT id_trajet,
+       60 * distance / duree AS vitesse
+FROM Trajet
+WHERE (velo = 13 OR velo = 14) AND duree &gt;= 12;</code></pre>
+</section>
+
+<section class="bloc"><h2><span class="n">§5</span>Doublons, tri, pagination</h2>
+  <ul class="pts">
+    <li><code>SELECT DISTINCT</code> retire les lignes identiques du résultat. <code>ORDER BY a, b DESC</code> : tri selon <code>a</code>, ex æquo départagés par <code>b</code> décroissant.</li>
+    <li><code>LIMIT n OFFSET k</code>, en fin de requête : page \(p\) de \(n\) lignes → <code>OFFSET</code> \(n(p-1)\). Sans <code>ORDER BY</code>, aucun ordre garanti ; avec des ex æquo, <code>LIMIT</code> en garde un au hasard.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§6</span>Ensembles, produit cartésien</h2>
+  <ul class="pts">
+    <li><code>R1 UNION R2</code> (ou), <code>INTERSECT</code> (et), <code>EXCEPT</code> (privé de) : même nombre de colonnes, mêmes domaines dans le même ordre ; pas de doublon ; noms de colonnes de <code>R1</code>.</li>
+    <li><code>AND</code>, <code>OR</code> portent sur <strong>une même ligne</strong> ; <code>INTERSECT</code>, <code>UNION</code> combinent des <strong>ensembles</strong> de lignes.</li>
+  </ul>
+  <pre class="code"><code>SELECT id_abonne FROM Abonne   -- jamais roulé
+EXCEPT
+SELECT abonne FROM Trajet;</code></pre>
+  <ul class="pts">
+    <li><code>FROM T1, T2</code> : produit cartésien, \(n_1\times n_2\) lignes ; colonne ambiguë → <code>T.colonne</code>.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§7</span>Jointures</h2>
+  <ul class="pts">
+    <li><code>T1 JOIN T2 ON cond</code> : lignes du produit qui vérifient <code>cond</code>, une égalité ou une conjonction d'égalités (équi-jointure). Clé étrangère de <code>T1</code> = clé primaire de <code>T2</code> → autant de lignes que <code>T1</code>.</li>
+    <li>Un <code>ON</code> par lien du diagramme ; alias obligatoires si deux colonnes ont le même nom ; une table à deux rôles → deux alias.</li>
+    <li><strong>Autojointure</strong> : une table jointe à elle-même ; l'inégalité qui évite paires doublées et couples (x, x) va dans <code>WHERE</code>.</li>
+  </ul>
+  <pre class="code"><code>SELECT t.id_trajet, d.nom AS de, r.nom AS vers
+FROM Trajet AS t
+JOIN Station AS d ON t.depart = d.id_station
+JOIN Station AS r ON t.arrivee = r.id_station;</code></pre>
+</section>
+
+<section class="bloc"><h2><span class="n">§8</span>Agrégats et GROUP BY</h2>
+  <ul class="pts">
+    <li>Sans <code>GROUP BY</code>, un <code>SELECT</code> d'agrégats renvoie <strong>une ligne</strong>.</li>
+    <li><code>GROUP BY a1, …, ak</code> : un groupe par valeur commune ; le <code>SELECT</code> ne contient que les attributs du regroupement et des agrégats. Regrouper par la <strong>clé</strong>, ajouter les attributs à afficher.</li>
+    <li>Une entité sans ligne n'a pas de groupe : un comptage par groupe ne vaut jamais 0.</li>
+  </ul>
+  <pre class="code"><code>SELECT s.nom, COUNT(*) AS departs
+FROM Station AS s
+JOIN Trajet AS t ON s.id_station = t.depart
+GROUP BY s.id_station, s.nom
+ORDER BY departs DESC, s.nom;</code></pre>
+</section>
+
+<section class="bloc"><h2><span class="n">§9</span>WHERE ou HAVING ?</h2>
+  <div class="methode"><span class="lab">Méthode</span><ol class="etapes">
+    <li>La condition se vérifie sur <strong>une seule ligne</strong> ? → <code>WHERE</code> (elle change les lignes agrégées).</li>
+    <li>Elle porte sur un <strong>agrégat</strong> ? → <code>HAVING</code>, après <code>GROUP BY</code>, en récrivant l'agrégat.</li>
+  </ol></div>
+  <pre class="code"><code>SELECT abonne, COUNT(*) AS nb
+FROM Trajet
+WHERE duree &gt; 10
+GROUP BY abonne
+HAVING COUNT(*) &gt;= 2;</code></pre>
+</section>
+
+<section class="bloc"><h2><span class="n">§10</span>Requêtes imbriquées</h2>
+  <ul class="pts">
+    <li>Dans <code>WHERE</code> ou <code>HAVING</code>, une requête à <strong>une seule valeur</strong> s'emploie comme un nombre ; dans <code>FROM</code>, une requête sert de table, avec un alias.</li>
+    <li><code>IN</code>, <code>NOT IN</code> : appartenance à une colonne (non cités par le programme, remplaçables par <code>EXCEPT</code>, <code>INTERSECT</code> ou une jointure).</li>
+    <li>Extremum <strong>avec tous les ex æquo</strong> : comparer à <code>(SELECT MAX(…) …)</code> plutôt que <code>ORDER BY … LIMIT 1</code>.</li>
+  </ul>
+  <pre class="code"><code>SELECT id_trajet, duree FROM Trajet
+WHERE duree = (SELECT MAX(duree) FROM Trajet);
+
+SELECT AVG(nb)
+FROM (SELECT abonne, COUNT(*) AS nb
+      FROM Trajet GROUP BY abonne) AS c;</code></pre>
+  <div class="methode"><span class="lab">« Jamais », « à la fois », « tous »</span><ol class="etapes">
+    <li>Jamais : tous les X <code>EXCEPT</code> ceux qui ont… (ou <code>NOT IN</code>), et non une condition « différent de ».</li>
+    <li>À la fois, sur deux lignes différentes : <code>INTERSECT</code>, pas <code>AND</code>.</li>
+    <li>Tous les Y : <code>HAVING COUNT(DISTINCT …) = (SELECT COUNT(…) …)</code>.</li>
+  </ol></div>
+  <div class="methode"><span class="lab">Vérifier une requête</span><ol class="etapes">
+    <li>Prévoir la forme : une ligne par quoi (trajet, abonné, groupe) ? combien environ ?</li>
+    <li>Dérouler à la main dans l'ordre FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY.</li>
+    <li>Lignes en trop (doublons, produit cartésien) ? Lignes perdues (entité sans correspondant, inégalité stricte au lieu de large) ?</li>
+    <li>Cohérence : la somme des comptages redonne le total.</li>
+  </ol></div>
+</section>
+
+<section class="bloc"><h2><span class="n alerte">!</span>Pièges classiques</h2>
+  <div class="piege"><ul>
+    <li>Clé étrangère du mauvais côté : elle est toujours côté « \(\ast\) ».</li>
+    <li>Oublier une condition de jointure : aucun message d'erreur, mais un produit cartésien. Contrôler le nombre de lignes.</li>
+    <li>Afficher une colonne ni regroupée ni agrégée ; écrire <code>WHERE AVG(duree) &gt; 12</code> ; écrire <code>MAX(COUNT(*))</code> (passer par une table dérivée).</li>
+    <li>Confondre <code>COUNT(*)</code> (lignes) et <code>COUNT(DISTINCT a)</code> (valeurs).</li>
+    <li>Comparer avec <code>=</code> à une sous-requête qui renvoie plusieurs valeurs ; tester l'égalité de flottants calculés.</li>
+    <li>Oublier <code>DISTINCT</code> quand une entité est atteinte par plusieurs chemins.</li>
+    <li>Employer dans <code>WHERE</code> un alias défini dans <code>SELECT</code> (évalué après).</li>
+    <li>Oublier les apostrophes : <code>quartier = Centre</code> désigne une colonne Centre.</li>
+    <li>Garder « le » maximum par <code>ORDER BY … LIMIT 1</code> alors qu'il peut y avoir des ex æquo.</li>
+  </ul></div>
+</section>
+
+</div>
+</article>

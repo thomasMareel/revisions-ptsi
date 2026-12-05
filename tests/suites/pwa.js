@@ -30,6 +30,13 @@ module.exports = {
       absents.map(p => 'fichier absent (l\'installation du SW échouerait) : ' + p));
     const horsCache = listerFichiers(racine, 'vendor').concat(listerFichiers(racine, 'icons'))
       .filter(f => !sw.precache.includes(f) && !/\.(md|txt|map)$/i.test(f));
+    // caches gardés d'une version à l'autre : l'activation d'un nouveau service worker ne doit pas
+    // les purger (sinon chapitres et fiches déjà consultés disparaîtraient à chaque mise à jour)
+    const texteSw = fs.readFileSync(path.join(racine, 'sw.js'), 'utf8');
+    const activation = (texteSw.match(/addEventListener\(\s*['"]activate['"][\s\S]*?\n\}\);/) || [''])[0];
+    const purges = ['CACHE_CHAPITRES', 'CACHE_FICHES'].filter(k => texteSw.includes('const ' + k) && !new RegExp('!==\\s*' + k + '\\b').test(activation));
+    res.verifier('activation du service worker : caches des chapitres et des fiches gardés', !!activation && !purges.length,
+      activation ? purges.map(k => k + ' purgé à chaque mise à jour (absent du filtre de l\'activation)') : 'gestionnaire « activate » introuvable dans sw.js');
     if (horsCache.length) res.avertir('fichier(s) de vendor/ ou icons/ absents de PRECACHE (non disponibles hors-ligne) : ' + horsCache.slice(0, 6).join(', ') + (horsCache.length > 6 ? '…' : ''));
 
     let manifeste = null, pbMan = [];
@@ -117,6 +124,26 @@ module.exports = {
     });
     res.verifier('version périmée d\'un chapitre retirée du cache', !perime, 'chapitres/rlc.html?v=00000000 toujours en cache');
 
+    /* Fiches (onglet « Fiche ») : un PDF demandé comme une page (téléchargement, nouvel onglet) reçoit
+       le PDF et non index.html ; il est rangé dans « ptsi-fiches » (pas de préchargement : rempli à la
+       consultation) ; une version périmée est retirée au démarrage suivant */
+    const fiche = await page.evaluate(async () => {
+      const id = Object.keys(window.__FICHES || {})[0];
+      if (!id || !window.__urlFiche) return { absent: true };
+      const url = new URL(window.__urlFiche(id), location.href).href;
+      const r = await fetch(url, { headers: { accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' } });
+      const debut = String.fromCharCode.apply(null, new Uint8Array(await r.arrayBuffer()).slice(0, 5));
+      const c = await caches.open('ptsi-fiches');
+      const range = !!(await c.match(url));
+      const vieux = new URL('fiches/pdf/' + id + '.pdf?v=0000000000', location.href).href;
+      await c.put(vieux, new Response('%PDF-'));
+      if (window.__nettoyerFiches) window.__nettoyerFiches();
+      await new Promise(ok => setTimeout(ok, 1000));
+      return { id, url, type: r.headers.get('content-type') || '', pdf: debut === '%PDF-', range, perime: !!(await c.match(vieux)) };
+    });
+    res.verifier('fiche PDF servie telle quelle par le service worker (pas index.html), mise en cache « ptsi-fiches », version périmée retirée',
+      !fiche.absent && fiche.pdf && fiche.range && !fiche.perime, JSON.stringify(fiche));
+
     /* ---------- 3) Rechargement hors-ligne ---------- */
     journal.lieu = 'hors-ligne';
     const pbHL = [];
@@ -153,6 +180,11 @@ module.exports = {
           return n ? '' : 'toile vide';
         }, ia);
         if (sim) pbHL.push('simulateur ' + ia.id + ' hors-ligne : ' + sim);
+      }
+      // fiche déjà consultée en ligne : toujours disponible hors ligne
+      if (fiche && fiche.url) {
+        const ok = await page.evaluate(async u => { try { const r = await fetch(u); return r.ok && /pdf/.test(r.headers.get('content-type') || ''); } catch (e) { return false; } }, fiche.url);
+        if (!ok) pbHL.push('fiche ' + fiche.id + ' (déjà consultée) indisponible hors-ligne');
       }
       journal.echecs.slice(nbEchecs).forEach(e => pbHL.push('requête échouée hors-ligne : ' + e.url + ' (' + e.erreur + ')'));
     } catch (e) {

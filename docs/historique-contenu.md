@@ -12,6 +12,7 @@ Sommaire :
 - Point 7 de l'audit : format de la 2ᵉ année pour la 1ʳᵉ année (lots 9 et 10)
 - Informatique (point 5 de l'audit)
 - Anglais (point 8 de l'audit)
+- Fiches de révision (2ᵉ année, 2026-12-05)
 - Comptes rendus et consignes
 
 ## Cours vidéo
@@ -114,6 +115,16 @@ Rendu des cartes d'informatique (`flashInfoHTML`) : `CLAUDE.md` › « Pilotage 
 **Point 8 de l'audit (2026-11-26)** : les 18 paquets étoffés (≈ 270 → 552 cartes, réponses fausses corrigées, comptes rendus `docs/revue-anglais-2026-11/`) ; chapitre `ensynth` « Synthèse de documents : l'épreuve écrite » (prefix `ensy`, partie « Épreuve écrite » de `CHAP_GROUPS`, onglets Cours, Méthodes, Cartes, Exercices : méthode de la synthèse de la Banque PT, deux dossiers inventés avec synthèse modèle de 450 à 500 mots, passages anglais en `lang="en"`) ; `endoc` §4-§5 : l'oral d'anglais de la Banque PT.
 
 Le site de la Banque PT n'est pas joignable depuis le conteneur : les détails incertains de l'épreuve renvoient à sa notice et au dernier rapport du jury.
+
+## Fiches de révision (2ᵉ année, 2026-12-05)
+
+**Demande de l'utilisateur (2026-12-05)** : une fiche par chapitre de 2ᵉ année regroupant l'essentiel (formules, conditions, méthodes, pièges) pour un coup d'œil en cas de trou de mémoire, présentation harmonieuse et lisible ; prototype sur `maxwell`, `serient`, `dyn2a` validé (« C'est parfait »), puis les 62 chapitres de 2ᵉ année, dans un onglet « Fiche » du site, avec un téléchargement du PDF simple et immédiat.
+
+- **62 fiches** (`fiches/src/<id>.html`, gabarit `fiches/fiche.css`, outil `tools/fiches.js` : `fiches/README.md`) : 55 de deux pages A4, 7 de trois pages (`conception`, `correcteurs`, `resnum`, `sysnum`, `thermochimie`, `progdyn`, `iajeux`, dernière page bien remplie). Structure commune : bandeau « l'essentiel » pleine largeur, sections §n reprenant la numérotation du cours sur deux colonnes, encadrés formule / méthode / à retenir / piège, « Pièges classiques » en fin de fiche.
+- **Source unique : le cours du site** (onglets Cours et Méthodes de `chapitres/<id>.html`), condensé et réécrit ; formules et notations du cours ; hors programme exclu ou signalé en une ligne, comme dans le cours ; aucune autre source.
+- Rédaction répartie entre huit rédacteurs (par domaine), chaque fiche composée sans erreur et relue page par page en image ; choix notables : `fpv` resserrée de trois à deux pages (exemples et pièges redondants retirés), code d'informatique abrégé d'après le cours (mêmes noms, même logique), `estat2a` écrit le théorème de Gauss avec \(\oiint\).
+- Gabarit retouché pendant le chantier : mention « PT · fiche de révision · 2ᵉ année » sur la ligne du surtitre (un titre long passait dessous), ligatures du code coupées (`==`, `!=` copiés tels quels depuis le PDF).
+- Site : onglet « Fiche » (Télécharger le PDF, Imprimer, Ouvrir, pages en images), hors ligne à la consultation : `docs/interface.md` › « Onglet Fiche ».
 
 ## Comptes rendus et consignes
 
