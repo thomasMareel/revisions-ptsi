@@ -2413,6 +2413,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #sig-canvas{ --h:500px; }
 #po-canvas{ --h:520px; }
 #rsx-canvas{ --h:540px; }
+#cvs-canvas{ --h:620px; }   /* schéma (1/3) + tension, courants, bande des interrupteurs passants */
 #msol-canvas{ --h:500px; }
 #mcin-canvas{ --h:480px; }
 #cc-canvas{ --h:540px; }
@@ -13689,7 +13690,129 @@ const cstCards = [
 <section class="panel" id="cvs-meth"></section>
 <section class="panel" id="cvs-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Convertisseurs statiques</h2>
+  <p class="lead">Les trois convertisseurs du cours en régime permanent : une cellule de commutation en hacheur (série ou réversible en courant) sur une résistance, une charge R-L ou un moteur ; l'onduleur monophasé en pont, en pleine onde ou en MLI ; le redresseur à diodes sur le réseau 230 V. Le schéma colore les interrupteurs passants et le chemin du courant à l'instant observé (trait vertical) ; les chronogrammes donnent la tension, les courants et leurs valeurs moyennes.</p>
+  <div class="mode-switch">
+    <button class="active" data-cvs-mode="hacheur">Hacheur</button>
+    <button data-cvs-mode="onduleur">Onduleur en pont</button>
+    <button data-cvs-mode="redresseur">Redresseur à diodes</button>
+  </div>
+  <span class="regime-badge" id="cvs-badge">Conduction continue : ⟨u⟩ = αE ; la fréquence de découpage ne règle que l'ondulation du courant</span>
+  <div class="sim-controls">
+    <div class="control" id="cvs-cel-ctrl">
+      <label for="cvs-cel" id="cvs-cel-lab">Cellule</label>
+      <select id="cvs-cel">
+        <option value="serie" selected>hacheur série : transistor T et diode D</option>
+        <option value="rev">réversible en courant : T₁ ∥ D₁ et T₂ ∥ D₂</option>
+      </select>
+    </div>
+    <div class="control" id="cvs-cmd-ctrl" style="display:none">
+      <label for="cvs-cmd" id="cvs-cmd-lab">Commande de l'onduleur</label>
+      <select id="cvs-cmd">
+        <option value="po" selected>pleine onde</option>
+        <option value="mli">MLI</option>
+      </select>
+    </div>
+    <div class="control" id="cvs-mont-ctrl" style="display:none">
+      <label for="cvs-mont" id="cvs-mont-lab">Montage (réseau 230 V, 50 Hz)</label>
+      <select id="cvs-mont">
+        <option value="pd2" selected>pont de diodes PD2</option>
+        <option value="p1">une diode (monoalternance)</option>
+      </select>
+    </div>
+    <div class="control" id="cvs-ch-ctrl">
+      <label for="cvs-ch" id="cvs-ch-lab">Charge</label>
+      <select id="cvs-ch">
+        <option value="r">résistance R</option>
+        <option value="rl">R et L en série</option>
+        <option value="rle" selected>moteur : R, L et f.é.m. Em</option>
+      </select>
+    </div>
+    <div class="control" id="cvs-E-ctrl">
+      <label for="cvs-E" id="cvs-E-lab">Tension de la source E</label>
+      <input type="range" id="cvs-E" min="12" max="120" step="1" value="48">
+      <span class="value" id="cvs-E-val">48 V</span>
+    </div>
+    <div class="control" id="cvs-al-ctrl">
+      <label for="cvs-al" id="cvs-al-lab">Rapport cyclique α</label>
+      <input type="range" id="cvs-al" min="0.05" max="0.95" step="0.01" value="0.6">
+      <span class="value" id="cvs-al-val">0,60</span>
+    </div>
+    <div class="control" id="cvs-fd-ctrl">
+      <label for="cvs-fd" id="cvs-fd-lab">Fréquence de découpage</label>
+      <input type="range" id="cvs-fd" min="1" max="20" step="0.5" value="10">
+      <span class="value" id="cvs-fd-val">10,0 kHz</span>
+    </div>
+    <div class="control" id="cvs-fo-ctrl" style="display:none">
+      <label for="cvs-fo" id="cvs-fo-lab">Fréquence de sortie f</label>
+      <input type="range" id="cvs-fo" min="10" max="100" step="1" value="50">
+      <span class="value" id="cvs-fo-val">50 Hz</span>
+    </div>
+    <div class="control" id="cvs-m-ctrl" style="display:none">
+      <label for="cvs-m" id="cvs-m-lab">Profondeur de modulation m</label>
+      <input type="range" id="cvs-m" min="0" max="1" step="0.01" value="0.8">
+      <span class="value" id="cvs-m-val">0,80</span>
+    </div>
+    <div class="control" id="cvs-N-ctrl" style="display:none">
+      <label for="cvs-N" id="cvs-N-lab">Fréquence de découpage (multiple de f)</label>
+      <input type="range" id="cvs-N" min="6" max="60" step="1" value="20">
+      <span class="value" id="cvs-N-val">20 f, soit 1,00 kHz</span>
+    </div>
+    <div class="control" id="cvs-Rh-ctrl">
+      <label for="cvs-Rh" id="cvs-Rh-lab">Résistance R</label>
+      <input type="range" id="cvs-Rh" min="0.1" max="10" step="0.1" value="0.5">
+      <span class="value" id="cvs-Rh-val">0,5 Ω</span>
+    </div>
+    <div class="control" id="cvs-Lh-ctrl">
+      <label for="cvs-Lh" id="cvs-Lh-lab">Inductance L</label>
+      <input type="range" id="cvs-Lh" min="0.1" max="5" step="0.1" value="0.5">
+      <span class="value" id="cvs-Lh-val">0,5 mH</span>
+    </div>
+    <div class="control" id="cvs-Ro-ctrl" style="display:none">
+      <label for="cvs-Ro" id="cvs-Ro-lab">Résistance R</label>
+      <input type="range" id="cvs-Ro" min="1" max="40" step="0.5" value="4">
+      <span class="value" id="cvs-Ro-val">4,0 Ω</span>
+    </div>
+    <div class="control" id="cvs-Lo-ctrl" style="display:none">
+      <label for="cvs-Lo" id="cvs-Lo-lab">Inductance L</label>
+      <input type="range" id="cvs-Lo" min="1" max="100" step="1" value="20">
+      <span class="value" id="cvs-Lo-val">20 mH</span>
+    </div>
+    <div class="control" id="cvs-Rr-ctrl" style="display:none">
+      <label for="cvs-Rr" id="cvs-Rr-lab">Résistance R</label>
+      <input type="range" id="cvs-Rr" min="5" max="200" step="1" value="40">
+      <span class="value" id="cvs-Rr-val">40 Ω</span>
+    </div>
+    <div class="control" id="cvs-Lr-ctrl" style="display:none">
+      <label for="cvs-Lr" id="cvs-Lr-lab">Inductance L</label>
+      <input type="range" id="cvs-Lr" min="10" max="1000" step="10" value="500">
+      <span class="value" id="cvs-Lr-val">500 mH</span>
+    </div>
+    <div class="control" id="cvs-Em-ctrl">
+      <label for="cvs-Em" id="cvs-Em-lab">Force électromotrice du moteur Em</label>
+      <input type="range" id="cvs-Em" min="0" max="100" step="1" value="26">
+      <span class="value" id="cvs-Em-val">26 V</span>
+    </div>
+    <div class="control" id="cvs-anim-ctrl">
+      <label for="cvs-anim">Animation (temps ralenti)</label>
+      <input type="checkbox" id="cvs-anim" checked style="width:auto;align-self:start">
+      <span class="value" id="cvs-anim-val">oui</span>
+    </div>
+    <div class="control" id="cvs-inst-ctrl" style="display:none">
+      <label for="cvs-inst" id="cvs-inst-lab">Instant observé</label>
+      <input type="range" id="cvs-inst" min="0" max="100" step="1" value="30">
+      <span class="value" id="cvs-inst-val">30 % de la fenêtre</span>
+    </div>
+  </div>
+  <canvas id="cvs-canvas"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="cvs-l1">—</span><span id="cvs-i1">—</span></div>
+    <div><span class="lbl" id="cvs-l2">—</span><span id="cvs-i2">—</span></div>
+    <div><span class="lbl" id="cvs-l3">—</span><span id="cvs-i3">—</span></div>
+    <div><span class="lbl" id="cvs-l4">—</span><span id="cvs-i4">—</span></div>
+    <div><span class="lbl" id="cvs-l5">—</span><span id="cvs-i5">—</span></div>
+  </div>
+  <p class="notice">Modèles du cours, interrupteurs idéaux ; \(D_k\) est la diode en antiparallèle sur \(T_k\). Hacheur (§6, §8) : \(\langle u\rangle = \alpha E\) en conduction continue, et \(\langle i\rangle = (\alpha E - E_m)/R\) puisque \(\langle u_L\rangle = 0\) ; ondulation \(\Delta i \approx \alpha(1-\alpha)E/(L f_{\text{déc}})\). Onduleur en pont (§9) : pleine onde \(U = E\), \(I_0 = \frac{E}{R}\tanh\frac{T}{4\tau}\) ; MLI : rapport cyclique \(\alpha = \frac12(1 + m\sin\omega t)\) sur chaque période de découpage, moyenne glissante \((2\alpha - 1)E = mE\sin\omega t\). Redresseur (§10) : \(\langle u_s\rangle = 2V\sqrt2/\pi\) (PD2), \(V\sqrt2/\pi\) (une diode sur charge R). Le régime permanent est calculé exactement (arcs d'exponentielles) ; le temps est ralenti pour l'animation.</p>
 </div>
 </section>
 
@@ -24919,25 +25042,25 @@ const cvsCards = [
   {q:"À quoi sert un gradateur et quelle est sa limitation par rapport aux autres CVS ?", a:"Hors programme (pour aller plus loin) : Un gradateur règle l'amplitude d'une tension alternative. Limitation : la fréquence ne peut pas être modifiée (elle reste celle du réseau d'entrée)."},
   {q:"Quels sont les trois composants semi-conducteurs des CVS actuels et leur avantage commun ?", a:"Diode de puissance, transistor MOS, transistor IGBT. Avantage commun : puissance dissipée quasi nulle (à l'ouverture courant ≈ 0 même sous haute tension ; à la fermeture tension ≈ 0 même sous fort courant)."},
   {q:"La diode est-elle à commutation spontanée ou commandée ? Qu'est-ce que cela implique ?", a:"Spontanée : c'est le circuit extérieur qui impose son changement d'état. Elle s'amorce quand V_A > V_K (passage par zéro de la tension) et se bloque quand i_D = 0 (passage par zéro du courant). On ne peut pas la commander."},
-  {q:"Dans quel état est une diode si V_A > V_K ? Si V_K > V_A ?", a:"V_A > V_K → diode passante : interrupteur fermé, V_AK = 0, i_D > 0. V_K > V_A → diode bloquée : interrupteur ouvert, V_AK ≤ 0, i_D = 0."},
-  {q:"La diode est-elle unidirectionnelle en courant, en tension, ou les deux ?", a:"Les deux. Unidirectionnelle en courant (i circule de A vers K seulement) et unidirectionnelle en tension (V_AK ≤ 0 toujours)."},
+  {q:"Dans quel état est une diode si V_A > V_K ? Si V_K > V_A ?", a:"Une diode idéale ne laisse jamais \\( v_{AK} = V_A - V_K \\) devenir positive : si le circuit tend à porter l'anode au-dessus de la cathode, elle se ferme (passante : \\( v_{AK} = 0 \\), \\( i_D > 0 \\)). Si \\( V_K > V_A \\), elle est bloquée : interrupteur ouvert, \\( v_{AK} \\lt 0 \\), \\( i_D = 0 \\)."},
+  {q:"La diode est-elle unidirectionnelle en courant, en tension, ou les deux ?", a:"Les deux : elle ne conduit que de l'anode vers la cathode (\\( i_D \\geq 0 \\)) et ne bloque que des tensions négatives (\\( v_{AK} \\leq 0 \\)). Deux segments : unidirectionnelle en courant et en tension."},
   {q:"Comment commande-t-on un transistor MOS et quelles sont ses conditions de fonctionnement ?", a:"Par la tension v_GS (Grille-Source). v_GS > 0 → passant (v_DS = 0, i_D > 0). v_GS = 0 → bloqué (i_D = 0, v_DS > 0). Commutation commandée, le point de fonctionnement ne passe pas forcément par zéro."},
   {q:"Quelle est la différence entre le transistor MOS et le transistor IGBT en termes d'application ?", a:"MOS : tensions modestes (jusqu'à quelques centaines de volts) et découpage rapide (de quelques dizaines à quelques centaines de kHz) : batteries de \\( 12 \\) à \\( 48\\ \\text{V} \\), alimentations, chargeurs. IGBT : fortes tensions (de \\( 600\\ \\text{V} \\) à quelques kV) et fortes puissances (jusqu'à plusieurs MW), découpage de quelques kHz à une vingtaine de kHz : variateurs industriels, traction ferroviaire."},
   {q:"Comment commande-t-on un transistor IGBT ?", a:"Par la tension v_GE (Grille-Émetteur). v_GE > 0 → passant (v_CE = 0, i_C > 0). v_GE ≤ 0 → bloqué (i_C = 0, v_CE > 0)."},
   {q:"Qu'est-ce qu'un interrupteur commandé bidirectionnel en tension et comment le réalise-t-on ?", a:"Association en série d'une diode et d'un transistor. La diode bloque le courant en sens inverse quand v est négative, protégeant le transistor. Bidirectionnel en tension mais unidirectionnel en courant."},
   {q:"Qu'est-ce qu'un interrupteur commandé bidirectionnel en courant (diode de roue libre) ?", a:"Un transistor avec une diode montée en antiparallèle : le transistor conduit le courant positif et bloque la tension positive, la diode conduit le courant négatif. Interrupteur à 3 segments, bidirectionnel en courant, unidirectionnel en tension : fermé, sa tension reste nulle, c'est le signe du courant imposé par le circuit qui décide qui conduit. Dans un pont, cette diode assure la roue libre."},
   {q:"Quelles sont les relations u(i) de la résistance, de l'inductance et du condensateur ?", a:"Résistance : u = R·i. Inductance : u = L·di/dt. Condensateur : i = C·du/dt."},
-  {q:"Quelle énergie emmagasinent une inductance et un condensateur ?", a:"Inductance : W_L = (1/2)·L·i². Condensateur : W_C = (1/2)·C·u²."},
+  {q:"Quelle énergie emmagasinent une inductance et un condensateur ?", a:"Inductance : \\( W_L = \\frac{1}{2}L\\,i^2 \\). Condensateur : \\( W_C = \\frac{1}{2}C\\,u^2 \\)."},
   {q:"Quel est le comportement d'une inductance en régime permanent (di/dt = 0) ?", a:"u_L = L·di/dt = 0 : la bobine se comporte comme un fil électrique (court-circuit). Elle n'a plus d'influence sur le circuit."},
   {q:"Quel est le comportement d'un condensateur en régime permanent (du/dt = 0) ?", a:"i_C = C·du/dt = 0 : le condensateur se comporte comme un circuit ouvert. Aucun courant ne le traverse."},
-  {q:"Quel est le comportement d'une inductance en commutation haute fréquence ?", a:"Si f_com > 10/τ_L (avec τ_L = L/R) : le courant n'a pas le temps de varier significativement → courant quasi-constant. L'inductance se comporte comme une source de courant en dynamique."},
-  {q:"Quel est le comportement d'un condensateur en commutation haute fréquence ?", a:"Si f_com > 10/τ_C (avec τ_C = RC) : la tension n'a pas le temps de varier significativement → tension quasi-constante. Le condensateur se comporte comme une source de tension en dynamique."},
-  {q:"Quelle est la condition sur f_com pour négliger les ondulations de courant/tension ?", a:"Pour l'inductance : f_com > 10/τ_L = 10R/L. Pour le condensateur : f_com > 10/τ_C = 10/(RC). Au-dessus de ces seuils, les ondulations sont négligeables."},
+  {q:"Quel est le comportement d'une inductance en commutation haute fréquence ?", a:"Si \\( f_{\\text{déc}} > 10/\\tau_L \\) (avec \\( \\tau_L = L/R \\)), le courant n'a pas le temps de varier notablement sur une période de découpage : il est quasi constant. L'inductance se comporte comme une source de courant pendant les commutations."},
+  {q:"Quel est le comportement d'un condensateur en commutation haute fréquence ?", a:"Si \\( f_{\\text{déc}} > 10/\\tau_C \\) (avec \\( \\tau_C = RC \\)), la tension n'a pas le temps de varier notablement sur une période de découpage : elle est quasi constante. Le condensateur se comporte comme une source de tension pendant les commutations."},
+  {q:"Quelle condition sur la fréquence de découpage pour négliger les ondulations de courant et de tension ?", a:"Pour une inductance : \\( f_{\\text{déc}} > 10/\\tau_L = 10R/L \\). Pour un condensateur : \\( f_{\\text{déc}} > 10/\\tau_C = 10/(RC) \\). La période de découpage est alors au moins dix fois plus courte que la constante de temps, et les ondulations sont faibles.", cat:'form'},
   {q:"Quelle est la différence entre une source dynamique de tension et une source dynamique de courant ?", a:"Source dynamique de tension (condensateur) : la tension ne subit pas de discontinuité lors des commutations. Source dynamique de courant (inductance) : le courant ne subit pas de discontinuité lors des commutations."},
   {q:"Quelles sont les 4 configurations interdites pour les associations de sources ?", a:"1) Deux sources de tension en parallèle. 2) Court-circuit d'une source de tension. 3) Deux sources de courant en série. 4) Circuit ouvert pour une source de courant."},
   {q:"Quelles sont les 3 règles fondamentales d'association des sources ?", a:"1) Source de tension : peut être ouverte, jamais court-circuitée. 2) Source de courant : peut être court-circuitée, jamais ouverte. 3) Deux sources de même nature ne doivent jamais être connectées en circuit fermé direct."},
   {q:"Pourquoi faut-il une diode de roue libre quand on coupe un transistor alimentant une charge inductive ?", a:"L'inductance (source de courant) ne peut pas subir de discontinuité de courant. Si l'interrupteur s'ouvre sans chemin alternatif, V = L·di/dt → tension infinie → arc électrique et destruction du transistor. La diode de roue libre offre un chemin pour continuer le courant."},
-  {q:"Quelle est la tension moyenne aux bornes d'une charge alimentée par un hacheur de rapport cyclique α ?", a:"U_moy = α·E, où E est la tension de la source continue et α = t_ON/T est le rapport cyclique (0 ≤ α ≤ 1). À α = 0,5, la tension moyenne vaut E/2."},
+  {q:"Quelle est la tension moyenne aux bornes d'une charge alimentée par un hacheur de rapport cyclique α ?", a:"\\( \\langle u\\rangle = \\alpha E \\), où \\( E \\) est la tension de la source continue et \\( \\alpha \\) le rapport cyclique, fraction de la période pendant laquelle le transistor conduit, avec \\( 0 \\leq \\alpha \\leq 1 \\). Pour \\( \\alpha = 0{,}5 \\), \\( \\langle u\\rangle = E/2 \\).", cat:'form'},
   {q:"Qu'est-ce qu'une cellule de commutation ?", a:"Deux interrupteurs \\( K \\) et \\( K' \\) en série aux bornes d'une source de tension \\( E \\), la source de courant \\( I \\) étant branchée entre leur point commun et une borne de \\( E \\). Commandes complémentaires : à chaque instant, un et un seul est fermé (jamais \\( E \\) en court-circuit, jamais \\( I \\) ouverte)."},
 {q:"Cellule de commutation de rapport cyclique α : valeurs moyennes ?", a:"\\( \\langle u\\rangle = \\alpha E \\) et \\( \\langle i_e\\rangle = \\alpha I \\), donc \\( E\\langle i_e\\rangle = \\langle u\\rangle I \\) : la puissance se conserve. Valeur efficace du créneau : \\( U = E\\sqrt\\alpha \\).", cat:'form'},
 {q:"Règle des signes : comment savoir si une commutation est spontanée ou commandée ?", a:"En convention récepteur, avec \\( i_{\\text{on}} \\) le courant à l'état fermé et \\( v_{\\text{off}} \\) la tension à l'état ouvert : si \\( v_{\\text{off}}\\,i_{\\text{on}} \\lt 0 \\), commutation spontanée (diode) ; si \\( v_{\\text{off}}\\,i_{\\text{on}} > 0 \\), commutation commandée (transistor)."},
@@ -24952,7 +25075,12 @@ const cvsCards = [
 {q:"En régime périodique établi, que valent la tension moyenne aux bornes d'une inductance et le courant moyen dans un condensateur ?", a:"\\( \\langle u_L\\rangle = 0 \\) et \\( \\langle i_C\\rangle = 0 \\) : on intègre \\( u_L = L\\,\\mathrm{d}i/\\mathrm{d}t \\) sur une période où \\( i \\) revient à sa valeur. Application au hacheur alimentant un moteur : \\( \\alpha E = E_m + R\\langle i\\rangle \\).", cat:'form'},
 {q:"Pertes par commutation d'un transistor sur charge inductive ?", a:"\\( P_{\\text{com}} = \\tfrac12 E I\\,(t_f + t_o)\\,f_{\\text{déc}} \\) : proportionnelles à la fréquence de découpage. S'y ajoutent les pertes par conduction : \\( R_{DS(\\text{on})}I^2 \\) pour un MOS, environ \\( V_F\\langle i\\rangle \\) pour une diode ou un IGBT.", cat:'form'},
 {q:"Ordre de grandeur du rendement d'un convertisseur statique ?", a:"De \\( 95 \\) à \\( 99\\ \\% \\) : seules les chutes de tension en conduction et les commutations coûtent de l'énergie. Un rhéostat qui divise la tension par deux n'a que \\( 50\\ \\% \\) de rendement.", cat:'val'},
-{q:"Monte-charge à moteur à courant continu : quelle réversibilité faut-il à la descente ?", a:"Le couple retient toujours la charge, donc \\( i > 0 \\) ; à la descente, la vitesse s'inverse, donc \\( u \\lt 0 \\) : quadrant Q2 du plan \\( (u, i) \\). Il faut un convertisseur réversible en tension (pont asymétrique : deux transistors, deux diodes), pas en courant."}
+{q:"Monte-charge à moteur à courant continu : quelle réversibilité faut-il à la descente ?", a:"Le couple retient toujours la charge, donc \\( i > 0 \\) ; à la descente, la vitesse s'inverse, donc \\( u \\lt 0 \\) : quadrant Q2 du plan \\( (u, i) \\). Il faut un convertisseur réversible en tension (pont asymétrique : deux transistors, deux diodes), pas en courant."},
+{q:"Que sont les grandeurs d'effort et de flux ?", a:"Deux grandeurs dont le produit est la puissance transmise : tension et courant (\\( P = u\\,i \\)), force et vitesse (\\( P = F\\,v \\)), couple et vitesse angulaire (\\( P = C\\,\\Omega \\)), pression et débit (\\( P = \\Delta p\\,q_v \\)). Une source de tension impose l'effort, une source de courant le flux."},
+{q:"Pont de diodes triphasé PD3 : structure et valeur moyenne \\( \\langle u_s\\rangle \\) de la tension redressée ?", a:"Trois bras de deux diodes : \\( D_1, D_2, D_3 \\) à cathodes communes, \\( D_1', D_2', D_3' \\) à anodes communes. \\( u_s = \\max(v_k) - \\min(v_k) \\) : six arches par période, chaque diode conduit un tiers de période. \\( \\langle u_s\\rangle = \\dfrac{3U\\sqrt2}{\\pi} \\approx 1{,}35\\,U \\), avec \\( U \\) la tension entre phases.", cat:'form'},
+{q:"Pont PD3 sur le réseau 230/400 V : valeur moyenne \\( \\langle u_s\\rangle \\) de la tension redressée ?", a:"\\( \\langle u_s\\rangle = 3 \\times 400\\sqrt2/\\pi \\approx 540\\ \\text{V} \\) ; \\( u_s \\) oscille entre 490 V et \\( U\\sqrt2 \\approx 566\\ \\text{V} \\), à 300 Hz.", cat:'val'},
+{q:"Onduleur triphasé en commande pleine onde : structure et tension entre phases ?", a:"Trois bras de transistors avec diodes antiparallèles, commandés en créneaux décalés de \\( T/3 \\). Chaque potentiel \\( v_A \\) vaut 0 ou \\( E \\), donc \\( u_{AB} = v_A - v_B \\) vaut \\( +E \\) pendant \\( T/3 \\), 0 pendant \\( T/6 \\), \\( -E \\) pendant \\( T/3 \\), 0 pendant \\( T/6 \\) : \\( \\langle u_{AB}\\rangle = 0 \\) et \\( U_{AB} = E\\sqrt{2/3} \\approx 0{,}82\\,E \\).", cat:'form'},
+{q:"Pourquoi un variateur à pont de diodes ne peut-il pas renvoyer l'énergie de freinage au réseau ?", a:"Le pont de diodes n'est pas réversible : il ne conduit que vers la charge et sa tension moyenne est fixée par le réseau. L'énergie renvoyée par l'onduleur, lui réversible, s'accumule dans le condensateur du bus, dont la tension monte : il faut une résistance de freinage (avec son hacheur) ou un redresseur à transistors réversible."}
 ];
 
 const cvsFlash = makeFlash(cvsCards,'cvs','cvs-flash-content','cvs-flash-prog','cvs-stats');
