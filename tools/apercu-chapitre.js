@@ -147,7 +147,7 @@ const SORTIE = path.resolve(opt('sortie') || path.join(RACINE, 'tests/sortie/ape
           if (!b.width) return;
           if (b.right > col.right + 2 || b.left < col.left - 2) { if (!defilant(el)) out.deborde.push(nom(el) + ' (' + Math.round(b.right - col.right) + ' px)'); }
           const ox = getComputedStyle(el).overflowX;
-          if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 2 && el.querySelector('mjx-container')) out.defile.push(nom(el) + ' (' + (el.scrollWidth - el.clientWidth) + ' px de plus)');
+          if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 2 && (el.tagName === 'MJX-CONTAINER' || el.querySelector('mjx-container'))) out.defile.push(nom(el) + ' (' + (el.scrollWidth - el.clientWidth) + ' px de plus)');
         });
         p.querySelectorAll('img').forEach(i => { if (i.complete && !i.naturalWidth && i.offsetParent) out.images.push(i.getAttribute('src')); });
         p.querySelectorAll('figure svg, .schema svg').forEach(s => { if (s.offsetParent && s.getBoundingClientRect().height < 8) out.schemas.push(nom(s) + ' : hauteur nulle'); });
