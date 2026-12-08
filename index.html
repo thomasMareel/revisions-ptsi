@@ -2418,6 +2418,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #eme-canvas{ --h:560px; }
 #mp-canvas{ --h:480px; }
 #cpt-canvas{ --h:520px; }
+#cap-canvas{ --h:540px; }
 #ech-canvas{ --h:520px; }
 #tou-canvas{ --h:500px; }
 #ecl-canvas{ --h:560px; }
@@ -13784,7 +13785,78 @@ const cstCards = [
 <section class="panel" id="cap-meth"></section>
 <section class="panel" id="cap-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Chaîne d'acquisition</h2>
+  <p class="lead">Ce que la carte programmable fait du signal d'un capteur : elle l'échantillonne (une mesure toutes les \(T_e\)), elle le quantifie (un code entier parmi \(2^n\)), et un filtre placé avant le CAN la protège du repliement. Chaque mode isole l'une de ces étapes et chiffre l'erreur qu'elle introduit.</p>
+  <div class="mode-switch">
+    <button class="active" data-cap-mode="echant">Échantillonnage</button>
+    <button data-cap-mode="quantif">Quantification</button>
+    <button data-cap-mode="chaine">Anti-repliement</button>
+  </div>
+  <span class="regime-badge" id="cap-badge">Shannon respecté et 6,0 échantillons par période : le signal est bien représenté</span>
+  <div class="sim-controls">
+    <div class="control" id="cap-f-ctrl">
+      <label for="cap-f" id="cap-f-lab">Fréquence du signal</label>
+      <input type="range" id="cap-f" min="1" max="150" step="1" value="50">
+      <span class="value" id="cap-f-val">50 Hz</span>
+    </div>
+    <div class="control" id="cap-fe-ctrl">
+      <label for="cap-fe" id="cap-fe-lab">Fréquence d'échantillonnage</label>
+      <input type="range" id="cap-fe" min="20" max="500" step="1" value="300">
+      <span class="value" id="cap-fe-val">300 Hz</span>
+    </div>
+    <div class="control" id="cap-n-ctrl" style="display:none">
+      <label for="cap-n" id="cap-n-lab">Nombre de bits du CAN</label>
+      <input type="range" id="cap-n" min="2" max="12" step="1" value="4">
+      <span class="value" id="cap-n-val">4 bits</span>
+    </div>
+    <div class="control" id="cap-E-ctrl" style="display:none">
+      <label for="cap-E" id="cap-E-lab">Pleine échelle du CAN</label>
+      <select id="cap-E">
+        <option value="3.3">0–3,3 V</option>
+        <option value="5" selected>0–5 V</option>
+        <option value="10">0–10 V</option>
+      </select>
+    </div>
+    <div class="control" id="cap-G-ctrl" style="display:none">
+      <label for="cap-G" id="cap-G-lab">Gain du conditionneur (capteur de 10 mV/°C)</label>
+      <input type="range" id="cap-G" min="1" max="12" step="0.1" value="3">
+      <span class="value" id="cap-G-val">3,0</span>
+    </div>
+    <div class="control" id="cap-tronc-ctrl" style="display:none">
+      <label for="cap-tronc">Le CAN tronque (au lieu d'arrondir)</label>
+      <input type="checkbox" id="cap-tronc" style="width:auto;align-self:start">
+      <span class="value" id="cap-tronc-val">arrondi</span>
+    </div>
+    <div class="control" id="cap-fe2-ctrl" style="display:none">
+      <label for="cap-fe2" id="cap-fe2-lab">Fréquence d'échantillonnage</label>
+      <input type="range" id="cap-fe2" min="10" max="300" step="1" value="60">
+      <span class="value" id="cap-fe2-val">60 Hz</span>
+    </div>
+    <div class="control" id="cap-fp-ctrl" style="display:none">
+      <label for="cap-fp" id="cap-fp-lab">Fréquence du parasite</label>
+      <input type="range" id="cap-fp" min="20" max="500" step="1" value="50">
+      <span class="value" id="cap-fp-val">50 Hz</span>
+    </div>
+    <div class="control" id="cap-filtre-ctrl" style="display:none">
+      <label for="cap-filtre">Filtre anti-repliement (premier ordre)</label>
+      <input type="checkbox" id="cap-filtre" style="width:auto;align-self:start">
+      <span class="value" id="cap-filtre-val">non</span>
+    </div>
+    <div class="control" id="cap-fc-ctrl" style="display:none">
+      <label for="cap-fc" id="cap-fc-lab">Fréquence de coupure du filtre</label>
+      <input type="range" id="cap-fc" min="2" max="100" step="1" value="10">
+      <span class="value" id="cap-fc-val">10 Hz</span>
+    </div>
+  </div>
+  <canvas id="cap-canvas"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="cap-l1">—</span><span id="cap-i1">—</span></div>
+    <div><span class="lbl" id="cap-l2">—</span><span id="cap-i2">—</span></div>
+    <div><span class="lbl" id="cap-l3">—</span><span id="cap-i3">—</span></div>
+    <div><span class="lbl" id="cap-l4">—</span><span id="cap-i4">—</span></div>
+    <div><span class="lbl" id="cap-l5">—</span><span id="cap-i5">—</span></div>
+  </div>
+  <p class="notice">Modèles du cours (§8) : fréquence apparente \(f_{app} = |f - k\,f_e|\), \(k\) entier le plus proche de \(f/f_e\), et critère de Shannon \(f_e \gt 2\,f_{max}\) ; quantum \(q = E/2^n\), résolution \(\Delta\theta = q/S\) avec \(S\) la sensibilité globale (capteur de 10 mV/°C suivi d'un gain \(G\)) ; filtre du premier ordre \(|H| = 1/\sqrt{1 + (f/f_c)^2}\), signal utile de 2 Hz et parasite d'amplitude 0,3. À essayer : abaisser \(f_e\) sous \(2f\), puis sous \(f\) ; passer à 12 bits ; trouver le gain qui sature juste au-dessus de 100 °C ; supprimer le repliement du parasite de 50 Hz par le filtre seul, puis en augmentant \(f_e\).</p>
 </div>
 </section>
 <section class="panel" id="cap-flash">
@@ -21904,39 +21976,51 @@ const denomCards = [
 const denomFlash = makeFlash(denomCards,'denom','denom-flash-content','denom-flash-prog','denom-stats');
 
 const capCards = [
-  {q:"Définition de la sensibilité d'un capteur.", a:"S = ΔV_sortie / ΔM (variation de sortie par unité de variation du mesurande). Unité : V/°C, mV/bar, etc."},
+  {q:"Définition de la sensibilité d'un capteur.", a:"\\( S = \\Delta s/\\Delta m \\) : variation de la sortie divisée par la variation du mesurande, c'est-à-dire la pente de la caractéristique statique. Unité : unité de sortie par unité de mesurande, par exemple V/°C ou mV/bar."},
   {q:"Qu'est-ce que l'étendue de mesure (EM) d'un capteur ?", a:"La plage des valeurs du mesurande que le capteur peut mesurer correctement."},
   {q:"Différence entre précision et résolution.", a:"Résolution : plus petite variation détectable. Précision : écart entre valeur mesurée et valeur vraie (inclut bruit, non-linéarité, dérive)."},
   {q:"Qu'est-ce qu'une CTN ? Une CTP ?", a:"CTN : Coefficient de Température Négatif → R diminue quand T augmente. CTP : R augmente avec T."},
-  {q:"Formule du pont diviseur de tension avec capteur résistif.", a:"V_s = V_alim × R_capteur / (R_fixe + R_capteur)", cat:'form'},
-  {q:"Formule de la tension de sortie d'un pont de Wheatstone (1 jauge active).", a:"U_s = V_alim × (ΔR/R) / 4", cat:'form'},
-  {q:"Facteur de jauge G_f d'une jauge de contrainte.", a:"ΔR/R = G_f × ε (déformation relative). G_f ≈ 2 pour jauge métallique, ~150 pour semi-conducteur."},
+  {q:"Formule du pont diviseur de tension avec capteur résistif.", a:"\\( u = U_{alim}\\,\\dfrac{R_c}{R + R_c} \\) aux bornes d'un capteur de résistance \\( R_c \\) en série avec une résistance fixe \\( R \\). Relation non linéaire en \\( R_c \\), peu sensible aux petites variations : d'où le pont de Wheatstone.", cat:'form'},
+  {q:"Formule de la tension de sortie d'un pont de Wheatstone (1 jauge active).", a:"\\( U_s \\approx \\dfrac{U_{alim}}{4}\\,\\dfrac{\\Delta R}{R} = \\dfrac{U_{alim}\\,G_f\\,\\varepsilon}{4} \\) en quart de pont (\\( \\Delta R/R \\) petit). Elle double en demi-pont et quadruple en pont complet.", cat:'form'},
+  {q:"Facteur de jauge G_f d'une jauge de contrainte.", a:"\\( \\Delta R/R = G_f\\,\\varepsilon \\), avec \\( \\varepsilon \\) la déformation relative. \\( G_f \\approx 2 \\) pour une jauge métallique, de l'ordre de 100 pour une jauge à semi-conducteur."},
   {q:"Principe du capteur LVDT.", a:"Transformateur différentiel à noyau mobile : tension de sortie proportionnelle au déplacement, sans contact. Très précis."},
   {q:"Principe d'un capteur capacitif de déplacement.", a:"C = εS/d. Si d varie (ou S), C varie. Mesure de la variation de capacité ↔ déplacement."},
-  {q:"Effet Hall : principe et applications.", a:"Courant I dans champ B transversal → tension V_H = R_H·I·B/e. Applications : mesure courant sans contact, encodeur, magnétomètre."},
-  {q:"Quantum d'un CAN N bits, référence U_ref.", a:"q = U_ref / 2^N. Plus petite variation de tension distinguable."},
-  {q:"Erreur de quantification maximale d'un CAN.", a:"±q/2 = ±U_ref / (2^(N+1)).", cat:'form'},
-  {q:"Théorème de Shannon : condition d'échantillonnage.", a:"f_e ≥ 2·f_max. En pratique f_e ≥ 5·f_max. Sinon : repliement spectral (aliasing)."},
-  {q:"Qu'est-ce que l'aliasing (repliement spectral) ?", a:"Distorsion due à un sous-échantillonnage (f_e < 2f_max). Les hautes fréquences se 'replient' sur les basses fréquences."},
-  {q:"Rôle du filtre anti-repliement avant un CAN.", a:"Filtre passe-bas coupant à f_max = f_e/2. Élimine les fréquences susceptibles de créer de l'aliasing."},
-  {q:"Résolution angulaire d'un encodeur à N pts/tr.", a:"360° / N. Pour 1024 pts/tr : 0,35°/pas."},
-  {q:"Moteur pas à pas : avantage principal.", a:"Positionnement précis en boucle ouverte (pas de capteur de position nécessaire). Un pas = rotation angulaire fixe et précise."},
-  {q:"Différence MCC / moteur brushless.", a:"MCC : balais (usure) + commutation mécanique. Brushless : sans balais, commutation électronique (ESC), meilleur rendement, plus durable."},
-  {q:"Pour une résolution de 1/1000 de la plage, combien de bits minimum ?", a:"2^N ≥ 1000 → N ≥ 10 (2^10 = 1024). Il faut au moins 10 bits."},
-  {q:"Force d'un vérin pneumatique.", a:"F = P × S (pression × section du piston)."},
+  {q:"Effet Hall : principe et applications.", a:"Un courant \\( I \\) traversant une plaquette d'épaisseur \\( d \\), placée dans un champ \\( B \\) perpendiculaire, fait apparaître une tension transversale \\( V_H = R_H\\,I\\,B/d \\), proportionnelle à \\( B \\). Applications : mesure de courant sans contact, détection d'un aimant (codeur magnétique, position du piston d'un vérin)."},
+  {q:"Quantum d'un CAN de \\( n \\) bits et de pleine échelle \\( E \\) ?", a:"\\( q = E/2^n \\) : la plus petite variation de tension qu'il distingue. La pleine échelle est souvent la tension de référence \\( U_{ref} \\). Pour 12 bits sur 3,3 V : \\( q \\approx 0{,}8 \\) mV.", cat:'form'},
+  {q:"Erreur de quantification maximale d'un CAN.", a:"\\( \\pm q/2 = \\pm E/2^{n+1} \\) pour un convertisseur qui arrondit (\\( q \\) pour un convertisseur qui tronque).", cat:'form'},
+  {q:"Théorème de Shannon : condition d'échantillonnage.", a:"\\( f_e \\gt 2\\,f_{max} \\) (critère de Shannon). En pratique, \\( f_e \\) de 5 à 10 fois \\( f_{max} \\) pour suivre la forme du signal. Sinon : repliement de spectre."},
+  {q:"Qu'est-ce que l'aliasing (repliement spectral) ?", a:"Une composante de fréquence \\( f \\gt f_e/2 \\) donne les mêmes échantillons qu'une sinusoïde plus lente, de fréquence apparente \\( f_{app} = |f - k\\,f_e| \\) : une oscillation fictive, impossible à séparer ensuite du signal utile."},
+  {q:"Rôle du filtre anti-repliement avant un CAN.", a:"Filtre passe-bas analogique placé avant le CAN, de coupure entre \\( f_{max} \\) et \\( f_e/2 \\) : il atténue les composantes (bruit, parasites) qui se replieraient. Il ne peut pas être numérique : une fois le signal échantillonné, le repliement est fait."},
+  {q:"Résolution angulaire d'un codeur incrémental de \\( N \\) points par tour ?", a:"\\( 360°/N \\) en comptant les périodes de la voie \\( A \\) ; \\( 360°/(4N) \\) en comptant les fronts montants et descendants de \\( A \\) et \\( B \\). Pour 1 024 points : 0,35°, ou 0,088° sur quatre fronts."},
+  {q:"Moteur pas à pas : avantage principal.", a:"Positionnement en boucle ouverte, sans capteur de position : la position se déduit du nombre de pas commandés, tant qu'aucun pas n'est perdu (surcharge, accélération trop forte). Un détecteur de fin de course sert de prise d'origine au démarrage."},
+  {q:"Différence MCC / moteur brushless.", a:"MCC : balais et collecteur (usure), commutation mécanique. Brushless : sans balais, commutation électronique, meilleur rendement, plus durable ; il a besoin de capteurs de position du rotor (capteurs à effet Hall ou codeur) pour commuter ses phases au bon moment."},
+  {q:"Pour une résolution de 1/1000 de la plage, combien de bits minimum ?", a:"\\( 2^n \\ge 1\\,000 \\), donc \\( n \\ge 10 \\) puisque \\( 2^{10} = 1\\,024 \\) : au moins 10 bits."},
+  {q:"Force d'un vérin pneumatique.", a:"\\( F = p\\,S \\) (pression relative fois section utile du piston), en négligeant les frottements. Déduire l'effort d'une mesure de pression les néglige : erreur de méthode ; pour l'effort réel, un capteur d'effort à jauges."},
   {q:"Pourquoi utilise-t-on un amplificateur d'instrumentation avec les jauges ?", a:"La variation de tension ΔU est très faible (µV à mV). Un ampli d'instrumentation amplifie le signal différentiel tout en rejetant le bruit de mode commun."},
-  {q:"Nombre de niveaux d'un CAN N bits.", a:"2^N. Pour 12 bits : 4096 niveaux."},
-  {q:"Servomoteur : définition.", a:"Moteur + capteur de position (encodeur) + asservissement intégré. Commande directe en position ou vitesse."},
+  {q:"Nombre de codes d'un CAN de \\( n \\) bits ?", a:"\\( 2^n \\) codes, de 0 à \\( 2^n - 1 \\). Pour 12 bits : 4 096 codes ; pour 10 bits : 1 024."},
+  {q:"Servomoteur : définition.", a:"Moteur, capteur de position (codeur ou potentiomètre) et asservissement réunis : il reçoit une consigne de position (ou de vitesse), et son capteur interne ferme la boucle."},
   {q:"Chaîne d'acquisition : ordre des blocs.", a:"Mesurande → capteur → conditionnement (amplification, filtre anti-repliement) → CAN (échantillonnage et quantification) → traitement numérique. Le CNA et l'actionneur appartiennent ensuite à la commande, pas à la chaîne d'acquisition."},
   {q:"Dérive d'un capteur : cause et effet.", a:"Variation lente de la mesure à mesurande constant (vieillissement, température ambiante). Nécessite un étalonnage régulier."},
-  {q:"Trois natures possibles du signal de sortie d'un capteur ?", a:"Logique (tout ou rien : deux états, seuil franchi ou non) ; analogique (tension ou courant, image continue du mesurande : 0–10 V, 4–20 mA) ; numérique (valeur codée en binaire : mot transmis sur une liaison série ou un bus, ou impulsions à compter)."},
+  {q:"Trois natures possibles du signal de sortie d'un capteur ?", a:"Logique (tout ou rien : deux états, seuil franchi ou non) ; analogique (tension ou courant, image continue du mesurande : \\( 0 \\) à \\( 10\\ \\text{V} \\), \\( 4 \\) à \\( 20\\ \\text{mA} \\)) ; numérique (valeur codée en binaire : mot transmis sur une liaison série ou un bus, ou impulsions à compter)."},
 {q:"Pourquoi transmettre une mesure par une boucle de courant 4–20 mA ?", a:"Le courant est le même en tout point de la boucle : la résistance des câbles n'altère pas la mesure, même sur de grandes longueurs. Le zéro décalé (4 mA correspond au début de l'étendue de mesure) permet de détecter une coupure, qui donne 0 mA."},
 {q:"Justesse et fidélité d'un capteur : quelle différence ?", a:"Justesse : la moyenne de mesures répétées est proche de la valeur vraie (erreur systématique, corrigée par étalonnage). Fidélité : les mesures répétées sont proches entre elles (erreur aléatoire, chiffrée par l'écart-type). Un capteur précis est juste et fidèle."},
 {q:"Linéarité d'un capteur : définition ?", a:"Plus grand écart entre la caractéristique réelle \\( s = F(m) \\) et une droite de référence, exprimé en % de l'étendue de mesure."},
-{q:"Codeur incrémental : rôle des deux voies A et B en quadrature ?", a:"Leur décalage d'un quart de période donne le sens de rotation (B en avance ou en retard sur A) et quatre fronts par période : en les comptant tous, la résolution passe de \\( 360°/N \\) à \\( 360°/4N \\) pour \\( N \\) points par tour."},
+{q:"Codeur incrémental : rôle des deux voies \\( A \\) et \\( B \\) en quadrature ?", a:"Leur décalage d'un quart de période donne le sens de rotation (\\( B \\) en avance ou en retard sur \\( A \\)) et quatre fronts par période : en les comptant tous, la résolution passe de \\( 360°/N \\) à \\( 360°/4N \\) pour \\( N \\) points par tour."},
 {q:"Code Gray : propriété et intérêt pour un codeur absolu ?", a:"Entre deux positions voisines, un seul bit change : une lecture pendant une transition donne l'une des deux positions voisines, jamais une position aberrante (en binaire naturel, plusieurs bits basculent en même temps)."},
 {q:"Nombre de pistes d'un codeur absolu pour une résolution \\( \\Delta\\theta \\) ?", a:"Le plus petit \\( n \\) tel que \\( 2^n \\ge 360°/\\Delta\\theta \\) ; résolution obtenue : \\( 360°/2^n \\). Pour 0,5°, \\( 2^n \\ge 720 \\) : 10 pistes (0,35°).", cat:'form'},
-{q:"Résolution d'une chaîne d'acquisition ramenée au mesurande ?", a:"\\( \\Delta m = \\dfrac{q}{S} = \\dfrac{E}{2^n\\,S} \\) : quantum du CAN (pleine échelle \\( E \\), \\( n \\) bits) divisé par la sensibilité globale \\( S \\) du capteur et de son conditionnement.", cat:'form'}
+{q:"Résolution d'une chaîne d'acquisition ramenée au mesurande ?", a:"\\( \\Delta m = \\dfrac{q}{S} = \\dfrac{E}{2^n\\,S} \\) : quantum du CAN (pleine échelle \\( E \\), \\( n \\) bits) divisé par la sensibilité globale \\( S \\) du capteur et de son conditionnement.", cat:'form'},
+{q:"Capteur actif, capteur passif : quelle différence ?", a:"Actif : il produit lui-même un signal électrique à partir de l'énergie prélevée sur le mesurande (thermocouple, génératrice tachymétrique, cristal piézoélectrique). Passif : c'est une impédance qui varie avec le mesurande ; il faut l'alimenter, et un conditionneur traduit la variation en tension (potentiomètre, jauge de déformation, sonde à résistance de platine)."},
+{q:"Loi d'un capteur 4–20 mA d'étendue \\( [m_{min},\\,m_{max}] \\) ?", a:"\\( I = 4 + 16\\,\\dfrac{m - m_{min}}{m_{max} - m_{min}} \\) (en mA), soit \\( m = m_{min} + (m_{max} - m_{min})\\,\\dfrac{I - 4}{16} \\). Sur une entrée de pleine échelle \\( E \\), résistance de mesure \\( R = E/(20\\ \\text{mA}) \\).", cat:'form'},
+{q:"Fréquence apparente d'une composante de fréquence \\( f \\) échantillonnée à \\( f_e \\) ?", a:"\\( f_{app} = |f - k\\,f_e| \\), avec \\( k \\) l'entier le plus proche de \\( f/f_e \\) ; elle est toujours comprise entre 0 et \\( f_e/2 \\). Exemple : 50 Hz échantillonné à 60 Hz paraît à 10 Hz.", cat:'form'},
+{q:"Mémoire nécessaire pour enregistrer une acquisition ?", a:"\\( k\\,f_e\\,D \\) mesures pour \\( k \\) voies échantillonnées à \\( f_e \\) pendant la durée \\( D \\), à multiplier par le nombre d'octets par mesure. Exemple : 4 voies, 2 kHz, 10 s, 2 octets par mesure : 160 000 octets.", cat:'form'},
+{q:"Hystérésis d'un capteur ?", a:"À mesurande égal, la sortie n'est pas la même selon que le mesurande croît ou décroît (frottements, déformation du corps d'épreuve). On la chiffre par le plus grand écart entre la montée et la descente, en pourcentage de l'étendue de mesure."},
+{q:"Précision exprimée « en % de l'étendue de mesure » ou « en % de la lecture » : quelle différence ?", a:"En % de l'étendue de mesure : erreur absolue constante, par exemple \\( \\pm 0{,}05 \\) bar pour un capteur 0–10 bar à ±0,5 %, soit ±5 % de la valeur lue à 1 bar. En % de la lecture : erreur proportionnelle à la valeur mesurée. On convertit toujours au point de fonctionnement."},
+{q:"Quelles entrées une carte programmable offre-t-elle aux capteurs ?", a:"Entrées logiques (détecteurs), entrées analogiques lues par le CAN intégré (tension de \\( 0 \\) à \\( 3{,}3\\ \\text{V} \\) ou \\( 5\\ \\text{V} \\)), entrées de comptage rapide (codeurs incrémentaux) et ports de communication (liaison série, bus) pour les capteurs numériques."},
+{q:"Erreur de méthode : définition et exemple ?", a:"Écart qui subsisterait avec des instruments parfaits : grandeur mesurée qui n'est pas celle que l'on cherche (codeur du moteur pour la position de la charge), mesure qui perturbe le système, modèle d'exploitation ou conditions d'essai inexacts (niveau déduit d'une pression avec une mauvaise masse volumique)."},
+{q:"Vitesse mesurée par un codeur de \\( N_i \\) incréments par tour, en comptant \\( n \\) incréments pendant \\( T \\) ?", a:"\\( \\omega = \\dfrac{2\\pi\\,n}{N_i\\,T} \\), de résolution \\( \\Delta\\omega = \\dfrac{2\\pi}{N_i\\,T} \\) (un incrément de plus ou de moins) : plus fine quand \\( T \\) augmente, au prix d'un retard.", cat:'form'},
+{q:"Sonde Pt100 : loi \\( R(T) \\) et précaution de mesure ?", a:"\\( R = R_0\\,(1 + a\\,T) \\) avec \\( R_0 = 100\\ \\Omega \\) à 0 °C et \\( a \\approx 3{,}85\\times10^{-3}\\ \\text{°C}^{-1} \\), soit 0,385 Ω par degré. On la lit avec un faible courant (1 mA environ) : un courant plus fort la chaufferait (auto-échauffement).", cat:'form'},
+{q:"Régler l'acquisition d'un essai indiciel sur un système de constante de temps \\( \\tau \\) ?", a:"\\( T_e \\le \\tau/10 \\) ; durée \\( D \\ge 5\\tau \\) après l'échelon ; déclenchement sur la commande, avec un peu de pré-déclenchement ; calibre juste au-dessus du maximum attendu. Mesurer aussi l'entrée réellement appliquée, et rester dans le domaine linéaire.", cat:'form'},
+{q:"Incertitude-type due à la quantification (quantum \\( q \\)) ?", a:"La valeur est connue à \\( \\pm q/2 \\) près, avec une loi uniforme : \\( u_q = \\dfrac{q}{2\\sqrt{3}} \\approx 0{,}29\\,q \\), à diviser par la sensibilité \\( S \\) pour l'exprimer en unités du mesurande.", cat:'form'}
 ];
 const capFlash = makeFlash(capCards,'cap','cap-flash-content','cap-flash-prog','cap-stats');
 /* --- Réseaux de communication (reseaux) --- */
