@@ -2410,6 +2410,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #og-canvas{ --h:480px; }
 #sig-canvas{ --h:500px; }
 #po-canvas{ --h:520px; }
+#rsx-canvas{ --h:540px; }
 #msol-canvas{ --h:500px; }
 #mcin-canvas{ --h:480px; }
 #cc-canvas{ --h:540px; }
@@ -13813,7 +13814,159 @@ const cstCards = [
 <section class="panel" id="rsx-meth"></section>
 <section class="panel" id="rsx-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Trames, liaison série, débit et multiplexage</h2>
+  <p class="lead">Décode six trames champ par champ (capteur radio, Modbus, I²C, CAN, Ethernet) en binaire, hexadécimal ou décimal, et altère un bit pour voir si le contrôle d'erreur le détecte ; suis une liaison série asynchrone et la tolérance sur les horloges ; vérifie qu'un bus écoule ses messages dans la période ; construis un multiplexage temporel ou fréquentiel.</p>
+  <div class="mode-switch">
+    <button class="active" data-rsx-mode="trame">Décoder une trame</button>
+    <button data-rsx-mode="serie">Liaison série</button>
+    <button data-rsx-mode="debit">Débit et occupation</button>
+    <button data-rsx-mode="temporel">Multiplexage temporel</button>
+    <button data-rsx-mode="frequentiel">Multiplexage fréquentiel</button>
+  </div>
+  <span class="regime-badge" id="rsx-badge">Trame valide : le contrôle d'erreur recalculé concorde</span>
+  <div class="sim-controls">
+    <div class="control" id="rsx-ex-ctrl">
+      <label for="rsx-ex">Trame</label>
+      <select id="rsx-ex">
+        <option value="radio">Capteur radio (somme de contrôle)</option>
+        <option value="mbq">Modbus : requête de lecture</option>
+        <option value="mbr" selected>Modbus : réponse de l'esclave</option>
+        <option value="i2c">I²C : capteur de température (§6)</option>
+        <option value="can">CAN : vitesse mesurée</option>
+        <option value="eth">Ethernet : supervision vers automate (§7)</option>
+      </select>
+    </div>
+    <div class="control" id="rsx-base-ctrl">
+      <label for="rsx-base">Valeurs des champs en</label>
+      <select id="rsx-base">
+        <option value="bin">binaire</option>
+        <option value="hex" selected>hexadécimal</option>
+        <option value="dec">décimal</option>
+      </select>
+    </div>
+    <div class="control" id="rsx-champ-ctrl">
+      <label for="rsx-champ">Champ détaillé (ou clic sur la trame)</label>
+      <input type="range" id="rsx-champ" min="1" max="5" step="1" value="4">
+      <span class="value" id="rsx-champ-val">4/5 : Données</span>
+    </div>
+    <div class="control" id="rsx-err-ctrl">
+      <label for="rsx-err">Bit altéré par une perturbation</label>
+      <input type="range" id="rsx-err" min="0" max="56" step="1" value="0">
+      <span class="value" id="rsx-err-val">aucun</span>
+    </div>
+    <div class="control" id="rsx-car-ctrl" style="display:none">
+      <label for="rsx-car">Caractère émis (code ASCII)</label>
+      <input type="range" id="rsx-car" min="32" max="126" step="1" value="83">
+      <span class="value" id="rsx-car-val">83 = 0x53, « S »</span>
+    </div>
+    <div class="control" id="rsx-fmt-ctrl" style="display:none">
+      <label for="rsx-fmt">Format</label>
+      <select id="rsx-fmt">
+        <option value="8N1" selected>8N1 : 8 bits, sans parité, 1 stop</option>
+        <option value="8E1">8E1 : 8 bits, parité paire, 1 stop</option>
+        <option value="8O1">8O1 : 8 bits, parité impaire, 1 stop</option>
+        <option value="7E1">7E1 : 7 bits, parité paire, 1 stop</option>
+        <option value="7O1">7O1 : 7 bits, parité impaire, 1 stop</option>
+        <option value="8N2">8N2 : 8 bits, sans parité, 2 stops</option>
+      </select>
+    </div>
+    <div class="control" id="rsx-D-ctrl" style="display:none">
+      <label for="rsx-D">Débit</label>
+      <select id="rsx-D">
+        <option value="9600" selected>9 600 bit/s</option>
+        <option value="19200">19 200 bit/s</option>
+        <option value="115200">115 200 bit/s</option>
+      </select>
+    </div>
+    <div class="control" id="rsx-eps-ctrl" style="display:none">
+      <label for="rsx-eps">Écart relatif de l'horloge du récepteur ε</label>
+      <input type="range" id="rsx-eps" min="-8" max="8" step="0.5" value="0">
+      <span class="value" id="rsx-eps-val">0,0 %</span>
+    </div>
+    <div class="control" id="rsx-proto-ctrl" style="display:none">
+      <label for="rsx-proto">Protocole</label>
+      <select id="rsx-proto">
+        <option value="uart">UART 8N1 (10 bits par octet)</option>
+        <option value="modbus">Modbus RTU (requête et réponse)</option>
+        <option value="can" selected>CAN (47 + 8k bits par trame)</option>
+        <option value="eth">Ethernet (84 octets par trame au moins)</option>
+      </select>
+    </div>
+    <div class="control" id="rsx-Di-ctrl" style="display:none">
+      <label for="rsx-Di">Débit du support D</label>
+      <input type="range" id="rsx-Di" min="0" max="10" step="1" value="8">
+      <span class="value" id="rsx-Di-val">1 Mbit/s</span>
+    </div>
+    <div class="control" id="rsx-nu-ctrl" style="display:none">
+      <label for="rsx-nu">Octets utiles par message</label>
+      <input type="range" id="rsx-nu" min="1" max="64" step="1" value="8">
+      <span class="value" id="rsx-nu-val">8 octets</span>
+    </div>
+    <div class="control" id="rsx-nm-ctrl" style="display:none">
+      <label for="rsx-nm">Messages par période</label>
+      <input type="range" id="rsx-nm" min="1" max="20" step="1" value="5">
+      <span class="value" id="rsx-nm-val">5</span>
+    </div>
+    <div class="control" id="rsx-Te-ctrl" style="display:none">
+      <label for="rsx-Te">Période des échanges T_e</label>
+      <input type="range" id="rsx-Te" min="1" max="100" step="1" value="1">
+      <span class="value" id="rsx-Te-val">1 ms</span>
+    </div>
+    <div class="control" id="rsx-Nv-ctrl" style="display:none">
+      <label for="rsx-Nv">Nombre de voies</label>
+      <input type="range" id="rsx-Nv" min="1" max="60" step="1" value="30">
+      <span class="value" id="rsx-Nv-val">30</span>
+    </div>
+    <div class="control" id="rsx-ns-ctrl" style="display:none">
+      <label for="rsx-ns">Intervalles de service par trame</label>
+      <input type="range" id="rsx-ns" min="0" max="4" step="1" value="2">
+      <span class="value" id="rsx-ns-val">2</span>
+    </div>
+    <div class="control" id="rsx-nbit-ctrl" style="display:none">
+      <label for="rsx-nbit">Bits par intervalle n</label>
+      <input type="range" id="rsx-nbit" min="1" max="16" step="1" value="8">
+      <span class="value" id="rsx-nbit-val">8 bits</span>
+    </div>
+    <div class="control" id="rsx-fe-ctrl" style="display:none">
+      <label for="rsx-fe">Trames par seconde 1/T_c</label>
+      <input type="range" id="rsx-fe" min="1" max="48" step="1" value="8">
+      <span class="value" id="rsx-fe-val">8 kHz</span>
+    </div>
+    <div class="control" id="rsx-Ds-ctrl" style="display:none">
+      <label for="rsx-Ds">Débit permis par le support</label>
+      <input type="range" id="rsx-Ds" min="256" max="8192" step="256" value="2048">
+      <span class="value" id="rsx-Ds-val">2 048 kbit/s</span>
+    </div>
+    <div class="control" id="rsx-Nf-ctrl" style="display:none">
+      <label for="rsx-Nf">Nombre de voies N</label>
+      <input type="range" id="rsx-Nf" min="1" max="12" step="1" value="5">
+      <span class="value" id="rsx-Nf-val">5</span>
+    </div>
+    <div class="control" id="rsx-bw-ctrl" style="display:none">
+      <label for="rsx-bw">Largeur de bande d'une voie b</label>
+      <input type="range" id="rsx-bw" min="10" max="300" step="10" value="150">
+      <span class="value" id="rsx-bw-val">150 kHz</span>
+    </div>
+    <div class="control" id="rsx-g-ctrl" style="display:none">
+      <label for="rsx-g">Bande de garde g</label>
+      <input type="range" id="rsx-g" min="0" max="100" step="5" value="50">
+      <span class="value" id="rsx-g-val">50 kHz</span>
+    </div>
+    <div class="control" id="rsx-B-ctrl" style="display:none">
+      <label for="rsx-B">Bande passante du support B</label>
+      <input type="range" id="rsx-B" min="200" max="2000" step="50" value="1000">
+      <span class="value" id="rsx-B-val">1 000 kHz</span>
+    </div>
+  </div>
+  <canvas id="rsx-canvas"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="rsx-l1">—</span><span id="rsx-i1">—</span></div>
+    <div><span class="lbl" id="rsx-l2">—</span><span id="rsx-i2">—</span></div>
+    <div><span class="lbl" id="rsx-l3">—</span><span id="rsx-i3">—</span></div>
+    <div><span class="lbl" id="rsx-l4">—</span><span id="rsx-i4">—</span></div>
+    <div><span class="lbl" id="rsx-l5">—</span><span id="rsx-i5">—</span></div>
+  </div>
+  <p class="notice">Modèles du cours. Trames (§6, §7) : champs et contrôles d'erreur des protocoles, les CRC étant calculés exactement (leur calcul est hors programme) ; une altération d'un seul bit est toujours détectée par une somme ou un CRC, jamais en l'absence de contrôle. Liaison série (§4) : le bit de rang \(k\) est lu à \((k + 1/2)\,T_b\) de l'horloge du récepteur. Débit (§8) : \(t_t = n_t/D\) et \(U = \frac{1}{D}\sum_i f_i\,n_{t,i}\), avec 47 + 8k bits par trame CAN, 11 bits par octet et 3,5 caractères de silence en Modbus RTU (temps de réponse de l'esclave non compté), au moins 84 octets par trame Ethernet. Multiplexage (§5) : \(D = N\,n/T_c\) en temporel synchrone, \(B \ge N\,b + (N - 1)\,g\) en fréquentiel.</p>
 </div>
 </section>
 <section class="panel" id="rsx-flash">
@@ -21961,7 +22114,20 @@ const rsxCards = [
   {q:"Adresse physique ou adresse logique ?", a:"Physique : liée au matériel, fixée à la fabrication ou par réglage (adresse MAC de \\(48\\) bits, adresse d'esclave d'un bus de terrain). Logique : attribuée par configuration selon l'organisation du réseau (adresse IP) ; elle reste la même si l'on change le matériel."},
   {q:"Adresse de réseau et nombre d'hôtes pour une adresse IP de masque \\(/n\\) ?", a:"Adresse de réseau = adresse ET masque (bit à bit). Partie hôte de \\(32 - n\\) bits, tout à 1 pour la diffusion : \\(N_h = 2^{32-n} - 2\\) hôtes (62 pour /26, 254 pour /24).", cat:'form'},
   {q:"Durée d'une trame, efficacité et débit utile ?", a:"\\(t_t = n_t/D\\) ; \\(\\eta = n_u/n_t\\) (bits utiles sur bits transmis) ; \\(D_u = \\eta\\,D\\). Sur une UART 8N1, chaque octet coûte 10 bits.", cat:'form'},
-  {q:"Condition pour qu'un bus suive la période d'échantillonnage ?", a:"Taux d'occupation \\(U = \\frac{1}{D}\\sum_i f_i\\,n_{t,i}\\) inférieur à 1, et en pratique à 50 ou 70 % ; tous les échanges d'une période \\(T_e\\) doivent tenir dans \\(T_e\\).", cat:'form'}
+  {q:"Condition pour qu'un bus suive la période d'échantillonnage ?", a:"Taux d'occupation \\(U = \\frac{1}{D}\\sum_i f_i\\,n_{t,i}\\) inférieur à 1, et en pratique à 50 ou 70 % ; tous les échanges d'une période \\(T_e\\) doivent tenir dans \\(T_e\\).", cat:'form'},
+  {q:"Multiplexage temporel synchrone : trame de durée \\(T_c\\) formée de \\(N\\) intervalles de \\(n\\) bits. Débit d'une voie et débit du support ?", a:"\\(D_i = n/T_c\\) pour une voie et \\(D = N\\,n/T_c\\) sur le support, intervalles de service compris. Multiplex MIC : 32 intervalles de 8 bits toutes les 125 µs, soit 2,048 Mbit/s, dont 64 kbit/s par voie.", cat:'form'},
+  {q:"Multiplexage fréquentiel : rôle de la porteuse ? Bande nécessaire pour \\(N\\) voies ?", a:"Chaque voie module une porteuse de fréquence \\(f_p\\) : son spectre est transposé autour de \\(f_p\\), dans la bande qui lui est attribuée. Pour \\(N\\) voies de largeur \\(b\\) séparées par des gardes \\(g\\) : \\(B \\ge N\\,b + (N-1)\\,g\\).", cat:'form'},
+  {q:"Que fait un commutateur Ethernet ? En quoi diffère-t-il d'un concentrateur ?", a:"Il lit l'adresse MAC de destination de chaque trame et ne l'envoie que sur le port du destinataire (il apprend les adresses en lisant celles des sources) : des échanges simultanés, sans collision. Un concentrateur recopie chaque trame sur tous ses ports : câblé en étoile, le réseau fonctionne alors comme un bus."},
+  {q:"Routeur ou passerelle : quelle différence ?", a:"Le routeur relie des réseaux IP différents et achemine chaque paquet d'après son adresse IP de destination, sans changer de protocole. La passerelle relie deux réseaux de protocoles différents (bus de terrain et Ethernet, radio et Ethernet) en traduisant les trames."},
+  {q:"Rôle d'un répéteur ?", a:"Régénérer le signal pour allonger un support au-delà de sa longueur limite. Il ne lit pas les trames : les deux côtés forment un seul réseau."},
+  {q:"Quels sont les trois modes d'échange d'un réseau ?", a:"Maître-esclaves : seul le maître prend l'initiative (Modbus sur RS-485, I²C). Client-serveur : des clients envoient des requêtes à un serveur (Modbus sur Ethernet). Producteur-consommateurs : une donnée repérée par son identifiant est diffusée, chaque nœud prend celles qui l'intéressent (CAN). Les échanges sont périodiques, de période \\(T_e\\), ou événementiels."},
+  {q:"De quoi se compose le coupleur de communication d'un nœud ?", a:"D'un contrôleur de communication, qui applique le protocole (trames, contrôle d'erreur, accès au support, filtrage des adresses), et d'un émetteur-récepteur, qui adapte le signal au support (tension différentielle, lumière, onde radio)."},
+  {q:"Dans une trame Ethernet qui transporte un paquet IP, où se trouvent les adresses physiques et logiques ?", a:"Les adresses MAC de destination puis de source ouvrent l'en-tête de la trame. Les adresses IP de source et de destination sont dans l'en-tête du paquet IP, à l'intérieur du champ de données ; le champ Type (\\(2\\) octets, 0x0800) annonce ce paquet."},
+  {q:"Que deviennent les adresses d'une trame qui traverse un routeur ?", a:"Les adresses MAC changent : sur chaque réseau, elles désignent l'équipement qui émet la trame et celui qui la reçoit sur ce réseau. Les adresses IP restent celles de la source et de la destination finales."},
+  {q:"Nombre de bits d'une trame CAN standard portant \\(k\\) octets de données ?", a:"\\(n_t = 47 + 8k\\) bits, silence entre trames compris, sans les bits de bourrage (jusqu'à 20 % de plus environ) : 111 bits pour 8 octets, soit une efficacité de 58 %.", cat:'form'},
+  {q:"Principe d'une somme de contrôle ?", a:"L'émetteur ajoute à la trame la somme de ses octets modulo \\(256\\) (ou son complément) ; le récepteur refait la somme et compare. Exemple : 0x07 + 0x04 + 0x01 + 0x2C = 0x38."},
+  {q:"Qu'est-ce qu'un réseau déterministe ? Quels modes d'accès le garantissent ?", a:"Un réseau où la durée d'un échange est bornée et connue à l'avance, ce qu'exige une boucle de commande. Le maître-esclaves, le jeton et les intervalles de temps réservés le garantissent ; sur CAN, l'arbitrage borne l'attente du message le plus prioritaire à la durée d'une trame."},
+  {q:"Écrire en binaire, puis en décimal, l'octet 0xB6 noté en base \\(16\\).", a:"Un chiffre hexadécimal par groupe de 4 bits : B = 1011 et 6 = 0110, d'où 1011 0110 ; en décimal, \\(11\\times16 + 6 = 182\\)."}
 ];
 const rsxFlash = makeFlash(rsxCards,'rsx','rsx-flash-content','rsx-flash-prog','rsx-stats');
 
