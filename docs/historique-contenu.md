@@ -126,6 +126,21 @@ Le site de la Banque PT n'est pas joignable depuis le conteneur : les détails i
 - Gabarit retouché pendant le chantier : mention « PT · fiche de révision · 2ᵉ année » sur la ligne du surtitre (un titre long passait dessous), ligatures du code coupées (`==`, `!=` copiés tels quels depuis le PDF).
 - Site : onglet « Fiche » (Télécharger le PDF, Imprimer, Ouvrir, pages en images), hors ligne à la consultation : `docs/interface.md` › « Onglet Fiche ».
 
+## Régénération de la 1ʳᵉ année (depuis le 2026-12-08)
+
+**Demande de l'utilisateur (2026-12-08)** : régénérer les chapitres de 1ʳᵉ année comme ceux de 2ᵉ année (SI, puis physique-chimie, puis maths ; informatique à la fin) : tout le programme officiel retranscrit, affichage parfait des formules, un simulateur là où le chapitre s'y prête, une fiche par chapitre. Choix : révision approfondie, publication lot par lot. Plan, lots et suivi : `docs/regeneration-1a.md` ; inventaires : `docs/programme-ptsi/` ; comptes rendus par chapitre : `docs/regeneration-1a/comptes-rendus/`.
+
+### Lot SI-1 : chaîne d'information, chaîne de puissance électrique (v154)
+
+- **`ingsys`** : §11 « Grandeurs d'effort et de flux » et §12 « Exploiter un dossier technique » ; cahier des charges, domaine d'application, coût global sur le cycle de vie, allocation fonctions → constituants ; trois erreurs de calcul corrigées ; méthodes 10, exercices 12, cartes 29 → 44 ; pas de simulateur (rien à simuler d'utile).
+- **`capteurs`** : §10 carte programmable, §11 régler une acquisition, §12 erreurs de mesure et de méthode ; schéma interactif du repliement ; méthodes 6 → 10, exercices 10 → 12, cartes 33 → 45 ; **nouveau simulateur** `drawCap` (échantillonnage, quantification, anti-repliement).
+- **`reseaux`** : §9 « Architectures matérielle et fonctionnelle » ; caractéristiques d'un canal, multiplexage, trames I²C et Ethernet décodées ; méthodes 8 → 10, exercices 8 → 11, cartes 30 → 43 ; **nouveau simulateur** `drawRes` (décodage de six trames réelles avec bit corrompu, liaison série, débit, multiplexages temporel et fréquentiel).
+- **`mcc`** : §11 « Asservir la vitesse » (boucle de vitesse, écarts de consigne et de perturbation, boucle de courant) ; exercice de freinage par contre-courant corrigé ; cartes 46 → 45 (trois doublons retirés) ; simulateur réécrit dans `chapitres/interactif/mcc.js` (quadrants, rendement, démarrage, boucle de vitesse).
+- **`cvs`** : §12 « Trois cellules » (PD3, onduleur triphasé) et §13 bilan des convertisseurs ; 23 formules recoupées pour le téléphone ; cartes 40 → 45 ; **nouveau simulateur** `drawCvs` (hacheurs, onduleur pleine onde et MLI, redresseurs ; régime permanent exact, conduction discontinue comprise).
+- **`hacheurs`** : §9 « Contraintes et calibres des composants » ; notations harmonisées avec `cvs` et `mcc` (E, u, i, E_m, T1…T4, D1…D4) ; méthodes 9 → 10, exercices 11 → 12, cartes 38 → 45 ; simulateur refait dans `chapitres/interactif/hacheurs.js` (quatre structures, plan (u, i)).
+- **Six fiches** `data-annee="1"` (en-tête « PTSI · 1ʳᵉ année ») : 2 pages, 3 pour `capteurs` et `reseaux`.
+- Outil `tools/apercu-chapitre.js` (chaque onglet composé en entier, cartes en liste, contrôles et captures) ; il signale aussi, depuis ce lot, les formules en ligne trop larges qui défilent.
+
 ## Comptes rendus et consignes
 
 Comptes rendus versionnés (un fichier par chapitre, `<prefix>-revue.md` en général) :
@@ -133,6 +148,7 @@ Comptes rendus versionnés (un fichier par chapitre, `<prefix>-revue.md` en gén
 - `docs/revue-1a-2026-11/` : lots 1 à 10 de la 1ʳᵉ année (2026-11-21 → 2026-11-26) ;
 - `docs/revue-info-2026-11/` : informatique (2026-11-19 → 2026-11-21) ;
 - `docs/revue-anglais-2026-11/` : anglais (point 8, 2026-11-26).
+- `docs/regeneration-1a/comptes-rendus/` : régénération de la 1ʳᵉ année (depuis le 2026-12-08), avec les inventaires `docs/programme-ptsi/`.
 
 Inventaires programme ↔ chapitres : `docs/programme-pt/physique-chimie.md`, `mathematiques.md`, `sciences-industrielles.md`, `informatique.md`.
 
