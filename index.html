@@ -2363,6 +2363,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #corr-canvas{ --h:560px; }
 #tph-canvas{ --h:540px; }
 #mca-canvas{ --h:540px; }
+#mcc-canvas{ --h:560px; }
 #snumx-canvas{ --h:520px; }
 #rnum-canvas{ --h:520px; }
 #ia-canvas{ --h:540px; }
@@ -13538,52 +13539,106 @@ const cstCards = [
 <!-- ============ MCC : SIMULATEUR ============ -->
 <section class="panel" id="mcc-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur MCC — Caractéristiques</h2>
-  <p class="lead">Caractéristique couple-vitesse C(Ω) en régime permanent. Varie U pour décaler la droite, R pour changer sa pente, Cr pour fixer le point de fonctionnement.</p>
-
+  <h2>Simulateur — Machine à courant continu</h2>
+  <p class="lead">Le moteur de référence du cours (R = 1,2 Ω, L = 1,5 mH, K = 0,060 V·s/rad, rotor de 4 × 10⁻⁵ kg·m²) dans quatre situations : le point de fonctionnement dans les quatre quadrants, le bilan des puissances et le rendement, le démarrage (pic de courant, effet de l'inductance, rampe de tension) et la boucle de vitesse avec un correcteur proportionnel et un hacheur qui sature.</p>
   <div class="mode-switch">
-    <button class="active" data-mcc-mode="cv">Couple-vitesse C(Ω)</button>
-    <button data-mcc-mode="dem">Démarrage Ω(t)</button>
+    <button class="active" data-mcc-mode="quad">Quadrants</button>
+    <button data-mcc-mode="rend">Puissances et rendement</button>
+    <button data-mcc-mode="dem">Démarrage</button>
+    <button data-mcc-mode="boucle">Boucle de vitesse</button>
   </div>
-
-  <div id="mcc-regime-display" class="regime-badge">—</div>
-
+  <span class="regime-badge" id="mcc-badge">Quadrant 1 : moteur en marche avant</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>U (V)</label>
-      <input type="range" id="mcc-U" min="20" max="400" step="5" value="220">
-      <span class="value" id="mcc-U-val">220 V</span>
+    <div class="control" id="mcc-U-ctrl">
+      <label for="mcc-U">Tension d'alimentation U (signée)</label>
+      <input type="range" id="mcc-U" min="-30" max="30" step="0.5" value="24">
+      <span class="value" id="mcc-U-val">24,0 V</span>
     </div>
-    <div class="control">
-      <label>R (Ω)</label>
-      <input type="range" id="mcc-R" min="0.2" max="10" step="0.1" value="1">
-      <span class="value" id="mcc-R-val">1.0 Ω</span>
+    <div class="control" id="mcc-Ud-ctrl" style="display:none">
+      <label for="mcc-Ud">Tension d'alimentation U</label>
+      <input type="range" id="mcc-Ud" min="2" max="30" step="0.5" value="24">
+      <span class="value" id="mcc-Ud-val">24,0 V</span>
     </div>
-    <div class="control">
-      <label>k (V·s/rad)</label>
-      <input type="range" id="mcc-k" min="0.1" max="3" step="0.05" value="0.8">
-      <span class="value" id="mcc-k-val">0.80</span>
+    <div class="control" id="mcc-Oc-ctrl" style="display:none">
+      <label for="mcc-Oc">Consigne de vitesse Ω<sub>c0</sub></label>
+      <input type="range" id="mcc-Oc" min="50" max="380" step="5" value="300">
+      <span class="value" id="mcc-Oc-val">300 rad/s</span>
     </div>
-    <div class="control">
-      <label>Cr (N·m)</label>
-      <input type="range" id="mcc-Cr" min="0" max="30" step="0.5" value="8">
-      <span class="value" id="mcc-Cr-val">8.0 N·m</span>
+    <div class="control" id="mcc-Kp-ctrl" style="display:none">
+      <label for="mcc-Kp">Gain du correcteur K<sub>p</sub></label>
+      <input type="range" id="mcc-Kp" min="1" max="100" step="1" value="10">
+      <span class="value" id="mcc-Kp-val">10</span>
     </div>
-    <div class="control" id="mcc-J-ctrl">
-      <label>J (kg·m²)</label>
-      <input type="range" id="mcc-J" min="0.005" max="0.5" step="0.005" value="0.05">
-      <span class="value" id="mcc-J-val">0.050 kg·m²</span>
+    <div class="control" id="mcc-Cr-ctrl">
+      <label for="mcc-Cr">Couple de la charge (signé, constant)</label>
+      <input type="range" id="mcc-Cr" min="-0.6" max="0.6" step="0.01" value="0.18">
+      <span class="value" id="mcc-Cr-val">0,18 N·m</span>
+    </div>
+    <div class="control" id="mcc-Cu-ctrl" style="display:none">
+      <label for="mcc-Cu">Couple utile sur l'arbre C<sub>u</sub></label>
+      <input type="range" id="mcc-Cu" min="0" max="1" step="0.01" value="0.17">
+      <span class="value" id="mcc-Cu-val">0,17 N·m</span>
+    </div>
+    <div class="control" id="mcc-Pc-ctrl" style="display:none">
+      <label for="mcc-Pc">Pertes collectives P<sub>c</sub> (constantes)</label>
+      <input type="range" id="mcc-Pc" min="0" max="10" step="0.1" value="3.6">
+      <span class="value" id="mcc-Pc-val">3,6 W</span>
+    </div>
+    <div class="control" id="mcc-Tr-ctrl" style="display:none">
+      <label for="mcc-Tr">Montée de la tension (rampe)</label>
+      <input type="range" id="mcc-Tr" min="0" max="100" step="1" value="0">
+      <span class="value" id="mcc-Tr-val">échelon</span>
+    </div>
+    <div class="control" id="mcc-J-ctrl" style="display:none">
+      <label for="mcc-J">Inertie totale J</label>
+      <input type="range" id="mcc-J" min="2" max="40" step="1" value="4">
+      <span class="value" id="mcc-J-val">4 × 10⁻⁵ kg·m²</span>
+    </div>
+    <div class="control" id="mcc-Jb-ctrl" style="display:none">
+      <label for="mcc-Jb">Inertie totale J</label>
+      <input type="range" id="mcc-Jb" min="4" max="80" step="1" value="40">
+      <span class="value" id="mcc-Jb-val">40 × 10⁻⁵ kg·m²</span>
+    </div>
+    <div class="control" id="mcc-L-ctrl" style="display:none">
+      <label for="mcc-L">Inductance de l'induit L</label>
+      <input type="range" id="mcc-L" min="0.2" max="6" step="0.1" value="1.5">
+      <span class="value" id="mcc-L-val">1,5 mH</span>
+    </div>
+    <div class="control" id="mcc-Cd-ctrl" style="display:none">
+      <label for="mcc-Cd">Couple résistant (frottement sec)</label>
+      <input type="range" id="mcc-Cd" min="0" max="0.4" step="0.01" value="0">
+      <span class="value" id="mcc-Cd-val">0,00 N·m</span>
+    </div>
+    <div class="control" id="mcc-Cb-ctrl" style="display:none">
+      <label for="mcc-Cb">Couple résistant appliqué en cours d'essai</label>
+      <input type="range" id="mcc-Cb" min="0" max="0.4" step="0.01" value="0.18">
+      <span class="value" id="mcc-Cb-val">0,18 N·m</span>
+    </div>
+    <div class="control" id="mcc-K-ctrl">
+      <label for="mcc-K">Constante de la machine K</label>
+      <input type="range" id="mcc-K" min="0.04" max="0.12" step="0.002" value="0.06">
+      <span class="value" id="mcc-K-val">0,060 V·s/rad</span>
+    </div>
+    <div class="control" id="mcc-R-ctrl">
+      <label for="mcc-R">Résistance de l'induit R</label>
+      <input type="range" id="mcc-R" min="0.3" max="3" step="0.05" value="1.2">
+      <span class="value" id="mcc-R-val">1,20 Ω</span>
+    </div>
+    <div class="control" id="mcc-sat-ctrl" style="display:none">
+      <label for="mcc-sat">Saturation du hacheur</label>
+      <input type="checkbox" id="mcc-sat" checked style="width:auto;align-self:start">
+      <span class="value" id="mcc-sat-val">0 ≤ α ≤ 1</span>
     </div>
   </div>
-
   <canvas id="mcc-canvas"></canvas>
-
   <div class="sim-info">
-    <div><span class="lbl">Ω₀ (à vide)</span><span id="mcc-info-W0">—</span></div>
-    <div><span class="lbl">Ω permanent</span><span id="mcc-info-Wp">—</span></div>
-    <div><span class="lbl">I démarrage</span><span id="mcc-info-Idem">—</span></div>
-    <div><span class="lbl">τ électroméca</span><span id="mcc-info-tau">—</span></div>
+    <div><span class="lbl" id="mcc-l1">—</span><span id="mcc-i1">—</span></div>
+    <div><span class="lbl" id="mcc-l2">—</span><span id="mcc-i2">—</span></div>
+    <div><span class="lbl" id="mcc-l3">—</span><span id="mcc-i3">—</span></div>
+    <div><span class="lbl" id="mcc-l4">—</span><span id="mcc-i4">—</span></div>
+    <div><span class="lbl" id="mcc-l5">—</span><span id="mcc-i5">—</span></div>
   </div>
+  <p class="notice">Quadrants (§3, §4) : en régime permanent, \(U = K\Omega + RI\) et \(C_{em} = KI = C_r\), d'où la droite \(\Omega = \dfrac{U}{K} - \dfrac{R}{K^2}\,C_{em}\) ; frottements négligés. Puissances (§5) : pertes collectives \(P_c\) supposées constantes, \(KI = C_u + P_c/\Omega\), \(\eta = \dfrac{C_u\Omega}{UI}\), maximal quand \(RI^2 = P_c\). Démarrage (§6, §8) : \(U = Ri + L\dfrac{\mathrm{d}i}{\mathrm{d}t} + K\Omega\) et \(J\dfrac{\mathrm{d}\Omega}{\mathrm{d}t} = Ki - C_r\) intégrées numériquement, comparées au modèle où \(L\) est négligée. Boucle de vitesse (§11) : dynamo \(K_t = 0{,}025\) V·s/rad, hacheur sous 24 V commandé de 0 à 10 V (\(K_h = 2{,}4\)), réversible en courant, modèle complet (avec \(L\)) ; la courbe en tirets est la réponse du modèle linéaire du premier ordre.</p>
 </div>
 </section>
 
@@ -24595,52 +24650,51 @@ const th3Flash = makeFlash(th3Cards,'th3','th3-flash-content','th3-flash-prog','
 
 
 const mccCards = [
-  {q:"Quels sont les deux modes de fonctionnement d'une MCC ?", a:"Moteur (récepteur) : électrique → mécanique, P_élec = U·I → P_méc = C_m·Ω. Génératrice (générateur) : mécanique → électrique. La MCC est totalement réversible."},
-  {q:"Quels sont les trois composants principaux d'une MCC ?", a:"Stator (inducteur) : partie fixe, crée le champ B (aimants permanents ou bobines). Rotor (induit) : partie mobile, conducteurs actifs. Collecteur à balais : liaison électrique fixe/rotatif, inverse le courant."},
+  {q:"Quels sont les deux modes de fonctionnement d'une MCC ?", a:"Moteur (récepteur) : électrique → mécanique, P_élec = U·I → P_méc = C_u·Ω. Génératrice (générateur) : mécanique → électrique. La MCC est totalement réversible."},
+  {q:"Quels sont les trois composants principaux d'une MCC ?", a:"Stator (inducteur) : partie fixe, crée le champ magnétique (aimants permanents ou bobines). Rotor (induit) : partie mobile, porte les conducteurs actifs. Collecteur à balais : relie l'induit tournant au circuit fixe et inverse le courant dans les conducteurs."},
   {q:"Quel est le rôle du collecteur à balais ?", a:"Double rôle : 1) Alimenter l'induit en courant (balais fixes frottent sur lames tournantes). 2) Inverser le sens du courant dans les spires au bon moment pour maintenir le couple dans le même sens et assurer la continuité du mouvement."},
   {q:"Qu'est-ce que l'entrefer ?", a:"L'espace entre le stator et le rotor, là où se trouvent les conducteurs actifs soumis aux forces électromagnétiques."},
-  {q:"Quelle loi physique explique le fonctionnement en moteur de la MCC ?", a:"La loi de Laplace : dF = I·dl ∧ B. Un conducteur parcouru par un courant I dans un champ B subit une force F. Ces forces sur les conducteurs actifs créent un couple qui fait tourner le rotor."},
+  {q:"Quelle loi physique explique le fonctionnement en moteur de la MCC ?", a:"La loi de Laplace : \\( \\mathrm{d}\\vec F = I\\,\\mathrm{d}\\vec\\ell \\wedge \\vec B \\). Un conducteur parcouru par un courant \\( I \\) dans un champ \\( \\vec B \\) subit une force ; ces forces sur les conducteurs actifs créent un couple qui fait tourner le rotor."},
   {q:"Quelle loi physique explique le fonctionnement en génératrice de la MCC ?", a:"La loi de Lenz-Faraday : e = −dΦ/dt. Un conducteur en mouvement dans un champ B est le siège d'une f.é.m. induite. La rotation du rotor génère une tension aux bornes."},
   {q:"Quelle est la formule d'Arnold pour la f.é.m. d'une MCC ?", a:"Hors programme en PTSI : \\( E = \\dfrac{p\\,N}{2\\pi a}\\,\\Phi\\,\\Omega \\), avec \\( p \\) le nombre de paires de pôles, \\( a \\) le nombre de paires de voies d'enroulement, \\( N \\) le nombre de conducteurs actifs, \\( \\Phi \\) le flux par pôle (Wb) et \\( \\Omega \\) en rad/s. Elle justifie \\( E = K\\Omega \\) avec \\( K = \\dfrac{pN}{2\\pi a}\\,\\Phi \\), proportionnelle au flux."},
   {q:"Pour une MCC à aimants permanents (Φ constant), comment s'écrit la f.é.m. ?", a:"\\( E = K\\,\\Omega \\) : la constante \\( K \\) (en V·s/rad, notée aussi \\( k \\) ou \\( k_E \\)) est fixée par la machine et son flux ; la f.é.m. est proportionnelle à la vitesse de rotation."},
-  {q:"Comment s'exprime le couple électromagnétique d'une MCC à flux constant ?", a:"C_em = k_T·I, avec k_T la constante de couple en N·m·A⁻¹. Le couple est proportionnel au courant d'induit."},
-  {q:"Quelle est la relation entre k_E et k_T en pratique ?", a:"En unités SI (V·s/rad et N·m/A), k_E = k_T exactement, puisque E·I = C_em·Ω : on pose K = k_E = k_T, la constante électromécanique, avec E = K·Ω et C_em = K·I. Un catalogue qui donne k_E en V pour 1 000 tr/min et k_T en mN·m/A affiche deux nombres différents : il faut convertir."},
+  {q:"Comment s'exprime le couple électromagnétique d'une MCC à flux constant ?", a:"\\( C_{em} = K\\,I \\) : le couple est proportionnel au courant d'induit. \\( K \\), en N·m/A, est la même constante que celle de la f.é.m. (notée \\( k_T \\) dans certains catalogues)."},
+  {q:"Quelle est la relation entre k_E et k_T en pratique ?", a:"En unités SI (V·s/rad et N·m/A), \\( k_E = k_T \\) exactement, puisque \\( E\\,I = C_{em}\\,\\Omega \\) : on pose \\( K = k_E = k_T \\), avec \\( E = K\\Omega \\) et \\( C_{em} = KI \\). Un catalogue qui donne \\( k_E \\) en V pour 1 000 tr/min et \\( k_T \\) en mN·m/A affiche deux nombres différents : il faut convertir."},
   {q:"Quelle est l'équation de la tension d'induit en régime transitoire (convention moteur) ?", a:"U = E + R·i + L·di/dt. En régime permanent (L·di/dt = 0) : U = E + R·I."},
   {q:"Quelle est l'équation de la tension d'induit en convention génératrice ?", a:"U = E − R·i − L·di/dt. En régime permanent : U = E − R·I. Le signe du terme RI est inversé par rapport à la convention moteur."},
-  {q:"Quelle est l'équation mécanique de la MCC ?", a:"C_em − C_r − f·Ω = J·dΩ/dt. En régime permanent : C_em = C_r + f·Ω. J = inertie (kg·m²), f = frottement visqueux, C_r = couple résistant."},
-  {q:"Comment s'écrit la caractéristique C_em = f(Ω) en régime permanent ?", a:"C_em = −(K²/R)·Ω + (K/R)·U. C'est une droite de pente −K²/R (négative) et d'ordonnée à l'origine K·U/R (couple de démarrage)."},
+  {q:"Quelle est l'équation mécanique de la MCC ?", a:"\\( J\\,\\dfrac{\\mathrm{d}\\Omega}{\\mathrm{d}t} = C_{em} - C_r - f\\,\\Omega \\), avec \\( J \\) l'inertie ramenée sur l'arbre (en kg·m²), \\( f \\) le coefficient de frottement visqueux et \\( C_r \\) le couple résistant. En régime permanent : \\( C_{em} = C_r + f\\,\\Omega \\)."},
+  {q:"Comment s'écrit la caractéristique C_em = f(Ω) en régime permanent ?", a:"\\( C_{em} = \\dfrac{K}{R}\\,U - \\dfrac{K^2}{R}\\,\\Omega \\) : une droite de pente \\( -K^2/R \\), négative, qui coupe l'axe des couples en \\( KU/R \\) (couple de démarrage) et l'axe des vitesses en \\( U/K \\) (vitesse à vide)."},
   {q:"Que vaut le couple de démarrage (à Ω = 0) d'une MCC ?", a:"À Ω = 0 : E = 0 donc I = U/R → C_dem = K·U/R. C'est le couple maximal. Attention : courant de démarrage très élevé !"},
   {q:"Que vaut la vitesse à vide (à C_em = 0) d'une MCC ?", a:"À C_em = 0 : I = 0 donc E = U → Ω_0 = U/K. En pratique légèrement inférieure car I_0 ≠ 0 (frottements)."},
   {q:"Dans quel quadrant fonctionne un moteur en marche avant normale ?", a:"Quadrant 1 : C_em > 0 et Ω > 0 (même signe). C'est le moteur avant. U > 0."},
-  {q:"Que signifie fonctionner en génératrice dans les quadrants 2 ou 4 ?", a:"C_em et Ω sont de signes opposés : le couple électromagnétique s'oppose au mouvement (effet de frein) et la machine renvoie de l'énergie vers sa source si l'alimentation est réversible (freinage récupératif). Dans le plan (C_em, Ω) : quadrant 2 = frein en marche avant (Ω > 0, C < 0, I < 0, U > 0) ; quadrant 4 = frein en marche arrière (Ω < 0, C > 0, I > 0, U < 0)."},
-  {q:"Quel est le bilan de puissance d'un moteur à CC ?", a:"P_a = U·I → (−P_j = RI²) → P_em = E·I → (−P_f = C_frot·Ω) → P_u = C_m·Ω. Bilan : P_u = P_a − P_j − P_f."},
-  {q:"Quel est le bilan de puissance d'une génératrice à CC ?", a:"P_a = C_m·Ω → (−P_f) → P_em = E·I → (−P_j = RI²) → P_u = U·I. Bilan : P_u = P_a − P_j − P_f. L'ordre des pertes est inversé par rapport au moteur."},
-  {q:"Comment calcule-t-on le rendement d'une MCC ?", a:"η = P_u/P_a (puissance utile / puissance absorbée). Toujours ≤ 1. Pour un moteur : η = C_m·Ω/(U·I). Pour une génératrice : η = U·I/(C_m·Ω)."},
-  {q:"Quels sont les trois types de pertes dans une MCC ?", a:"1) Pertes Joule P_j = R·I² (résistances des bobinages). 2) Pertes magnétiques P_fer (hystérésis + courants de Foucault, dépendent de B et Ω). 3) Pertes mécaniques P_f = C_frot·Ω (frottements, roulements)."},
+  {q:"Quel est le bilan de puissance d'un moteur à CC ?", a:"\\( P_a = UI \\), moins les pertes Joule \\( P_j = RI^2 \\), donne \\( P_{em} = EI = C_{em}\\Omega \\) ; moins les pertes collectives \\( P_c \\) (mécaniques et fer), donne \\( P_u = C_u\\Omega \\). Bilan : \\( P_u = P_a - P_j - P_c \\)."},
+  {q:"Quel est le bilan de puissance d'une génératrice à CC ?", a:"\\( P_a = C_u\\Omega \\), moins les pertes collectives \\( P_c \\), donne \\( P_{em} = EI \\) ; moins les pertes Joule \\( P_j = RI^2 \\), donne \\( P_u = UI \\). Bilan : \\( P_u = P_a - P_c - P_j \\) : les pertes se retranchent dans l'ordre inverse du moteur."},
+  {q:"Comment calcule-t-on le rendement d'une MCC ?", a:"\\( \\eta = P_u/P_a \\), toujours inférieur à 1. Moteur : \\( \\eta = \\dfrac{C_u\\,\\Omega}{U\\,I} \\) ; génératrice : \\( \\eta = \\dfrac{U\\,I}{C_u\\,\\Omega} \\)."},
+  {q:"Quels sont les trois types de pertes dans une MCC ?", a:"Pertes Joule \\( P_j = RI^2 \\) dans le bobinage de l'induit ; pertes magnétiques, ou pertes fer (hystérésis et courants de Foucault, qui dépendent de \\( B \\) et de \\( \\Omega \\)) ; pertes mécaniques (frottements des balais et des roulements, ventilation). Les deux dernières forment les pertes collectives \\( P_c \\)."},
   {q:"Comment réduit-on les pertes magnétiques dans la MCC ?", a:"Utilisation de matériaux à cycles d'hystérésis étroits (fer au silicium) et feuilletage de l'induit (tôles isolées) pour limiter les courants de Foucault."},
-  {q:"Quel est le schéma bloc de la MCC dans le domaine de Laplace ?", a:"U(p) − E(p) → [1/(R+Lp)] → I(p) → [K] → C(p) ; C(p) − C_r(p) → [1/(f+Jp)] → Ω(p), avec une contre-réaction de la f.é.m. E(p) = K·Ω(p) soustraite de U(p)."},
+  {q:"Quel est le schéma bloc de la MCC dans le domaine de Laplace ?", a:"Comparateur \\( U(p) - E(p) \\), bloc \\( \\dfrac{1}{R + Lp} \\) qui donne \\( I(p) \\), gain \\( K \\) qui donne \\( C_{em}(p) \\) ; comparateur \\( C_{em}(p) - C_r(p) \\), bloc \\( \\dfrac{1}{f + Jp} \\) qui donne \\( \\Omega(p) \\) ; retour de la f.é.m. \\( E(p) = K\\,\\Omega(p) \\), retranchée à \\( U(p) \\)."},
   {q:"Pourquoi le courant de démarrage d'une MCC peut-il être dangereux ?", a:"Au démarrage \\( \\Omega = 0 \\) donc \\( E = 0 \\) : toute la tension est absorbée par la résistance, \\( I_{dém} = U/R \\), souvent 5 à 20 fois le courant nominal (d'autant plus que la machine est grosse). Solution : résistance de démarrage, ou alimentation progressive avec limitation de courant (rampe du rapport cyclique ou boucle de courant d'un hacheur)."},
   {q:"Comment varier la vitesse d'une MCC à flux constant ?", a:"En faisant varier la tension d'alimentation U. La vitesse à vide Ω_0 = U/K varie proportionnellement à U, et la caractéristique C_em(Ω) se décale parallèlement (même pente −K²/R)."},
   {q:"MCC dans le quadrant 2 du plan \\( (C_{em}, \\Omega) \\) : régime et signes de \\( I \\) et \\( U \\) ?", a:"Frein en marche avant : \\( \\Omega > 0 \\), \\( C_{em} \\lt 0 \\), donc \\( I \\lt 0 \\) et, en général, \\( U = K\\Omega + RI > 0 \\). La machine fonctionne en génératrice et renvoie de l'énergie vers sa source (\\( UI \\lt 0 \\)) si l'alimentation est réversible en courant."},
 {q:"MCC dans le quadrant 4 du plan \\( (C_{em}, \\Omega) \\) : régime et signes de \\( I \\) et \\( U \\) ?", a:"Frein en marche arrière : \\( \\Omega \\lt 0 \\), \\( C_{em} > 0 \\), donc \\( I > 0 \\) et \\( U \\lt 0 \\) en général. Exemple : une charge de levage qui descend, retenue par le moteur."},
-{q:"Quelle réversibilité de l'alimentation d'une MCC pour passer de Q1 à Q2 ? de Q1 à Q4 ?", a:"Q1 → Q2 (freiner sans changer de sens) : le couple, donc le courant, change de signe : alimentation réversible en courant. Q1 → Q4 (changer de sens à couple de même signe) : la tension change de signe : réversible en tension. Les quatre quadrants : pont en H, réversible en tension et en courant."},
-{q:"Freinage par contre-courant d'une MCC : principe et inconvénient ?", a:"On inverse la tension d'un moteur qui tourne : \\( I = (U - E)/R \\) devient très grand et négatif (quadrant 2, avec \\( U \\lt 0 \\)). La machine reçoit de l'énergie de la source et de la charge, tout est dissipé dans l'induit : freinage énergique mais sans récupération, courant à limiter."},
+{q:"Quelle réversibilité de l'alimentation d'une MCC pour passer du quadrant 1 au quadrant 2 ? du quadrant 1 au quadrant 4 ?", a:"Du quadrant 1 au quadrant 2 (freiner sans changer de sens) : le couple, donc le courant, change de signe : alimentation réversible en courant. Du quadrant 1 au quadrant 4 (changer de sens à couple de même signe) : la tension change de signe : réversible en tension. Les quatre quadrants : pont en H, réversible en tension et en courant."},
+{q:"Freinage par contre-courant d'une MCC : principe et inconvénient ?", a:"On inverse la tension d'un moteur qui tourne : \\( I = (U - E)/R \\) devient très grand et négatif (quadrant 2, avec \\( U \\lt 0 \\)). La machine reçoit de l'énergie de la source et de la charge, tout est dissipé dans l'induit : freinage énergique mais sans récupération, courant à limiter. Autres freinages : rhéostatique (induit fermé sur une résistance, couple proportionnel à \\( \\Omega \\), nul à l'arrêt) et avec récupération (tension abaissée sous \\( E \\), énergie renvoyée à la source)."},
 {q:"Vitesse à vide d'une MCC compte tenu d'un frottement visqueux \\( f \\) ?", a:"\\( \\Omega_0 = \\dfrac{KU}{K^2 + Rf} \\), un peu inférieure à \\( U/K \\) ; le courant à vide vaut \\( I_0 = f\\Omega_0/K \\).", cat:'form'},
-{q:"Fonction de transfert \\( \\Omega(p)/U(p) \\) d'une MCC à vide, inductance et frottements négligés ?", a:"\\( \\dfrac{\\Omega(p)}{U(p)} = \\dfrac{1/k}{1 + \\tau_m p} \\), avec la constante de temps électromécanique \\( \\tau_m = \\dfrac{RJ}{k^2} \\). Valable si \\( L/R \\ll \\tau_m \\) ; sinon, modèle du deuxième ordre \\( \\dfrac{k}{(R+Lp)(f+Jp)+k^2} \\).", cat:'form'},
 {q:"Comment mesurer les pertes collectives (mécaniques et fer) d'une MCC ?", a:"Par un essai à vide à la vitesse de service : \\( P_c = U I_0 - R I_0^2 \\). On les suppose ensuite indépendantes de la charge : \\( P_u = UI - RI^2 - P_c \\) en moteur.", cat:'form'},
   {q:"Quelle fonction de la chaîne de puissance une MCC assure-t-elle, et entre quels constituants ?", a:"La fonction convertir : elle reçoit l'énergie électrique dosée par le modulateur (hacheur) et la rend sous forme mécanique au transmetteur (réducteur, poulies, vis). Grandeurs d'effort et de flux : \\( U \\) et \\( I \\) côté électrique, \\( C \\) et \\( \\Omega \\) côté mécanique."},
 {q:"Constantes de temps électrique et électromécanique d'une MCC ?", a:"\\( \\tau_e = \\dfrac{L}{R} \\) (établissement du courant) et \\( \\tau_m = \\dfrac{RJ}{K^2} \\) (mise en vitesse, frottements négligés). Le modèle du premier ordre \\( \\dfrac{\\Omega}{U} = \\dfrac{1/K}{1 + \\tau_m p} \\) suppose \\( \\tau_m \\gg \\tau_e \\).", cat:'form'},
 {q:"MCC sans frottement : à quelle condition sa vitesse répond-elle à un échelon de tension sans dépassement ?", a:"Avec \\( \\dfrac{\\Omega}{U} = \\dfrac{1/K}{1 + \\tau_m p + \\tau_e\\tau_m p^2} \\), l'amortissement vaut \\( \\xi = \\dfrac{1}{2}\\sqrt{\\dfrac{\\tau_m}{\\tau_e}} \\) : pas de dépassement si \\( \\xi \\geq 1 \\), c'est-à-dire \\( \\tau_m \\geq 4\\,\\tau_e \\).", cat:'form'},
 {q:"Pour quel courant le rendement d'une MCC est-il maximal, à pertes collectives constantes ?", a:"Quand les pertes Joule égalent les pertes collectives : \\( RI^2 = P_c \\), soit \\( I = \\sqrt{P_c/R} \\). À vide comme au démarrage, le rendement est nul.", cat:'form'},
 {q:"MCC alimentée par un hacheur de rapport cyclique \\( \\alpha \\) sous \\( U_0 \\) : relation en régime permanent ?", a:"En valeurs moyennes : \\( \\alpha\\,U_0 = K\\,\\Omega + R\\,\\langle i\\rangle \\), avec \\( \\langle i\\rangle = C_{em}/K \\) fixé par la charge. Le rapport cyclique règle la vitesse ; la fréquence de découpage ne joue que sur l'ondulation du courant.", cat:'form'},
-{q:"Quel hacheur pour une MCC qui doit freiner en récupérant l'énergie, sans changer de sens de rotation ?", a:"Un hacheur réversible en courant : la tension reste positive (\\( \\Omega > 0 \\)) et le courant devient négatif (couple freinant) : quadrants 1 et 2 du plan \\( (C_{em}, \\Omega) \\). Un seul sens sans freinage : hacheur série ; les quatre quadrants : pont en H."},
 {q:"Quel convertisseur pour un treuil qui lève une charge et la retient à la descente ?", a:"Le couple garde son signe (il retient le poids), donc le courant aussi, mais la vitesse et la tension s'inversent : convertisseur réversible en tension (quadrants 1 et 4 du plan \\( (C_{em}, \\Omega) \\)). L'énergie de la descente revient vers la source."},
 {q:"Comment mesurer la résistance d'induit et la constante \\( K \\) d'une MCC ?", a:"Rotor bloqué (\\( E = 0 \\)), sous une faible tension continue : \\( R = U_b/I_b \\). À vide sous une tension \\( U \\), en mesurant \\( I_0 \\) et \\( \\Omega_0 \\) : \\( K = \\dfrac{U - RI_0}{\\Omega_0} \\), et les pertes collectives \\( P_c = UI_0 - RI_0^2 \\)."},
 {q:"Comment déduire l'inertie \\( J \\) de la réponse de la vitesse d'une MCC à un échelon de tension ?", a:"Si la vitesse monte sans dépassement (premier ordre) : \\( \\tau_m \\approx t_{r5\\%}/3 \\), ou l'instant où elle atteint 63 % de sa valeur finale ; puis \\( J = \\dfrac{\\tau_m K^2}{R} \\) (frottements négligés), à condition que \\( \\tau_m \\gg \\tau_e \\)."},
 {q:"Démarrage d'une MCC par une rampe de tension de 0 à \\( U_0 \\) en \\( T_r \\) : courant pendant la montée ?", a:"\\( i \\approx \\dfrac{J\\,U_0}{K^2\\,T_r} + \\dfrac{C_r}{K} \\) si \\( T_r \\) est grand devant \\( \\tau_m \\) : allonger la rampe suffit à limiter le courant.", cat:'form'},
 {q:"Démarrage direct à vide d'une MCC sans frottement : quelle part de l'énergie fournie par la source est perdue ?", a:"La moitié : la source fournit \\( J\\Omega_f^2 \\), dont \\( \\frac{1}{2}J\\Omega_f^2 \\) est stockée en énergie cinétique et autant dissipée par effet Joule dans l'induit, quelle que soit \\( R \\)."},
 {q:"Constante de f.é.m. donnée en V pour 1 000 tr/min : comment obtenir \\( K \\) en V·s/rad ?", a:"Diviser par \\( 1\\,000\\,\\pi/30 \\approx 104{,}7 \\). Une constante de couple en mN·m/A se divise par 1 000 ; une constante de vitesse \\( k_n \\) en tr/min/V s'inverse : \\( K = \\dfrac{30}{\\pi\\,k_n} \\). Les trois doivent donner le même \\( K \\).", cat:'form'},
-{q:"Ordres de grandeur d'une petite MCC de robot alimentée sous \\( 24\\ \\text{V} \\) ?", a:"Quelques dizaines à 200 W ; \\( K \\approx 0{,}02 \\) à \\( 0{,}2\\ \\text{V·s/rad} \\) ; \\( R \\approx 0{,}2 \\) à \\( 5\\ \\Omega \\) ; quelques milliers de tr/min à vide ; \\( \\tau_m \\) de quelques millisecondes à quelques dizaines ; rendement de 75 à 90 %.", cat:'val'}
+{q:"Ordres de grandeur d'une petite MCC de robot alimentée sous \\( 24\\ \\text{V} \\) ?", a:"Quelques dizaines à 200 W ; \\( K \\approx 0{,}02 \\) à \\( 0{,}2\\ \\text{V·s/rad} \\) ; \\( R \\approx 0{,}2 \\) à \\( 5\\ \\Omega \\) ; quelques milliers de tr/min à vide ; \\( \\tau_m \\) de quelques millisecondes à quelques dizaines ; rendement de 75 à 90 %.", cat:'val'},
+{q:"Rails de Laplace et MCC : quelles relations se correspondent ?", a:"\\( F = B\\ell\\,i \\) devient \\( C_{em} = K\\,i \\) ; \\( e = B\\ell\\,v \\) devient \\( E = K\\,\\Omega \\) ; \\( F\\,v = e\\,i \\) devient \\( C_{em}\\,\\Omega = E\\,I \\). La constante \\( B\\ell \\) devient \\( K \\), la translation une rotation, et le collecteur remplace les rails, de longueur finie."},
+{q:"Boucle de vitesse d'une MCC avec un correcteur proportionnel : effets du gain de boucle \\( K_{BO} \\) ?", a:"Avec le modèle du premier ordre \\( \\dfrac{1/K}{1 + \\tau_m p} \\) : constante de temps \\( \\dfrac{\\tau_m}{1 + K_{BO}} \\), écart statique \\( \\dfrac{\\Omega_{c0}}{1 + K_{BO}} \\), chute de vitesse due à un couple résistant divisée par \\( 1 + K_{BO} \\). Limites : saturation du hacheur au démarrage, constante \\( \\tau_e \\) qui n'est plus négligeable si \\( K_{BO} \\) est grand.", cat:'form'}
 ];
 
 const afsCards = [
@@ -28814,277 +28868,6 @@ const ppmFlash = makeFlash(ppmCards,'ppm','ppm-flash-content','ppm-flash-prog','
 
 
 /* (Simulateur des hacheurs : chapitres/interactif/hacheurs.js, chargé à la demande) */
-
-/* ============================================== */
-/* =============== MCC SIMULATEUR =============== */
-/* ============================================== */
-(function(){
-  const canvas = document.getElementById('mcc-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let mode = 'cv';
-
-  document.querySelectorAll('[data-mcc-mode]').forEach(b => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('[data-mcc-mode]').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      mode = b.dataset.mccMode;
-      document.getElementById('mcc-J-ctrl').style.display = (mode === 'dem') ? 'flex' : 'none';
-      drawMcc();
-    });
-  });
-
-  const SLIDERS = {
-    'mcc-U':  v => Number(v).toFixed(0)+' V',
-    'mcc-R':  v => Number(v).toFixed(1)+' Ω',
-    'mcc-k':  v => Number(v).toFixed(2),
-    'mcc-Cr': v => Number(v).toFixed(1)+' N·m',
-    'mcc-J':  v => Number(v).toFixed(3)+' kg·m²',
-  };
-  Object.keys(SLIDERS).forEach(id => {
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.addEventListener('input', () => {
-      document.getElementById(id+'-val').textContent = SLIDERS[id](el.value);
-      drawMcc();
-    });
-  });
-
-  function getMccParams(){
-    return {
-      U: parseFloat(document.getElementById('mcc-U').value),
-      R: parseFloat(document.getElementById('mcc-R').value),
-      k: parseFloat(document.getElementById('mcc-k').value),
-      Cr: parseFloat(document.getElementById('mcc-Cr').value),
-      J: parseFloat(document.getElementById('mcc-J').value),
-    };
-  }
-
-  function resizeMcc(){
-    const r = canvas.getBoundingClientRect();
-    canvas.width = r.width * devicePixelRatio;
-    canvas.height = r.height * devicePixelRatio;
-    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-  }
-
-  function drawMcc(){
-    if(!document.getElementById('mcc-simu').classList.contains('active')) return;
-    resizeMcc();
-    const p = getMccParams();
-    const W = canvas.width/devicePixelRatio, H = canvas.height/devicePixelRatio;
-    const colors = getCanvasColors();
-    ctx.clearRect(0,0,W,H);
-
-    // Grille
-    ctx.strokeStyle = colors.grid;
-    for(let x=0;x<W;x+=24){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
-    for(let y=0;y<H;y+=24){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
-
-    if(mode === 'cv')       drawMccCV(W, H, p, colors);
-    else if(mode === 'dem') drawMccDem(W, H, p, colors);
-  }
-
-  // Caractéristique couple-vitesse :
-  // C_em(Ω) = k*I avec U = k*Ω + R*I → I = (U - k*Ω)/R → C_em = k(U - k*Ω)/R
-  // Donc : C_em = k*U/R - (k²/R)*Ω, droite décroissante en Ω
-  function drawMccCV(W, H, p, colors){
-    const padL = 60, padR = 30, padT = 30, padB = 45;
-    const xRange = W - padL - padR, yRange = H - padT - padB;
-
-    // Calculer Ω0 (à vide, C=0) et C démarrage (Ω=0)
-    const W0 = p.U / p.k;                  // rad/s
-    const Cdem = p.k * p.U / p.R;          // N·m
-    // Point de fonctionnement
-    // En régime permanent : C_em = C_r
-    // k(U - k*Ω)/R = Cr → Ω_p = (U - Cr*R/k)/k = U/k - Cr*R/k²
-    const Wp = (p.U - p.Cr * p.R / p.k) / p.k;
-    const Idem = p.U / p.R;
-    const Ip = (p.U - p.k*Wp) / p.R;
-
-    // Plage d'affichage
-    const xMax = Math.max(W0 * 1.2, 10);
-    const yMax = Math.max(Cdem * 1.1, p.Cr * 1.5, 1);
-
-    // Axes
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB);
-    ctx.moveTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
-    ctx.stroke();
-
-    ctx.fillStyle = colors.muted;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('C (N·m)', padL - 50, padT - 12);
-    ctx.textAlign = 'right';
-    ctx.fillText('Ω (rad/s)', W - padR, H - padB + 34);
-    ctx.textAlign = 'left';
-
-    const xOf = w => padL + (w/xMax) * xRange;
-    const yOf = c => (H - padB) - (c/yMax) * yRange;
-
-    // Graduations
-    ctx.fillStyle = colors.muted;
-    for(let k = 1; k <= 5; k++){
-      const wt = (k/5) * xMax;
-      ctx.fillText(wt.toFixed(0), xOf(wt) - 10, H - padB + 16);
-      const ct = (k/5) * yMax;
-      ctx.fillText(ct.toFixed(1), padL - 40, yOf(ct) + 4);
-    }
-
-    // Droite C_em(Ω)
-    ctx.strokeStyle = __CVchap(ctx.canvas);
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(xOf(0), yOf(Cdem));
-    ctx.lineTo(xOf(W0), yOf(0));
-    ctx.stroke();
-
-    // Marqueur Cr (droite horizontale)
-    ctx.strokeStyle = __CVA('accent2',0.6);
-    ctx.setLineDash([4,4]);
-    ctx.beginPath();
-    ctx.moveTo(padL, yOf(p.Cr)); ctx.lineTo(W - padR, yOf(p.Cr));
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().accent2;
-    ctx.font = '12px JetBrains Mono';
-    const tCr = 'Cr = '+p.Cr.toFixed(1)+' N·m', wCr = ctx.measureText(tCr).width;
-    __texteDetoure(ctx, tCr, padL + 6, yOf(p.Cr) - 6);
-
-    // Point de fonctionnement
-    if(Wp > 0 && Wp < xMax && p.Cr < Cdem){
-      ctx.fillStyle = __CV().green;
-      ctx.beginPath(); ctx.arc(xOf(Wp), yOf(p.Cr), 7, 0, 2*Math.PI); ctx.fill();
-      ctx.fillStyle = colors.ink;
-      ctx.font = 'bold 12px JetBrains Mono';
-      const tWp = 'Ωp = '+Wp.toFixed(1)+' rad/s', wWp = ctx.measureText(tWp).width;
-      let xWp = (xOf(Wp) + 10 + wWp > xOf(W0) - 4) ? xOf(Wp) - 10 - wWp : xOf(Wp) + 10, yWp = yOf(p.Cr) - 10;
-      if(xWp < padL + 6 + wCr + 10){ xWp = Math.max(padL + 4, Math.min(xWp, W - padR - wWp)); yWp = yOf(p.Cr) - 28; }
-      __texteDetoure(ctx, tWp, xWp, yWp);
-    }
-
-    // Étiquettes des points spéciaux
-    ctx.fillStyle = __CV().accent;
-    ctx.font = '12px JetBrains Mono';
-    __texteDetoure(ctx, 'Ω₀ = '+W0.toFixed(1), xOf(W0) + 4, H - padB - 6);
-    ctx.fillText('Cdém = '+Cdem.toFixed(1), padL + 6, yOf(Cdem) + 14);
-
-    // Badge
-    const badge = document.getElementById('mcc-regime-display');
-    if(p.Cr > Cdem){
-      badge.textContent = 'Ne démarre pas : Cr > Cdém';
-      badge.className = 'regime-badge aperiodique';
-    } else if(p.Cr === 0){
-      badge.textContent = 'Marche à vide · Ω = Ω₀';
-      badge.className = 'regime-badge critique';
-    } else {
-      badge.textContent = 'Régime établi · I = '+Ip.toFixed(1)+' A';
-      badge.className = 'regime-badge pseudo';
-    }
-
-    // Info
-    document.getElementById('mcc-info-W0').textContent = W0.toFixed(2)+' rad/s';
-    document.getElementById('mcc-info-Wp').textContent = (Wp > 0) ? Wp.toFixed(2)+' rad/s' : '—';
-    document.getElementById('mcc-info-Idem').textContent = Idem.toFixed(1)+' A';
-    document.getElementById('mcc-info-tau').textContent = (p.J * p.R / (p.k*p.k)).toFixed(3)+' s';
-  }
-
-  // Démarrage : Ω(t) en partant de zéro
-  // Équation : J*dΩ/dt = C_em - Cr = k*(U - k*Ω)/R - Cr
-  // En notant a = k²/(R*J) et b = (k*U/R - Cr)/J  →  dΩ/dt = b - a*Ω
-  // Solution : Ω(t) = (b/a)(1 - exp(-a*t)) = Ω_∞ * (1 - exp(-t/τ_em))
-  function drawMccDem(W, H, p, colors){
-    const padL = 60, padR = 20, padT = 30, padB = 45;
-    const xRange = W - padL - padR, yRange = H - padT - padB;
-    const tauEm = p.J * p.R / (p.k * p.k);
-    const Winf = (p.U - p.Cr * p.R / p.k) / p.k;
-
-    // Axes
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB);
-    ctx.moveTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
-    ctx.stroke();
-
-    ctx.fillStyle = colors.muted;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('Ω (rad/s)', padL - 50, padT + 10);
-    ctx.fillText('t (s)', W - padR - 30, H - padB + 22);
-
-    const tMax = 6 * tauEm;
-    const yMax = Math.max(Math.abs(Winf), 5) * 1.15;
-    // Si Winf < 0 (couple inverse trop fort), on n'a pas de démarrage en moteur
-    if(Winf <= 0){
-      const badge = document.getElementById('mcc-regime-display');
-      badge.textContent = 'Pas de démarrage : Cr trop grand';
-      badge.className = 'regime-badge aperiodique';
-      ctx.fillStyle = colors.muted;
-      ctx.font = '14px JetBrains Mono';
-      ctx.fillText('Le moteur ne peut pas démarrer (Cr > C_em max)', padL + 30, H/2);
-      document.getElementById('mcc-info-W0').textContent = (p.U/p.k).toFixed(2)+' rad/s';
-      document.getElementById('mcc-info-Wp').textContent = '—';
-      document.getElementById('mcc-info-Idem').textContent = (p.U/p.R).toFixed(1)+' A';
-      document.getElementById('mcc-info-tau').textContent = tauEm.toFixed(3)+' s';
-      return;
-    }
-
-    // Asymptote Winf
-    ctx.strokeStyle = __CVA('accent2',0.5);
-    ctx.setLineDash([4,4]);
-    ctx.beginPath();
-    const yAsym = (H - padB) - (Winf/yMax) * yRange;
-    ctx.moveTo(padL, yAsym); ctx.lineTo(W - padR, yAsym);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().accent2;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('Ω∞ = '+Winf.toFixed(1)+' rad/s', W - padR - 130, yAsym - 6);
-
-    // Courbe Ω(t)
-    ctx.strokeStyle = __CVchap(ctx.canvas);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const N = 400;
-    for(let i = 0; i <= N; i++){
-      const t = (i/N) * tMax;
-      const Wval = Winf * (1 - Math.exp(-t/tauEm));
-      const x = padL + (i/N) * xRange;
-      const y = (H - padB) - (Wval/yMax) * yRange;
-      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // Marqueur à t = tau_em
-    const xTau = padL + (tauEm/tMax) * xRange;
-    const wAtTau = Winf * (1 - Math.exp(-1));
-    const yTau = (H - padB) - (wAtTau/yMax) * yRange;
-    ctx.strokeStyle = __CVA('green',0.6);
-    ctx.setLineDash([3,3]);
-    ctx.beginPath();
-    ctx.moveTo(xTau, H - padB); ctx.lineTo(xTau, yTau);
-    ctx.moveTo(padL, yTau); ctx.lineTo(xTau, yTau);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().green;
-    ctx.beginPath(); ctx.arc(xTau, yTau, 4, 0, 2*Math.PI); ctx.fill();
-    ctx.fillText('τ_em', xTau + 6, H - padB - 6);
-
-    const badge = document.getElementById('mcc-regime-display');
-    badge.textContent = 'Démarrage 1er ordre · τ_em = '+tauEm.toFixed(3)+' s';
-    badge.className = 'regime-badge pseudo';
-
-    document.getElementById('mcc-info-W0').textContent = (p.U/p.k).toFixed(2)+' rad/s';
-    document.getElementById('mcc-info-Wp').textContent = Winf.toFixed(2)+' rad/s';
-    document.getElementById('mcc-info-Idem').textContent = (p.U/p.R).toFixed(1)+' A';
-    document.getElementById('mcc-info-tau').textContent = tauEm.toFixed(3)+' s';
-  }
-
-  window.drawMcc = drawMcc;
-})();
-
-
 
 /* ============================================== */
 /* === SIMULATEURS Cinématique & Intégrales ===== */
