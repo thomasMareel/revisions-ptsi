@@ -1,0 +1,223 @@
+<article data-mat="si" data-annee="1" data-titre="Capteurs et chaîne de mesure" data-domaine="Chaîne d'information" data-resume="Un capteur traduit un mesurande en signal ; le conditionneur l'adapte à la carte, dont le CAN l'échantillonne et le quantifie. Caractéristiques métrologiques, technologies usuelles, choix d'un capteur, réglage d'une acquisition et chasse aux erreurs de mesure ou de méthode.">
+
+<div class="essentiel">
+  <div class="titre-e">La chaîne d'acquisition en quatre formules (§2 et §8)</div>
+  <div class="duo" style="gap:3mm">
+    <div class="f" style="background:#fff"><span class="nom">Quantum et code d'un CAN <small>\(n\) bits, pleine échelle \(E\)</small></span>
+      $$q=\frac{E}{2^n}\qquad N=\text{arrondi}\!\left(\frac uq\right),\ \ 0\le N\le2^n-1$$
+      <p>Erreur de quantification \(|Nq-u|\le q/2\) ; au-delà de \(E\), le code reste bloqué à \(2^n-1\) (saturation).</p></div>
+    <div class="f" style="background:#fff"><span class="nom">Résolution ramenée au mesurande <small>\(S\) : sensibilité globale, en V par unité</small></span>
+      $$\Delta m=\frac qS=\frac{E}{2^n\,S}$$
+      <p>Pour l'affiner : plus de bits, ou un conditionnement qui étale le signal utile sur toute la pleine échelle.</p></div>
+    <div class="f" style="background:#fff"><span class="nom">Shannon et repliement <small>\(f_{max}\) : plus haute fréquence présente</small></span>
+      $$f_e\gt2\,f_{max}\qquad f_{app}=|f-k\,f_e|\le\frac{f_e}{2}$$
+      <p>\(k\) : entier le plus proche de \(f/f_e\). Filtre anti-repliement <strong>analogique</strong>, avant le CAN, coupure entre \(f_{max}\) et \(f_e/2\).</p></div>
+    <div class="f" style="background:#fff"><span class="nom">Conditionnement et boucle 4–20 mA <small>entrée 0 à \(E\) ; \(I\) en mA</small></span>
+      $$u=G\,(s-s_{min})\qquad G=\frac{E}{s_{max}-s_{min}}$$
+      $$I=4+16\,\frac{m-m_{min}}{m_{max}-m_{min}}$$</div>
+  </div>
+  <p class="note" style="margin:1.2mm 0 0">Mesurande \(m\) → <strong>capteur</strong> (corps d'épreuve, transducteur) → <strong>conditionneur</strong> (amplifier, décaler, filtrer, convertir, protéger) → <strong>CAN</strong> (échantillonner à \(f_e\), quantifier au pas \(q\)) → <strong>carte programmable</strong> (lire, calculer, écrire les sorties).</p>
+</div>
+
+<div class="corps">
+
+<section class="bloc"><h2><span class="n">§1</span>Capteur et chaîne de mesure</h2>
+  <ul class="pts">
+    <li><strong>Capteur</strong> : prélève une information sur le mesurande et la convertit en signal exploitable par la partie commande. <strong>Détecteur</strong> : information logique seulement (seuil franchi ou non, objet présent ou non).</li>
+    <li><strong>Corps d'épreuve</strong> : transforme le mesurande en grandeur intermédiaire (une force déforme une poutre) ; <strong>transducteur</strong> : convertit celle-ci en grandeur électrique.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§2</span>Nature du signal, conditionnement</h2>
+  <table class="tab compacte">
+    <thead><tr><th style="width:22%">Signal</th><th>Forme</th><th style="width:26%">Lu par</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">logique</td><td>deux états (0/24 V, 0/3,3 V) : seuil franchi</td><td>entrée logique</td></tr>
+      <tr><td class="nom">analogique</td><td>tension ou courant continu, image du mesurande (0–10 V, 4–20 mA)</td><td>entrée analogique (CAN)</td></tr>
+      <tr><td class="nom">numérique</td><td>mot binaire sur liaison série ou bus, ou impulsions à compter</td><td>port de communication, compteur</td></tr>
+    </tbody>
+  </table>
+  <ul class="pts">
+    <li>Signal trop grand : <strong>pont diviseur</strong> \(k=R_2/(R_1+R_2)\) ; signal faible : décaler puis amplifier.</li>
+    <li><strong>4–20 mA</strong> : courant identique dans toute la boucle (câbles longs sans erreur) ; 4 mA = début de l'étendue, un courant nettement inférieur signale une coupure. Résistance de mesure \(R=U_{max}/20\ \text{mA}\).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§3</span>Caractéristiques métrologiques</h2>
+  <table class="tab compacte zebre">
+    <tbody>
+      <tr><td class="nom">Étendue (EM)</td><td>plage où les caractéristiques sont garanties ; au-delà, saturation</td></tr>
+      <tr><td class="nom">Sensibilité</td><td>\(S=\Delta s/\Delta m\), pente de la caractéristique ; linéaire : \(s=s_0+S\,m\)</td></tr>
+      <tr><td class="nom">Linéarité</td><td>plus grand écart à la droite de référence, en % de l'EM</td></tr>
+      <tr><td class="nom">Résolution</td><td>plus petite variation du mesurande détectable (capteur et chaîne)</td></tr>
+      <tr><td class="nom">Autres défauts</td><td>hystérésis, dérive (temps, grandeur d'influence), bruit</td></tr>
+    </tbody>
+  </table>
+  <div class="retenir"><span class="lab">Justesse, fidélité, précision</span>
+    <ul>
+      <li><strong>Justesse</strong> : moyenne proche de la valeur vraie ; le biais est systématique, il se corrige par étalonnage.</li>
+      <li><strong>Fidélité</strong> : mesures répétées proches entre elles ; la dispersion (écart-type) est aléatoire, on moyenne.</li>
+      <li><strong>Précision</strong> = juste <strong>et</strong> fidèle ; annoncée en ± % de l'EM (erreur absolue constante) ou de la lecture.</li>
+    </ul>
+  </div>
+  <div class="f"><span class="nom">Rapidité <small>modèle du premier ordre, constante \(\tau\)</small></span>
+  $$t_{5\%}\approx3\,\tau\qquad f_c=\frac{1}{2\pi\tau}$$
+  <p>Bande passante : fréquences restituées jusqu'à la coupure à −3 dB. Finesse : le capteur ne doit pas perturber ce qu'il mesure.</p></div>
+</section>
+
+<section class="bloc"><h2><span class="n">§4</span>Position et déplacement</h2>
+  <table class="tab compacte">
+    <thead><tr><th style="width:27%">Capteur</th><th>Sortie</th><th>Atout / limite</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">Potentiomètre</td><td>\(u=U_0\,x/L\)</td><td>simple, absolu / usure, linéarité</td></tr>
+      <tr><td class="nom">Codeur (§5)</td><td>impulsions ou mot</td><td>résolution fine, sans contact</td></tr>
+      <tr><td class="nom">LVDT</td><td>tension alternative \(\propto x\)</td><td>sans usure, µm / course courte</td></tr>
+      <tr><td class="nom">Ultrasons</td><td>temps de vol, \(d=c\,t/2\)</td><td>sans contact / \(c\) dépend de la température</td></tr>
+      <tr><td class="nom">Règle optique ou magnétique</td><td>impulsions ou mot</td><td>mesure directe de la charge / coût</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Potentiomètre : sensibilité \(S=U_0/L\) (5 V sur 100 mm : 50 mV/mm). Détecteurs tout ou rien : fin de course (contact), inductif (métal, sans contact), capacitif (tout matériau), photoélectrique (faisceau), magnétique (aimant d'un piston de vérin).</p>
+</section>
+
+<section class="bloc"><h2><span class="n">§5</span>Codeurs incrémentaux et absolus</h2>
+  <ul class="pts">
+    <li><strong>Incrémental</strong> : \(N\) points par tour, voies \(A\), \(B\) en quadrature (sens de rotation) et top \(Z\). Résolution \(360^\circ/N\), ou \(360^\circ/4N\) en comptant tous les fronts de \(A\) et \(B\).</li>
+    <li>Mesure <strong>relative</strong> : prise d'origine à la mise sous tension ; une impulsion perdue décale la mesure. Fréquence de la voie \(A\) : \(f_A=N\,\nu\) (\(\nu\) en tr/s), à suivre par l'entrée de comptage.</li>
+  </ul>
+  <div class="f"><span class="nom">Vitesse par comptage <small>\(n\) incréments pendant \(T\), \(N_i\) par tour</small></span>
+  $$\omega=\frac{2\pi\,n}{N_i\,T}\qquad\Delta\omega=\frac{2\pi}{N_i\,T}$$
+  <p>Un incrément de plus ou de moins : \(\Delta\omega\) s'affine si \(T\) augmente, au prix d'une mesure plus lente.</p></div>
+  <div class="f"><span class="nom">Absolu <small>\(n\) pistes lues ensemble</small></span>
+  $$2^n\ \text{positions par tour}\qquad\Delta\theta=\frac{360^\circ}{2^n}$$
+  <p>Position connue dès la mise sous tension. Code <strong>Gray</strong> : un seul bit change entre deux positions voisines (pas de lecture aberrante pendant une transition).</p></div>
+  <p class="note">Gray → binaire, depuis le poids fort : \(b_{n-1}=g_{n-1}\), puis \(b_i=b_{i+1}\oplus g_i\). Binaire → Gray : \(g_i=b_{i+1}\oplus b_i\). Ex. : Gray 1101 → binaire 1001 = 9.</p>
+</section>
+
+<section class="bloc"><h2><span class="n">§6</span>Vitesse et accélération</h2>
+  <ul class="pts">
+    <li><strong>Génératrice tachymétrique</strong> : \(u=K_t\,\omega\), analogique, active ; souvent à réduire par un pont diviseur.</li>
+    <li><strong>Codeur</strong> : vitesse calculée par comptage (§5).</li>
+    <li><strong>Accéléromètre piézoélectrique</strong> : charge \(\propto a\), large bande (vibrations, chocs), mais ne voit pas une accélération constante.</li>
+    <li><strong>MEMS</strong> : l'accéléromètre voit aussi une accélération constante (la pesanteur, donc l'inclinaison) ; le gyromètre donne une vitesse angulaire.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§7</span>Effort, pression, température</h2>
+  <div class="f"><span class="nom">Jauge en quart de pont de Wheatstone <small>\(\Delta R/R=G_f\,\varepsilon\), \(G_f\approx2\)</small></span>
+  $$U_s\approx\frac{U_{alim}}{4}\,\frac{\Delta R}{R}=\frac{U_{alim}\,G_f\,\varepsilon}{4}$$
+  <p>Demi-pont (deux jauges opposées) : sortie doublée ; pont complet : quadruplée. Une variation commune à toutes les jauges (température) ne déséquilibre pas le pont. Quelques mV : amplificateur d'instrumentation.</p></div>
+  <ul class="pts">
+    <li><strong>Pression</strong> : membrane à jauges ; relative, absolue ou différentielle.</li>
+    <li><strong>Thermocouple</strong> : actif, ≈ 41 µV/°C (type K), compensation de soudure froide ; très grande étendue.</li>
+    <li><strong>Pt100</strong> : \(R=R_0\,(1+a\,T)\), \(R_0=100\ \Omega\), \(a\approx3{,}85\times10^{-3}\ {}^\circ\text{C}^{-1}\) ; courant faible (≈ 1 mA) contre l'auto-échauffement.</li>
+    <li><strong>CTN</strong> : très sensible, peu coûteuse, non linéaire.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§8</span>Résolution d'une chaîne d'acquisition</h2>
+  <div class="methode"><span class="lab">Méthode</span>
+    <ol class="etapes">
+      <li>Quantum \(q=E/2^n\), sur la <strong>pleine échelle</strong> du CAN.</li>
+      <li>Sensibilité globale \(S\) du capteur et du conditionnement (gain et pont diviseur compris).</li>
+      <li>\(\Delta m=q/S\), à comparer à la tolérance (rapport 4 à 10) ; sinon plus de bits, \(2^n\ge E/(S\,\Delta m_{visée})\), ou un signal mieux étalé (§2).</li>
+    </ol>
+  </div>
+  <p class="note">Ordres de grandeur : 12 bits sur 3,3 V, \(q\approx0{,}8\ \text{mV}\) ; un signal qui n'occupe qu'un cinquième de la pleine échelle perd plus de deux bits.</p>
+</section>
+
+<section class="bloc"><h2><span class="n">§8</span>Échantillonnage et mémoire</h2>
+  <ul class="pts">
+    <li>Mesures aux instants \(t_k=k\,T_e\), \(f_e=1/T_e\) : un événement plus bref que \(T_e\) peut être manqué ; retard jusqu'à \(T_e\).</li>
+    <li>Shannon est une borne : pour suivre la forme d'un signal, \(f_e\) de 5 à 10 fois \(f_{max}\).</li>
+  </ul>
+  <div class="methode"><span class="lab">Choisir \(f_e\), prévoir un repliement</span>
+    <ol class="etapes">
+      <li>Lister <strong>toutes</strong> les fréquences présentes à l'entrée du CAN : utile, mais aussi parasites (50 Hz, vibrations, hacheur).</li>
+      <li>Shannon sur la plus haute : \(f_e\gt2f\) ; 5 à 10 fois \(f_{max}\) pour la forme.</li>
+      <li>Composante trop rapide : la situer, \(f_{app}=|f-k\,f_e|\), puis l'atténuer avant le CAN ou augmenter \(f_e\).</li>
+      <li>Contrôler le nombre de points \(f_e\,D\) et la mémoire.</li>
+    </ol>
+  </div>
+  <p class="note">Ex. : vibration à 120 Hz échantillonnée à 200 Hz : vue à 80 Hz ; il faut \(f_e\gt240\ \text{Hz}\).</p>
+  <div class="f"><span class="nom">Mémoire d'un enregistrement <small>\(k\) voies, durée \(D\), \(b\) octets par mesure</small></span>
+  $$\text{mémoire}=k\times f_e\times D\times b$$
+  <p>12 bits occupent 2 octets. Ex. : 4 voies, 2 kHz, 10 s, 2 octets : 160 000 octets.</p></div>
+</section>
+
+<section class="bloc"><h2><span class="n">§9</span>Choisir un capteur</h2>
+  <div class="methode"><span class="lab">Du cahier des charges à la référence</span>
+    <ol class="etapes">
+      <li><strong>Grandeur et usage</strong> : détecter ou mesurer ; absolu ou relatif ; sur la charge ou sur le moteur.</li>
+      <li><strong>Étendue</strong> avec une marge, sans surdimensionner.</li>
+      <li><strong>Précision</strong> meilleure que la tolérance ; <strong>résolution</strong> de la chaîne 4 à 10 fois plus fine.</li>
+      <li><strong>Rapidité</strong> : bande passante 5 à 10 fois la plus haute fréquence utile.</li>
+      <li><strong>Environnement</strong> (contact, poussière, température), <strong>interface</strong> avec la carte, <strong>coût</strong>.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloc"><h2><span class="n">§10</span>La carte programmable</h2>
+  <table class="tab compacte">
+    <thead><tr><th style="width:34%">Entrée / sortie</th><th>Raccordement typique</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">entrée logique</td><td>détecteur, bouton, fin de course</td></tr>
+      <tr><td class="nom">entrée analogique</td><td>capteur conditionné (0–3,3 V ; CAN de 10 ou 12 bits)</td></tr>
+      <tr><td class="nom">entrée de comptage</td><td>codeur incrémental (voies \(A\), \(B\), \(Z\))</td></tr>
+      <tr><td class="nom">port de communication</td><td>capteur numérique, autre carte (série, I²C, SPI, CAN)</td></tr>
+      <tr><td class="nom">sortie logique, MLI, CNA</td><td>relais, hacheur, consigne de variateur</td></tr>
+    </tbody>
+  </table>
+  <ul class="pts">
+    <li>Mémoires : programme (flash, conservée), vive (RAM, effacée), stockage (EEPROM, carte SD).</li>
+    <li>Cycle sans fin <strong>lire les entrées → calculer → écrire les sorties</strong>, cadencé à \(T_e\) : le calcul doit tenir dans \(T_e\).</li>
+    <li>Niveaux : pont diviseur ou optocoupleur en entrée ; une sortie commande un préactionneur, jamais un moteur.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§11</span>Régler une acquisition</h2>
+  <ul class="pts">
+    <li><strong>Grandeur</strong> : au plus près du phénomène ; pour une puissance, effort et flux ensemble ; mesurer aussi l'entrée réellement appliquée.</li>
+    <li><strong>Entrée imposée</strong> : échelon (gain statique, \(\tau\) à 63 %, dépassement) ou sinusoïdes successives (points de Bode) ; amplitude assez grande pour dominer le bruit, assez petite pour rester linéaire.</li>
+    <li><strong>Calibre</strong> juste au-dessus du maximum attendu ; <strong>déclenchement</strong> sur un événement, avec pré-déclenchement.</li>
+  </ul>
+  <div class="f"><span class="nom">Essai indiciel <small>premier ordre de constante \(\tau\)</small></span>
+  $$T_e\le\frac{\tau}{10}\qquad D\ge5\,\tau\qquad N_{pts}=f_e\,D$$
+  <p>Sinusoïde : 10 à 20 points par période, plusieurs périodes.</p></div>
+  <p class="note">Ex. : motoréducteur, \(\tau\approx40\ \text{ms}\) : \(T_e\le4\ \text{ms}\), on prend 1 kHz ; on enregistre 0,4 s, dont 0,05 s avant l'échelon : 400 points par voie. Gain statique en régime établi, \(\tau\) à 63 % de la variation.</p>
+</section>
+
+<section class="bloc"><h2><span class="n">§12</span>Erreurs de mesure, erreurs de méthode</h2>
+  <ul class="pts">
+    <li><strong>De mesure</strong> : dues à la chaîne (biais, linéarité, bruit, saturation, quantification, repliement).</li>
+    <li><strong>De méthode</strong> : subsisteraient avec des instruments parfaits : mesure indirecte (codeur moteur et jeu), mesure qui perturbe, modèle d'exploitation faux, conditions d'essai.</li>
+  </ul>
+  <table class="tab compacte zebre">
+    <thead><tr><th style="width:23%">Maillon</th><th>Erreurs de mesure</th><th style="width:36%">Remèdes</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">capteur</td><td>biais, linéarité, hystérésis, dérive, bruit, lenteur</td><td>étalonnage, pont, moyenne</td></tr>
+      <tr><td class="nom">conditionnement</td><td>gain, décalage, parasites, saturation</td><td>réglage, câble blindé, 4–20 mA</td></tr>
+      <tr><td class="nom">CAN</td><td>saturation, quantification \(\pm q/2\)</td><td>plus de bits, signal étalé</td></tr>
+      <tr><td class="nom">échantillonnage</td><td>repliement, événement manqué, retard</td><td>\(f_e\) plus grande, filtre anti-repliement</td></tr>
+    </tbody>
+  </table>
+  <div class="f"><span class="nom">Incertitude-type de quantification <small>loi uniforme sur \(\pm q/2\)</small></span>
+  $$u_q=\frac{q/2}{\sqrt3}=\frac{q}{2\sqrt3}\approx0{,}29\,q$$
+  <p>À diviser par \(S\) pour l'exprimer en unités du mesurande.</p></div>
+  <div class="retenir"><span class="lab">Hiérarchiser</span>Chiffrer chaque cause en unités du mesurande, puis agir sur la <strong>dominante</strong> : corriger un écart systématique connu, moyenner un écart aléatoire.</div>
+  <p class="note">Ex. : tapis roulant suivi par le codeur du moteur : quantification 0,1 %, mais glissement de la bande 2 % (erreur de méthode, dominante) : un codeur plus fin n'y change rien, il faut mesurer la bande elle-même.</p>
+</section>
+
+<section class="bloc"><h2><span class="n alerte">!</span>Pièges classiques</h2>
+  <div class="piege"><ul>
+    <li>Confondre résolution (ce que l'on distingue) et précision (ce que l'on peut croire) ; un CAN de 16 bits ne rend pas juste un capteur faux.</li>
+    <li>Calculer le quantum sur la plage utile du signal au lieu de la pleine échelle du CAN.</li>
+    <li>Lire une précision « % EM » comme une erreur relative : en bas d'échelle, l'erreur relative explose.</li>
+    <li>Confondre bande passante du capteur et critère de Shannon (qui porte sur l'échantillonnage).</li>
+    <li>Espérer corriger un repliement par un filtre numérique ; prendre 4 mA pour « zéro courant ».</li>
+    <li>Oublier la prise d'origine d'un codeur incrémental, ou qu'un codeur sur le moteur ne voit pas la charge.</li>
+    <li>Affiner l'instrument alors que l'écart vient de la méthode.</li>
+  </ul></div>
+</section>
+
+</div>
+</article>
