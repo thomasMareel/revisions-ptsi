@@ -1,0 +1,55 @@
+# Régénération de la 1ʳᵉ année (demande du 2026-12-08)
+
+> « J'aimerais que la régénération des chapitres de première année commence. Attaque par la SI, puis par la
+> physique, et finis par les maths. Prends bien ton temps pour t'assurer que tout le programme est bien
+> retranscrit. Assure-toi que l'affichage des formules ou autre est parfait. Crée un simulateur pour les
+> chapitres sujets à ce besoin. Crée une fiche pour chaque chapitre. En résumé applique la même méthode que
+> ce qu'on a fait en deuxième année sur la première année ! »
+
+Choix de l'utilisateur (2026-12-08) :
+- **révision approfondie** de chaque chapitre (pas une réécriture à plan libre) : confrontation ligne à
+  ligne au programme officiel PTSI, compléments, corrections, passages faibles réécrits, méthodes,
+  exercices et cartes enrichis ; **numéros de § gardés** (vidéos et cartes y renvoient), progression des
+  cartes préservée ;
+- ordre : **SI, puis physique-chimie, puis maths, puis informatique** (14 chapitres, à la fin) ;
+- **tout enchaîner**, publication lot par lot ;
+- référence : le **programme officiel PTSI 2021** (texte dans `/home/user/pdf-pt/prog/`, hors dépôt) et les
+  cours actuels ; rédaction originale.
+
+## Méthode
+
+Un rédacteur par chapitre (agent dans son propre worktree git), consignes communes :
+**`docs/regeneration-1a/consignes.md`**. Pour chaque chapitre :
+1. inventaire programme ↔ chapitre (`docs/programme-ptsi/<matière>.md`) ;
+2. cours révisé (`chapitres/<id>.html`), méthodes (6-10), exercices (8-12 dont un « Concours PT »),
+   cartes (30-45, règle d'état des cartes respectée) ;
+3. affichage contrôlé par **`tools/apercu-chapitre.js`** (ordinateur et téléphone : TeX en clair, erreurs
+   MathJax, débordements, schémas, simulateur, cartes rendues en liste ; captures regardées) ;
+4. simulateur (nouveau quand le chapitre s'y prête, sinon revu) dans `chapitres/interactif/<id>.js` ;
+5. fiche de révision `fiches/src/<id>.html` (`data-annee="1"` : en-tête « PTSI · 1ʳᵉ année », PDF
+   « Fiche PTSI - … »).
+
+Intégration (par lot) : l'intégrateur prépare d'abord `index.html` (onglets « Fiche » et, s'il y a lieu,
+« Simulateur » : panneaux, boutons, `CHAPTERS.panels`, `drawFn`), lance les rédacteurs depuis ce commit,
+fusionne leurs livraisons (données générées remises à l'état de base par le script de livraison), puis
+régénère manifeste, index de recherche et fiches (`node tools/chapitres.js`, `node tools/fiches.js --site`),
+relit, lance `validate.py`, `check_js.py`, les suites concernées (batterie complète avant publication),
+monte `CACHE_VERSION` et publie.
+
+## Lots
+
+| Lot | Chapitres | Nouveaux simulateurs |
+|---|---|---|
+| SI-1 | `ingsys`, `capteurs`, `reseaux`, `mcc`, `cvs`, `hacheurs` | `capteurs` (échantillonnage, quantification), `reseaux` (trame, débit), `cvs` (convertisseurs) |
+| SI-2 | `slci`, `schblocs`, `sys1`, `sys2`, `bode`, `stabilite`, `precision`, `sequentiel` | `bode`, `stabilite`, `precision`, `sequentiel` |
+| SI-3 | `cine`, `liaisons`, `statique`, `transm`, `dynsolide`, `energsi` | `liaisons` (3D, mobilités), `energsi` (inertie équivalente, démarrage) |
+| SI-4 | `cotation`, `moulage`, `deform`, `usinage`, `assemblage`, `addfab`, `trtherm`, `trsurf`, `cnd` | `usinage` (conditions de coupe), `addfab` (effet d'escalier) |
+| PC-… | physique-chimie (38 chapitres) | à décider par lot |
+| MA-… | maths (22 chapitres) | à décider par lot |
+| IN-… | informatique (14 chapitres) | — |
+
+## Suivi
+
+| Lot | État | Version |
+|---|---|---|
+| SI-1 | en cours | |
