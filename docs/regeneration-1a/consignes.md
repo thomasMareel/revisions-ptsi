@@ -7,7 +7,8 @@ général et suivi : `docs/regeneration-1a.md`. Ces consignes complètent `CLAUD
 
 - Tu travailles dans **ton worktree git** (le dossier courant : `git rev-parse --show-toplevel`). Ne touche
   **jamais** `/home/user/revisions-ptsi` ni un autre worktree. **Aucune commande git**, sauf la livraison
-  finale (§ 8). Pas de sous-agent.
+  finale (§ 8). Pas de sous-agent. Seule exception, au tout début : si `git rev-parse --short HEAD` ne
+  donne pas le commit de base de ta mission, lance `git reset --hard <base>`.
 - Tout en français. Lis d'abord `CLAUDE.md` (en entier), puis les passages utiles de
   `GABARIT-CHAPITRE.md`, `docs/interface.md` (sections citées plus bas) et `fiches/README.md`.
 - Conteneur : avant toute commande Playwright (outils, tests, fiches) :
@@ -74,7 +75,8 @@ But : **tout le programme**, au niveau d'un concours PT, juste, clair, bien illu
 - Après chaque grande étape :
   `node tools/chapitres.js && node tools/apercu-chapitre.js <id>` puis `… --telephone` : **✓ aucun
   problème** exigé (TeX en clair, erreur MathJax, débordement, schéma vide, erreur JS…), avertissements
-  « formule qui défile » sur ordinateur à corriger ; puis **regarde les captures** (`tests/sortie/apercu/<id>/`,
+  « formule qui défile » (bloc ou formule en ligne `.mj-large`) sur ordinateur à corriger, et sur téléphone
+  autant que possible (formule coupée en `aligned`, phrase scindée) ; puis **regarde les captures** (`tests/sortie/apercu/<id>/`,
   `…-tel/`) avec l'outil Read : formules bien composées, rien de coupé ni de superposé, figures lisibles,
   cartes propres (onglet « cartes » : toutes les cartes rendues en liste). Corrige et recommence.
 
