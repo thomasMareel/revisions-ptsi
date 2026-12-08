@@ -27,9 +27,13 @@ Notes destinées à Claude pour les sessions futures. Objectif du projet : rendr
 
 ## Fiches de révision (onglet « Fiche », 2ᵉ année, 2026-12-05)
 
-- Une fiche PDF par chapitre de 2ᵉ année (deux pages A4, trois au plus) : sources **`fiches/src/<id>.html`** + **`fiches/fiche.css`**, composées par **`node tools/fiches.js --site`** en `fiches/pdf/<id>.pdf` + aperçus `fiches/apercus/<id>-<n>.webp`, et registre **`window.__FICHES`** d'`index.html` (écrit par l'outil, jamais à la main ; `validate.py` refuse un registre périmé). **Mode d'emploi (rédaction, classes, composition, onglet d'un nouveau chapitre) : `fiches/README.md`**.
+- Une fiche PDF par chapitre de 2ᵉ année, et de 1ʳᵉ année au fil de la régénération (`data-annee="1"` : en-tête « PTSI · 1ʳᵉ année », PDF « Fiche PTSI - … ») (deux pages A4, trois au plus) : sources **`fiches/src/<id>.html`** + **`fiches/fiche.css`**, composées par **`node tools/fiches.js --site`** en `fiches/pdf/<id>.pdf` + aperçus `fiches/apercus/<id>-<n>.webp`, et registre **`window.__FICHES`** d'`index.html` (écrit par l'outil, jamais à la main ; `validate.py` refuse un registre périmé). **Mode d'emploi (rédaction, classes, composition, onglet d'un nouveau chapitre) : `fiches/README.md`**.
 - Rédaction : à partir du **cours du site** seulement (formules et notations exactes du cours), condensée et originale ; gabarit validé par l'utilisateur (modèles `maxwell`, `serient`, `dyn2a`) : ne pas changer le style sans demande.
 - Onglet `fiche` juste après `cours` ; actions Télécharger le PDF / Imprimer / Ouvrir ; Imprimer = boîte d'impression du navigateur sur le PDF (Chromium d'ordinateur), sinon PDF dans un nouvel onglet ; cache `ptsi-fiches` rempli à la consultation. Détail : `docs/interface.md` › « Onglet Fiche ».
+
+## Régénération de la 1ʳᵉ année (demande du 2026-12-08, en cours)
+
+- Révision approfondie de chaque chapitre de 1ʳᵉ année au niveau de la 2ᵉ année (programme officiel PTSI ligne à ligne, § gardés, méthodes, exercices, cartes, simulateur s'il y a lieu, fiche `data-annee="1"`), dans l'ordre SI, physique-chimie, maths, informatique, publiée lot par lot. **Plan, lots et suivi : `docs/regeneration-1a.md`** ; consignes des rédacteurs : `docs/regeneration-1a/consignes.md` ; inventaires : `docs/programme-ptsi/`.
 
 ## Assistant IA (phase 0 en ligne le 2026-11-19 ; phase 1 prête, en attente de mise en service)
 
@@ -220,6 +224,7 @@ Le site est **100 % autonome** — aucune requête externe, fonctionne hors-lign
 ## Outils
 
 - `tools/validate.py` (ou `npm run valider`) : 9 contrôles (ids, IDs dupliqués, `makeFlash`, `drawFn` (dans `index.html` ou `chapitres/interactif/<id>.js`), « < » collé à une lettre, `\[ … \]`, contenu dans `chapitres/<id>.html` et panneaux vides dans `index.html`, données dérivées à jour, fiches de révision à jour), sur `index.html` **et** les fichiers de chapitre → `[OK]` ou exit ≠ 0. **Angles morts** : équilibre des balises, couverture de `CHAP_GROUPS`/`__YEAR2A`, export `window.drawX`, ids des simulateurs (suite `site`).
+- `node tools/apercu-chapitre.js <id>` (`--telephone`, `--sombre`, `--onglets=`) : chaque onglet d'un chapitre composé en entier + toutes ses cartes en liste ; signale TeX en clair, erreurs MathJax, débordements, schémas ou simulateur vides, erreurs JS, et prend des captures à regarder (`tests/sortie/apercu/<id>/`).
 - `node tools/chapitres.js` (données dérivées ; `--verifier` n'écrit rien ; extraction : `tools/extraction-chapitres.js`, rejouée par la suite `site`). `tools/check_js.py` → `blocs en erreur: 0` (20 blocs) ; `node tools/fiches.js` (fiches de révision, `--site`, `--verifier` : `fiches/README.md`) ; `node --check assistant/assistant.js` à part. Couverture CSS : `docs/refonte/travail/couverture.py index.html`.
 - `tools/tag_formulas.py`, `tools/migrate_canvas_colors.py` : réécrivent `index.html` en place. **Ne pas les lancer sans raison ni accord.**
 - `tools/pre-commit` + `tools/install-hooks.sh` : **non installé par défaut**, le proposer, pas d'office. Détail : `docs/interface.md` › « Outils ».
