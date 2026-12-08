@@ -2345,7 +2345,8 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #es-canvas{ --h:520px; }
 #es2-canvas{ --h:560px; }
 #suit-canvas{ --h:470px; }
-#opt-canvas, #lin-canvas, #slci-canvas, #hach-canvas, #flt-canvas{ --h:450px; }
+#opt-canvas, #lin-canvas, #slci-canvas, #flt-canvas{ --h:450px; }
+#hach-canvas{ --h:540px; }   /* u(t), composants passants, i(t), courant de la source ; plan (u, i) à droite */
 #s2-canvas{ --h:440px; }
 #s1-canvas, #int-canvas{ --h:430px; }
 #oev-canvas{ --h:620px; }   /* vue 3D (≈ 2/3) + graphe (≈ 1/3) */
@@ -13685,52 +13686,60 @@ const cstCards = [
 <!-- ============ HACHEURS : SIMULATEUR ============ -->
 <section class="panel" id="hach-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur Hacheur série</h2>
-  <p class="lead">Hacheur série sur charge R-L. Observe la tension u(t) hachée et le courant i(t) qui en résulte. L'ondulation de courant dépend de α, L, R et f.</p>
-
+  <h2>Simulateur — Hacheurs et machine à courant continu</h2>
+  <p class="lead">Quatre structures alimentent l'induit d'une machine sous \(E = 48\ \text{V}\) : hacheur série, hacheur réversible en courant, pont en H en commande bipolaire ou séquentielle. Règle le rapport cyclique et la f.é.m. (image de la vitesse) : la bande colorée dit quels composants conduisent, le plan \((u, i)\) place le point moyen sur la droite de charge et montre les quadrants accessibles.</p>
   <div class="mode-switch">
-    <button class="active" data-hach-mode="ondes">Formes d'ondes</button>
-    <button data-hach-mode="moyen">Moyenne vs α</button>
+    <button class="active" data-hach-mode="serie">Hacheur série</button>
+    <button data-hach-mode="courant">Réversible en courant</button>
+    <button data-hach-mode="bipolaire">Pont en H bipolaire</button>
+    <button data-hach-mode="sequentielle">Pont en H séquentiel</button>
   </div>
-
-  <div id="hach-regime-display" class="regime-badge">—</div>
-
+  <span class="regime-badge" id="hach-badge">Moteur (Q1 du plan (u, i)) : la source fournit l'énergie</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>E (V)</label>
-      <input type="range" id="hach-E" min="10" max="400" step="5" value="100">
-      <span class="value" id="hach-E-val">100 V</span>
+    <div class="control" id="hach-alpha-ctrl">
+      <label for="hach-alpha" id="hach-alpha-lab">Rapport cyclique α</label>
+      <input type="range" id="hach-alpha" min="0" max="1" step="0.01" value="0.6">
+      <span class="value" id="hach-alpha-val">0,60</span>
     </div>
-    <div class="control">
-      <label>Rapport cyclique α</label>
-      <input type="range" id="hach-alpha" min="0.05" max="0.95" step="0.01" value="0.4">
-      <span class="value" id="hach-alpha-val">0.40</span>
+    <div class="control" id="hach-Em-ctrl">
+      <label for="hach-Em" id="hach-Em-lab">F.é.m. de la machine (valeur absolue)</label>
+      <input type="range" id="hach-Em" min="0" max="45" step="1" value="20">
+      <span class="value" id="hach-Em-val">20 V</span>
     </div>
-    <div class="control">
-      <label>f (kHz)</label>
-      <input type="range" id="hach-f" min="0.5" max="50" step="0.5" value="5">
-      <span class="value" id="hach-f-val">5.0 kHz</span>
+    <div class="control" id="hach-sens-ctrl" style="display:none">
+      <label for="hach-sens" id="hach-sens-lab">Sens de rotation</label>
+      <select id="hach-sens">
+        <option value="avant" selected>marche avant (f.é.m. positive)</option>
+        <option value="arriere">marche arrière (f.é.m. négative)</option>
+      </select>
     </div>
-    <div class="control">
-      <label>R (Ω)</label>
-      <input type="range" id="hach-R" min="0.5" max="20" step="0.5" value="2">
-      <span class="value" id="hach-R-val">2 Ω</span>
+    <div class="control" id="hach-aig-ctrl" style="display:none">
+      <label for="hach-aig" id="hach-aig-lab">Interrupteur d'aiguillage</label>
+      <select id="hach-aig">
+        <option value="T1" selected>T₁ fermé : u = E ou 0</option>
+        <option value="T3">T₃ fermé : u = −E ou 0</option>
+      </select>
     </div>
-    <div class="control">
-      <label>L (mH)</label>
-      <input type="range" id="hach-L" min="0.5" max="50" step="0.5" value="10">
-      <span class="value" id="hach-L-val">10 mH</span>
+    <div class="control" id="hach-f-ctrl">
+      <label for="hach-f" id="hach-f-lab">Fréquence de découpage f</label>
+      <input type="range" id="hach-f" min="1" max="40" step="1" value="10">
+      <span class="value" id="hach-f-val">10 kHz</span>
+    </div>
+    <div class="control" id="hach-L-ctrl">
+      <label for="hach-L" id="hach-L-lab">Inductance L de l'induit</label>
+      <input type="range" id="hach-L" min="0.2" max="5" step="0.1" value="1">
+      <span class="value" id="hach-L-val">1,0 mH</span>
     </div>
   </div>
-
   <canvas id="hach-canvas"></canvas>
-
   <div class="sim-info">
-    <div><span class="lbl">U moy</span><span id="hach-info-Umoy">—</span></div>
-    <div><span class="lbl">I moy</span><span id="hach-info-Imoy">—</span></div>
-    <div><span class="lbl">ΔI</span><span id="hach-info-DI">—</span></div>
-    <div><span class="lbl">τ = L/R</span><span id="hach-info-tau">—</span></div>
+    <div><span class="lbl" id="hach-l1">—</span><span id="hach-i1">—</span></div>
+    <div><span class="lbl" id="hach-l2">—</span><span id="hach-i2">—</span></div>
+    <div><span class="lbl" id="hach-l3">—</span><span id="hach-i3">—</span></div>
+    <div><span class="lbl" id="hach-l4">—</span><span id="hach-i4">—</span></div>
+    <div><span class="lbl" id="hach-l5">—</span><span id="hach-i5">—</span></div>
   </div>
+  <p class="notice">Modèle : induit de résistance \(R = 1\ \Omega\), d'inductance \(L\) et de f.é.m. \(E_m\), interrupteurs parfaits. Le régime périodique est calculé exactement, par exponentielles de constante de temps \(L/R\) (§2) ; les formules du cours, \(\langle u\rangle = \alpha E\) ou \((2\alpha - 1)E\) et \(\Delta i \approx \alpha(1-\alpha)E/(Lf)\) (deux fois plus en commande bipolaire, §5), supposent \(T \ll L/R\) : comparer aux valeurs calculées à basse fréquence. Commande séquentielle : le bras de hachage est commandé de façon complémentaire, comme au §4. Le hacheur série passe en conduction discontinue (hors programme) quand le courant s'annule.</p>
 </div>
 </section>
 
@@ -24631,30 +24640,30 @@ const cvsFlash = makeFlash(cvsCards,'cvs','cvs-flash-content','cvs-flash-prog','
 
 const hachCards = [
   {q:"Pourquoi n'utilise-t-on jamais un pont diviseur résistif pour commander un moteur CC ?", a:"Le rendement peut descendre à 0 % : toute la puissance non absorbée par le moteur est dissipée dans les résistances par effet Joule. Si le moteur est à l'arrêt, toute la puissance est gaspillée."},
-  {q:"Qu'est-ce que le signal PWM (MLI) produit par un hacheur ?", a:"Une tension en créneaux (et non alternative) : elle vaut \\( E \\) (notée \\( U_e \\) dans d'autres cartes) pendant \\( t_{on} = \\alpha T \\), phase active, et 0 pendant \\( (1-\\alpha)T \\), roue libre ; \\( \\alpha \\) est le rapport cyclique et \\( T \\) la période de découpage. Sa valeur moyenne vaut \\( \\alpha E \\)."},
-  {q:"Comment s'exprime la tension moyenne en sortie d'un hacheur ?", a:"⟨U_s⟩ = α·U_e. Elle ne dépend que du rapport cyclique et de la tension d'entrée, pas de la fréquence de hachage."},
-  {q:"La fréquence de hachage influe-t-elle sur la tension moyenne de sortie ?", a:"Non. La fréquence n'a aucune influence sur la valeur moyenne de U_s. Elle influe uniquement sur l'amplitude des ondulations de courant : plus f est élevée, plus les ondulations sont faibles."},
-  {q:"Que se passe-t-il dans un hacheur série en phase active ?", a:"K1 fermé, K2 ouvert. La source U_e alimente directement l'induit du moteur. U_s = U_e. Le courant s'établit progressivement dans l'inductance."},
-  {q:"Que se passe-t-il dans un hacheur série en phase de roue libre ?", a:"K1 (transistor) ouvert, K2 (diode) fermé : \\( u = 0 \\) et la source ne débite plus. L'inductance s'oppose à la variation du courant : tout le courant de la charge continue de circuler par la diode, en décroissant (\\( L\\,\\mathrm{d}i/\\mathrm{d}t = -Ri - E_m \\lt 0 \\)) ; elle restitue à la charge l'énergie stockée pendant la phase active."},
-  {q:"Pourquoi K2 (diode de roue libre) est-il indispensable dans un hacheur série ?", a:"Sans K2, ouvrir K1 couperait le circuit d'une source de courant (la bobine). La tension monterait à l'infini (V = L·di/dt avec dt→0) → destruction instantanée des composants."},
-  {q:"Dans un hacheur série, K1 et K2 sont-ils des diodes ou des transistors ?", a:"K1 = transistor MOS ou IGBT (commutation commandée, unidirectionnel en courant et tension). K2 = diode de roue libre (commutation spontanée, unidirectionnel en courant et tension)."},
-  {q:"Comment se comporte la diode de roue libre dans chaque phase du hacheur série ?", a:"Phase active : diode bloquée (V_K > V_A). Phase de roue libre : diode passante (V_A > V_K), elle laisse circuler le courant résiduel de la bobine."},
-  {q:"Quel est l'effet du rapport cyclique α sur le courant dans l'induit du moteur ?", a:"α modifie la valeur moyenne du courant → modifie le couple et la vitesse. α = 0 : moteur à l'arrêt. α = 1 : vitesse maximale. La fréquence n'influe pas sur cette valeur moyenne."},
-  {q:"Comment l'inductance de l'induit influence-t-elle le courant dans un hacheur ?", a:"Plus L est grande, plus le courant est lissé (ondulations faibles). Si L est trop faible, on ajoute une inductance de lissage L_l en série avec le moteur."},
-  {q:"Quelle est la condition sur la fréquence pour négliger les ondulations de courant ?", a:"f > 10/τ_L avec τ_L = L/r. Au-dessus de cette fréquence, la période T est au moins 10 fois inférieure à la constante de temps → courant quasi-constant entre deux commutations."},
-  {q:"Dans combien de quadrants peut fonctionner une MCC commandée par un hacheur série ?", a:"1 seul quadrant (Q1 : Ω > 0, C_em > 0). Le courant et la tension ne peuvent pas s'inverser → pas de marche arrière, pas de freinage régénératif."},
+  {q:"Qu'est-ce que le signal PWM (MLI) produit par un hacheur ?", a:"Une tension en créneaux (et non alternative) : elle vaut \\( E \\) pendant \\( t_{on} = \\alpha T \\), phase active, et 0 pendant \\( (1-\\alpha)T \\), roue libre ; \\( \\alpha \\) est le rapport cyclique et \\( T \\) la période de découpage. Sa valeur moyenne vaut \\( \\alpha E \\)."},
+  {q:"Comment s'exprime la tension moyenne en sortie d'un hacheur ?", a:"Hacheur série ou réversible en courant : \\( \\langle u\\rangle = \\alpha E \\). Elle ne dépend que du rapport cyclique et de la tension \\( E \\) de la source, pas de la fréquence de découpage. Pont en H en commande bipolaire : \\( \\langle u\\rangle = (2\\alpha - 1)E \\).", cat:'form'},
+  {q:"La fréquence de hachage influe-t-elle sur la tension moyenne de sortie ?", a:"Non : \\( \\langle u\\rangle = \\alpha E \\) ne dépend que de \\( \\alpha \\). La fréquence fixe l'ondulation du courant, \\( \\Delta i \\approx \\alpha(1-\\alpha)E/(Lf) \\) : plus \\( f \\) est élevée, plus le courant est lisse, mais plus les pertes par commutation sont grandes."},
+  {q:"Que se passe-t-il dans un hacheur série en phase active ?", a:"Le transistor \\( T \\) est fermé, la diode \\( D \\) bloquée (sous \\( v_D = -E \\)) : \\( u = E \\) et la source débite \\( i_e = i \\). Le courant croît, \\( L\\,\\mathrm{d}i/\\mathrm{d}t = E - Ri - E_m \\gt 0 \\), et l'inductance stocke de l'énergie."},
+  {q:"Que se passe-t-il dans un hacheur série en phase de roue libre ?", a:"Le transistor \\( T \\) est ouvert, la diode \\( D \\) conduit : \\( u = 0 \\) et la source ne débite plus. L'inductance s'oppose à la variation du courant : tout le courant de la charge continue de circuler par la diode, en décroissant, \\( L\\,\\mathrm{d}i/\\mathrm{d}t = -Ri - E_m \\lt 0 \\) ; elle restitue à la charge l'énergie stockée pendant la phase active."},
+  {q:"Pourquoi K2 (diode de roue libre) est-il indispensable dans un hacheur série ?", a:"Sans elle, ouvrir le transistor couperait le courant d'une source de courant (l'induit, inductif) : \\( L\\,\\mathrm{d}i/\\mathrm{d}t \\) deviendrait énorme et la surtension détruirait le transistor. La diode offre au courant un chemin de roue libre."},
+  {q:"Dans un hacheur série, K1 et K2 sont-ils des diodes ou des transistors ?", a:"K1 (en haut) est un transistor MOS ou IGBT : fermé sous \\( i \\gt 0 \\), ouvert sous \\( E \\gt 0 \\), signes identiques, commutations commandées. K2 (en bas) est une diode : fermée sous \\( i \\gt 0 \\), ouverte sous \\( -E \\), signes contraires, commutations spontanées. Deux segments chacun."},
+  {q:"Comment se comporte la diode de roue libre dans chaque phase du hacheur série ?", a:"Phase active : diode bloquée, sous la tension inverse \\( v_D = -E \\). Roue libre : diode passante, elle porte tout le courant de la charge \\( i \\), qui décroît."},
+  {q:"Quel est l'effet du rapport cyclique α sur le courant dans l'induit du moteur ?", a:"En régime permanent, aucun sur le courant moyen : c'est le couple de charge qui l'impose, \\( \\langle i\\rangle = C_r/K \\) (frottements négligés). \\( \\alpha \\) fixe \\( \\langle u\\rangle = \\alpha E \\), donc la vitesse \\( \\Omega = (\\alpha E - R\\langle i\\rangle)/K \\) ; le courant moyen ne change que pendant les régimes transitoires. \\( \\alpha \\) agit aussi sur l'ondulation \\( \\Delta i \\approx \\alpha(1-\\alpha)E/(Lf) \\)."},
+  {q:"Comment l'inductance de l'induit influence-t-elle le courant dans un hacheur ?", a:"Plus \\( L \\) est grande, plus le courant est lissé : \\( \\Delta i \\approx \\alpha(1-\\alpha)E/(Lf) \\). Si l'inductance de l'induit ne suffit pas, on ajoute une inductance de lissage en série avec le moteur."},
+  {q:"Quelle est la condition sur la fréquence pour négliger les ondulations de courant ?", a:"La période doit être petite devant la constante de temps \\( L/R \\) de la charge ; règle pratique : \\( f \\gt 10\\,R/L \\). Le courant varie alors presque linéairement dans chaque phase et reste proche de \\( \\langle i\\rangle \\)."},
+  {q:"Dans combien de quadrants peut fonctionner une MCC commandée par un hacheur série ?", a:"Un seul : \\( u \\geq 0 \\) et \\( i \\geq 0 \\), quadrant 1 des deux plans, \\( \\Omega \\gt 0 \\) et \\( C_{em} \\gt 0 \\). Ni marche arrière, ni freinage avec récupération."},
   {q:"Quel type de hacheur permet le fonctionnement en moteur ET en génératrice dans le même sens ?", a:"Le hacheur réversible en courant (quadrants 1 et 4 du plan \\( (u, i) \\), 1 et 2 du plan \\( (C_{em}, \\Omega) \\)) : le courant peut s'inverser, pas la tension. Une seule cellule de commutation, faite de deux interrupteurs à trois segments (transistor + diode antiparallèle)."},
-  {q:"En hacheur 2 quadrants, que réalise T2 (avec D1) pour le quadrant 4 ?", a:"T2 est commandé par signal carré (hachage). T1 est toujours ouvert. D2 toujours bloquée. Le courant est négatif (génératrice) : l'énergie est renvoyée vers la source d'alimentation (freinage régénératif)."},
+  {q:"En hacheur 2 quadrants, que réalise T2 (avec D1) pour le quadrant 4 ?", a:"En freinage (\\( i \\lt 0 \\)), \\( T_2 \\) hache. Fermé, il court-circuite la machine, \\( u = 0 \\) : la f.é.m. fait croître \\( |i| \\), l'inductance stocke de l'énergie. Ouvert, le courant est forcé dans \\( D_1 \\), \\( u = E \\), et entre dans la source par sa borne + : c'est alors que l'énergie est renvoyée. \\( T_2 \\) et \\( D_1 \\) forment un hacheur élévateur, de \\( E_m \\) vers \\( E \\)."},
   {q:"Qu'est-ce qu'un pont en H (hacheur 4 quadrants) ?", a:"Deux cellules de commutation (deux bras) de deux interrupteurs chacune : \\( T_1 \\)/\\( D_1 \\), \\( T_2 \\)/\\( D_2 \\) (bras A) et \\( T_3 \\)/\\( D_3 \\), \\( T_4 \\)/\\( D_4 \\) (bras B), la charge entre les points milieux. Il impose \\( u > 0 \\) ou \\( u \\lt 0 \\) et laisse \\( i \\) circuler dans les deux sens : la machine peut fonctionner dans les 4 quadrants."},
-  {q:"Qu'est-ce que la commande séquentielle d'un pont en H ?", a:"Un interrupteur d'aiguillage (fermé en permanence, détermine le signe de U_s) et un interrupteur de hachage (commuté à la fréquence de hachage, assure le contrôle de α). On ne fait travailler que 2 interrupteurs à la fois."},
-  {q:"Pour U_s > 0 en commande séquentielle du pont en H, quel est l'interrupteur d'aiguillage ?", a:"T1 fermé en permanence. Si i > 0 (Q1) → T4 hache. Si i < 0 (Q4) → T3 hache."},
-  {q:"Pour U_s < 0 en commande séquentielle du pont en H, quel est l'interrupteur d'aiguillage ?", a:"T3 fermé en permanence. Si i < 0 (Q3) → T2 hache. Si i > 0 (Q2) → T1 hache."},
-  {q:"Quels semi-conducteurs conduisent en Q1 (phase active) dans le pont en H ?", a:"T1 + T4 (phase active, T1 aiguillage + T4 hachage). Phase roue libre : T1 + D3."},
-  {q:"Quels semi-conducteurs conduisent en Q3 (phase active) dans le pont en H ?", a:"T2 + T3 (phase active, T3 aiguillage + T2 hachage). Phase roue libre : T3 + D1."},
-  {q:"Quel est le critère pour distinguer moteur et génératrice dans les 4 quadrants ?", a:"Moteur : C_m·Ω > 0 (ou i_s·U_s > 0). Génératrice : C_m·Ω < 0 (ou i_s·U_s < 0)."},
-  {q:"Quel est le danger du 'shoot-through' dans un pont en H ?", a:"Fermer simultanément T1 et T2 (ou T3 et T4) court-circuite la source U_e → courant infini → destruction instantanée. Il faut un temps mort entre l'ouverture d'un transistor et la fermeture de l'autre."},
-  {q:"Quels sont les avantages et inconvénients de la commande séquentielle ?", a:"Avantage : tension unidirectionnelle par phase → fonctionne comme un hacheur série ou parallèle simple → analyse facile. Inconvénient : commande plus lente car il faut détecter le passage par zéro du courant pour inverser."},
-  {q:"Quelle est l'alternative à la commande séquentielle et quel est son avantage ?", a:"La commande continue (ou commande PWM continue) fait commuter tous les interrupteurs simultanément. Son avantage est la rapidité, utilisée pour les applications à forte dynamique."},
+  {q:"Qu'est-ce que la commande séquentielle d'un pont en H ?", a:"Un interrupteur d'aiguillage, fermé en permanence, fixe le signe de \\( u \\) ; un interrupteur de hachage, commuté à la fréquence de découpage, règle la fraction de période où \\( u \\neq 0 \\). Seuls deux transistors sont commandés ; \\( u \\) vaut \\( \\pm E \\) puis 0."},
+  {q:"Pour \\( u \\gt 0 \\) en commande séquentielle du pont en H, quel est l'interrupteur d'aiguillage ?", a:"\\( T_1 \\) fermé en permanence. Si \\( i \\gt 0 \\) (Q1), \\( T_4 \\) hache ; si \\( i \\lt 0 \\) (Q4), \\( T_3 \\) hache."},
+  {q:"Pour \\( u \\lt 0 \\) en commande séquentielle du pont en H, quel est l'interrupteur d'aiguillage ?", a:"\\( T_3 \\) fermé en permanence. Si \\( i \\lt 0 \\) (Q3), \\( T_2 \\) hache ; si \\( i \\gt 0 \\) (Q2), \\( T_1 \\) hache."},
+  {q:"Pont en H, quadrant Q1, où \\( u \\gt 0 \\) et \\( i \\gt 0 \\) : quels semi-conducteurs conduisent ?", a:"Commande séquentielle. Phase active, \\( u = E \\) : \\( T_1 \\) (aiguillage) et \\( T_4 \\) (hachage). Phase de roue libre, \\( u = 0 \\) : \\( T_1 \\) et \\( D_3 \\)."},
+  {q:"Pont en H, quadrant Q3, où \\( u \\lt 0 \\) et \\( i \\lt 0 \\) : quels semi-conducteurs conduisent ?", a:"Commande séquentielle. Phase active, \\( u = -E \\) : \\( T_3 \\) (aiguillage) et \\( T_2 \\) (hachage). Phase de roue libre, \\( u = 0 \\) : \\( T_3 \\) et \\( D_1 \\)."},
+  {q:"Quel est le critère pour distinguer moteur et génératrice dans les 4 quadrants ?", a:"Moteur : la machine reçoit de l'énergie électrique, \\( \\langle u\\rangle\\langle i\\rangle \\gt 0 \\), soit \\( C_{em}\\,\\Omega \\gt 0 \\). Génératrice (freinage) : \\( \\langle u\\rangle\\langle i\\rangle \\lt 0 \\), soit \\( C_{em}\\,\\Omega \\lt 0 \\)."},
+  {q:"Quel est le danger du 'shoot-through' dans un pont en H ?", a:"Fermer ensemble \\( T_1 \\) et \\( T_2 \\) (ou \\( T_3 \\) et \\( T_4 \\)) court-circuite la source \\( E \\) : le courant n'est limité que par les résistances parasites, destruction immédiate. D'où un temps mort entre l'ouverture d'un transistor et la fermeture de l'autre."},
+  {q:"Quels sont les avantages et inconvénients de la commande séquentielle ?", a:"Avantage : chaque phase se ramène à un hacheur série ou élévateur, et la tension ne saute que de \\( E \\) : ondulation deux fois plus faible qu'en commande bipolaire. Inconvénient : pour changer de quadrant, il faut changer d'aiguillage, donc connaître le signe du courant ou de la tension voulue : commande moins simple et plus lente autour de \\( \\langle u\\rangle = 0 \\)."},
+  {q:"Quelle est l'alternative à la commande séquentielle et quel est son avantage ?", a:"La commande bipolaire (ou continue) : les diagonales \\( T_1 \\), \\( T_4 \\) et \\( T_2 \\), \\( T_3 \\) sont commandées alternativement, \\( \\langle u\\rangle = (2\\alpha - 1)E \\). Tension et courant changent de signe sans changer de commande : idéal pour les asservissements rapides. Contrepartie : \\( u \\) saute de \\( 2E \\), l'ondulation du courant double."},
   {q:"Relation en valeurs moyennes d'un hacheur série qui alimente une MCC ?", a:"La tension moyenne aux bornes de l'inductance est nulle en régime périodique : \\( \\alpha E = R\\,\\langle i\\rangle + E_m \\), avec \\( E_m \\) la f.é.m. de la machine.", cat:'form'},
 {q:"Hacheur série : courants moyens dans le transistor, la diode et la source ?", a:"\\( \\langle i_T\\rangle = \\langle i_e\\rangle \\approx \\alpha\\langle i\\rangle \\) et \\( \\langle i_D\\rangle \\approx (1-\\alpha)\\langle i\\rangle \\) ; la puissance se conserve : \\( E\\langle i_e\\rangle = \\langle u\\rangle\\langle i\\rangle \\).", cat:'form'},
 {q:"Ondulation du courant d'un hacheur série ?", a:"\\( \\Delta i \\approx \\dfrac{\\alpha(1-\\alpha)E}{Lf} \\) si la période est petite devant \\( L/R \\) ; maximale pour \\( \\alpha = 1/2 \\) : \\( \\dfrac{E}{4Lf} \\). Elle diminue quand \\( L \\) ou \\( f \\) augmente.", cat:'form'},
@@ -24664,10 +24673,17 @@ const hachCards = [
 {q:"Commande MLI par une porteuse en dents de scie : rapport cyclique ?", a:"Le transistor est commandé tant que la tension de commande \\( v_c \\) dépasse la porteuse d'amplitude \\( V_p \\) : \\( \\alpha = v_c/V_p \\), d'où \\( \\langle u\\rangle = \\dfrac{E}{V_p}\\,v_c \\). En valeur moyenne, le hacheur est un gain \\( G = E/V_p \\).", cat:'form'},
 {q:"Pourquoi des temps morts dans la commande d'un bras de pont ?", a:"Les deux interrupteurs d'une cellule ne doivent jamais être fermés ensemble (court-circuit de la source) : on retarde la fermeture de l'un de quelques centaines de nanosecondes à quelques microsecondes après l'ouverture de l'autre ; pendant ce temps, le courant passe par une diode."},
 {q:"Freinage d'une machine en marche avant : quel quadrant dans le plan \\( (u, i) \\) et dans le plan \\( (C_{em}, \\Omega) \\) ?", a:"\\( u > 0 \\) et \\( i \\lt 0 \\) : quadrant 4 du plan \\( (u, i) \\) ; \\( \\Omega > 0 \\) et \\( C_{em} \\lt 0 \\) : quadrant 2 du plan \\( (C_{em}, \\Omega) \\). Les axes sont échangés : toujours préciser le plan."},
-{q:"Ordres de grandeur : fréquence de découpage et rendement d'un hacheur pour moteur ?", a:"Découpage de 10 à 20 kHz (au-delà de 16 kHz environ, plus de sifflement audible) ; transistors MOS jusqu'à quelques centaines de kHz, IGBT jusqu'à une vingtaine de kHz ; rendement \\( \\eta \\) de 95 à 99 %.", cat:'val'},
+{q:"Ordres de grandeur : fréquence de découpage et rendement d'un hacheur pour moteur ?", a:"Découpage de 10 à 20 kHz (au-delà de 16 à 20 kHz selon l'oreille, plus de sifflement audible) ; transistors MOS jusqu'à quelques centaines de kHz, IGBT jusqu'à une vingtaine de kHz ; rendement \\( \\eta \\) de 95 à 99 %.", cat:'val'},
 {q:"Pertes d'un hacheur : lesquelles dépendent de la fréquence de découpage ?", a:"Les pertes par commutation, proportionnelles à \\( f \\) (une énergie perdue à chaque commutation). Les pertes par conduction (\\( R_{DS}\\langle i\\rangle^2\\alpha \\) pour le transistor, \\( V_F\\langle i\\rangle(1-\\alpha) \\) pour la diode) n'en dépendent pas. Augmenter \\( f \\) réduit l'ondulation mais augmente les pertes : compromis."},
 {q:"Jusqu'où un hacheur réversible en courant peut-il freiner une MCC par récupération ?", a:"Tant que \\( \\langle u\\rangle = K\\Omega + R\\langle i\\rangle \\) reste positive, soit \\( \\Omega \\gt R|\\langle i\\rangle|/K \\). En dessous, le courant de freinage décroît : il faut un frein mécanique, ou un pont en H qui applique une tension négative."},
-{q:"Quelle structure pour une machine qui doit lever une charge puis la retenir à la descente ?", a:"Le courant (le couple) garde son signe, la tension (la vitesse) s'inverse : convertisseur réversible en tension, le pont asymétrique (deux transistors \\( T_1 \\), \\( T_4 \\) et deux diodes \\( D_2 \\), \\( D_3 \\) en diagonale). Quadrants 1 et 2 du plan \\( (u, i) \\)."}
+{q:"Quelle structure pour une machine qui doit lever une charge puis la retenir à la descente ?", a:"Le courant (le couple) garde son signe, la tension (la vitesse) s'inverse : convertisseur réversible en tension, le pont asymétrique (deux transistors \\( T_1 \\), \\( T_4 \\) et deux diodes \\( D_2 \\), \\( D_3 \\) en diagonale). Quadrants 1 et 2 du plan \\( (u, i) \\)."},
+  {q:"Quelle fonction de la chaîne de puissance le hacheur assure-t-il, et quelles grandeurs relie-t-il ?", a:"La fonction moduler : il dose l'énergie qu'une source de tension continue (batterie, bus continu) fournit à l'actionneur. Entrée : tension continue fixe \\( E \\) ; sortie : tension en créneaux de valeur moyenne réglable \\( \\langle u\\rangle = \\alpha E \\), appliquée à une charge inductive (source de courant). C'est un convertisseur continu-continu direct."},
+  {q:"Synthèse du hacheur série : pourquoi un transistor en haut et une diode en bas ?", a:"Règle des signes (convention récepteur) : l'interrupteur du haut est fermé sous \\( i \\gt 0 \\) et ouvert sous \\( E \\gt 0 \\), signes identiques, commutations commandées : transistor. Celui du bas est fermé sous \\( i \\gt 0 \\) et ouvert sous \\( -E \\), signes contraires, commutations spontanées, c'est une diode."},
+  {q:"Interrupteur à trois segments d'un hacheur réversible en courant : réalisation et caractéristique ?", a:"Un transistor et une diode en antiparallèle. Il conduit un courant des deux signes (le transistor pour \\( i_K \\gt 0 \\), la diode pour \\( i_K \\lt 0 \\)) et bloque une tension positive. C'est le signe du courant, non la commande, qui décide lequel conduit."},
+  {q:"Pourquoi place-t-on un condensateur à l'entrée d'un hacheur, et comment le dimensionner ?", a:"Vu en avance (2ᵉ année) : le courant d'entrée est découpé, égal à \\( i \\) pendant \\( \\alpha T \\) et nul ensuite, et l'inductance du câble de la source provoquerait des surtensions. Le condensateur fournit la partie variable, la source le courant moyen \\( \\alpha\\langle i\\rangle \\). Ondulation : \\( \\Delta v_C \\approx \\alpha(1-\\alpha)\\langle i\\rangle/(Cf) \\leq \\langle i\\rangle/(4Cf) \\).", cat:'form'},
+  {q:"Contraintes sur le transistor et la diode d'un hacheur série ?", a:"Vu en avance (2ᵉ année) : tension bloquée \\( E \\) pour chacun (calibre 1,5 à 2 fois plus grand) ; courant maximal \\( \\langle i\\rangle + \\Delta i/2 \\), ou le courant limité par la commande ; \\( \\langle i_T\\rangle = \\alpha\\langle i\\rangle \\), \\( I_{T,\\text{eff}} \\approx \\sqrt{\\alpha}\\,\\langle i\\rangle \\), \\( \\langle i_D\\rangle = (1-\\alpha)\\langle i\\rangle \\).", cat:'form'},
+  {q:"Pertes par conduction : quand utiliser la valeur moyenne du courant, quand sa valeur efficace ?", a:"Composant modélisé par une chute de tension constante (diode, \\( V_F \\)) : pertes \\( V_F\\,\\langle i_D\\rangle \\), valeur moyenne. Composant modélisé par une résistance (transistor MOS, \\( R_{DS} \\)) : pertes \\( R_{DS}\\,I_{T,\\text{eff}}^2 \\), valeur efficace."},
+  {q:"Pont en H en commande bipolaire : que vaut l'ondulation \\( \\Delta i \\) du courant ?", a:"La tension saute de \\( 2E \\) à chaque commutation : \\( \\Delta i \\approx \\dfrac{2\\alpha(1-\\alpha)E}{Lf} \\), maximale pour \\( \\alpha = 1/2 \\) où elle vaut \\( \\dfrac{E}{2Lf} \\), deux fois plus qu'en commande séquentielle.", cat:'form'}
 ];
 
 const hachFlash = makeFlash(hachCards,'hach','hach-flash-content','hach-flash-prog','hach-stats');
@@ -28698,295 +28714,7 @@ const ppmFlash = makeFlash(ppmCards,'ppm','ppm-flash-content','ppm-flash-prog','
 })();
 
 
-/* ============================================== */
-/* ============ HACHEURS SIMULATEUR ============= */
-/* ============================================== */
-(function(){
-  const canvas = document.getElementById('hach-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let mode = 'ondes';
-
-  document.querySelectorAll('[data-hach-mode]').forEach(b => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('[data-hach-mode]').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      mode = b.dataset.hachMode;
-      drawHach();
-    });
-  });
-
-  const SLIDERS = {
-    'hach-E':    v => Number(v).toFixed(0)+' V',
-    'hach-alpha': v => Number(v).toFixed(2),
-    'hach-f':    v => Number(v).toFixed(1)+' kHz',
-    'hach-R':    v => Number(v).toFixed(1)+' Ω',
-    'hach-L':    v => Number(v).toFixed(1)+' mH',
-  };
-  Object.keys(SLIDERS).forEach(id => {
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.addEventListener('input', () => {
-      document.getElementById(id+'-val').textContent = SLIDERS[id](el.value);
-      drawHach();
-    });
-  });
-
-  function getHachParams(){
-    return {
-      E: parseFloat(document.getElementById('hach-E').value),
-      alpha: parseFloat(document.getElementById('hach-alpha').value),
-      f: parseFloat(document.getElementById('hach-f').value) * 1000,    // Hz
-      R: parseFloat(document.getElementById('hach-R').value),
-      L: parseFloat(document.getElementById('hach-L').value) * 1e-3,    // H
-    };
-  }
-
-  function resizeHach(){
-    const r = canvas.getBoundingClientRect();
-    canvas.width = r.width * devicePixelRatio;
-    canvas.height = r.height * devicePixelRatio;
-    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-  }
-
-  // Simulation numérique du courant : i(t+dt) = i(t) + (u(t) - R*i(t))*dt/L
-  // u(t) = E si t in [k*T, k*T+alpha*T], 0 sinon (hacheur série avec diode de roue libre)
-  function simulateCurrent(p, nPeriods, nPointsPerPeriod){
-    const T = 1/p.f;
-    const dt = T / nPointsPerPeriod;
-    // Démarrer avec i = courant moyen théorique = U_moy/R pour accélérer la convergence
-    let i = p.alpha * p.E / p.R;
-    // Warmup proportionnel à τ_charge = L/R en périodes (5τ pour atteindre régime établi)
-    const tau = p.L / p.R;
-    const warmup = Math.max(20, Math.ceil(5 * tau * p.f));
-    for(let k = 0; k < warmup * nPointsPerPeriod; k++){
-      const t = (k * dt) % T;
-      const u = (t < p.alpha * T) ? p.E : 0;
-      i += (u - p.R * i) * dt / p.L;
-    }
-    // Maintenant on enregistre nPeriods périodes
-    const samples = [];
-    for(let k = 0; k < nPeriods * nPointsPerPeriod; k++){
-      const t = k * dt;
-      const tmod = t % T;
-      const u = (tmod < p.alpha * T) ? p.E : 0;
-      i += (u - p.R * i) * dt / p.L;
-      samples.push({ t, u, i });
-    }
-    return samples;
-  }
-
-  function drawHach(){
-    if(!document.getElementById('hach-simu').classList.contains('active')) return;
-    resizeHach();
-    const p = getHachParams();
-    const W = canvas.width/devicePixelRatio, H = canvas.height/devicePixelRatio;
-    const colors = getCanvasColors();
-    ctx.clearRect(0,0,W,H);
-
-    // Grille
-    ctx.strokeStyle = colors.grid;
-    ctx.lineWidth = 1;
-    for(let x=0;x<W;x+=24){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
-    for(let y=0;y<H;y+=24){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
-
-    if(mode === 'ondes')      drawHachOndes(W, H, p, colors);
-    else if(mode === 'moyen') drawHachMoyen(W, H, p, colors);
-  }
-
-  function drawHachOndes(W, H, p, colors){
-    const padL = 50, padR = 20, padT = 25, padB = 35;
-    const xRange = W - padL - padR, yRange = (H - padT - padB) / 2;
-
-    // Deux sous-graphes : u(t) en haut, i(t) en bas
-    const yUTop = padT, yUBot = padT + yRange;
-    const yITop = padT + yRange + 10, yIBot = H - padB;
-
-    // Axes
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    // Axe u
-    ctx.moveTo(padL, yUTop); ctx.lineTo(padL, yUBot);
-    ctx.moveTo(padL, yUBot); ctx.lineTo(W - padR, yUBot);
-    // Axe i
-    ctx.moveTo(padL, yITop); ctx.lineTo(padL, yIBot);
-    ctx.moveTo(padL, yIBot); ctx.lineTo(W - padR, yIBot);
-    ctx.stroke();
-
-    ctx.fillStyle = colors.muted;
-    ctx.font = '12px JetBrains Mono';
-    __texteDetoure(ctx, 'u(t) [V]', padL + 5, yUTop + 12);
-    __texteDetoure(ctx, 'i(t) [A]', padL + 5, yITop + 12);
-    ctx.fillText('t', W - padR - 10, yIBot + 18);
-
-    // Simulation
-    const nPeriods = 3;
-    const nPpp = 400;
-    const samples = simulateCurrent(p, nPeriods, nPpp);
-    const T = 1/p.f;
-    const tMax = nPeriods * T;
-
-    // Échelles
-    const uMax = p.E * 1.15;
-    let iMin = Infinity, iMax = -Infinity;
-    samples.forEach(s => { if(s.i < iMin) iMin = s.i; if(s.i > iMax) iMax = s.i; });
-    const iRange = iMax - iMin;
-    const iLow  = iMin - 0.1*iRange;
-    const iHigh = iMax + 0.1*iRange;
-
-    // Tracer u(t)
-    ctx.strokeStyle = __CVchap(ctx.canvas);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    samples.forEach((s, idx) => {
-      const x = padL + (s.t/tMax) * xRange;
-      const y = yUBot - (s.u/uMax) * yRange;
-      if(idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-
-    // Tracer i(t)
-    ctx.strokeStyle = __CV().accent;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    samples.forEach((s, idx) => {
-      const x = padL + (s.t/tMax) * xRange;
-      const y = yIBot - ((s.i - iLow)/(iHigh - iLow)) * (yIBot - yITop);
-      if(idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-
-    // Moyenne courant
-    const iMoy = samples.reduce((acc,s)=>acc+s.i, 0) / samples.length;
-    ctx.strokeStyle = __CVA('green',0.6);
-    ctx.setLineDash([4,4]);
-    ctx.beginPath();
-    const yIMoy = yIBot - ((iMoy - iLow)/(iHigh - iLow)) * (yIBot - yITop);
-    ctx.moveTo(padL, yIMoy); ctx.lineTo(W - padR, yIMoy);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().green;
-    ctx.font = '12px JetBrains Mono';
-    ctx.textAlign = 'right';
-    __texteDetoure(ctx, 'I moy = '+iMoy.toFixed(2)+' A', W - padR, yIMoy - 5);
-    ctx.textAlign = 'left';
-
-    // Marquer α·T sur la première période
-    ctx.strokeStyle = __CVA('green',0.6);
-    ctx.setLineDash([3,3]);
-    ctx.beginPath();
-    const xAlphaT = padL + (p.alpha * T / tMax) * xRange;
-    ctx.moveTo(xAlphaT, yUTop); ctx.lineTo(xAlphaT, yIBot);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().green;
-    ctx.fillText('αT', xAlphaT - 7, yIBot + 18);
-
-    // Moyenne tension
-    const uMoy = p.alpha * p.E;
-    ctx.strokeStyle = __hexAlpha(__CVchap(ctx.canvas), 0.5);
-    ctx.setLineDash([4,4]);
-    ctx.beginPath();
-    const yUMoy = yUBot - (uMoy/uMax) * yRange;
-    ctx.moveTo(padL, yUMoy); ctx.lineTo(W - padR, yUMoy);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CVchap(ctx.canvas);
-    ctx.textAlign = 'right';
-    __texteDetoure(ctx, 'U moy = αE = '+uMoy.toFixed(1)+' V', W - padR, yUMoy - 5);
-    ctx.textAlign = 'left';
-
-    // Badge
-    const dI = iMax - iMin;
-    const tauCh = p.L / p.R;
-    const periodVsTau = T / tauCh;
-    let badgeText, badgeClass;
-    if(periodVsTau < 0.1){
-      badgeText = 'Lissage fort · T ≪ τ';  badgeClass = 'critique';
-    } else if(periodVsTau < 1){
-      badgeText = 'Lissage modéré';        badgeClass = 'pseudo';
-    } else {
-      badgeText = 'Lissage faible · T > τ'; badgeClass = 'aperiodique';
-    }
-    const badge = document.getElementById('hach-regime-display');
-    badge.textContent = badgeText;
-    badge.className = 'regime-badge ' + badgeClass;
-
-    // Info
-    document.getElementById('hach-info-Umoy').textContent = uMoy.toFixed(1)+' V';
-    document.getElementById('hach-info-Imoy').textContent = iMoy.toFixed(2)+' A';
-    document.getElementById('hach-info-DI').textContent = dI.toFixed(2)+' A';
-    document.getElementById('hach-info-tau').textContent = (tauCh*1000).toFixed(2)+' ms';
-  }
-
-  function drawHachMoyen(W, H, p, colors){
-    // Tracé linéaire U_moy = α·E en fonction de α, avec marqueur sur valeur actuelle
-    const padL = 60, padR = 20, padT = 30, padB = 40;
-    const xRange = W - padL - padR, yRange = H - padT - padB;
-
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB);
-    ctx.moveTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
-    ctx.stroke();
-
-    ctx.fillStyle = colors.muted;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('U moy / E', padL - 50, padT - 12);
-    ctx.fillText('α', W - padR + 6, H - padB + 4);
-
-    // Graduations
-    for(let frac of [0, 0.25, 0.5, 0.75, 1]){
-      const x = padL + frac * xRange;
-      const y = H - padB - frac * yRange;
-      ctx.fillText(frac.toFixed(2), x - 12, H - padB + 16);
-      ctx.fillText(frac.toFixed(2), padL - 40, y + 4);
-      // tick
-      ctx.strokeStyle = colors.muted;
-      ctx.beginPath();
-      ctx.moveTo(x, H - padB - 2); ctx.lineTo(x, H - padB + 2);
-      ctx.moveTo(padL - 2, y); ctx.lineTo(padL + 2, y);
-      ctx.stroke();
-    }
-
-    // Droite U_moy / E = α
-    ctx.strokeStyle = __CVchap(ctx.canvas);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(padL, H - padB);
-    ctx.lineTo(padL + xRange, padT);
-    ctx.stroke();
-
-    // Point courant
-    const xAlpha = padL + p.alpha * xRange;
-    const yAlpha = (H - padB) - p.alpha * yRange;
-    ctx.fillStyle = __CV().green;
-    ctx.beginPath(); ctx.arc(xAlpha, yAlpha, 6, 0, 2*Math.PI); ctx.fill();
-    ctx.fillStyle = colors.ink;
-    ctx.font = 'bold 12px JetBrains Mono';
-    ctx.fillText('α = '+p.alpha.toFixed(2), xAlpha + 10, yAlpha - 4);
-    ctx.fillText('U moy = '+(p.alpha*p.E).toFixed(1)+' V', xAlpha + 10, yAlpha + 14);
-
-    const badge = document.getElementById('hach-regime-display');
-    badge.textContent = 'Caractéristique linéaire U moy = α·E';
-    badge.className = 'regime-badge pseudo';
-
-    // Info comme dans le mode ondes
-    const uMoy = p.alpha * p.E;
-    const samples = simulateCurrent(p, 2, 200);
-    const iMoy = samples.reduce((acc,s)=>acc+s.i, 0) / samples.length;
-    let iMin = Infinity, iMax = -Infinity;
-    samples.forEach(s => { if(s.i < iMin) iMin = s.i; if(s.i > iMax) iMax = s.i; });
-    document.getElementById('hach-info-Umoy').textContent = uMoy.toFixed(1)+' V';
-    document.getElementById('hach-info-Imoy').textContent = iMoy.toFixed(2)+' A';
-    document.getElementById('hach-info-DI').textContent = (iMax - iMin).toFixed(2)+' A';
-    document.getElementById('hach-info-tau').textContent = (p.L/p.R*1000).toFixed(2)+' ms';
-  }
-
-  window.drawHach = drawHach;
-})();
+/* (Simulateur des hacheurs : chapitres/interactif/hacheurs.js, chargé à la demande) */
 
 /* ============================================== */
 /* =============== MCC SIMULATEUR =============== */
