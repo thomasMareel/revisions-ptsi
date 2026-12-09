@@ -2347,7 +2347,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #suit-canvas{ --h:470px; }
 #opt-canvas, #lin-canvas, #slci-canvas, #flt-canvas{ --h:450px; }
 #hach-canvas{ --h:540px; }   /* u(t), composants passants, i(t), courant de la source ; plan (u, i) à droite */
-#s2-canvas{ --h:440px; }
+#s2-canvas{ --h:520px; }
 #int-canvas{ --h:430px; }
 #s1-canvas{ --h:480px; }   /* un graphe, ou deux superposés (réponse et écart, commande, Bode) */
 #oev-canvas{ --h:620px; }   /* vue 3D (≈ 2/3) + graphe (≈ 1/3) */
@@ -14942,50 +14942,74 @@ const cstCards = [
 <section class="panel" id="s2-meth"></section>
 <section class="panel" id="s2-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — Réponse indicielle du 2ᵉ ordre</h2>
-  <p class="lead">Système \(H(p) = \dfrac{K}{1 + \frac{2\xi}{\omega_0}p + \frac{p^2}{\omega_0^2}}\) soumis à un échelon. Fais varier l'amortissement \(\xi\) et la pulsation propre \(\omega_0\) : la réponse passe d'apériodique à pseudo-périodique, avec dépassement et temps de réponse calculés en direct, et les pôles tracés dans le plan complexe.</p>
-
-  <div id="s2-regime-display" class="regime-badge">—</div>
-
+  <h2>Simulateur — Systèmes du deuxième ordre</h2>
+  <p class="lead">Un deuxième ordre \(H(p) = \dfrac{K}{1 + \frac{2\xi}{\omega_0}p + \frac{p^2}{\omega_0^2}}\) sous toutes ses faces : réponses à un échelon, une impulsion, une rampe ou une sinusoïde avec les pôles dans le plan complexe, abaque du temps de réponse, résonance sur le diagramme de Bode, réglage du gain d'une boucle, et identification d'un modèle sur un relevé mesuré.</p>
+  <div class="mode-switch">
+    <button class="active" data-s2-mode="temps">Réponses temporelles</button>
+    <button data-s2-mode="abaque">Abaque du temps de réponse</button>
+    <button data-s2-mode="bode">Résonance (Bode)</button>
+    <button data-s2-mode="boucle">Régler un gain</button>
+    <button data-s2-mode="identif">Identifier un modèle</button>
+  </div>
+  <span class="regime-badge pseudo" id="s2-badge">Régime pseudo-périodique : ξ &lt; 1, deux pôles complexes conjugués</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>Amortissement ξ</label>
-      <input type="range" id="s2-zeta" min="0.05" max="2" step="0.01" value="0.4">
-      <span class="value" id="s2-zeta-val">0,40</span>
+    <div class="control" id="s2-entree-ctrl">
+      <label for="s2-entree">Entrée</label>
+      <select id="s2-entree">
+        <option value="echelon" selected>échelon unité</option>
+        <option value="impulsion">impulsion unité (Dirac)</option>
+        <option value="rampe">rampe de pente 1</option>
+        <option value="sinus">sinusoïde d'amplitude 1</option>
+      </select>
     </div>
-    <div class="control">
-      <label>Pulsation propre ω₀ (rad/s)</label>
-      <input type="range" id="s2-wn" min="1" max="20" step="0.5" value="6">
-      <span class="value" id="s2-wn-val">6,0</span>
+    <div class="control" id="s2-rel-ctrl" style="display:none">
+      <label for="s2-rel">Relevé à identifier</label>
+      <select id="s2-rel">
+        <option value="nacelle" selected>nacelle de caméra (cours, §4)</option>
+        <option value="exo07">système de l'exercice 07</option>
+        <option value="aper">système sans dépassement</option>
+      </select>
     </div>
-    <div class="control">
-      <label>Gain statique K</label>
-      <input type="range" id="s2-k" min="0.5" max="3" step="0.1" value="1">
-      <span class="value" id="s2-k-val">1,0</span>
+    <div class="control" id="s2-xi-ctrl">
+      <label for="s2-xi">Amortissement ξ</label>
+      <input type="range" id="s2-xi" min="0.1" max="2.5" step="0.01" value="0.4">
+      <span class="value" id="s2-xi-val">0,40</span>
     </div>
-    <div class="control">
-      <label>Bande ±5 %</label>
-      <input type="checkbox" id="s2-band" checked style="width:auto;align-self:start">
-      <span class="value" id="s2-band-val">affichée</span>
+    <div class="control" id="s2-w0-ctrl">
+      <label for="s2-w0">Pulsation propre ω₀</label>
+      <input type="range" id="s2-w0" min="1" max="20" step="0.1" value="6">
+      <span class="value" id="s2-w0-val">6,0 rad/s</span>
     </div>
-    <div class="control">
-      <label>Animer le tracé</label>
-      <input type="checkbox" id="s2-anim" style="width:auto;align-self:start">
-      <span class="value" id="s2-anim-val">non</span>
+    <div class="control" id="s2-k-ctrl">
+      <label for="s2-k">Gain statique K</label>
+      <input type="range" id="s2-k" min="0.5" max="3" step="0.05" value="1">
+      <span class="value" id="s2-k-val">1,00</span>
+    </div>
+    <div class="control" id="s2-u-ctrl" style="display:none">
+      <label for="s2-u">Pulsation réduite u = ω/ω₀ (échelle logarithmique)</label>
+      <input type="range" id="s2-u" min="-1" max="1" step="0.005" value="0">
+      <span class="value" id="s2-u-val">1,00 (ω = 6,00 rad/s)</span>
+    </div>
+    <div class="control" id="s2-kb-ctrl" style="display:none">
+      <label for="s2-kb">Gain K de la FTBO (échelle logarithmique)</label>
+      <input type="range" id="s2-kb" min="-0.3" max="2.3" step="0.005" value="0.7">
+      <span class="value" id="s2-kb-val">5,01 s⁻¹</span>
+    </div>
+    <div class="control" id="s2-tau-ctrl" style="display:none">
+      <label for="s2-tau">Constante de temps τ de la FTBO</label>
+      <input type="range" id="s2-tau" min="0.02" max="0.5" step="0.01" value="0.1">
+      <span class="value" id="s2-tau-val">0,10 s</span>
     </div>
   </div>
-
   <canvas id="s2-canvas"></canvas>
-
   <div class="sim-info">
-    <div><span class="lbl">Régime</span><span id="s2-info-reg">—</span></div>
-    <div><span class="lbl">Dépassement D₁ %</span><span id="s2-info-dep">—</span></div>
-    <div><span class="lbl">Temps de réponse à 5 % · t₅</span><span id="s2-info-tr">—</span></div>
-    <div><span class="lbl">Pôles</span><span id="s2-info-poles">—</span></div>
+    <div><span class="lbl" id="s2-l1">—</span><span id="s2-i1">—</span></div>
+    <div><span class="lbl" id="s2-l2">—</span><span id="s2-i2">—</span></div>
+    <div><span class="lbl" id="s2-l3">—</span><span id="s2-i3">—</span></div>
+    <div><span class="lbl" id="s2-l4">—</span><span id="s2-i4">—</span></div>
+    <div><span class="lbl" id="s2-l5">—</span><span id="s2-i5">—</span></div>
   </div>
-  <div class="notice" style="margin-top:1rem">
-    <strong>Pseudo-périodique (ξ &lt; 1)</strong> : pôles complexes conjugués \(p = -\xi\omega_0 \pm j\,\omega_0\sqrt{1-\xi^2}\), dépassement \(D_1 = e^{-\pi\xi/\sqrt{1-\xi^2}}\), pic à \(t_p = \pi/\omega_0\sqrt{1-\xi^2}\). <strong>Critique (ξ = 1)</strong> : réponse la plus rapide sans dépassement. <strong>Apériodique (ξ &gt; 1)</strong> : deux pôles réels, pas de dépassement. <span id="s2-info-detail"></span>
-  </div>
+  <p class="notice">Réponse indicielle exacte (§2) : pour \(\xi \lt 1\), dépassement \(D_1 = e^{-\pi\xi/\sqrt{1-\xi^2}}\) à l'instant \(t_1 = \pi/\omega_p\), pseudo-période \(T_p = 2\pi/\omega_p\) avec \(\omega_p = \omega_0\sqrt{1-\xi^2}\) ; temps de montée \(t_m\) de 10 % à 90 % ; temps de réponse \(t_{r5\%}\) calculé exactement (dernière sortie de la bande ±5 %). Résonance (§3) si \(\xi \lt 1/\sqrt2\), en \(\omega_r = \omega_0\sqrt{1-2\xi^2}\), avec \(Q_r = \dfrac{1}{2\xi\sqrt{1-\xi^2}}\). Boucle (§5) : FTBO \(\dfrac{K}{p\,(1+\tau p)}\) à retour unitaire, d'où \(\omega_0 = \sqrt{K/\tau}\) et \(\xi = \dfrac{1}{2\sqrt{K\tau}}\). Identification (§4) : relevés simulés avec un bruit de mesure, à superposer au modèle réglé par les curseurs.</p>
 </div>
 </section>
 <section class="panel" id="s2-flash">
@@ -23514,14 +23538,14 @@ const s1Flash = makeFlash(s1Cards,'s1','s1-flash-content','s1-flash-prog','s1-st
 
 const s2Cards = [
   {q:"Forme canonique d'un système du 2e ordre.",a:"H(p) = Kω₀²/(p²+2ξω₀p+ω₀²). Paramètres : K (gain), ω₀ (pulsation propre), ξ (amortissement)."},
-  {q:"Régime selon ξ pour un 2e ordre.",a:"ξ > 1 : apériodique. ξ = 1 : critique. 0 < ξ < 1 : pseudo-périodique (oscillant). ξ = 0 : oscillations entretenues."},
-  {q:"Formule du premier dépassement D₁.",a:"D₁ = exp(−πξ/√(1−ξ²)). Ne dépend que de ξ, pas de ω₀ ni K."},
-  {q:"Pour ξ = 0,7 : quel est le dépassement ?",a:"D₁ = exp(−π×0,7/√(1−0,49)) = exp(−3,08) ≈ 4,6%", cat:'form'},
-  {q:"Pulsation pseudo-périodique ωp.",a:"ωp = ω₀√(1−ξ²). Pseudo-période : Tp = 2π/ωp.", cat:'form'},
-  {q:"Comment identifier ω₀ depuis Tp et ξ ?",a:"ω₀ = ωp/√(1−ξ²) = 2π/(Tp·√(1−ξ²))", cat:'form'},
-  {q:"Pente de l'asymptote HF de Bode (2e ordre).",a:"−40 dB/décade (deux pôles)."},
+  {q:"Régime selon ξ pour un 2e ordre.",a:"ξ > 1 : apériodique. ξ = 1 : critique. 0 < ξ < 1 : pseudo-périodique (oscillant). ξ = 0 : oscillations entretenues."},
+  {q:"Formule du premier dépassement D₁.",a:"\\(D_1 = \\exp\\left(-\\dfrac{\\pi\\xi}{\\sqrt{1 - \\xi^2}}\\right)\\). Ne dépend que de \\(\\xi\\), pas de \\(\\omega_0\\) ni de \\(K\\)."},
+  {q:"Pour ξ = 0,7 : quel est le dépassement ?",a:"\\(D_1 = \\exp\\left(-\\dfrac{0{,}7\\,\\pi}{\\sqrt{1 - 0{,}49}}\\right)\\), soit \\(D_1 = e^{-3{,}08} \\approx 4{,}6\\ \\%\\).", cat:'form'},
+  {q:"Pseudo-pulsation \\(\\omega_p\\) d'un deuxième ordre pseudo-périodique.",a:"\\(\\omega_p = \\omega_0\\sqrt{1 - \\xi^2}\\). Pseudo-période : \\(T_p = 2\\pi/\\omega_p\\).", cat:'form'},
+  {q:"Comment obtenir \\(\\omega_0\\) à partir de \\(T_p\\) et de \\(\\xi\\) ?",a:"\\(\\omega_0 = \\dfrac{\\omega_p}{\\sqrt{1 - \\xi^2}} = \\dfrac{2\\pi}{T_p\\sqrt{1 - \\xi^2}}\\)", cat:'form'},
+  {q:"Pente de l'asymptote HF de Bode (2e ordre).",a:"\\(-40\\) dB/décade (deux pôles)."},
   {q:"Condition d'existence d'un pic de résonance.",a:"ξ < 1/√2 ≈ 0,707. Si ξ ≥ 0,707 : pas de résonance."},
-  {q:"Pulsation de résonance ωr.",a:"ωr = ω₀√(1−2ξ²). Existe seulement si ξ < 1/√2."},
+  {q:"Pulsation de résonance \\(\\omega_r\\) d'un deuxième ordre.",a:"\\(\\omega_r = \\omega_0\\sqrt{1 - 2\\xi^2}\\). Existe seulement si \\(\\xi \\lt 1/\\sqrt{2}\\)."},
   {q:"ω₀ d'un circuit RLC série.",a:"ω₀ = 1/√(LC)", cat:'form'},
   {q:"ξ d'un circuit RLC série.",a:"ξ = R/(2ω₀L) = R√C/(2√L)", cat:'form'},
   {q:"ω₀ d'une suspension masse-ressort-amortisseur.",a:"ω₀ = √(k/m)", cat:'form'},
@@ -23529,34 +23553,35 @@ const s2Cards = [
   {q:"Valeur de ξ minimisant le temps de réponse à 5 %.",a:"\\(\\xi \\approx 0{,}69\\) (légèrement sous-critique) : \\(t_{r5\\%}\\,\\omega_0 \\approx 3\\), avec un premier dépassement d'environ 5 %, juste à la limite de la bande ± 5 %. Sans aucun dépassement, la réponse la plus rapide est celle du régime critique \\(\\xi = 1\\) (\\(t_{r5\\%}\\,\\omega_0 \\approx 4{,}75\\))."},
   {q:"Pour un 2e ordre, le dépassement dépend-il de ω₀ ?",a:"Non. D₁ ne dépend que de ξ. ω₀ influence la vitesse (le temps), pas le dépassement."},
   {q:"Pôles d'un 2e ordre sous-amorti (ξ < 1).",a:"p₁,₂ = −ξω₀ ± jω₀√(1−ξ²). Conjugués, partie réelle négative.", cat:'form'},
-  {q:"Que vaut |H(jω₀)| pour ξ = 0,5 ?",a:"|H(jω₀)| = K/(2ξ) = K pour ξ = 0,5, soit 0 dB au-dessus du gain statique. Le maximum, atteint en ωr = ω₀√(1−2ξ²) ≈ 0,71ω₀, vaut K/(2ξ√(1−ξ²)) ≈ 1,15K."},
-  {q:"Comment mettre Ap²+Bp+C sous forme canonique ?",a:"Diviser par C : (A/C)p²+(B/C)p+1. Identifier : 1/ω₀² = A/C, 2ξ/ω₀ = B/C."},
+  {q:"Que vaut |H(jω₀)| pour ξ = 0,5 ?",a:"\\(|H(j\\omega_0)| = \\dfrac{K}{2\\xi} = K\\) pour \\(\\xi = 0{,}5\\), soit 0 dB au-dessus du gain statique. Le maximum, atteint en \\(\\omega_r = \\omega_0\\sqrt{1 - 2\\xi^2} \\approx 0{,}71\\,\\omega_0\\), vaut \\(\\dfrac{K}{2\\xi\\sqrt{1 - \\xi^2}} \\approx 1{,}15\\,K\\)."},
+  {q:"Comment mettre Ap²+Bp+C sous forme canonique ?",a:"Diviser par \\(C\\) : \\(\\dfrac{A}{C}\\,p^2 + \\dfrac{B}{C}\\,p + 1\\). Identifier : \\(\\dfrac{1}{\\omega_0^2} = \\dfrac{A}{C}\\) et \\(\\dfrac{2\\xi}{\\omega_0} = \\dfrac{B}{C}\\)."},
   {q:"Régime critique ξ=1 : avantage ?",a:"Réponse la plus rapide sans aucun dépassement ni oscillation."},
   {q:"Pour quelles valeurs de ξ le système est-il oscillant ?",a:"0 < ξ < 1. Oscillations amorties qui convergent vers la valeur finale."},
   {q:"Réponse indicielle pour ξ=1 (critique).",a:"s(t) = KE[1−(1+ω₀t)e^(−ω₀t)]. Converge sans dépasser."},
   {q:"Facteur de qualité Q en relation avec ξ.",a:"Q = 1/(2ξ). Grand Q = faible amortissement = résonance marquée."},
-  {q:"Bande passante à −3 dB d'un 2e ordre.",a:"Pour un passe-bas du 2e ordre, de 0 à ωc avec ωc = ω₀√(1−2ξ²+√((1−2ξ²)²+1)) ; ωc = ω₀ pour ξ = 0,707. (La formule Δω = ω₀/Q donne la largeur de la résonance d'un passe-bande.)"},
-  {q:"Un 2e ordre sur-amorti (ξ>1) peut-il se décomposer en 1ers ordres ?",a:"Oui. Deux pôles réels → somme de deux exponentielles → équivalent à deux 1ers ordres en série."},
+  {q:"Bande passante à −3 dB d'un 2e ordre.",a:"De 0 à \\(\\omega_{BP} = \\omega_0\\sqrt{1 - 2\\xi^2 + \\sqrt{(1 - 2\\xi^2)^2 + 1}}\\) pour le passe-bas du deuxième ordre ; \\(\\omega_{BP} \\approx \\omega_0\\) pour \\(\\xi = 0{,}7\\). (La largeur \\(\\Delta\\omega \\approx \\omega_0/Q\\) est celle du pic de résonance : autre chose.)"},
+  {q:"Un deuxième ordre sur-amorti (\\(\\xi \\gt 1\\)) peut-il se décomposer en premiers ordres ?",a:"Oui. Deux pôles réels : la réponse est une somme de deux exponentielles, comme pour deux premiers ordres en série."},
   {q:"Que se passe-t-il si ξ=0 (pas d'amortissement) ?",a:"Pôles imaginaires purs \\(\\pm j\\omega_0\\) : oscillation entretenue à \\(\\omega_0\\), sans amortissement ; la réponse ne converge pas. C'est la limite de stabilité, que l'on range avec les systèmes instables."},
-  {q:"Temps de réponse réduit minimal d'un deuxième ordre ?", a:"\\(t_{r5\\%}\\,\\omega_0 \\approx 3\\), obtenu pour \\(\\xi \\approx 0{,}7\\) (0,69 exactement). Au régime critique \\(\\xi = 1\\) : \\(\\approx 4{,}75\\)."},
   {q:"Rapport entre deux dépassements successifs d'un deuxième ordre ?", a:"\\(D_k = D_1^{\\,k}\\) : chaque dépassement est celui du précédent multiplié par \\(D_1 = e^{-\\pi\\xi/\\sqrt{1 - \\xi^2}}\\)."},
   {q:"Où sont les pôles d'un deuxième ordre sous-amorti dans le plan complexe ?", a:"En \\(-\\xi\\omega_0 \\pm j\\omega_0\\sqrt{1 - \\xi^2}\\) : à la distance \\(\\omega_0\\) de l'origine, faisant avec l'axe réel négatif un angle de cosinus \\(\\xi\\)."},
   {q:"FTBF d'une boucle de FTBO \\(\\dfrac{K}{p\\,(1 + \\tau p)}\\) à retour unitaire ?", a:"Un deuxième ordre de gain 1, avec \\(\\omega_0 = \\sqrt{K/\\tau}\\) et \\(\\xi = \\dfrac{1}{2\\sqrt{K\\tau}}\\) : augmenter \\(K\\) accélère mais diminue l'amortissement."},
   {q:"Gain d'un deuxième ordre à sa pulsation propre ?", a:"\\(|H(j\\omega_0)| = \\dfrac{K}{2\\xi}\\) et phase \\(-90°\\), quel que soit \\(\\xi\\)."},
   {q:"Constantes de temps d'un deuxième ordre apériodique (\\(\\xi \\gt 1\\)) ?", a:"Les pôles \\(-\\omega_0(\\xi \\pm \\sqrt{\\xi^2 - 1})\\) donnent \\(\\tau_{1,2} = \\dfrac{1}{\\omega_0(\\xi \\mp \\sqrt{\\xi^2 - 1})}\\) et \\(H = \\dfrac{K}{(1 + \\tau_1 p)(1 + \\tau_2 p)}\\). Exemple : \\(\\omega_0 = 4\\) rad/s, \\(\\xi = 1{,}25\\) : 0,5 s et 0,125 s.", cat:'form'},
-{q:"Instants et valeurs des extremums de la réponse indicielle d'un deuxième ordre (\\(\\xi \\lt 1\\)) ?", a:"Aux instants \\(t_k = k\\pi/\\omega_p\\), \\(s(t_k) = KE_0\\big[1 - (-1)^k D_1^{\\,k}\\big]\\) : premier maximum à \\(T_p/2\\), dépassant de \\(D_1\\), premier minimum à \\(T_p\\), sous la valeur finale de \\(D_1^{\\,2}\\), etc.", cat:'form'},
-{q:"Temps de montée (10 % → 90 %) d'un deuxième ordre ?", a:"Lu sur une table ou une courbe : \\(t_m\\,\\omega_0 \\approx 1{,}6\\) pour \\(\\xi = 0{,}5\\), 2,1 pour \\(\\xi = 0{,}7\\), 3,4 pour \\(\\xi = 1\\). Il croît toujours avec \\(\\xi\\), alors que le temps de réponse à 5 % passe par un minimum vers 0,7.", cat:'val'},
+{q:"Instants et valeurs des extremums de la réponse indicielle d'un deuxième ordre pseudo-périodique ?", a:"Aux instants \\(t_k = k\\pi/\\omega_p\\), \\(s(t_k) = KE_0\\big[1 - (-1)^k D_1^{\\,k}\\big]\\) : premier maximum à \\(T_p/2\\), dépassant de \\(D_1\\), premier minimum à \\(T_p\\), sous la valeur finale de \\(D_1^{\\,2}\\), etc.", cat:'form'},
+{q:"Temps de montée (10 % → 90 %) d'un deuxième ordre ?", a:"Lu sur une table ou une courbe : \\(t_m\\,\\omega_0 \\approx 1{,}6\\) pour \\(\\xi = 0{,}5\\), 2,1 pour \\(\\xi = 0{,}7\\), 3,4 pour \\(\\xi = 1\\). Il croît toujours avec \\(\\xi\\), alors que le temps de réponse à 5 % passe par un minimum vers 0,7.", cat:'val'},
 {q:"Réponse impulsionnelle d'un deuxième ordre pseudo-périodique ?", a:"\\(h(t) = \\dfrac{K\\omega_0}{\\sqrt{1 - \\xi^2}}\\,e^{-\\xi\\omega_0 t}\\sin(\\omega_p t)\\) : départ à 0 avec la pente \\(K\\omega_0^2\\), maximum en \\(\\arccos(\\xi)/\\omega_p\\), puis oscillation amortie autour de 0, nulle aux extremums de la réponse indicielle.", cat:'form'},
 {q:"Écart de traînage d'un deuxième ordre de gain 1 soumis à une rampe \\(at\\) ?", a:"La sortie suit avec un retard \\(\\dfrac{2\\xi}{\\omega_0}\\) : \\(\\varepsilon_v = \\dfrac{2\\xi\\,a}{\\omega_0}\\). Pour une boucle de FTBO \\(\\dfrac{K}{p(1 + \\tau p)}\\), on retrouve \\(a/K\\). Si le gain statique n'est pas 1, l'écart croît sans limite.", cat:'form'},
 {q:"Facteur de résonance \\(Q_r\\) et facteur de qualité \\(Q\\) : quelle différence ?", a:"\\(Q_r = \\dfrac{1}{2\\xi\\sqrt{1 - \\xi^2}}\\) est le maximum du gain rapporté à \\(K\\) (en \\(\\omega_r\\), si \\(\\xi \\lt 0{,}71\\)) ; le facteur de qualité des physiciens \\(Q = \\dfrac{1}{2\\xi}\\) donne le gain en \\(\\omega_0\\). Presque égaux pour un faible amortissement (2,55 et 2,5 pour \\(\\xi = 0{,}2\\))."},
-{q:"Classer \\(\\omega_0\\), \\(\\omega_p\\) et \\(\\omega_r\\) pour un deuxième ordre peu amorti.", a:"\\(\\omega_r = \\omega_0\\sqrt{1 - 2\\xi^2} \\lt \\omega_p = \\omega_0\\sqrt{1 - \\xi^2} \\lt \\omega_0\\) : pulsation de résonance, pseudo-pulsation de la réponse indicielle, pulsation propre (où la phase vaut \\(-90°\\)).", cat:'form'},
+{q:"Classer \\(\\omega_0\\), \\(\\omega_p\\) et \\(\\omega_r\\) pour un deuxième ordre peu amorti.", a:"\\(\\omega_r \\lt \\omega_p \\lt \\omega_0\\) : pulsation de résonance \\(\\omega_r = \\omega_0\\sqrt{1 - 2\\xi^2}\\), pseudo-pulsation de la réponse indicielle \\(\\omega_p = \\omega_0\\sqrt{1 - \\xi^2}\\), pulsation propre \\(\\omega_0\\) (où la phase vaut \\(-90°\\)).", cat:'form'},
 {q:"Bande passante à \\(-3\\) dB d'un deuxième ordre réglé à \\(\\xi = 0{,}7\\) ?", a:"\\(\\omega_{BP} \\approx \\omega_0\\), et \\(t_{r5\\%}\\,\\omega_{BP} \\approx 2{,}9\\) : comme pour le premier ordre, temps de réponse × bande passante ≈ 3.", cat:'val'},
-{q:"Quel coefficient d'amortissement minimal pour un dépassement d'au plus 10 % ? et 5 % ?", a:"\\(\\xi = \\dfrac{-\\ln D}{\\sqrt{\\pi^2 + \\ln^2 D}}\\) : \\(\\xi \\geq 0{,}59\\) pour 10 %, \\(\\xi \\geq 0{,}69\\) pour 5 %, \\(\\xi \\geq 1\\) pour aucun dépassement.", cat:'val'},
+{q:"Quel coefficient d'amortissement minimal pour un dépassement d'au plus 10 % ? et 5 % ?", a:"\\(\\xi = \\dfrac{-\\ln D}{\\sqrt{\\pi^2 + \\ln^2 D}}\\) : \\(\\xi \\geq 0{,}59\\) pour 10 %, \\(\\xi \\geq 0{,}69\\) pour 5 %, \\(\\xi \\geq 1\\) pour aucun dépassement.", cat:'val'},
 {q:"Valeurs de \\(t_{r5\\%}\\,\\omega_0\\) à retenir sur l'abaque du deuxième ordre ?", a:"≈ 2,9 pour \\(\\xi \\approx 0{,}7\\) (minimum), ≈ 4,75 pour \\(\\xi = 1\\), ≈ 5,3 pour \\(\\xi = 0{,}5\\), ≈ 10 pour \\(\\xi = 0{,}3\\) ; \\(\\approx 3/\\xi\\) si \\(\\xi\\) est petit, \\(\\approx 6\\xi\\) si \\(\\xi\\) est grand.", cat:'val'},
 {q:"Comment contrôler l'identification d'un deuxième ordre sur un relevé indiciel ?", a:"Avec un point qui n'a pas servi : le premier minimum doit être à \\(D_1^{\\,2}\\) sous la valeur finale et le deuxième maximum à \\(D_1^{\\,3}\\) au-dessus (rapport de deux maximums successifs \\(D_1^{\\,2}\\)) ; ou le temps de réponse prévu par l'abaque."},
 {q:"Simuler un deuxième ordre par la méthode d'Euler : quel piège ?", a:"Écrire \\(s'' = \\omega_0^2(Ke - s) - 2\\xi\\omega_0 s'\\) et intégrer le couple \\((s, s')\\). Euler explicite ajoute de l'énergie à chaque pas : avec un pas trop grand, il surestime le dépassement. Prendre un pas de l'ordre de \\(T_p/400\\), et vérifier que le résultat ne change plus quand on divise le pas par 10."},
-{q:"Ordres de grandeur pour un deuxième ordre ?", a:"Suspension de voiture : \\(f_0 \\approx 1\\) à 1,5 Hz, \\(\\xi \\approx 0{,}2\\) à 0,4 ; asservissement réglé pour la rapidité : \\(\\xi \\approx 0{,}7\\) (dépassement 5 %) ; circuit RLC sélectif : \\(\\xi\\) de l'ordre de 0,01 à 0,05.", cat:'val'},
-{q:"Un deuxième ordre au régime critique peut-il dépasser sa valeur finale ?", a:"Hors programme en PTSI : oui, si sa fonction de transfert a un zéro. \\(\\dfrac{1 + 2p}{(1 + p)^2}\\) (\\(\\xi = 1\\)) a pour réponse indicielle \\(1 + (t - 1)e^{-t}\\), qui dépasse de 13,5 % en \\(t = 2\\) s. Les formules du dépassement ne valent que pour la forme canonique."}
+{q:"Ordres de grandeur pour un deuxième ordre ?", a:"Suspension de voiture : \\(f_0 \\approx 1\\) à 1,5 Hz, \\(\\xi \\approx 0{,}2\\) à 0,4 ; asservissement réglé pour la rapidité : \\(\\xi \\approx 0{,}7\\) (dépassement 5 %) ; circuit RLC sélectif : \\(\\xi\\) de l'ordre de 0,01 à 0,05.", cat:'val'},
+{q:"Un deuxième ordre au régime critique peut-il dépasser sa valeur finale ?", a:"Hors programme en PTSI : oui, si sa fonction de transfert a un zéro. \\(\\dfrac{1 + 2p}{(1 + p)^2}\\) (\\(\\xi = 1\\)) a pour réponse indicielle \\(1 + (t - 1)e^{-t}\\), qui dépasse de 13,5 % en \\(t = 2\\) s. Les formules du dépassement ne valent que pour la forme canonique."},
+{q:"Comment identifier un deuxième ordre sur un relevé fréquentiel (Bode mesuré) ?", a:"Pente finale \\(-40\\) dB/décade et phase qui tend vers \\(-180°\\) : deuxième ordre. \\(K\\) par le plateau \\(20\\log K\\) ; \\(\\omega_0\\) là où la phase vaut \\(-90°\\) ; \\(\\xi\\) par le gain en \\(\\omega_0\\), qui vaut \\(K/2\\xi\\), ou par le pic : \\(\\xi^2 = \\tfrac12\\big(1 - \\sqrt{1 - 1/Q_r^{\\,2}}\\big)\\) ; contrôle sur \\(\\omega_r = \\omega_0\\sqrt{1 - 2\\xi^2}\\)."},
+{q:"Un deuxième ordre de dénominateur \\(a_2p^2 + a_1p + a_0\\) est-il stable ?", a:"Si et seulement si \\(a_0\\), \\(a_1\\) et \\(a_2\\) sont non nuls et de même signe (règle propre aux degrés 1 et 2) : c'est \\(\\xi \\gt 0\\), deux pôles à partie réelle négative. \\(\\xi = 0\\) : limite de stabilité (oscillation entretenue) ; \\(\\xi \\lt 0\\) : oscillations d'amplitude croissante."}
 ];
 const s2Flash = makeFlash(s2Cards,'s2','s2-flash-content','s2-flash-prog','s2-stats');
 
@@ -30316,174 +30341,6 @@ const ppmFlash = makeFlash(ppmCards,'ppm','ppm-flash-content','ppm-flash-prog','
 
   function drawStat(){ render(); }
   window.drawStat = drawStat;
-})();
-
-/* ============================================== */
-/* ===== SYSTÈME 2e ORDRE — RÉPONSE INDICIELLE == */
-/* ============================================== */
-(function(){
-  const canvas = document.getElementById('s2-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const dpr = window.devicePixelRatio || 1;
-  const $ = id => document.getElementById(id);
-  let animId=null, animFrac=0;
-
-  function fmt(x,n){ if(!isFinite(x)) return '∞'; return (Math.round(x*10**n)/10**n).toString().replace('.',','); }
-
-  // réponse indicielle s(t), gain K
-  function step(t, K, z, wn){
-    if(t<=0) return 0;
-    if(Math.abs(z-1)<1e-3){ return K*(1-(1+wn*t)*Math.exp(-wn*t)); }
-    if(z<1){
-      const wd=wn*Math.sqrt(1-z*z);
-      return K*(1 - Math.exp(-z*wn*t)*(Math.cos(wd*t) + (z/Math.sqrt(1-z*z))*Math.sin(wd*t)));
-    } else {
-      const b=wn*Math.sqrt(z*z-1), a=z*wn;
-      return K*(1 - Math.exp(-a*t)*(Math.cosh(b*t) + (z/Math.sqrt(z*z-1))*Math.sinh(b*t)));
-    }
-  }
-
-  function compute(){
-    const z=+$('s2-zeta').value, wn=+$('s2-wn').value, K=+$('s2-k').value;
-    const Tmax = Math.max(6/(z*wn), 4*Math.PI/(wn*Math.max(0.2,Math.sqrt(Math.abs(1-z*z)))))*1.1;
-    const Npts=700, dt=Tmax/Npts;
-    const pts=[]; let smax=0, tmax=0;
-    for(let i=0;i<=Npts;i++){ const t=i*dt; const s=step(t,K,z,wn); pts.push({t,s}); if(s>smax){smax=s;tmax=t;} }
-    // dépassement (seulement si pseudo-périodique)
-    let D1=0, tp=0;
-    if(z<1){ D1=Math.exp(-Math.PI*z/Math.sqrt(1-z*z)); tp=Math.PI/(wn*Math.sqrt(1-z*z)); }
-    // temps de réponse à 5 %
-    let t5=Tmax;
-    for(let i=pts.length-1;i>=0;i--){ if(Math.abs(pts[i].s-K) > 0.05*K){ t5=pts[i].t; break; } }
-    // pôles
-    let poles;
-    if(z<1){ const wd=wn*Math.sqrt(1-z*z); poles={re:-z*wn, im:wd, complex:true}; }
-    else { const b=wn*Math.sqrt(z*z-1); poles={p1:-z*wn+b, p2:-z*wn-b, complex:false}; }
-    const regime = Math.abs(z-1)<0.02 ? 'critique' : (z<1?'pseudo':'aperiodique');
-    return {z,wn,K,Tmax,dt,pts,D1,tp,t5,poles,regime,smax};
-  }
-
-  function render(){
-    const panel=$('s2-simu'); if(panel && !panel.classList.contains('active')) return;
-    const r=canvas.getBoundingClientRect();
-    canvas.width=r.width*dpr; canvas.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-    const W=r.width, H=r.height, C=getCanvasColors();
-    const d=compute();
-    ctx.clearRect(0,0,W,H);
-
-    // zone du graphe
-    const padL=46, padR=16, padT=18, padB=34;
-    const gx=padL, gy=padT, gw=W-padL-padR, gh=H-padT-padB;
-    const ymax=Math.max(d.K*1.05, d.smax*1.08, d.K*1.6*(d.z<0.4?1:0.7));
-    const X=t=>gx + (t/d.Tmax)*gw;
-    const Y=s=>gy + gh - (s/ymax)*gh;
-
-    // grille + axes
-    ctx.strokeStyle=C.grid; ctx.lineWidth=1;
-    for(let i=0;i<=5;i++){ const y=gy+gh*i/5; ctx.beginPath(); ctx.moveTo(gx,y); ctx.lineTo(gx+gw,y); ctx.stroke(); }
-    ctx.strokeStyle=C.ink; ctx.lineWidth=1.4;
-    ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx,gy+gh); ctx.lineTo(gx+gw,gy+gh); ctx.stroke();
-    ctx.fillStyle=C.muted; ctx.font='12px JetBrains Mono, monospace'; ctx.textAlign='right';
-    ctx.fillText(fmt(ymax,1), gx-4, gy+8); ctx.fillText('0', gx-4, gy+gh);
-    ctx.textAlign='center'; ctx.fillText('t (s)', gx+gw-14, gy+gh+22);
-    ctx.textAlign='left'; ctx.fillText('s(t)', gx+4, gy+10);
-
-    // asymptote K + bande ±5%
-    ctx.strokeStyle=C.muted; ctx.setLineDash([6,4]); ctx.lineWidth=1.2;
-    ctx.beginPath(); ctx.moveTo(gx,Y(d.K)); ctx.lineTo(gx+gw,Y(d.K)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle=C.muted; ctx.textAlign='right';
-    // à gauche de l'encart des pôles (haut-droite, 104 px de large) quand il le masquerait
-    __texteDetoure(ctx, 'K='+fmt(d.K,1), (Y(d.K) < gy+6+120+14) ? gx+gw-104-14 : gx+gw-4, Y(d.K)-4);
-    ctx.textAlign='left';
-    if($('s2-band').checked){
-      ctx.fillStyle=withA(C.green,0.10);
-      ctx.fillRect(gx, Y(d.K*1.05), gw, Y(d.K*0.95)-Y(d.K*1.05));
-    }
-
-    // échelon d'entrée
-    ctx.strokeStyle=withA(C.muted,0.8); ctx.lineWidth=1.4;
-    ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(0),Y(d.K)); ctx.lineTo(gx+gw,Y(d.K)); ctx.stroke();
-
-    // courbe réponse
-    const col = d.regime==='pseudo'?__CVchap(ctx.canvas) : (d.regime==='critique'?C.amber:C.ink);
-    ctx.strokeStyle=col; ctx.lineWidth=2.4; ctx.beginPath();
-    d.pts.forEach((p,i)=>{ const x=X(p.t), y=Y(p.s); if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); });
-    ctx.stroke();
-
-    // marqueur dépassement
-    if(d.z<1 && d.tp<d.Tmax){
-      const yp=d.K*(1+d.D1);
-      ctx.fillStyle=col; ctx.beginPath(); ctx.arc(X(d.tp),Y(yp),3.5,0,2*Math.PI); ctx.fill();
-      ctx.strokeStyle=withA(col,0.5); ctx.setLineDash([3,3]);
-      ctx.beginPath(); ctx.moveTo(X(d.tp),Y(yp)); ctx.lineTo(X(d.tp),Y(d.K)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=col; ctx.textAlign='center'; ctx.font='12px JetBrains Mono, monospace';
-      ctx.fillText('D₁='+fmt(d.D1*100,1)+'%', X(d.tp), Y(yp)-6);
-    }
-    // marqueur t5%
-    ctx.strokeStyle=C.green; ctx.lineWidth=1.4; ctx.setLineDash([4,3]);
-    ctx.beginPath(); ctx.moveTo(X(d.t5),gy); ctx.lineTo(X(d.t5),gy+gh); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle=C.green; ctx.textAlign='center'; ctx.fillText('t₅='+fmt(d.t5,2)+'s', X(d.t5), gy+12);
-
-    // curseur animé
-    if(animId!==null){
-      const tc=animFrac*d.Tmax, sc=step(tc,d.K,d.z,d.wn);
-      ctx.fillStyle=C.ink; ctx.beginPath(); ctx.arc(X(tc),Y(sc),4.5,0,2*Math.PI); ctx.fill();
-    }
-
-    // inset plan des pôles (haut-droite)
-    drawPoles(W, gx, gy, gw, gh, C, d);
-
-    // badge + info
-    const rb={pseudo:'pseudo',critique:'critique',aperiodique:'aperiodique'}[d.regime];
-    const badge=$('s2-regime-display');
-    const lbl={pseudo:'PSEUDO-PÉRIODIQUE (ξ < 1) — oscillations + dépassement',
-               critique:'CRITIQUE (ξ = 1) — le plus rapide sans dépassement',
-               aperiodique:'APÉRIODIQUE (ξ > 1) — deux pôles réels, sans dépassement'}[d.regime];
-    badge.textContent=lbl; badge.className='regime-badge '+rb;
-    $('s2-info-reg').textContent = d.regime==='pseudo'?'pseudo-périodique':(d.regime==='critique'?'critique':'apériodique');
-    $('s2-info-dep').textContent = d.z<1? fmt(d.D1*100,1)+' %' : '0 % (pas de dépassement)';
-    $('s2-info-tr').textContent  = fmt(d.t5,3)+' s  (ω₀·t₅ = '+fmt(d.wn*d.t5,1)+')';
-    $('s2-info-poles').textContent = d.poles.complex
-      ? fmt(d.poles.re,2)+' ± j'+fmt(d.poles.im,2)
-      : fmt(d.poles.p1,2)+'  et  '+fmt(d.poles.p2,2);
-    $('s2-info-detail').innerHTML = 'Réglages : ξ = '+fmt(d.z,2)+', ω₀ = '+fmt(d.wn,1)+' rad/s. '+
-      (d.z<1? 'Plus ξ est petit, plus le dépassement est grand et plus les pôles se rapprochent de l\'axe imaginaire (système peu amorti).'
-            : (d.regime==='critique'? 'C\'est la frontière : réponse la plus rapide sans oscillation.'
-            : 'Système sur-amorti : il rejoint sa valeur finale lentement, sans osciller.'));
-  }
-
-  function withA(hex,a){ const h=hex.replace('#',''); if(h.length<6)return hex; const n=parseInt(h,16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
-
-  function drawPoles(W, gx, gy, gw, gh, C, d){
-    const bw=104, bh=120, bx=gx+gw-bw-6, by=gy+6;
-    ctx.fillStyle=withA(C.paper,0.85); ctx.strokeStyle=withA(C.ink,0.3); ctx.lineWidth=1;
-    ctx.beginPath(); ctx.rect(bx,by,bw,bh); ctx.fill(); ctx.stroke();
-    const cx=bx+bw*0.62, cy=by+(bh-16)/2, sc=(bw*0.5)/(d.wn*1.2);
-    ctx.strokeStyle=withA(C.ink,0.4); ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(bx+6,cy); ctx.lineTo(bx+bw-6,cy); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx,by+6); ctx.lineTo(cx,by+bh-6); ctx.stroke();
-    ctx.fillStyle=C.muted; ctx.font='12px JetBrains Mono, monospace'; ctx.textAlign='left';
-    ctx.fillText('Im', cx+3, by+12); ctx.fillText('Re', bx+bw-16, cy-3);
-    const col = d.regime==='pseudo'?C.accent:(d.regime==='critique'?C.amber:C.accent2);
-    ctx.strokeStyle=col; ctx.lineWidth=2;
-    const mark=(re,im)=>{ const x=cx+re*sc, y=cy-im*sc; ctx.beginPath(); ctx.moveTo(x-4,y-4); ctx.lineTo(x+4,y+4); ctx.moveTo(x-4,y+4); ctx.lineTo(x+4,y-4); ctx.stroke(); };
-    if(d.poles.complex){ mark(d.poles.re,d.poles.im); mark(d.poles.re,-d.poles.im); }
-    else { mark(d.poles.p1,0); mark(d.poles.p2,0); }
-    ctx.fillStyle=C.muted; ctx.textAlign='center'; ctx.fillText('pôles', bx+bw/2, by+bh-4);
-  }
-
-  function loop(){ if(canvas.offsetParent===null){ animId=null; return; } animFrac+=0.012; if(animFrac>1)animFrac=0; render(); animId=requestAnimationFrame(loop); }
-  function startAnim(){ if(animId===null){ animFrac=0; animId=requestAnimationFrame(loop); } }
-  function stopAnim(){ if(animId!==null){ cancelAnimationFrame(animId); animId=null; render(); } }
-
-  const SLID={ 's2-zeta':v=>fmt(+v,2), 's2-wn':v=>fmt(+v,1), 's2-k':v=>fmt(+v,1) };
-  Object.keys(SLID).forEach(id=>{ const el=$(id); el.addEventListener('input',()=>{ $(id+'-val').textContent=SLID[id](el.value); render(); }); });
-  $('s2-band').addEventListener('change',()=>{ $('s2-band-val').textContent=$('s2-band').checked?'affichée':'masquée'; render(); });
-  $('s2-anim').addEventListener('change',()=>{ if($('s2-anim').checked){ $('s2-anim-val').textContent='oui'; startAnim(); } else { $('s2-anim-val').textContent='non'; stopAnim(); } });
-
-  function drawSys2(){ render(); if($('s2-anim').checked) startAnim(); }
-  window.drawSys2 = drawSys2;
 })();
 
 /* ============================================== */
