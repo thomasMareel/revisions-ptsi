@@ -2361,6 +2361,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #en2-canvas{ --h:520px; }
 #dy2-canvas{ --h:540px; }
 #corr-canvas{ --h:560px; }
+#stab-canvas{ --h:560px; }   /* plan des pôles et réponse indicielle, ou Bode, ou marges selon K */
 #tph-canvas{ --h:540px; }
 #mca-canvas{ --h:540px; }
 #mcc-canvas{ --h:560px; }
@@ -14982,7 +14983,67 @@ const cstCards = [
 <section class="panel" id="stab-meth"></section>
 <section class="panel" id="stab-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Stabilité d'une boucle</h2>
+  <p class="lead">Une boucle à retour unitaire, dont tu choisis la FTBO parmi les cas types du §7 (classe, constantes de temps, zéro, retard pur) et le gain \(K\). Augmente \(K\) : les pôles de la FTBF se rapprochent de l'axe imaginaire, la réponse oscille de plus en plus, et les marges diminuent jusqu'au gain limite, où la boucle oscille sans fin.</p>
+  <div class="mode-switch">
+    <button class="active" data-stab-mode="poles">Pôles et réponse</button>
+    <button data-stab-mode="bode">Bode et marges</button>
+    <button data-stab-mode="gain">Marges selon K</button>
+  </div>
+  <span class="regime-badge aperiodique" id="stab-badge">Stable, mais marges insuffisantes (Mφ ≥ 45° et MG ≥ 6 dB visés)</span>
+  <div class="sim-controls">
+    <div class="control" id="stab-forme-ctrl">
+      <label for="stab-forme" id="stab-forme-lab">FTBO (retard pur en plus si T &gt; 0)</label>
+      <select id="stab-forme">
+        <option value="o1">K/(1+τ₁p) : classe 0</option>
+        <option value="o2">K/((1+τ₁p)(1+τ₂p)) : classe 0</option>
+        <option value="o3">K/((1+τ₁p)(1+τ₂p)(1+τ₃p))</option>
+        <option value="i1">K/(p(1+τ₁p)) : classe 1</option>
+        <option value="i2" selected>K/(p(1+τ₁p)(1+τ₂p)) : classe 1</option>
+        <option value="ii1">K/(p²(1+τ₁p)) : classe 2</option>
+        <option value="ii1z">K(1+τa p)/(p²(1+τ₁p)) : classe 2</option>
+      </select>
+    </div>
+    <div class="control" id="stab-k-ctrl">
+      <label for="stab-k" id="stab-k-lab">Gain K de la FTBO (échelle logarithmique)</label>
+      <input type="range" id="stab-k" min="-1" max="3" step="0.001" value="0.602">
+      <span class="value" id="stab-k-val">4,00 s⁻¹</span>
+    </div>
+    <div class="control" id="stab-t1-ctrl">
+      <label for="stab-t1" id="stab-t1-lab">Constante de temps τ₁</label>
+      <input type="range" id="stab-t1" min="-2.3" max="0.7" step="0.001" value="-0.301">
+      <span class="value" id="stab-t1-val">0,50 s</span>
+    </div>
+    <div class="control" id="stab-t2-ctrl">
+      <label for="stab-t2" id="stab-t2-lab">Constante de temps τ₂</label>
+      <input type="range" id="stab-t2" min="-2.3" max="0.7" step="0.001" value="-1.301">
+      <span class="value" id="stab-t2-val">0,050 s</span>
+    </div>
+    <div class="control" id="stab-t3-ctrl" style="display:none">
+      <label for="stab-t3" id="stab-t3-lab">Constante de temps τ₃</label>
+      <input type="range" id="stab-t3" min="-2.3" max="0.7" step="0.001" value="0">
+      <span class="value" id="stab-t3-val">1,00 s</span>
+    </div>
+    <div class="control" id="stab-ret-ctrl">
+      <label for="stab-ret" id="stab-ret-lab">Retard pur T</label>
+      <input type="range" id="stab-ret" min="0" max="0.5" step="0.005" value="0">
+      <span class="value" id="stab-ret-val">0 (aucun)</span>
+    </div>
+    <div class="control" id="stab-trajet-ctrl">
+      <label for="stab-trajet" id="stab-trajet-lab">Trajet des pôles quand K varie (lieu des racines : hors programme)</label>
+      <input type="checkbox" id="stab-trajet" style="width:auto;align-self:start">
+      <span class="value" id="stab-trajet-val">non</span>
+    </div>
+  </div>
+  <canvas id="stab-canvas"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="stab-l1">—</span><span id="stab-i1">—</span></div>
+    <div><span class="lbl" id="stab-l2">—</span><span id="stab-i2">—</span></div>
+    <div><span class="lbl" id="stab-l3">—</span><span id="stab-i3">—</span></div>
+    <div><span class="lbl" id="stab-l4">—</span><span id="stab-i4">—</span></div>
+    <div><span class="lbl" id="stab-l5">—</span><span id="stab-i5">—</span></div>
+  </div>
+  <p class="notice">Retour unitaire : FTBF \(= \dfrac{H_{BO}}{1 + H_{BO}}\), pôles = racines de \(1 + H_{BO}(p) = 0\) (§1, §2) ; avec un retard, l'équation a une infinité de racines, seules les plus à droite sont tracées. Stabilité par le critère du revers (§3) : la FTBO est stable et son gain décroît, la boucle est stable si et seulement si \(M_\varphi \gt 0\). Changer de FTBO remet les exemples du cours : \(\dfrac{4}{p\,(1 + 0{,}5p)(1 + 0{,}05p)}\) du §4 (\(K_{lim} = 22\ \text{s}^{-1}\)), \(\dfrac{2}{(1 + p)^3}\) du §1 (\(K_{lim} = 8\)). Le retard pur se règle à part (§5) : essaie \(T = 0{,}1\) s sur l'exemple du §4 (§9). Droites en tirets du plan : amortissement \(\xi = 0{,}7\) (§6).</p>
 </div>
 </section>
 <section class="panel" id="stab-flash">
@@ -23292,30 +23353,30 @@ const bodeFlash = makeFlash(bodeCards,'bode','bode-flash-content','bode-flash-pr
 
 const stabCards = [
   {q:"Condition de stabilité d'un système linéaire.",a:"Tous les pôles de la FT en BF ont une partie réelle strictement négative."},
-  {q:"Définition de la marge de phase Mφ.",a:"Mφ = 180° + arg(HBO(jωc0)) où ωc0 est la pulsation de coupure à 0 dB de HBO."},
-  {q:"Définition de la marge de gain MG.",a:"MG = −20log|HBO(jωπ)| (en dB), où ωπ est la pulsation pour laquelle arg(HBO) = −180°."},
-  {q:"Valeurs minimales recommandées de Mφ et MG.",a:"Mφ ≥ 45° et MG ≥ 6 dB. Ces seuils assurent un comportement stable avec une marge confortable."},
+  {q:"Définition de la marge de phase \\(M_\\varphi\\).",a:"\\(M_\\varphi = 180° + \\arg H_{BO}(j\\omega_{c0})\\), où \\(\\omega_{c0}\\) est la pulsation de coupure à 0 dB de la FTBO : \\(|H_{BO}(j\\omega_{c0})| = 1\\).", cat:'form'},
+  {q:"Définition de la marge de gain \\(M_G\\).",a:"\\(M_G = -20\\log|H_{BO}(j\\omega_\\pi)|\\) (en dB), où \\(\\omega_\\pi\\) est la pulsation à laquelle \\(\\arg H_{BO}(j\\omega_\\pi) = -180°\\).", cat:'form'},
+  {q:"Valeurs usuelles de \\(M_\\varphi\\) et \\(M_G\\) dans un cahier des charges ?",a:"\\(M_\\varphi \\geq 45°\\) et \\(M_G \\geq 6\\) à \\(10\\) dB : la boucle reste stable malgré les erreurs du modèle (gain mal connu, retard, constante de temps négligée) et sa réponse reste assez amortie.", cat:'val'},
   {q:"Système de 1er ou 2e ordre en BO : peut-il être instable en BF ?",a:"Non, si la FTBO est stable (un intégrateur est admis), de gain positif et sans retard : sa phase n'atteint jamais \\(-180°\\), donc \\(M_G = \\infty\\) et la boucle fermée à retour unitaire est stable pour tout gain. Exception : le double intégrateur \\(K/p^2\\), de phase \\(-180°\\) constante, toujours à la limite de stabilité."},
-  {q:"Sur un diagramme de Bode BO, où lit-on Mφ ?",a:"À ωc0 (gain = 0 dB) : lire la phase. Mφ = 180° + phase lue."},
-  {q:"Sur un diagramme de Bode BO, où lit-on MG ?",a:"À ωπ (phase = −180°) : lire le gain. MG = −gain lu (en dB)."},
-  {q:"Que se passe-t-il quand on augmente le gain K au-delà de Klim ?",a:"MG devient négatif → système instable. Oscillations croissantes."},
-  {q:"Comment trouver Klim (gain limite de stabilité) ?",a:"Klim = 1/|HBO0(jωπ)| où HBO0 est la BO avec K=1. Instabilité pour K > Klim."},
-  {q:"Point critique sur le diagramme de Nyquist.",a:"Hors programme (pour aller plus loin) : Point −1+j0. La BF est stable si HBO(jω) ne tourne pas autour de ce point (pour BO stable)."},
+  {q:"Sur le diagramme de Bode de la FTBO, où lit-on \\(M_\\varphi\\) ?",a:"À \\(\\omega_{c0}\\), là où la courbe de gain coupe 0 dB : on y lit la phase \\(\\varphi\\), et \\(M_\\varphi = 180° + \\varphi\\), écart entre la courbe de phase et \\(-180°\\)."},
+  {q:"Sur le diagramme de Bode de la FTBO, où lit-on \\(M_G\\) ?",a:"À \\(\\omega_\\pi\\), là où la phase vaut \\(-180°\\) : on y lit le gain \\(G_{dB}\\), et \\(M_G = -G_{dB}\\), écart entre la courbe de gain et 0 dB."},
+  {q:"Que se passe-t-il quand le gain \\(K\\) dépasse \\(K_{lim}\\) ?",a:"\\(M_G\\) devient négative (\\(M_\\varphi\\) aussi) : la boucle fermée est instable, la sortie oscille avec une amplitude croissante. Pour \\(K = K_{lim}\\), l'oscillation est entretenue (pôles imaginaires purs)."},
+  {q:"Comment lire le gain limite \\(K_{lim}\\) sur le diagramme de Bode ?",a:"On trace la FTBO pour \\(K = 1\\), notée \\(H_1\\), et on lit son gain en \\(\\omega_\\pi\\), qui ne dépend pas de \\(K\\) : \\(K_{lim} = 1/|H_1(j\\omega_\\pi)|\\). La boucle est instable pour \\(K \\gt K_{lim}\\)."},
+  {q:"Point critique sur le diagramme de Nyquist.",a:"Hors programme (pour aller plus loin) : le point \\(-1\\), où \\(1 + H_{BO} = 0\\). Pour une boucle ouverte stable, la boucle fermée est stable si le lieu de \\(H_{BO}(j\\omega)\\), parcouru vers les \\(\\omega\\) croissantes, laisse ce point sur sa gauche."},
   {q:"Critère de Routh : condition nécessaire pour la stabilité.",a:"La condition nécessaire (tous les coefficients du polynôme caractéristique strictement positifs) est au programme : elle découle de la position des pôles, et elle suffit aux degrés \\(1\\) et \\(2\\). Le critère de Routh complet, qui conclut à tout degré, est hors programme (pour aller plus loin)."},
-  {q:"Un système à 3 pôles en BO peut-il être instable en BF ?",a:"Oui. La phase peut atteindre −270° → instabilité possible si le gain est trop élevé."},
-  {q:"Mφ = 30° : le système est-il stable mais bien amorti ?",a:"Stable (Mφ>0) mais mal amorti (Mφ < 45°). Risque de dépassements importants."},
-  {q:"Effet d'augmenter le gain K sur les marges.",a:"↑K → décale le gain de Bode vers le haut → ωc0 augmente → phase plus négative → Mφ diminue."},
+  {q:"Un système à 3 pôles en BO peut-il être instable en BF ?",a:"Oui : la phase de la FTBO descend jusqu'à \\(-270°\\), elle passe donc \\(-180°\\) en \\(\\omega_\\pi\\) ; si le gain y dépasse 1 (\\(K \\gt K_{lim}\\)), la boucle fermée est instable. Ex. : \\(\\dfrac{K}{(1 + p)^3}\\), \\(K_{lim} = 8\\)."},
+  {q:"\\(M_\\varphi = 30°\\) : la boucle est-elle stable ? bien amortie ?",a:"Stable (\\(M_\\varphi \\gt 0\\)) mais peu amortie : \\(\\xi \\approx 0{,}27\\) et un dépassement voisin de \\(40\\) %, loin des \\(45°\\) usuels."},
+  {q:"Effet d'une augmentation du gain \\(K\\) sur les marges ?",a:"La courbe de gain monte, la phase ne bouge pas : \\(\\omega_{c0}\\) augmente et la phase y est plus basse, donc \\(M_\\varphi\\) diminue ; \\(\\omega_\\pi\\) ne change pas et \\(M_G\\) diminue de \\(20\\log\\) du facteur. La boucle devient plus rapide mais moins stable."},
   {q:"Un système instable en BO peut-il être stable en BF ?",a:"Oui : ce sont les pôles de la FTBF qui comptent. Ex. : processus \\(\\dfrac{2}{p - 1}\\) (pôle \\(+1\\)) en retour unitaire : FTBF \\(\\dfrac{2}{p + 1}\\), stable. Le critère du revers ne s'applique pas (il suppose la boucle ouverte stable) : on étudie directement l'équation caractéristique, qui impose souvent un gain minimal."},
-  {q:"Qu'est-ce que le locus des pôles (Root Locus) ?",a:"Hors programme (pour aller plus loin) : Trajectoire des pôles de BF dans le plan complexe lorsque le gain K varie. Permet de visualiser la stabilité."},
-  {q:"Marge de phase et coefficient d'amortissement : lien approximatif.",a:"Pour un 2e ordre : Mφ ≈ 100ξ (en degrés). Approximation : ξ = 0,45 → Mφ ≈ 45°."},
-  {q:"Que signifie MG = 0 dB ?",a:"Le gain de BO vaut 1 (0 dB) à la pulsation de phase −180° → système à la limite de l'instabilité."},
-  {q:"Un retard pur e^(−Tp) : quel est son effet sur les marges ?",a:"Il ne change pas le gain mais ajoute une phase −ωT → réduit Mφ de ω_c0·T. Peut déstabiliser un système stable."},
-  {q:"Différence entre stabilité absolue et relative.",a:"Absolue : stable ou non (pôles à gauche ou non). Relative : à quel point (marges Mφ et MG)."},
-  {q:"Qu'est-ce que la pulsation de coupure à 0 dB ωc0 ?",a:"La pulsation où \\(|H_{BO}(j\\omega_{c0})| = 1\\) (0 dB). La marge de phase s'y lit ; elle donne l'ordre de grandeur de la bande passante de la boucle fermée (entre \\(\\omega_{c0}\\) et \\(2\\,\\omega_{c0}\\) en général) et de sa rapidité (\\(t_{r5\\%} \\approx 3/\\omega_{c0}\\))."},
-  {q:"Qu'est-ce que la pulsation de phase ωπ ?",a:"Pulsation à laquelle arg(HBO(jω)) = −180°. Point où la rétroaction négative devient positive."},
-  {q:"Système avec Mφ < 0 : quel comportement ?",a:"Instable. Oscillations croissantes. La sortie diverge."},
-  {q:"Stabilité d'un système avec intégrateur pur (p en BO) ?",a:"Une FTBO \\(\\dfrac{K}{p\\,(1 + \\tau p)}\\) (intégrateur et un premier ordre) a une phase comprise entre \\(-90°\\) et \\(-180°\\), jamais atteinte : boucle fermée stable pour tout \\(K \\gt 0\\), avec \\(0° \\lt M_\\varphi \\lt 90°\\), de moins en moins amortie quand \\(K\\) croît. Avec un premier ordre de plus, il existe un gain limite \\(1/\\tau_1 + 1/\\tau_2\\)."},
-  {q:"Critère de Routh tableau : que cherche-t-on dans la première colonne ?",a:"Hors programme (pour aller plus loin) : Tous les éléments doivent être positifs. Un changement de signe indique un pôle instable."},
+  {q:"Qu'est-ce que le lieu des pôles (lieu des racines) ?",a:"Hors programme (pour aller plus loin) : le trajet des pôles de la FTBF dans le plan complexe quand le gain \\(K\\) croît de \\(0\\) à l'infini. Il montre pour quel gain les pôles franchissent l'axe imaginaire (\\(K = K_{lim}\\)) ; le simulateur du chapitre le trace."},
+  {q:"Lien approximatif entre marge de phase et amortissement ?",a:"Pour une boucle fermée dominée par un deuxième ordre : \\(\\xi \\approx M_\\varphi/100\\), \\(M_\\varphi\\) en degrés (jusqu'à \\(60°\\) environ). Ex. : \\(M_\\varphi = 45°\\) donne \\(\\xi \\approx 0{,}45\\) (\\(0{,}42\\) exactement pour \\(\\dfrac{K}{p\\,(1 + \\tau p)}\\))."},
+  {q:"Que signifie \\(M_G = 0\\) dB ?",a:"Le gain de la FTBO vaut 1 à la pulsation où sa phase vaut \\(-180°\\) : \\(H_{BO}(j\\omega_\\pi) = -1\\). La boucle fermée a deux pôles imaginaires purs : elle est à la limite de stabilité (oscillation entretenue)."},
+  {q:"Un retard pur \\(e^{-Tp}\\) : quel est son effet sur les marges ?",a:"Son module vaut 1 : gain et \\(\\omega_{c0}\\) inchangés. Il ajoute la phase \\(-\\omega T\\) (en radians) : \\(M_\\varphi\\) perd \\(\\omega_{c0}T\\), \\(\\omega_\\pi\\) baisse et \\(M_G\\) diminue. Un retard assez long déstabilise toute boucle."},
+  {q:"Différence entre stabilité absolue et relative.",a:"Absolue : la boucle est stable ou non (pôles de la FTBF tous à partie réelle négative, ou non). Relative : à quelle distance de l'instabilité elle se trouve, mesurée par \\(M_\\varphi\\) et \\(M_G\\), ou par l'amortissement des pôles dominants."},
+  {q:"Qu'est-ce que la pulsation de coupure à 0 dB \\(\\omega_{c0}\\) ?",a:"La pulsation où \\(|H_{BO}(j\\omega_{c0})| = 1\\) (0 dB). La marge de phase s'y lit ; elle donne l'ordre de grandeur de la bande passante de la boucle fermée (entre \\(\\omega_{c0}\\) et \\(2\\,\\omega_{c0}\\) en général) et de sa rapidité (\\(t_{r5\\%} \\approx 3/\\omega_{c0}\\))."},
+  {q:"Qu'est-ce que la pulsation \\(\\omega_\\pi\\) ?",a:"La pulsation où la phase de la FTBO vaut \\(-180°\\). Un signal sinusoïdal qui fait le tour de la boucle y est inversé par la FTBO puis par le comparateur : il revient en phase, la rétroaction négative devient positive. La marge de gain s'y lit."},
+  {q:"Boucle avec \\(M_\\varphi \\lt 0\\) : quel comportement ?",a:"Instable (critère du revers, boucle ouverte stable) : la FTBF a des pôles à partie réelle positive, la sortie oscille avec une amplitude croissante, jusqu'aux saturations."},
+  {q:"FTBO avec un intégrateur : quelle stabilité en boucle fermée ?",a:"Une FTBO \\(\\dfrac{K}{p\\,(1 + \\tau p)}\\) (intégrateur et un premier ordre) a une phase comprise entre \\(-90°\\) et \\(-180°\\), jamais atteinte : boucle fermée stable pour tout \\(K \\gt 0\\), avec \\(0° \\lt M_\\varphi \\lt 90°\\), de moins en moins amortie quand \\(K\\) croît. Avec un premier ordre de plus, il existe un gain limite \\(1/\\tau_1 + 1/\\tau_2\\)."},
+  {q:"Critère de Routh tableau : que cherche-t-on dans la première colonne ?",a:"Hors programme (pour aller plus loin) : le signe de ses éléments. Tous strictement positifs : stable ; chaque changement de signe signale un pôle à partie réelle positive."},
   {q:"Énoncer le critère du revers (boucle ouverte stable).", a:"La boucle fermée est stable si et seulement si, à la pulsation où le gain de la FTBO vaut 0 dB, sa phase est au-dessus de \\(-180°\\)."},
   {q:"Condition de stabilité d'un polynôme caractéristique d'ordre 3 ?", a:"Hors programme (pour aller plus loin) : \\(a_3p^3 + a_2p^2 + a_1p + a_0\\) : tous les coefficients positifs et \\(a_2a_1 \\gt a_3a_0\\)."},
   {q:"Plus grand retard pur tolérable par une boucle ?", a:"\\(T_{max} = \\dfrac{M_\\varphi}{\\omega_{c0}}\\), la marge de phase en radians : le retard retire \\(\\omega_{c0}T\\) à la marge de phase."},
@@ -23331,7 +23392,11 @@ const stabCards = [
 {q:"Effet d'un retard pur \\( e^{-Tp} \\) sur \\( \\omega_{c0} \\), \\( M_\\varphi \\) et \\( M_G \\) ?", a:"\\( \\omega_{c0} \\) inchangée (gain inchangé) ; \\( M_\\varphi \\) diminue de \\( \\omega_{c0}T \\) (en radians) ; la phase finit toujours par passer \\( -180° \\) : la marge de gain devient finie, ou diminue. Retard maximal : \\( T_{max} = M_\\varphi/\\omega_{c0} \\)."},
 {q:"Pourquoi calculer une marge de phase avec les valeurs exactes et non les asymptotes ?", a:"Près des cassures, l'écart atteint 3 dB et 45°. Ex. : FTBO \\( \\dfrac{100}{p\\,(1 + 0{,}1p)(1 + 0{,}01p)} \\) : les asymptotes donnent \\( \\omega_{c0} \\approx 31{,}6 \\) rad/s et une phase de \\( -180° \\) (limite) ; le calcul exact donne \\( \\omega_{c0} \\approx 30{,}1 \\) rad/s et \\( M_\\varphi \\approx 1{,}6° \\)."},
 {q:"Processus instable \\( \\dfrac{4}{(p - 2)(1 + 0{,}1p)} \\) commandé par un gain \\( K_c \\) : condition de stabilité ?", a:"Équation caractéristique \\( 0{,}1p^2 + 0{,}8p + 4K_c - 2 = 0 \\), de degré 2 : stable si et seulement si \\( K_c \\gt 0{,}5 \\). Un processus instable impose un gain minimal."},
-{q:"Comment définir la stabilité d'un système par sa réponse ?", a:"Stable : toute entrée bornée donne une sortie bornée ; pour un SLCI, la réponse impulsionnelle tend vers \\( 0 \\) (écarté de l'équilibre, il y revient). Une oscillation entretenue (pôles imaginaires purs) est la limite de stabilité, rangée avec l'instabilité."}
+{q:"Comment définir la stabilité d'un système par sa réponse ?", a:"Stable : toute entrée bornée donne une sortie bornée ; pour un SLCI, la réponse impulsionnelle tend vers \\( 0 \\) (écarté de l'équilibre, il y revient). Une oscillation entretenue (pôles imaginaires purs) est la limite de stabilité, rangée avec l'instabilité."},
+{q:"La stabilité d'une boucle dépend-elle de l'entrée (consigne ou perturbation) ?", a:"Non : consigne et perturbation donnent des fonctions de transfert de même dénominateur \\( 1 + H_{BO}(p) \\), donc les mêmes pôles. La stabilité s'étudie une fois, en poursuite comme en régulation."},
+{q:"Une FTBF a un pôle nul, ses autres pôles à partie réelle négative : est-elle stable ?", a:"Non : c'est une limite de stabilité. Sa réponse impulsionnelle tend vers une constante non nulle et sa réponse à un échelon croît sans fin, comme une rampe (cas d'un intégrateur seul)."},
+{q:"Comment calculer \\( \\omega_{c0} \\), \\( M_\\varphi \\) et les pôles de la FTBF par programme ?", a:"\\( \\omega_{c0} \\) : dichotomie sur \\( |H_{BO}(j\\omega)| - 1 \\), menée sur \\( \\log\\omega \\) ; la phase : somme des arguments des facteurs, et non l'argument du complexe, ramené entre \\( -180° \\) et \\( 180° \\) ; les pôles : racines de \\( D_{BO} + N_{BO} \\) (fonction numpy.roots). Avec un retard, on conclut par les marges."},
+{q:"Le dépassement mesuré est plus fort que celui du modèle : que soupçonner ?", a:"Un déphasage que le modèle ignore, donc une marge de phase réelle plus faible. Écart de phase proportionnel à \\( \\omega \\) : un retard \\( T = |\\Delta\\varphi|/\\omega \\) (en radians) ; écart qui tend vers \\( -90° \\) avec un gain qui plonge : une constante de temps négligée. On complète le modèle, puis on règle de nouveau le gain."}
 ];
 const stabFlash = makeFlash(stabCards,'stab','stab-flash-content','stab-flash-prog','stab-stats');
 
