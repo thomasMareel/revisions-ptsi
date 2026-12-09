@@ -2359,6 +2359,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #mth-canvas{ --h:500px; }
 #cota-canvas{ --h:560px; }
 #en2-canvas{ --h:520px; }
+#bode-canvas{ --h:560px; }
 #dy2-canvas{ --h:540px; }
 #corr-canvas{ --h:560px; }
 #stab-canvas{ --h:560px; }   /* plan des pôles et réponse indicielle, ou Bode, ou marges selon K */
@@ -14942,7 +14943,105 @@ const cstCards = [
 <section class="panel" id="bode-meth"></section>
 <section class="panel" id="bode-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Diagrammes de Bode et réponse harmonique</h2>
+  <p class="lead">Compose une fonction de transfert avec les briques du cours (gain, intégrateur ou dérivateur, deux premiers ordres, un zéro, un deuxième ordre, un retard) : chaque brique se retire en ramenant son curseur tout à gauche. Le simulateur trace les diagrammes de Bode réel et asymptotique, lit le gain et la phase à la pulsation choisie (curseur, ou clic sur le graphe), montre la réponse temporelle à une sinusoïde de cette pulsation, et propose des relevés à identifier.</p>
+  <div class="mode-switch">
+    <button class="active" data-bode-mode="bode">Diagrammes de Bode</button>
+    <button data-bode-mode="temps">Réponse à une sinusoïde</button>
+    <button data-bode-mode="ident">Identifier un relevé</button>
+  </div>
+  <span class="regime-badge" id="bode-badge">Classe 0 : palier à 20 dB, pente finale de −40 dB/décade</span>
+  <div class="sim-controls">
+    <div class="control" id="bode-ex-ctrl">
+      <label for="bode-ex" id="bode-ex-lab">Exemple du cours</label>
+      <select id="bode-ex">
+        <option value="s1">§1 : 5/(1 + 0,2p)</option>
+        <option value="s3a" selected>§3, exemple 1 : 10/((1 + p)(1 + 0,1p))</option>
+        <option value="s3b">§3, exemple 2 : 100(1 + 0,5p)/(p(1 + 5p)(1 + 0,02p))</option>
+        <option value="s6">§6 : 2/(p(1 + 0,02p + 0,0025p²))</option>
+        <option value="s7">§7 : 2 e^(−0,5p)/(1 + 5p)</option>
+        <option value="s8">§8 : 10/(p(1 + 0,1p))</option>
+        <option value="e3">Exercice 3 : (1 + p)/(1 + 0,1p)</option>
+        <option value="e5">Exercice 5 : 100/(p(1 + 0,1p)(1 + 0,01p))</option>
+        <option value="e6">Exercice 6 : 4/(1 + 0,04p + 0,01p²)</option>
+        <option value="der">Dérivateur filtré : 0,1p/(1 + 0,01p)</option>
+        <option value="libre">Fonction réglée à la main</option>
+      </select>
+    </div>
+    <div class="control" id="bode-rel-ctrl" style="display:none">
+      <label for="bode-rel" id="bode-rel-lab">Relevé à identifier</label>
+      <select id="bode-rel">
+        <option value="r1" selected>Relevé A : un moteur</option>
+        <option value="r2">Relevé B : un axe asservi en boucle ouverte</option>
+        <option value="r3">Relevé C : une structure souple</option>
+        <option value="r4">Relevé D : un four</option>
+        <option value="r5">Relevé E : un procédé à trois cassures</option>
+      </select>
+    </div>
+    <div class="control" id="bode-K-ctrl">
+      <label for="bode-K" id="bode-K-lab">Gain K</label>
+      <input type="range" id="bode-K" min="-2" max="3" step="0.01" value="1">
+      <span class="value" id="bode-K-val">10 (20,0 dB)</span>
+    </div>
+    <div class="control" id="bode-al-ctrl">
+      <label for="bode-al" id="bode-al-lab">Intégrateur ou dérivateur</label>
+      <select id="bode-al">
+        <option value="0" selected>aucun (classe 0)</option>
+        <option value="1">un intégrateur 1/p (classe 1)</option>
+        <option value="2">deux intégrateurs 1/p² (classe 2)</option>
+        <option value="-1">un dérivateur p</option>
+      </select>
+    </div>
+    <div class="control" id="bode-t1-ctrl">
+      <label for="bode-t1" id="bode-t1-lab">Premier ordre 1/(1 + τ₁p)</label>
+      <input type="range" id="bode-t1" min="-3" max="2" step="0.01" value="0">
+      <span class="value" id="bode-t1-val">τ₁ = 1 s</span>
+    </div>
+    <div class="control" id="bode-t2-ctrl">
+      <label for="bode-t2" id="bode-t2-lab">Premier ordre 1/(1 + τ₂p)</label>
+      <input type="range" id="bode-t2" min="-3" max="2" step="0.01" value="-1">
+      <span class="value" id="bode-t2-val">τ₂ = 0,1 s</span>
+    </div>
+    <div class="control" id="bode-tz-ctrl">
+      <label for="bode-tz" id="bode-tz-lab">Zéro (1 + τ_z p) au numérateur</label>
+      <input type="range" id="bode-tz" min="-3" max="2" step="0.01" value="-3">
+      <span class="value" id="bode-tz-val">absent</span>
+    </div>
+    <div class="control" id="bode-w0-ctrl">
+      <label for="bode-w0" id="bode-w0-lab">Deuxième ordre : pulsation propre ω₀</label>
+      <input type="range" id="bode-w0" min="-1" max="3" step="0.01" value="-1">
+      <span class="value" id="bode-w0-val">absent</span>
+    </div>
+    <div class="control" id="bode-xi-ctrl" style="display:none">
+      <label for="bode-xi" id="bode-xi-lab">Deuxième ordre : amortissement ξ</label>
+      <input type="range" id="bode-xi" min="0.05" max="2" step="0.01" value="0.5">
+      <span class="value" id="bode-xi-val">0,50</span>
+    </div>
+    <div class="control" id="bode-T-ctrl">
+      <label for="bode-T" id="bode-T-lab">Retard pur e^(−Tp)</label>
+      <input type="range" id="bode-T" min="0" max="2" step="0.01" value="0">
+      <span class="value" id="bode-T-val">aucun</span>
+    </div>
+    <div class="control" id="bode-w-ctrl">
+      <label for="bode-w" id="bode-w-lab">Pulsation lue ω</label>
+      <input type="range" id="bode-w" min="-2" max="4" step="0.01" value="0.5">
+      <span class="value" id="bode-w-val">3,16 rad/s</span>
+    </div>
+    <div class="control" id="bode-asy-ctrl">
+      <label for="bode-asy">Diagramme asymptotique</label>
+      <input type="checkbox" id="bode-asy" checked style="width:auto;align-self:start">
+      <span class="value" id="bode-asy-val">affiché</span>
+    </div>
+  </div>
+  <canvas id="bode-canvas"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="bode-l1">—</span><span id="bode-i1">—</span></div>
+    <div><span class="lbl" id="bode-l2">—</span><span id="bode-i2">—</span></div>
+    <div><span class="lbl" id="bode-l3">—</span><span id="bode-i3">—</span></div>
+    <div><span class="lbl" id="bode-l4">—</span><span id="bode-i4">—</span></div>
+    <div><span class="lbl" id="bode-l5">—</span><span id="bode-i5">—</span></div>
+  </div>
+  <p class="notice">Modèles du cours : \(G_{dB} = 20\log|H(j\omega)|\) et \(\varphi = \arg H(j\omega)\), sommes des briques (§2-3) ; deuxième ordre tracé comme deux premiers ordres si \(\xi \geq 1\), avec une seule cassure à \(-40\) dB/décade sinon (§6) ; retard : phase \(-\omega T\), sans asymptote (§7). Réponse temporelle calculée exactement, système au repos à \(t = 0\) : régime permanent \(|H|\sin(\omega t + \varphi)\) plus régime transitoire (§1). Relevés : trois points par décade, resserrés près des cassures, avec une incertitude de ±0,3 dB et ±2° (§9).</p>
 </div>
 </section>
 <section class="panel" id="bode-flash">
@@ -23409,7 +23508,17 @@ const bodeCards = [
 {q:"Quelle amplitude d'entrée choisir pour relever une réponse fréquentielle ?", a:"Autour du point de fonctionnement, assez faible pour ne rien saturer (la sortie doit rester sinusoïdale, sinon le modèle linéaire ne vaut plus), assez forte pour dominer le bruit de mesure."},
 {q:"Comment mettre \\( \\dfrac{1}{p + a} \\) sous forme canonique ?", a:"\\( \\dfrac{1}{p + a} = \\dfrac{1/a}{1 + p/a} \\) : gain statique \\( 1/a \\), cassure en \\( \\omega = a \\) (constante de temps \\( 1/a \\)). Ex. : \\( \\dfrac{1}{p + 5} = \\dfrac{0{,}2}{1 + 0{,}2p} \\)."},
 {q:"Pourquoi utiliser np.unwrap pour calculer une phase en Python ?", a:"np.angle renvoie un angle entre \\( -180° \\) et \\( 180° \\) : au-delà, la phase calculée saute de 360°. np.unwrap rétablit une phase continue, par exemple \\( -268° \\) au lieu de \\( +92° \\) pour \\( 2/(1 + p)^3 \\) à 100 rad/s."},
-{q:"Phase réelle d'un premier ordre à une octave de sa cassure ?", a:"\\( -26{,}6° \\) en \\( \\omega = 1/(2\\tau) \\) et \\( -63{,}4° \\) en \\( \\omega = 2/\\tau \\) (\\( -\\arctan 0{,}5 \\) et \\( -\\arctan 2 \\)) ; le gain y est 1 dB sous les asymptotes.", cat:'val'}
+{q:"Phase réelle d'un premier ordre à une octave de sa cassure ?", a:"\\( -26{,}6° \\) en \\( \\omega = 1/(2\\tau) \\) et \\( -63{,}4° \\) en \\( \\omega = 2/\\tau \\) (\\( -\\arctan 0{,}5 \\) et \\( -\\arctan 2 \\)) ; le gain y est 1 dB sous les asymptotes.", cat:'val'},
+{q:"Réponse d'un intégrateur \\( K/p \\), initialement au repos, à \\( E_m\\sin(\\omega t) \\) ?", a:"\\( s(t) = \\dfrac{K E_m}{\\omega}\\,(1 - \\cos\\omega t) \\) : une sinusoïde d'amplitude \\( K E_m/\\omega \\), en retard de 90°, plus une valeur moyenne \\( K E_m/\\omega \\) qui dépend de l'instant de départ. Le régime permanent n'est pas unique.", cat:'form'},
+{q:"Bode d'un gain négatif \\( K \\lt 0 \\) ?", a:"Même gain que \\( |K| \\) : \\( 20\\log|K| \\) ; phase \\( -180° \\) (ou \\( +180° \\), au choix, pour garder une phase continue)."},
+{q:"Comment esquisser la phase réelle d'un premier ordre ?", a:"Par un segment oblique (en échelle logarithmique) de 0° en \\( 0{,}1/\\tau \\) à \\( -90° \\) en \\( 10/\\tau \\), passant par \\( -45° \\) en \\( 1/\\tau \\) : l'erreur ne dépasse pas 5,7°."},
+{q:"Sortie en régime permanent pour \\( e(t) = E_0 + E_m\\sin(\\omega t) \\) (\\( H \\) stable, de classe 0 et de gain statique \\( K \\)) ?", a:"\\( s(t) = K E_0 + |H(j\\omega)|\\,E_m\\sin\\big(\\omega t + \\varphi(\\omega)\\big) \\) : la valeur moyenne passe avec le gain statique, l'ondulation avec le gain à sa pulsation (superposition).", cat:'form'},
+{q:"Que fait un système passe-bas des harmoniques d'un signal périodique ?", a:"L'harmonique de rang \\( n \\) est multiplié par \\( |H(jn\\omega)| \\) et déphasé de \\( \\varphi(n\\omega) \\) : les rangs élevés sont les plus atténués, la sortie est plus lisse que l'entrée. Ex. : hacheur à 1 kHz sur un moteur \\( \\dfrac{10}{1 + 0{,}1p} \\) : 0,24 rad/s d'ondulation pour 120 rad/s de moyenne."},
+{q:"Que signale l'apparition d'harmoniques à la sortie, pour une entrée sinusoïdale ?", a:"Une non-linéarité (saturation, jeu, frottement sec) : un système linéaire ne crée aucune fréquence nouvelle. Le modèle linéaire ne vaut plus à cette amplitude."},
+{q:"Précision de la phase relevée avec une résolution temporelle \\( \\delta t \\) ?", a:"\\( \\delta\\varphi = 360°\\,f\\,\\delta t = 360°/N \\), avec \\( N \\) le nombre de points par période. Ex. : acquisition à 1 kHz, signal à 50 Hz : \\( N = 20 \\) et \\( \\delta\\varphi = 18° \\). Viser \\( N \\geq 100 \\).", cat:'form'},
+{q:"Lien entre la pente finale du Bode et le départ de la réponse indicielle ?", a:"Pente finale \\( -20(n - m) \\) dB/décade (\\( n - m \\) : écart des degrés du dénominateur et du numérateur) ; la réponse indicielle part avec un saut si \\( n - m = 0 \\), une tangente oblique si \\( n - m = 1 \\), une tangente horizontale si \\( n - m \\geq 2 \\)."},
+{q:"Lien entre bande passante et temps de réponse d'un système sans résonance ?", a:"\\( \\omega_{-3\\,dB}\\,t_{r5\\%} \\approx 3 \\) (exactement pour un premier ordre : \\( \\dfrac{1}{\\tau} \\times 3\\tau \\)) : doubler la bande passante divise le temps de réponse par deux. Avec une résonance, le produit est plus grand.", cat:'form'},
+{q:"Résonance et dépassement d'un deuxième ordre : quel lien ?", a:"Dépassement dès que \\( \\xi \\lt 1 \\), résonance seulement si \\( \\xi \\lt 0{,}71 \\) : une bosse sur le gain annonce un dépassement de plus de 4,3 %, mais un deuxième ordre sans bosse peut encore dépasser un peu."}
 ];
 
 const bodeFlash = makeFlash(bodeCards,'bode','bode-flash-content','bode-flash-prog','bode-stats');
