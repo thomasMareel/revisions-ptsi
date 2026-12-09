@@ -1,0 +1,212 @@
+<article data-mat="si" data-annee="1" data-titre="Réseaux de communication" data-domaine="Chaîne d'information" data-resume="Un réseau relie des nœuds par des supports partagés selon un protocole : on le caractérise (débit, dimension, robustesse, topologie), on décode ses trames champ par champ, on distingue adresses physiques et logiques, et on vérifie que le support écoule tous les messages dans le temps imparti.">
+
+<div class="essentiel">
+  <div class="titre-e">Les formules du chapitre (§3 à §8)</div>
+  <div class="duo" style="gap:4mm">
+    <table class="tab compacte">
+      <thead><tr><th style="width:36%">Transmission</th><th>Formule</th></tr></thead>
+      <tbody>
+        <tr><td class="nom">Durée d'un bit</td><td>\(T_b=1/D\), débit \(D\) en bit/s</td></tr>
+        <tr><td class="nom">Rapidité, valence</td><td>\(D=R\,\log_2V\), \(R=1/T_s\) en bauds</td></tr>
+        <tr><td class="nom">Bande passante</td><td>\(R\leq2B\) (critère de Nyquist, admis)</td></tr>
+        <tr><td class="nom">Atténuation</td><td>\(A_{\text{dB}}=10\log\dfrac{P_e}{P_r}=20\log\dfrac{U_e}{U_r}\)</td></tr>
+        <tr><td class="nom">Propagation</td><td>\(t_p=L/v\), \(v\approx2\times10^8\ \text{m/s}\) : 5 ns par mètre</td></tr>
+        <tr><td class="nom">Tolérance UART 8N1</td><td>stop lu à \(9{,}5\,T_b\) : \(\varepsilon\lt1/19\approx5\ \%\)</td></tr>
+      </tbody>
+    </table>
+    <table class="tab compacte">
+      <thead><tr><th style="width:36%">Trames et partage</th><th>Formule</th></tr></thead>
+      <tbody>
+        <tr><td class="nom">Durée d'une trame</td><td>\(t_t=n_t/D\), tous champs compris</td></tr>
+        <tr><td class="nom">Efficacité, débit utile</td><td>\(\eta=n_u/n_t\) ; \(D_u=\eta\,D\)</td></tr>
+        <tr><td class="nom">Taux d'occupation</td><td>\(U=\dfrac1D\displaystyle\sum_if_i\,n_{t,i}\lt1\)<br>(en pratique, 50 à 70 %)</td></tr>
+        <tr><td class="nom">Multiplexage temporel</td><td>\(D\geq\sum_iD_i\) ; \(D_i=\dfrac{n}{T_c}\), \(D=\dfrac{N\,n}{T_c}\)</td></tr>
+        <tr><td class="nom">Multiplexage fréquentiel</td><td>\(B\geq N\,b+(N-1)\,g\)</td></tr>
+        <tr><td class="nom">Hôtes d'un réseau /n</td><td>\(N_h=2^{32-n}-2\)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" style="margin:1.2mm 0 0">Bits de service : 1 octet = 10 bits en UART 8N1, 11 bits en 8E1 (Modbus) ; trame CAN standard de \(k\) octets : \(47+8k\) bits ; trame Ethernet : au moins 84 octets sur le câble (préambule 8, en-tête 14, données 46 à 1 500, FCS 4, silence 12).</p>
+</div>
+
+<div class="corps">
+
+<section class="bloc"><h2><span class="n">§1</span>Réseau, caractéristiques</h2>
+  <ul class="pts">
+    <li><strong>Réseau</strong> : des <strong>nœuds</strong> reliés par des <strong>supports</strong>, qui échangent des messages selon un <strong>protocole</strong>. Liaison point à point : deux nœuds ; <strong>bus</strong> : un support partagé.</li>
+    <li>Les quatre caractéristiques du programme : <strong>débit</strong> \(D\) (1 kbit/s = \(10^3\) bit/s), <strong>dimension</strong> (étendue, nombre de nœuds), <strong>robustesse</strong> (perturbations, erreurs, pannes), <strong>topologie</strong>.</li>
+    <li><strong>Déterministe</strong> : durée d'un échange bornée et connue d'avance, ce qu'exige une boucle de commande.</li>
+  </ul>
+  <table class="tab compacte zebre">
+    <thead><tr><th style="width:21%">Réseau</th><th>Support, topologie</th><th style="width:44%">Débit, étendue</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">UART</td><td>2 fils + masse ; point à point</td><td>9 600 à 115 200 bit/s ; mètres</td></tr>
+      <tr><td class="nom">I²C</td><td>SDA, SCL + masse ; bus</td><td>100 à 400 kbit/s ; une carte</td></tr>
+      <tr><td class="nom">SPI</td><td>4 fils ; maître, esclaves</td><td>dizaines de Mbit/s ; centimètres</td></tr>
+      <tr><td class="nom">CAN</td><td>paire différentielle ; bus</td><td>125 kbit/s sur 500 m à 1 Mbit/s sur 40 m</td></tr>
+      <tr><td class="nom">Modbus RS-485</td><td>paire différentielle ; bus</td><td>9 600 à 115 200 bit/s ; jusqu'à 1 200 m</td></tr>
+      <tr><td class="nom">Ethernet</td><td>paire, fibre ; étoile</td><td>100 Mbit/s à 10 Gbit/s ; 100 m (cuivre)</td></tr>
+      <tr><td class="nom">Radio</td><td>Wi-Fi, Bluetooth, LoRa</td><td>kbit/s sur des km (LoRa) à centaines de Mbit/s (Wi-Fi)</td></tr>
+    </tbody>
+  </table>
+  <p class="note">« Série » décrit l'émission des bits, « bus » la façon de relier les nœuds : CAN est un bus série, une UART une liaison série point à point.</p>
+</section>
+
+<section class="bloc"><h2><span class="n">§2</span>Topologies</h2>
+  <table class="tab compacte zebre">
+    <thead><tr><th>Topologie</th><th>Liaisons (n nœuds)</th><th>Une liaison coupée</th><th>Point unique de défaillance</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">Bus</td><td>1 support</td><td>réseau scindé</td><td>le support</td></tr>
+      <tr><td class="nom">Étoile</td><td>\(n\)</td><td>un nœud isolé</td><td>le nœud central</td></tr>
+      <tr><td class="nom">Anneau</td><td>\(n\)</td><td>sens unique : arrêt ; double sens : tour par l'autre côté</td><td>toute liaison (sens unique)</td></tr>
+      <tr><td class="nom">Maillage</td><td>\(n(n-1)/2\) complet</td><td>autres chemins</td><td>aucun</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Robustesse par redondance (anneau à double sens, commutateur doublé, maillage), au prix de câbles et d'équipements. Bus fermé par des bouchons, contre les réflexions.</p>
+</section>
+
+<section class="bloc"><h2><span class="n">§3</span>Supports et canal</h2>
+  <ul class="pts">
+    <li><strong>Paire torsadée</strong> (peu coûteuse), <strong>coaxial</strong> (immunité, large bande), <strong>fibre</strong> (0,2 à 3 dB/km, insensible aux perturbations, isolante), <strong>radio</strong> (mobilité ; support partagé, portée, confidentialité).</li>
+  </ul>
+  <div class="f"><span class="nom">Transmission différentielle <small>même parasite \(e\) sur les deux fils</small></span>
+  $$u_d=(v_A+e)-(v_B+e)=v_A-v_B$$
+  <p>D'où CAN, RS-485, Ethernet en milieu perturbé ; I²C et SPI, référencés à la masse, restent sur une carte.</p></div>
+  <ul class="pts">
+    <li><strong>Bande passante</strong> \(B\) : fréquences transmises sans affaiblissement notable (à −3 dB) ; un canal trop étroit arrondit les fronts, et les bits isolés sont lus faux les premiers.</li>
+    <li><strong>Atténuation</strong> proportionnelle à la longueur (dB/km, dB/100 m) ; les dB s'ajoutent ; 20 dB divisent la tension par 10, 6 dB environ par 2.</li>
+    <li><strong>Bruit</strong> : \(\text{RSB}=10\log(P_s/P_b)\) en dB. Plus de valence, symboles plus proches : plus d'erreurs.</li>
+  </ul>
+  <div class="methode"><span class="lab">Chiffrer un canal (méthode 8)</span>
+    <ol class="etapes">
+      <li>Symboles : \(R=1/T_s\), \(D=R\log_2V\) ; un débit visé impose \(B\geq R/2\) ou une valence plus grande.</li>
+      <li>Atténuation : additionner les dB ; \(U_r=U_e\,10^{-A/20}\), \(P_r=P_e\,10^{-A/10}\) ; comparer au seuil du récepteur et au bruit.</li>
+      <li>Propagation : \(t_p=L/v\), à comparer à la durée d'un bit.</li>
+    </ol>
+  </div>
+  <p class="note">Symboles de 2 µs à 8 états : \(R=500\) kBd, \(D=1\,500\) kbit/s, \(B\geq250\) kHz. 30 dB divisent la puissance par 1 000, la tension par 31,6.</p>
+</section>
+
+<section class="bloc"><h2><span class="n">§4</span>Émettre les bits</h2>
+  <ul class="pts">
+    <li><strong>Parallèle</strong> (\(n\) fils, quelques centimètres) ou <strong>série</strong> (un support, la règle hors d'un composant).</li>
+    <li><em>Simplex</em> (un sens), <em>half-duplex</em> (à tour de rôle : I²C, RS-485), <em>full-duplex</em> (UART, SPI, Ethernet).</li>
+    <li><strong>Synchrone</strong> : horloge commune, sur un fil (SCL, SPI) ou dans le signal (Manchester). <strong>Asynchrone</strong> : une horloge chacun, même débit nominal, recalage à chaque caractère (UART).</li>
+  </ul>
+  <div class="retenir"><span class="lab">Caractère UART</span>Repos à 1 ; <strong>start</strong> à 0 ; 5 à 9 bits de données, <strong>poids faible d'abord</strong> ; parité éventuelle ; <strong>stop</strong> à 1. « 8N1 » : 10 bits pour 8 utiles (80 %) ; « 7E1 » : parité paire, « 8O1 » : impaire. Le bit de rang \(k\) (start : \(k=0\)) est lu à \((k+\frac12)\,T_b\) après le front du start.</div>
+  <div class="methode"><span class="lab">Lire un chronogramme (méthode 2)</span>
+    <ol class="etapes">
+      <li>Plus court palier : \(T_b\), d'où \(D=1/T_b\).</li>
+      <li>Depuis le front descendant, découper en durées de bit et lire au milieu.</li>
+      <li>Retourner les données (poids fort à gauche), écrire en hexadécimal ; contrôler parité et stop (stop à 0 : erreur de format).</li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloc"><h2><span class="n">§5</span>Multiplexage et accès</h2>
+  <ul class="pts">
+    <li><strong>Temporel</strong> : chaque voie a tout le support pendant son intervalle de temps (IT), à tour de rôle. Synchrone : trame de \(T_c\), \(N\) intervalles de \(n\) bits, intervalles de service compris.</li>
+    <li><strong>Fréquentiel</strong> : chaque voie a en permanence sa bande, centrée sur sa <strong>porteuse</strong> \(f_p\), séparée par des <strong>gardes</strong> \(g\). Les deux se combinent souvent.</li>
+  </ul>
+  <div class="methode"><span class="lab">Dimensionner un multiplexage (méthode 9)</span>
+    <ol class="etapes">
+      <li>Temporel synchrone : relever \(T_c\) (souvent la période d'échantillonnage), \(N\) intervalles (voies et service), \(n\) bits par intervalle.</li>
+      <li>\(D_i=n/T_c\), \(D=N\,n/T_c\) à comparer au débit permis ; un intervalle dure \(T_c/N\).</li>
+      <li>Fréquentiel : \(N\,b+(N-1)\,g\leq B\), gardes des bords en plus si imposées ; \(N_{\max}\) = plus grand entier qui convient.</li>
+      <li>Combinés : voies = canaux × voies par canal.</li>
+    </ol>
+  </div>
+  <p class="note">MIC : \(T_c=125\ \text{µs}\) (8 kHz), 32 IT de 8 bits : \(D_i=64\) kbit/s, \(D=2{,}048\) Mbit/s, 30 voies (94 %). Wi-Fi 2,4 GHz : canal \(n\) centré sur \(2\,407+5n\) MHz, 20 MHz de large : canaux 1, 6, 11.</p>
+  <ul class="pts">
+    <li>Accès sur un bus : <strong>maître-esclaves</strong> (déterministe), <strong>jeton</strong>, <strong>à la demande</strong> (arbitrage ou collisions), <strong>intervalles réservés</strong> (déterministe, IT inutilisé perdu).</li>
+    <li><strong>Arbitrage CAN</strong> : 0 dominant ; un nœud qui émet 1 et lit 0 se retire. Le plus petit identifiant gagne sans être retardé : il fixe la priorité.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§6</span>Trame et champs</h2>
+  <ul class="pts">
+    <li>Champs : <strong>début</strong> (signaler la trame, caler l'horloge) ; <strong>adresse</strong> ou <strong>identifiant</strong> (qui, pour qui ; sur CAN, nature et priorité) ; <strong>commande</strong> (demande, nombre d'octets) ; <strong>données</strong> (charge utile) ; <strong>vérification</strong> ; <strong>fin</strong>, acquittement.</li>
+  </ul>
+  <div class="f"><span class="nom">Codage <small>un chiffre hexadécimal par groupe de 4 bits</small></span>
+  $$N=\sum_{k=0}^{n-1}b_k\,2^k\qquad 0\text{x}3\text{A}=0011\,1010=3\times16+10=58$$
+  <p>Mot de 16 bits signé (complément à deux) : si le bit de poids fort vaut 1, valeur \(N-65\,536\) (0xFF38 code −200). Grandeur = code × résolution, dans l'unité de la documentation.</p></div>
+  <ul class="pts">
+    <li><strong>Parité</strong> : nombre total de 1 pair (ou impair) ; détecte un nombre impair de bits faux, ni deux erreurs ni la position.</li>
+    <li><strong>Somme de contrôle</strong> : somme des octets modulo 256 (ou son complément).</li>
+    <li><strong>CRC</strong> (8 à 32 bits) : toutes les erreurs courtes, presque toutes les autres ; calcul hors programme. Trame fausse : ignorée, non acquittée, répétée.</li>
+  </ul>
+  <div class="methode"><span class="lab">Décoder une trame (méthode 1)</span>
+    <ol class="etapes">
+      <li>Lire le format : champs, tailles, ordre d'émission, codage, vérification.</li>
+      <li>Découper octet par octet (en binaire si un champ n'est pas fait d'octets entiers).</li>
+      <li>Identifier adresse, commande, longueur ; convertir (ordre des octets, signe, résolution, unité).</li>
+      <li>Refaire le contrôle, juger la vraisemblance physique.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloc"><h2><span class="n">§7</span>Adressage physique et logique</h2>
+  <ul class="pts">
+    <li><strong>Physique</strong> : liée au matériel (fabrication, micro-interrupteurs) ; livre la trame sur le support local. MAC : 48 bits, 6 octets hexadécimaux, FF:FF:FF:FF:FF:FF = diffusion ; Modbus : 1 à 247 ; I²C : 7 bits.</li>
+    <li><strong>Logique</strong> : attribuée par configuration ; situe le constituant et permet de joindre d'autres réseaux. IPv4 : 32 bits, 4 octets décimaux pointés.</li>
+  </ul>
+  <div class="methode"><span class="lab">Réseau d'une adresse IP /n (méthode 7)</span>
+    <ol class="etapes">
+      <li>Masque : \(n\) bits à 1 ; octet partagé à \(k\) bits : \(256-2^{8-k}\).</li>
+      <li>Adresse du réseau : adresse ET masque, bit à bit, octet partagé écrit en binaire.</li>
+      <li>Diffusion : partie hôte tout à 1 ; \(2^{32-n}-2\) hôtes entre les deux.</li>
+      <li>Même adresse de réseau : échange direct ; sinon, passerelle (routeur).</li>
+    </ol>
+  </div>
+  <p class="note">Exemple : 10.4.17.130/27 : masque 255.255.255.224, réseau 10.4.17.128, diffusion 10.4.17.159, 30 hôtes.</p>
+  <div class="retenir"><span class="lab">Trame Ethernet et paquet IP</span>MAC de destination puis de source dans l'en-tête de la trame, Type 0x0800, puis le paquet IP (en-tête de 20 octets, IP de source et de destination aux octets 13 à 20), FCS (CRC de 32 bits). Un routeur réémet le paquet dans une nouvelle trame : <strong>les adresses MAC changent à chaque réseau, les adresses IP restent celles des extrémités</strong>.</div>
+</section>
+
+<section class="bloc"><h2><span class="n">§8</span>Débit utile, dimensionnement</h2>
+  <div class="methode"><span class="lab">Le réseau suit-il la période \(T_e\) ? (méthodes 4 et 5)</span>
+    <ol class="etapes">
+      <li>Compter les bits de chaque trame, service compris (start, stop, en-tête, CRC, silence).</li>
+      <li>Ajouter les trames d'une période : requêtes, réponses, temps de réponse, silences.</li>
+      <li>Comparer à \(T_e\) : \(U=\sum n_t/(D\,T_e)\) sous 50 à 70 %, pour les répétitions et le bourrage (CAN : jusqu'à 20 % de bits en plus).</li>
+      <li>Sinon : regrouper les données, augmenter le débit, découper le réseau.</li>
+    </ol>
+  </div>
+  <p class="note">Bus CAN à 1 Mbit/s, \(T_e=1\) ms, 4 axes : mesures \(4\times111=444\) bits ; consignes dans 4 trames de 2 octets : 696 bits, \(U\approx70\) % ; regroupées dans une trame de 8 octets : 555 bits, \(U\approx56\) %. La durée des échanges s'ajoute au retard de la boucle et réduit sa marge de phase.</p>
+</section>
+
+<section class="bloc"><h2><span class="n">§9</span>Architectures</h2>
+  <ul class="pts">
+    <li><strong>Coupleur</strong> d'un nœud : <strong>contrôleur de communication</strong> (protocole, trames, contrôle d'erreur, accès, filtrage) + <strong>émetteur-récepteur</strong> (niveaux logiques ↔ signal du support).</li>
+  </ul>
+  <table class="tab compacte zebre">
+    <thead><tr><th style="width:25%">Équipement</th><th style="width:24%">Lit</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td class="nom">Répéteur</td><td>rien</td><td>régénère le signal ; un seul réseau</td></tr>
+      <tr><td class="nom">Concentrateur</td><td>rien</td><td>recopie sur tous les ports : un bus câblé en étoile</td></tr>
+      <tr><td class="nom">Commutateur</td><td>MAC de destination</td><td>envoie sur le seul port du destinataire, sans collision</td></tr>
+      <tr><td class="nom">Routeur</td><td>IP de destination</td><td>relie des réseaux IP, même protocole</td></tr>
+      <tr><td class="nom">Passerelle</td><td>toute la trame</td><td>traduit d'un protocole à un autre</td></tr>
+    </tbody>
+  </table>
+  <ul class="pts">
+    <li>Modes d'échange : <strong>maître-esclaves</strong> (Modbus RS-485, I²C), <strong>client-serveur</strong> (Modbus sur Ethernet, pages web), <strong>producteur-consommateurs</strong> (CAN : donnée diffusée, repérée par son identifiant). Échanges <strong>périodiques</strong> ou <strong>événementiels</strong>.</li>
+    <li>Niveaux : terrain (messages courts, déterminisme), commande (automates, cycles de quelques ms), supervision (gros volumes, délais peu contraints).</li>
+    <li>Lire une architecture (méthode 10) : topologies et supports, équipements, adresses de chaque nœud, modes d'échange, points uniques de défaillance.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n alerte">!</span>Pièges classiques</h2>
+  <div class="piege"><ul>
+    <li>Bit et octet : 1 Mo/s = 8 Mbit/s ; 115 200 bit/s en 8N1 ne font que 11 520 octets/s.</li>
+    <li>Lire une UART poids fort d'abord : le premier bit reçu est \(b_0\). I²C et CAN, eux, émettent poids fort d'abord : la documentation tranche.</li>
+    <li>Oublier les bits de service : 8 octets utiles font 111 bits sur CAN, 80 en UART 8N1, 672 sur Ethernet.</li>
+    <li>Combiner adresse et masque par soustraction ou division : c'est un ET bit à bit.</li>
+    <li>Confondre commutateur (adresses MAC, dans un réseau), routeur (adresses IP, entre réseaux) et passerelle (change de protocole).</li>
+    <li>Croire que l'IP désigne le matériel : un appareil remplacé change de MAC, garde son IP.</li>
+    <li>Croire que le multiplexage augmente le débit : il le partage.</li>
+    <li>Une vérification réussie prouve seulement l'absence d'erreur détectable.</li>
+  </ul></div>
+</section>
+
+</div>
+</article>

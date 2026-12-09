@@ -76,14 +76,18 @@ function page(id){
   if (!m) throw new Error(id + ' : <article data-…> manquant');
   const at = {}; m[1].replace(/data-([a-z-]+)="([^"]*)"/g, (x, k, v) => { at[k] = v; });
   ['mat', 'titre', 'domaine'].forEach(k => { if (!at[k]) throw new Error(id + ' : data-' + k + ' manquant'); });
-  const pied = 'Révisions PT · ' + at.titre;
+  // année : data-annee="1" (PTSI) ; absent = 2ᵉ année (PT), sortie inchangée pour les fiches existantes
+  const an1 = at.annee === '1';
+  if (at.annee && !an1) throw new Error(id + ' : data-annee="' + at.annee + '" (seule valeur admise : 1)');
+  const classe = an1 ? 'PTSI' : 'PT', annee = an1 ? '1ʳᵉ année' : '2ᵉ année';
+  const pied = 'Révisions ' + classe + ' · ' + at.titre;
   return `<!doctype html><html lang="fr" data-mat="${esc(at.mat)}"><head><meta charset="utf-8">
 <title>Fiche · ${esc(at.titre)}</title>
 <link rel="stylesheet" href="/vendor/fonts/polices.css">
 <link rel="stylesheet" href="/fiches/fiche.css">
 <style>
 @page{ @bottom-left{ content:${cssChaine(pied)}; font:600 7.5pt/1 'Source Sans 3',sans-serif; color:#63656c; letter-spacing:.03em; vertical-align:top; padding-top:4mm; } }
-@page :first{ @bottom-left{ content:${cssChaine('Révisions PT · fiche de révision · 2ᵉ année')}; } }
+@page :first{ @bottom-left{ content:${cssChaine('Révisions ' + classe + ' · fiche de révision · ' + annee)}; } }
 </style>
 <script>
 window.MathJax = {
@@ -97,7 +101,7 @@ window.MathJax = {
 <script src="/vendor/mathjax/tex-mml-chtml.js"></script>
 </head><body>
 <header class="tete">
-  <div class="marque"><b>PT</b><span>fiche de révision · 2ᵉ année</span></div>
+  <div class="marque"><b>${classe}</b><span>fiche de révision · ${annee}</span></div>
   <div class="kicker">${esc(MATIERES[at.mat] || at.mat)} · ${esc(at.domaine)}</div>
   <h1>${esc(at.titre)}</h1>
   ${at.resume ? '<p class="resume">' + at.resume + '</p>' : ''}

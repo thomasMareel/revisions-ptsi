@@ -1,6 +1,6 @@
 # Fiches de révision (onglet « Fiche »)
 
-Une fiche par chapitre de 2ᵉ année : l'essentiel du chapitre sur **deux pages A4** (trois au plus,
+Une fiche par chapitre de 2ᵉ année, puis de 1ʳᵉ année (régénération en cours : `docs/regeneration-1a.md`) : l'essentiel du chapitre sur **deux pages A4** (trois au plus,
 la dernière bien remplie), pour retrouver en quelques secondes une formule, une condition ou une
 méthode. Le site l'affiche dans l'onglet **« Fiche »** (juste après « Cours ») avec trois actions :
 **Télécharger le PDF**, **Imprimer**, **Ouvrir**, puis les pages en images.
@@ -52,7 +52,10 @@ son empreinte (adresses `?v=…`). Il est **écrit par l'outil**, jamais à la m
    (`\cancel`, `\ce`, `\si`…) ; une colonne fait ≈ 88 mm : couper une formule longue en deux blocs.
 5. En-tête (écrit par l'outil d'après `data-titre`, `data-domaine`, `data-resume`) : la mention
    « PT · fiche de révision · 2ᵉ année » est sur la ligne du surtitre, le titre a toute la largeur ;
-   `data-domaine` s'écrit en clair (« Ondes & signaux » : l'outil échappe lui-même).
+   `data-domaine` s'écrit en clair (« Ondes & signaux » : l'outil échappe lui-même). **1ʳᵉ année** :
+   `data-annee="1"` sur l'`<article>` → « PTSI · fiche de révision · 1ʳᵉ année » (en-tête et pied) ;
+   sans l'attribut, 2ᵉ année (« PT »). Le site nomme le PDF téléchargé « Fiche PTSI - <chapitre>.pdf »
+   pour un chapitre de 1ʳᵉ année (ou commun aux deux), « Fiche PT - … » en 2ᵉ année.
 
 ## Composer
 
