@@ -2348,7 +2348,8 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #opt-canvas, #lin-canvas, #slci-canvas, #flt-canvas{ --h:450px; }
 #hach-canvas{ --h:540px; }   /* u(t), composants passants, i(t), courant de la source ; plan (u, i) à droite */
 #s2-canvas{ --h:440px; }
-#s1-canvas, #int-canvas{ --h:430px; }
+#int-canvas{ --h:430px; }
+#s1-canvas{ --h:480px; }   /* un graphe, ou deux superposés (réponse et écart, commande, Bode) */
 #oev-canvas{ --h:620px; }   /* vue 3D (≈ 2/3) + graphe (≈ 1/3) */
 #lor-canvas{ --h:520px; }
 #ind-canvas{ --h:580px; }
@@ -14779,45 +14780,127 @@ const cstCards = [
 <section class="panel" id="s1-meth"></section>
 <section class="panel" id="s1-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — Réponse indicielle du 1ᵉʳ ordre</h2>
-  <p class="lead">Système \(H(p) = \dfrac{K}{1 + \tau p}\) soumis à un échelon : réponse exponentielle \(s(t) = K\,(1 - e^{-t/\tau})\). Observe le rôle de la constante de temps \(\tau\) (tangente à l'origine, 63 %, temps de réponse) et du gain \(K\).</p>
-
-  <div id="s1-regime-display" class="regime-badge">—</div>
-
+  <h2>Simulateur — Le premier ordre : réponses, boucle fermée, identification</h2>
+  <p class="lead">Système \(H(p) = \dfrac{K}{1 + \tau p}\) soumis aux entrées types du cours : échelon (départ d'un équilibre, retard pur, lectures à 63 % et à 5 %), rampe (retard et écart de traînage), impulsion (réponse \(A\,h(t)\)), sinusoïde (régime transitoire puis permanent, point du diagramme de Bode). Puis le même système bouclé par un correcteur proportionnel, avec une commande qui peut saturer, et l'identification d'un modèle sur quatre relevés bruités.</p>
+  <div class="mode-switch">
+    <button class="active" data-s1-mode="echelon">Échelon</button>
+    <button data-s1-mode="rampe">Rampe</button>
+    <button data-s1-mode="impulsion">Impulsion</button>
+    <button data-s1-mode="sinus">Sinusoïde</button>
+    <button data-s1-mode="boucle">Boucle fermée</button>
+    <button data-s1-mode="ident">Identifier</button>
+  </div>
+  <span class="regime-badge" id="s1-badge">Premier ordre : pas de dépassement, pente à l'origine non nulle (KE₀/τ)</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>Constante de temps τ (s)</label>
-      <input type="range" id="s1-tau" min="0.1" max="3" step="0.05" value="1">
-      <span class="value" id="s1-tau-val">1,00 s</span>
+    <div class="control" id="s1-K-ctrl">
+      <label for="s1-K">Gain statique K</label>
+      <input type="range" id="s1-K" min="0.2" max="3" step="0.1" value="1.5">
+      <span class="value" id="s1-K-val">1,5</span>
     </div>
-    <div class="control">
-      <label>Gain statique K</label>
-      <input type="range" id="s1-k" min="0.5" max="3" step="0.1" value="1.5">
-      <span class="value" id="s1-k-val">1,5</span>
+    <div class="control" id="s1-tau-ctrl">
+      <label for="s1-tau">Constante de temps τ</label>
+      <input type="range" id="s1-tau" min="0.2" max="5" step="0.1" value="1">
+      <span class="value" id="s1-tau-val">1,0 s</span>
     </div>
-    <div class="control">
-      <label>Tangente à l'origine</label>
+    <div class="control" id="s1-E-ctrl">
+      <label for="s1-E">Amplitude de l'entrée E₀</label>
+      <input type="range" id="s1-E" min="0.5" max="3" step="0.1" value="2">
+      <span class="value" id="s1-E-val">2,0</span>
+    </div>
+    <div class="control" id="s1-s0-ctrl">
+      <label for="s1-s0">Équilibre de départ s₀</label>
+      <input type="range" id="s1-s0" min="0" max="4" step="0.1" value="0">
+      <span class="value" id="s1-s0-val">0,0</span>
+    </div>
+    <div class="control" id="s1-T-ctrl">
+      <label for="s1-T">Retard pur T</label>
+      <input type="range" id="s1-T" min="0" max="3" step="0.05" value="0">
+      <span class="value" id="s1-T-val">0,00 s</span>
+    </div>
+    <div class="control" id="s1-a-ctrl" style="display:none">
+      <label for="s1-a">Pente de la rampe a</label>
+      <input type="range" id="s1-a" min="0.1" max="2" step="0.1" value="0.5">
+      <span class="value" id="s1-a-val">0,5 par s</span>
+    </div>
+    <div class="control" id="s1-A-ctrl" style="display:none">
+      <label for="s1-A">Aire de l'impulsion A</label>
+      <input type="range" id="s1-A" min="0.2" max="3" step="0.1" value="1">
+      <span class="value" id="s1-A-val">1,0</span>
+    </div>
+    <div class="control" id="s1-d-ctrl" style="display:none">
+      <label for="s1-d">Durée t₁ de l'impulsion réelle</label>
+      <input type="range" id="s1-d" min="0.02" max="2" step="0.02" value="0.5">
+      <span class="value" id="s1-d-val">0,50 s</span>
+    </div>
+    <div class="control" id="s1-w-ctrl" style="display:none">
+      <label for="s1-w">Pulsation ω (curseur en échelle logarithmique)</label>
+      <input type="range" id="s1-w" min="-1.5" max="1.5" step="0.05" value="0">
+      <span class="value" id="s1-w-val">1,00 rad/s</span>
+    </div>
+    <div class="control" id="s1-Kc-ctrl" style="display:none">
+      <label for="s1-Kc">Gain du correcteur proportionnel K<sub>c</sub></label>
+      <input type="range" id="s1-Kc" min="0.5" max="20" step="0.5" value="4">
+      <span class="value" id="s1-Kc-val">4,0</span>
+    </div>
+    <div class="control" id="s1-sat-ctrl" style="display:none">
+      <label for="s1-sat">Saturation de la commande</label>
+      <input type="checkbox" id="s1-sat" style="width:auto;align-self:start">
+      <span class="value" id="s1-sat-val">non</span>
+    </div>
+    <div class="control" id="s1-umax-ctrl" style="display:none">
+      <label for="s1-umax">Commande maximale u<sub>max</sub></label>
+      <input type="range" id="s1-umax" min="0.5" max="10" step="0.5" value="2">
+      <span class="value" id="s1-umax-val">2,0</span>
+    </div>
+    <div class="control" id="s1-rel-ctrl" style="display:none">
+      <label for="s1-rel">Relevé à identifier</label>
+      <select id="s1-rel">
+        <option value="etuve" selected>Étuve : puissance → température</option>
+        <option value="moteur">Moteur : tension → vitesse</option>
+        <option value="sonde">Sonde de température</option>
+        <option value="echangeur">Échangeur : vanne → température</option>
+      </select>
+    </div>
+    <div class="control" id="s1-mK-ctrl" style="display:none">
+      <label for="s1-mK">Modèle : gain statique K</label>
+      <input type="range" id="s1-mK" min="0.02" max="0.1" step="0.001" value="0.04">
+      <span class="value" id="s1-mK-val">0,040 K/W</span>
+    </div>
+    <div class="control" id="s1-mtau-ctrl" style="display:none">
+      <label for="s1-mtau">Modèle : constante de temps τ</label>
+      <input type="range" id="s1-mtau" min="20" max="300" step="2" value="90">
+      <span class="value" id="s1-mtau-val">90 s</span>
+    </div>
+    <div class="control" id="s1-mT-ctrl" style="display:none">
+      <label for="s1-mT">Modèle : retard pur T</label>
+      <input type="range" id="s1-mT" min="0" max="30" step="1" value="0">
+      <span class="value" id="s1-mT-val">0 s</span>
+    </div>
+    <div class="control" id="s1-guide-ctrl" style="display:none">
+      <label for="s1-guide">Lecture guidée (palier, 63 %)</label>
+      <input type="checkbox" id="s1-guide" style="width:auto;align-self:start">
+      <span class="value" id="s1-guide-val">non</span>
+    </div>
+    <div class="control" id="s1-tan-ctrl">
+      <label for="s1-tan">Constructions (tangente, repères)</label>
       <input type="checkbox" id="s1-tan" checked style="width:auto;align-self:start">
-      <span class="value" id="s1-tan-val">affichée</span>
+      <span class="value" id="s1-tan-val">affichées</span>
     </div>
-    <div class="control">
-      <label>Animer le tracé</label>
+    <div class="control" id="s1-anim-ctrl">
+      <label for="s1-anim">Animation du tracé</label>
       <input type="checkbox" id="s1-anim" style="width:auto;align-self:start">
       <span class="value" id="s1-anim-val">non</span>
     </div>
   </div>
-
   <canvas id="s1-canvas"></canvas>
-
   <div class="sim-info">
-    <div><span class="lbl">Valeur finale</span><span id="s1-info-final">—</span></div>
-    <div><span class="lbl">À t = τ (63 %) / 3τ (95 %)</span><span id="s1-info-63">—</span></div>
-    <div><span class="lbl">Temps de réponse à 5 % · t₅ ≈ 3τ</span><span id="s1-info-tr">—</span></div>
-    <div><span class="lbl">Pôle</span><span id="s1-info-pole">—</span></div>
+    <div><span class="lbl" id="s1-l1">—</span><span id="s1-i1">—</span></div>
+    <div><span class="lbl" id="s1-l2">—</span><span id="s1-i2">—</span></div>
+    <div><span class="lbl" id="s1-l3">—</span><span id="s1-i3">—</span></div>
+    <div><span class="lbl" id="s1-l4">—</span><span id="s1-i4">—</span></div>
+    <div><span class="lbl" id="s1-l5">—</span><span id="s1-i5">—</span></div>
   </div>
-  <div class="notice" style="margin-top:1rem">
-    <strong>Propriétés clés.</strong> La <strong>tangente à l'origine</strong> atteint la valeur finale \(K\) à \(t = \tau\). À \(t = \tau\) la réponse vaut \(63\%\) de \(K\) ; à \(3\tau\), \(95\%\) ; à \(5\tau\), \(99\%\). Le <strong>temps de réponse à 5 %</strong> vaut \(t_5 = 3\tau\). Le pôle unique \(p = -1/\tau\) est réel négatif → système toujours stable, sans dépassement. <span id="s1-info-detail"></span>
-  </div>
+  <p class="notice">Modèles du cours : échelon \(s(t) = s_0 + KE_0\,\big(1 - e^{-(t - T)/\tau}\big)\) pour \(t \geq T\) (§2 ; retard pur : §7) ; rampe : asymptote \(Ka\,(t - \tau)\), écart de traînage \(a\tau\) si \(K = 1\) ; impulsion : \(h(t) = \dfrac{K}{\tau}\,e^{-t/\tau}\) (§3) ; sinusoïde : \(S_m = \dfrac{KE_0}{\sqrt{1 + \tau^2\omega^2}}\), déphasage \(-\arctan(\tau\omega)\) (§4) ; boucle fermée : constante de temps \(\dfrac{\tau}{1 + K_cK}\), écart statique \(\dfrac{1}{1 + K_cK}\) (§6) ; identification et validation (§5, §8). La saturation de la commande est un effet non linéaire, étudié en 2ᵉ année.</p>
 </div>
 </section>
 <section class="panel" id="s1-flash">
@@ -23381,37 +23464,37 @@ const eqCards = [
 const eqFlash = makeFlash(eqCards,'eq','eq-flash-content','eq-flash-prog','eq-stats');
 
 const s1Cards = [
-  {q:"Forme canonique d'un système du 1er ordre.",a:"H(p) = K/(1+τp). K = gain statique, τ = constante de temps."},
-  {q:"Réponse indicielle d'un 1er ordre à un échelon E.",a:"s(t) = KE(1−e^(−t/τ)). Exponentielle vers KE."},
-  {q:"Valeur de s(t) à t = τ.",a:"s(τ) = KE(1−e⁻¹) ≈ 63% de la valeur finale."},
-  {q:"Temps pour atteindre 99% de la valeur finale.",a:"\\(t = \\tau\\ln 100 \\approx 4{,}6\\,\\tau\\). On retient souvent « 99 % à \\(5\\tau\\) » (exactement 99,3 %) : au-delà, on considère le régime permanent atteint."},
+  {q:"Forme canonique d'un système du 1er ordre.",a:"\\(H(p) = \\dfrac{K}{1 + \\tau p}\\), où \\(K\\) est le gain statique et \\(\\tau\\) la constante de temps (en secondes)."},
+  {q:"Réponse indicielle d'un 1er ordre à un échelon E.",a:"\\(s(t) = KE\\,\\big(1 - e^{-t/\\tau}\\big)\\) : une exponentielle qui tend vers \\(KE\\), sans dépassement."},
+  {q:"Valeur de s(t) à t = τ.",a:"\\(s(\\tau) = KE\\,(1 - e^{-1}) \\approx 0{,}63\\,KE\\) : 63 % de la valeur finale (de la variation, si la sortie ne part pas de zéro)."},
+  {q:"Temps pour atteindre 99 % de la valeur finale ?",a:"\\(t = \\tau\\ln 100 \\approx 4{,}6\\,\\tau\\). On retient souvent « 99 % à \\(5\\tau\\) » (exactement 99,3 %) : au-delà, on considère le régime permanent atteint."},
   {q:"Comment tracer la tangente à l'origine pour identifier τ ?",a:"La tangente à t=0 coupe l'asymptote s=KE en t=τ."},
-  {q:"Pulsation de coupure à −3 dB d'un 1er ordre.",a:"ωc = 1/τ. À ωc : gain = K/√2, phase = −45°.", cat:'form'},
-  {q:"Pente de la courbe de gain de Bode en haute fréquence (1er ordre).",a:"−20 dB/décade (−1 sur l'asymptote logarithmique)."},
-  {q:"Phase d'un 1er ordre en basse fréquence et haute fréquence.",a:"BF : 0°. HF : −90°. Vaut −45° à ω = ωc = 1/τ.", cat:'form'},
-  {q:"Comment identifier K depuis le diagramme de Bode ?",a:"K = 10^(GdB,BF/20). Gain à basse fréquence converti de dB en linéaire."},
-  {q:"Constante de temps d'un circuit RC.",a:"τ = RC (en secondes). ωc = 1/RC.", cat:'form'},
-  {q:"Constante de temps thermique d'un système.",a:"τ = mcp/(hS). Masse × chaleur spécifique / coefficient d'échange × surface."},
-  {q:"Que vaut KE (valeur finale) pour un échelon E sur un 1er ordre ?",a:"s∞ = KE. C'est la valeur atteinte après un temps très long (≥5τ)."},
+  {q:"Pulsation de coupure à −3 dB d'un 1er ordre.",a:"\\(\\omega_c = 1/\\tau\\). En \\(\\omega_c\\) : gain \\(K/\\sqrt2\\), soit 3 dB sous \\(20\\log K\\), et phase \\(-45°\\).", cat:'form'},
+  {q:"Pente de la courbe de gain de Bode en haute fréquence (1er ordre).",a:"\\(-20\\) dB/décade : au-delà de la cassure, le gain est divisé par 10 quand la pulsation est multipliée par 10."},
+  {q:"Phase d'un 1er ordre en basse fréquence et haute fréquence.",a:"Basses fréquences : 0° ; hautes fréquences : \\(-90°\\). Elle vaut \\(-45°\\) à la cassure, \\(\\omega = \\omega_c = 1/\\tau\\).", cat:'form'},
+  {q:"Comment identifier K depuis le diagramme de Bode ?",a:"\\(K = 10^{G_0/20}\\), où \\(G_0\\) est le gain en dB lu en basses fréquences : on le convertit en valeur linéaire."},
+  {q:"Constante de temps d'un circuit RC.",a:"\\(\\tau = RC\\) (en secondes) ; pulsation de cassure \\(\\omega_c = \\dfrac{1}{RC}\\).", cat:'form'},
+  {q:"Constante de temps thermique d'un système.",a:"\\(\\tau = \\dfrac{m\\,c_p}{hS}\\) pour un corps de masse \\(m\\) et de capacité thermique massique \\(c_p\\), qui échange avec l'extérieur par sa surface \\(S\\) (coefficient d'échange \\(h\\)) : capacité thermique sur conductance des parois, soit \\(R_{th}C\\)."},
+  {q:"Que vaut KE (valeur finale) pour un échelon E sur un 1er ordre ?",a:"\\(s_\\infty = KE\\) : la valeur atteinte au bout d'un temps long (à 1 % près après \\(5\\tau\\))."},
   {q:"Mise en série de deux 1er ordres : quel est l'ordre résultant ?",a:"Ordre 2, de gain \\(K_1K_2\\) : c'est un deuxième ordre apériodique, de coefficient d'amortissement \\(\\xi \\geq 1\\) (\\(\\xi = 1\\) si \\(\\tau_1 = \\tau_2\\)). Sa réponse indicielle ne dépasse pas la valeur finale et part avec une tangente horizontale."},
   {q:"Exemple physique de système du 1er ordre.",a:"Circuit RC (\\(\\tau = RC\\)), enceinte chauffée (\\(\\tau = R_{th}C\\)), moteur à courant continu dont on néglige l'inductance (tension → vitesse), réservoir qui se vide (après linéarisation, 2ᵉ année)."},
-  {q:"Gain d'un 1er ordre à ω = 10/τ (une décade au-dessus de ωc).",a:"≈ 20logK − 20 dB (asymptote HF). Facteur 1/10 du gain BF."},
-  {q:"Temps pour atteindre 90% de KE.",a:"t = −τ·ln(0,1) ≈ 2,3τ", cat:'form'},
-  {q:"Que signifie K > 1 pour un 1er ordre ?",a:"En régime permanent, la sortie est amplifiée par rapport à l'entrée (gain > 1). Le système amplifie le signal DC."},
+  {q:"Gain d'un 1er ordre à \\(\\omega = 10/\\tau\\), une décade au-dessus de la cassure ?",a:"\\(G_{dB} \\approx 20\\log K - 20\\) dB (asymptote de hautes fréquences) : le gain vaut environ \\(K/10\\)."},
+  {q:"Temps pour atteindre 90 % de la valeur finale ?",a:"t = −τ·ln(0,1) ≈ 2,3τ", cat:'form'},
+  {q:"Que signifie K > 1 pour un 1er ordre ?",a:"En régime permanent, la variation de la sortie vaut \\(K\\) fois celle de l'entrée. \\(K\\) a une unité (unité de sortie sur unité d'entrée) : « amplifier » n'a de sens que si l'entrée et la sortie sont de même nature (tension → tension, par exemple)."},
   {q:"Erreur statique d'un 1er ordre en boucle ouverte.",a:"L'écart statique (consigne moins sortie) concerne un système asservi. En boucle ouverte, la sortie tend vers \\(KE_0\\), qui n'égale l'entrée que si \\(K = 1\\). Bouclé par un retour unitaire avec un gain \\(K_c\\), un premier ordre garde un écart statique \\(\\dfrac{1}{1 + K_cK}\\) à un échelon unité."},
   {q:"Comment la constante de temps τ affecte-t-elle la vitesse de réponse ?",a:"Plus τ est petit, plus le système répond vite. τ grand → réponse lente mais régulière."},
   {q:"Phase à ω = 0,1/τ (une décade avant la coupure).",a:"φ = −arctan(0,1) ≈ −5,7°. La phase est quasi nulle bien avant la coupure."},
   {q:"Phase à ω = 10/τ (une décade après la coupure).",a:"φ = −arctan(10) ≈ −84°. La phase est quasi −90° bien après la coupure."},
-  {q:"Correction de −3 dB sur l'asymptote de gain à ω = ωc.",a:"L'asymptote cote 20logK, la courbe réelle est à 20logK − 3 dB à ω = ωc."},
+  {q:"Courbe réelle et asymptotes du gain à la cassure \\(\\omega = \\omega_c\\) ?",a:"Les asymptotes se coupent à \\(20\\log K\\) ; la courbe réelle passe 3 dB plus bas, à \\(20\\log K - 3\\) dB (gain \\(K/\\sqrt2\\))."},
   {q:"Un système du 1er ordre peut-il être instable ?",a:"Non (en BO). Le pôle unique est −1/τ < 0 si τ > 0. Toujours stable en boucle ouverte."},
-  {q:"Réponse à un signal sinusoïdal en régime permanent.",a:"Sinusoïde de même fréquence, amplitude K/√(1+ω²τ²)×E, déphasée de −arctan(ωτ)."},
-  {q:"Bode d'un 1er ordre avec K=5 et τ=0,1 s : gain BF en dB.",a:"20·log(5) ≈ 14 dB. Cassure à ωc = 1/0,1 = 10 rad/s.", cat:'form'},
+  {q:"Réponse à un signal sinusoïdal en régime permanent.",a:"Une sinusoïde de même pulsation, d'amplitude \\(\\dfrac{K E}{\\sqrt{1 + \\omega^2\\tau^2}}\\), déphasée de \\(-\\arctan(\\omega\\tau)\\)."},
+  {q:"Bode d'un premier ordre de gain \\(K = 5\\) et de constante de temps \\(\\tau = 0{,}1\\) s : gain en basses fréquences, en dB ?",a:"\\(20\\log 5 \\approx 14\\) dB ; cassure en \\(\\omega_c = 1/0{,}1 = 10\\) rad/s.", cat:'form'},
   {q:"Temps de réponse à 5 % d'un premier ordre ?", a:"\\(t_{r5\\%} = \\tau\\ln 20 \\approx 3\\tau\\)."},
   {q:"Réponse d'un premier ordre de gain 1 à une rampe \\(at\\) ?", a:"\\(s(t) = a\\big(t - \\tau + \\tau\\,e^{-t/\\tau}\\big)\\) : la sortie suit avec un retard \\(\\tau\\), donc un écart de traînage \\(a\\tau\\)."},
   {q:"Que devient un intégrateur \\(K/p\\) bouclé par un retour unitaire ?", a:"\\(\\dfrac{1}{1 + p/K}\\) : un premier ordre de gain 1 et de constante de temps \\(1/K\\)."},
   {q:"Lien entre temps de réponse et bande passante d'un premier ordre ?", a:"\\(t_{r5\\%} = 3\\tau\\) et \\(\\omega_c = 1/\\tau\\), donc \\(t_{r5\\%}\\,\\omega_c = 3\\) : plus il est rapide, plus sa bande passante est large."},
   {q:"Temps de montée (10 % → 90 %) d'un premier ordre ?", a:"\\(t_m = \\tau\\ln 9 \\approx 2{,}2\\,\\tau\\) (à comparer au temps de réponse à 5 %, \\(t_{r5\\%} \\approx 3\\tau\\)).", cat:'form'},
-{q:"À quel instant un premier ordre atteint-il la fraction \\(x\\) de sa variation finale ?", a:"\\(t_x = -\\tau\\ln(1 - x)\\) : 0,69τ pour 50 %, τ pour 63 %, 2,3τ pour 90 %, 3τ pour 95 %.", cat:'form'},
+{q:"À quel instant un premier ordre atteint-il la fraction \\(x\\) de sa variation finale ?", a:"\\(t_x = -\\tau\\ln(1 - x)\\) : \\(0{,}69\\,\\tau\\) pour 50 %, \\(\\tau\\) pour 63 %, \\(2{,}3\\,\\tau\\) pour 90 %, \\(3\\tau\\) pour 95 %.", cat:'form'},
 {q:"Un premier ordre part d'un équilibre non nul : sur quoi portent les « 63 % à τ » ?", a:"Sur la variation depuis l'équilibre de départ : \\(s(\\tau) = s_0 + 0{,}63\\,K\\Delta e\\). Prendre 63 % de la valeur finale est une erreur classique (un four de 20 °C à 95 °C est à 67 °C à \\(t = \\tau\\), pas à 60 °C)."},
 {q:"Réponse impulsionnelle d'un premier ordre ?", a:"\\(h(t) = \\dfrac{K}{\\tau}\\,e^{-t/\\tau}\\) : saut à \\(K/\\tau\\) puis décroissance exponentielle ; la tangente à l'origine coupe l'axe des temps en \\(t = \\tau\\). Une impulsion réelle d'aire \\(A\\), brève devant \\(\\tau\\), donne \\(A\\,h(t)\\).", cat:'form'},
 {q:"Quel lien entre les réponses impulsionnelle, indicielle et à une rampe d'un SLCI ?", a:"Chacune est la dérivée de la suivante : la réponse impulsionnelle est la dérivée de la réponse indicielle, elle-même dérivée de la réponse à une rampe unité (comme l'impulsion est la dérivée de l'échelon, et l'échelon celle de la rampe)."},
@@ -23422,9 +23505,10 @@ const s1Cards = [
 {q:"Comment choisir l'essai indiciel qui servira à identifier un modèle ?", a:"Partir d'un régime permanent ; échelon assez grand pour dominer le bruit de mesure, assez petit pour rester linéaire (pas de saturation ni de butée) ; enregistrer jusqu'au palier (au moins \\(4\\tau\\) à \\(5\\tau\\)), avec une dizaine de points au moins par constante de temps."},
 {q:"Simuler un premier ordre par la méthode d'Euler : quelle relation de récurrence, quel pas ?", a:"\\(s_{k+1} = s_k + h\\,\\dfrac{K e(t_k) - s_k}{\\tau}\\), avec un pas \\(h\\) au plus de l'ordre de \\(\\tau/10\\) ; l'erreur de méthode est proportionnelle au pas.", cat:'form'},
 {q:"Pourquoi valider un modèle sur un autre essai que celui qui a servi à l'identifier ?", a:"Parce que le modèle est forcé de coller aux points utilisés pour l'identifier (palier, 63 %) : l'accord ne prouve rien. On compare ses prévisions à un essai différent et l'on chiffre l'écart (en % de la variation) ; un écart systématique trahit un phénomène négligé."},
-{q:"Ordres de grandeur de constantes de temps du premier ordre ?", a:"Filtre RC électronique : de la microseconde à la milliseconde ; moteur électrique de petite puissance : 10 ms à 1 s ; sonde de température : quelques secondes ; four, pièce d'habitation : de la dizaine de minutes à quelques heures.", cat:'val'},
+{q:"Ordres de grandeur de constantes de temps du premier ordre ?", a:"Filtre RC électronique : \\(\\tau\\) de la microseconde à la milliseconde ; moteur électrique de petite puissance : de 10 ms à 1 s ; sonde de température : quelques secondes ; four, pièce d'habitation : de la dizaine de minutes à quelques heures.", cat:'val'},
 {q:"Un premier ordre bouclé avec un grand gain \\(K_c\\) est-il vraiment aussi rapide que \\(\\tau/(1 + K_cK)\\) le prévoit ?", a:"Non, pas toujours : la commande vaut \\(K_c E_0\\) à l'instant de l'échelon et sature souvent l'actionneur ; la réponse réelle est alors plus lente. Les constantes de temps négligées peuvent aussi faire osciller la boucle."},
-{q:"Comment un réservoir qui se vide par un orifice devient-il un premier ordre ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\(S\\,h' = q_e - k\\sqrt h\\) n'est pas linéaire ; en remplaçant \\(\\sqrt h\\) par sa tangente autour d'un niveau \\(h_0\\), les petites variations obéissent à un premier ordre de constante de temps \\(\\dfrac{2S\\sqrt{h_0}}{k}\\), qui dépend du point de fonctionnement."}
+{q:"Comment un réservoir qui se vide par un orifice devient-il un premier ordre ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\(S\\,h' = q_e - k\\sqrt h\\) n'est pas linéaire ; en remplaçant \\(\\sqrt h\\) par sa tangente autour d'un niveau \\(h_0\\), les petites variations obéissent à un premier ordre de constante de temps \\(\\dfrac{2S\\sqrt{h_0}}{k}\\), qui dépend du point de fonctionnement."},
+{q:"Retrouver, sans revenir au temps, la valeur finale et la pente à l'origine de la réponse d'un premier ordre à un échelon \\(E_0\\) ?", a:"Avec \\(S(p) = \\dfrac{K E_0}{p\\,(1 + \\tau p)}\\) : valeur finale \\(\\lim_{p \\to 0} p\\,S(p) = K E_0\\) (théorème de la valeur finale) ; pente à l'origine \\(\\lim_{p \\to +\\infty} p^2 S(p) = K E_0/\\tau\\) (théorème de la valeur initiale appliqué à la dérivée).", cat:'form'}
 ];
 const s1Flash = makeFlash(s1Cards,'s1','s1-flash-content','s1-flash-prog','s1-stats');
 
@@ -30561,98 +30645,7 @@ const ppmFlash = makeFlash(ppmCards,'ppm','ppm-flash-content','ppm-flash-prog','
   window.drawPend = drawPend;
 })();
 
-/* ============================================== */
-/* ===== SYSTÈME 1er ORDRE — RÉPONSE INDICIELLE = */
-/* ============================================== */
-(function(){
-  const canvas = document.getElementById('s1-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const dpr = window.devicePixelRatio || 1;
-  const $ = id => document.getElementById(id);
-  let animId=null, animFrac=0;
-
-  function fmt(x,n){ if(!isFinite(x)) return '∞'; return (Math.round(x*10**n)/10**n).toString().replace('.',','); }
-  function withA(hex,a){ const h=hex.replace('#',''); if(h.length<6)return hex; const n=parseInt(h,16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
-
-  function render(){
-    const panel=$('s1-simu'); if(panel && !panel.classList.contains('active')) return;
-    const r=canvas.getBoundingClientRect();
-    canvas.width=r.width*dpr; canvas.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-    const W=r.width, H=r.height, C=getCanvasColors();
-    const tau=+$('s1-tau').value, K=+$('s1-k').value;
-    ctx.clearRect(0,0,W,H);
-
-    const padL=46, padR=16, padT=18, padB=34;
-    const gx=padL, gy=padT, gw=W-padL-padR, gh=H-padT-padB;
-    const Tmax=5.5*tau, ymax=K*1.12;
-    const X=t=>gx+(t/Tmax)*gw, Y=s=>gy+gh-(s/ymax)*gh;
-
-    // grille + axes
-    ctx.strokeStyle=C.grid; ctx.lineWidth=1;
-    for(let i=0;i<=5;i++){ const y=gy+gh*i/5; ctx.beginPath(); ctx.moveTo(gx,y); ctx.lineTo(gx+gw,y); ctx.stroke(); }
-    ctx.strokeStyle=C.ink; ctx.lineWidth=1.4;
-    ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx,gy+gh); ctx.lineTo(gx+gw,gy+gh); ctx.stroke();
-    ctx.fillStyle=C.muted; ctx.font='12px JetBrains Mono, monospace'; ctx.textAlign='right';
-    ctx.fillText(fmt(ymax,1),gx-4,gy+8); ctx.fillText('0',gx-4,gy+gh);
-    ctx.textAlign='center'; ctx.fillText('t (s)',gx+gw-14,gy+gh+22);
-    ctx.textAlign='left'; ctx.fillText('s(t)',gx+4,gy+10);
-
-    // asymptote K
-    ctx.strokeStyle=C.muted; ctx.setLineDash([6,4]); ctx.lineWidth=1.2;
-    ctx.beginPath(); ctx.moveTo(gx,Y(K)); ctx.lineTo(gx+gw,Y(K)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle=C.muted; ctx.textAlign='left'; ctx.fillText('K='+fmt(K,1),gx+gw-52,Y(K)-4);
-    // bande ±5%
-    ctx.fillStyle=withA(C.green,0.10); ctx.fillRect(gx,Y(K*1.05),gw,Y(K*0.95)-Y(K*1.05));
-
-    // tangente à l'origine : pente K/τ → atteint K en t=τ
-    if($('s1-tan').checked){
-      ctx.strokeStyle=withA(C.accent2,0.8); ctx.lineWidth=1.4; ctx.setLineDash([5,3]);
-      ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(tau),Y(K)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=C.accent2; ctx.textAlign='left'; ctx.font='12px JetBrains Mono, monospace';
-      ctx.fillText('tangente → K à t=τ', X(tau)+6, Y(K)-8);
-    }
-
-    // courbe s(t)=K(1-e^{-t/τ})
-    ctx.strokeStyle=__CVchap(ctx.canvas); ctx.lineWidth=2.4; ctx.beginPath();
-    for(let i=0;i<=400;i++){ const t=Tmax*i/400, s=K*(1-Math.exp(-t/tau)); const x=X(t),y=Y(s); if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }
-    ctx.stroke();
-
-    // repères τ (63%), 3τ (95%)
-    const mark=(t,lab,frac)=>{ const s=K*frac;
-      ctx.strokeStyle=withA(C.ink,0.4); ctx.setLineDash([3,3]); ctx.lineWidth=1;
-      ctx.beginPath(); ctx.moveTo(X(t),gy+gh); ctx.lineTo(X(t),Y(s)); ctx.lineTo(gx,Y(s)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=__CVchap(ctx.canvas); ctx.beginPath(); ctx.arc(X(t),Y(s),3,0,2*Math.PI); ctx.fill();
-      ctx.fillStyle=C.ink; ctx.textAlign='center'; ctx.font='12px JetBrains Mono, monospace'; ctx.fillText(lab,X(t),gy+gh+22);
-    };
-    mark(tau,'τ',0.632); mark(3*tau,'3τ',0.95);
-
-    // curseur animé
-    if(animId!==null){ const tc=animFrac*Tmax, sc=K*(1-Math.exp(-tc/tau));
-      ctx.fillStyle=C.ink; ctx.beginPath(); ctx.arc(X(tc),Y(sc),4.5,0,2*Math.PI); ctx.fill(); }
-
-    // infos
-    $('s1-regime-display').textContent='1er ORDRE — réponse exponentielle, sans dépassement (pôle réel)';
-    $('s1-regime-display').className='regime-badge pseudo';
-    $('s1-info-final').textContent='s(∞) = K = '+fmt(K,2);
-    $('s1-info-63').textContent=fmt(0.632*K,2)+'  /  '+fmt(0.95*K,2);
-    $('s1-info-tr').textContent=fmt(3*tau,2)+' s';
-    $('s1-info-pole').textContent='p = −1/τ = '+fmt(-1/tau,2);
-    $('s1-info-detail').innerHTML='Réglages : τ = '+fmt(tau,2)+' s, K = '+fmt(K,1)+'. Plus τ est petit, plus le système est rapide (t₅ = '+fmt(3*tau,2)+' s).';
-  }
-
-  function loop(){ if(canvas.offsetParent===null){ animId=null; return; } animFrac+=0.012; if(animFrac>1)animFrac=0; render(); animId=requestAnimationFrame(loop); }
-  function startAnim(){ if(animId===null){ animFrac=0; animId=requestAnimationFrame(loop); } }
-  function stopAnim(){ if(animId!==null){ cancelAnimationFrame(animId); animId=null; render(); } }
-
-  const SLID={ 's1-tau':v=>fmt(+v,2)+' s', 's1-k':v=>fmt(+v,1) };
-  Object.keys(SLID).forEach(id=>{ const el=$(id); el.addEventListener('input',()=>{ $(id+'-val').textContent=SLID[id](el.value); render(); }); });
-  $('s1-tan').addEventListener('change',()=>{ $('s1-tan-val').textContent=$('s1-tan').checked?'affichée':'masquée'; render(); });
-  $('s1-anim').addEventListener('change',()=>{ if($('s1-anim').checked){ $('s1-anim-val').textContent='oui'; startAnim(); } else { $('s1-anim-val').textContent='non'; stopAnim(); } });
-
-  function drawSys1(){ render(); if($('s1-anim').checked) startAnim(); }
-  window.drawSys1 = drawSys1;
-})();
+/* (Simulateur des systèmes du premier ordre : chapitres/interactif/sys1.js, chargé à la demande) */
 
 
 
