@@ -15546,49 +15546,76 @@ const cstCards = [
 <!-- ============ SLCI : SIMULATEUR ============ -->
 <section class="panel" id="slci-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur SLCI — Réponses 1er et 2nd ordre</h2>
-  <p class="lead">Étudie la réponse temporelle et fréquentielle d'un système du 1er ou 2e ordre. Observe l'effet de K, τ, ω₀, ξ (ou m) sur la réponse à un échelon et le diagramme de Bode.</p>
-
+  <h2>Simulateur — Pôles, réponses et entrées d'un SLCI</h2>
+  <p class="lead">Quatre manipulations du cours : placer les pôles d'un deuxième ordre et voir l'allure de sa réponse indicielle (§4, §5) ; lire la valeur initiale, la pente à l'origine et la valeur finale sur S(p), sans revenir au temps (§7) ; construire la réponse à une entrée faite d'échelons et de rampes décalés, ou à un créneau périodique (§2, §7) ; simuler par la méthode d'Euler et voir quand le calcul diverge (§8).</p>
   <div class="mode-switch">
-    <button class="active" data-slci-mode="t1">1er ordre : réponse temporelle</button>
-    <button data-slci-mode="t2">2e ordre : réponse temporelle</button>
-    <button data-slci-mode="b1">1er ordre : Bode</button>
-    <button data-slci-mode="b2">2e ordre : Bode</button>
+    <button class="active" data-slci-mode="t2">Pôles et réponse indicielle</button>
+    <button data-slci-mode="lect">Lire S(p) sans revenir au temps</button>
+    <button data-slci-mode="ent">Entrées composées</button>
+    <button data-slci-mode="euler">Simulation par Euler</button>
   </div>
-
-  <div id="slci-regime-display" class="regime-badge">—</div>
-
+  <span class="regime-badge pseudo" id="slci-badge">Pseudo-périodique : deux pôles complexes conjugués sur le cercle |p| = ω₀</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>Gain K</label>
+    <div class="control" id="slci-ent-ctrl" style="display:none">
+      <label for="slci-ent">Entrée</label>
+      <input type="range" id="slci-ent" min="1" max="3" step="1" value="1">
+      <span class="value" id="slci-ent-val">créneau unique</span>
+    </div>
+    <div class="control" id="slci-K-ctrl">
+      <label for="slci-K">Gain K</label>
       <input type="range" id="slci-K" min="0.1" max="10" step="0.1" value="1">
-      <span class="value" id="slci-K-val">1.0</span>
+      <span class="value" id="slci-K-val">1,0</span>
     </div>
-    <div class="control" id="slci-tau-ctrl">
-      <label>τ (s)</label>
-      <input type="range" id="slci-tau" min="0.05" max="5" step="0.05" value="1">
-      <span class="value" id="slci-tau-val">1.00 s</span>
-    </div>
-    <div class="control" id="slci-w0-ctrl" style="display:none">
-      <label>ω₀ (rad/s)</label>
+    <div class="control" id="slci-w0-ctrl">
+      <label for="slci-w0">Pulsation propre ω₀</label>
       <input type="range" id="slci-w0" min="0.5" max="20" step="0.1" value="2">
-      <span class="value" id="slci-w0-val">2.0 rad/s</span>
+      <span class="value" id="slci-w0-val">2,0 rad/s</span>
     </div>
-    <div class="control" id="slci-z-ctrl" style="display:none">
-      <label>Amortissement ξ</label>
-      <input type="range" id="slci-z" min="0.05" max="2" step="0.025" value="0.5">
-      <span class="value" id="slci-z-val">0.50</span>
+    <div class="control" id="slci-z-ctrl">
+      <label for="slci-z">Facteur d'amortissement ξ (négatif : instable)</label>
+      <input type="range" id="slci-z" min="-0.3" max="2" step="0.025" value="0.5">
+      <span class="value" id="slci-z-val">0,50</span>
+    </div>
+    <div class="control" id="slci-tz-ctrl" style="display:none">
+      <label for="slci-tz">Constante τ₀ du zéro (facteur 1 + τ₀p)</label>
+      <input type="range" id="slci-tz" min="-2" max="4" step="0.1" value="1">
+      <span class="value" id="slci-tz-val">1,0 s</span>
+    </div>
+    <div class="control" id="slci-t1-ctrl" style="display:none">
+      <label for="slci-t1">Constante de temps τ₁</label>
+      <input type="range" id="slci-t1" min="0.1" max="5" step="0.1" value="2">
+      <span class="value" id="slci-t1-val">2,0 s</span>
+    </div>
+    <div class="control" id="slci-t2-ctrl" style="display:none">
+      <label for="slci-t2">Constante de temps τ₂ (0 : premier ordre)</label>
+      <input type="range" id="slci-t2" min="0" max="3" step="0.1" value="0.5">
+      <span class="value" id="slci-t2-val">0,5 s</span>
+    </div>
+    <div class="control" id="slci-tau-ctrl" style="display:none">
+      <label for="slci-tau">Constante de temps τ du système</label>
+      <input type="range" id="slci-tau" min="0.05" max="3" step="0.05" value="0.5">
+      <span class="value" id="slci-tau-val">0,50 s</span>
+    </div>
+    <div class="control" id="slci-T-ctrl" style="display:none">
+      <label for="slci-T">Durée T (créneau, montée, demi-période)</label>
+      <input type="range" id="slci-T" min="0.2" max="5" step="0.1" value="1">
+      <span class="value" id="slci-T-val">1,0 s</span>
+    </div>
+    <div class="control" id="slci-h-ctrl" style="display:none">
+      <label for="slci-h">Pas de calcul h</label>
+      <input type="range" id="slci-h" min="0.002" max="0.6" step="0.002" value="0.05">
+      <span class="value" id="slci-h-val">0,050 s</span>
     </div>
   </div>
-
   <canvas id="slci-canvas"></canvas>
-
   <div class="sim-info">
-    <div><span class="lbl" id="slci-info-l1">τ</span><span id="slci-info-v1">—</span></div>
-    <div><span class="lbl" id="slci-info-l2">t₅%</span><span id="slci-info-v2">—</span></div>
-    <div><span class="lbl" id="slci-info-l3">Dépassement</span><span id="slci-info-v3">—</span></div>
-    <div><span class="lbl" id="slci-info-l4">Valeur finale</span><span id="slci-info-v4">—</span></div>
+    <div><span class="lbl" id="slci-l1">—</span><span id="slci-i1">—</span></div>
+    <div><span class="lbl" id="slci-l2">—</span><span id="slci-i2">—</span></div>
+    <div><span class="lbl" id="slci-l3">—</span><span id="slci-i3">—</span></div>
+    <div><span class="lbl" id="slci-l4">—</span><span id="slci-i4">—</span></div>
+    <div><span class="lbl" id="slci-l5">—</span><span id="slci-i5">—</span></div>
   </div>
+  <p class="notice">Modèles du cours. Pôles : deuxième ordre \(H(p) = \dfrac{K\,\omega_0^2}{p^2 + 2\xi\omega_0\,p + \omega_0^2}\) (§5), réponse à un échelon unité, \(t_{5\%}\) = dernier instant où la sortie s'écarte de plus de 5 % de sa valeur finale. Lecture de \(S(p)\) : \(H(p) = \dfrac{K\,(1 + \tau_0\,p)}{(1 + \tau_1 p)(1 + \tau_2 p)}\), \(S(p) = H(p)/p\), théorèmes des valeurs initiale et finale (§2, §7). Entrées composées : premier ordre \(\dfrac{K}{1 + \tau p}\), entrée de niveau 1, sortie obtenue par superposition (§2). Euler : même deuxième ordre avec \(K = 1\), état \((s, s')\) (§8). Les courbes exactes viennent des expressions des réponses ; la transformée inverse n'est pas au programme.</p>
 </div>
 </section>
 
@@ -25766,30 +25793,30 @@ const statCards = [
 const statFlash = makeFlash(statCards,'stat','stat-flash-content','stat-flash-prog','stat-stats');
 
 const slciCards = [
-  {q:"Qu'est-ce qu'un SLCI et comment définit-on sa fonction de transfert ?", a:"Système Linéaire Continu Invariant : décrit par une équation diff. linéaire à coefficients constants. FT : \\(H(p) = S(p)/E(p)\\), fraction rationnelle en p (domaine de Laplace, CI nulles)."},
+  {q:"Qu'est-ce qu'un SLCI et comment définit-on sa fonction de transfert ?", a:"Système linéaire, continu et invariant : il est régi par une équation différentielle linéaire à coefficients constants. Sa fonction de transfert est \\(H(p) = \\dfrac{S(p)}{E(p)}\\), fraction rationnelle en \\(p\\), calculée sous conditions initiales nulles (domaine de Laplace)."},
   {q:"Quelle est l'image de f'(t) par la transformée de Laplace (CI nulles) ?", a:"\\(\\mathcal{L}\\{f'(t)\\} = p\\,F(p)\\). Plus généralement : \\(\\mathcal{L}\\{f^{(n)}\\} = p^n F(p)\\) et \\(\\mathcal{L}\\{\\int f\\} = F(p)/p\\)."},
-  {q:"Quelle est l'image de l'échelon unité u(t) par la transformée de Laplace ?", a:"\\(\\mathcal{L}\\{u(t)\\} = 1/p\\). Image de l'impulsion δ(t) = 1. Image de la rampe t·u(t) = 1/p²."},
+  {q:"Quelle est l'image de l'échelon unité u(t) par la transformée de Laplace ?", a:"\\(\\mathcal{L}\\{u(t)\\} = \\dfrac1p\\). De même, l'impulsion de Dirac a pour image \\(\\mathcal{L}\\{\\delta(t)\\} = 1\\), et la rampe \\(\\mathcal{L}\\{t\\,u(t)\\} = \\dfrac{1}{p^2}\\)."},
   {q:"Comment calcule-t-on la FT en boucle fermée (retour unitaire) ?", a:"Retour unitaire : \\(H_{BF} = \\dfrac{H_{BO}}{1 + H_{BO}}\\). En général, avec la chaîne directe \\(A(p)\\) et la chaîne de retour \\(B(p)\\) : \\(H_{BF} = \\dfrac{A}{1 + A\\,B}\\) (formule de Black), où \\(H_{BO} = A\\,B\\) ; on retrouve la première formule avec \\(B = 1\\)."},
   {q:"Comment se simplifient des blocs en série ? En parallèle ?", a:"En série : \\(H = H_1 \\cdot H_2\\). En parallèle : \\(H = H_1 + H_2\\). La mise en boucle fermée suit la formule de Black."},
   {q:"Quelle est la forme canonique d'un système du premier ordre ? Quels sont ses paramètres ?", a:"\\(H(p) = \\dfrac{K}{1 + \\tau p}\\), avec \\(K\\) le gain statique (unité de la sortie divisée par celle de l'entrée, sans dimension seulement si elles ont la même unité) et \\(\\tau\\) la constante de temps (en s)."},
-  {q:"Pour une réponse indicielle d'un système du premier ordre, quelle est la valeur à \\(t = \\tau\\) ?", a:"\\(s(\\tau) = KE_0(1-e^{-1}) \\approx 0{,}632\\,KE_0\\) soit 63,2 % de la valeur finale. Le régime permanent est atteint à ≈ 5τ (99 %)."},
+  {q:"Pour une réponse indicielle d'un système du premier ordre, quelle est la valeur à \\(t = \\tau\\) ?", a:"\\(s(\\tau) = KE_0(1-e^{-1}) \\approx 0{,}632\\,KE_0\\), soit 63,2 % de la valeur finale. La sortie en atteint 95 % à \\(t = 3\\tau\\) et 99 % à \\(t = 5\\tau\\)."},
   {q:"Comment identifier graphiquement \\(\\tau\\) sur la réponse indicielle d'un premier ordre ?", a:"Deux lectures : (1) \\(\\tau\\) est l'instant où la sortie atteint 63 % de sa variation finale ; (2) la tangente à l'origine coupe l'asymptote horizontale finale à l'instant \\(t = \\tau\\)."},
-  {q:"Quelle est la forme canonique d'un système du deuxième ordre ? Quels sont ses trois paramètres ?", a:"\\(H(p) = K\\omega_0^2/(p^2 + 2\\xi\\omega_0 p + \\omega_0^2)\\). Paramètres : K (gain), ω₀ (pulsation propre, rad/s), ξ (facteur d'amortissement, sans dim.)."},
+  {q:"Quelle est la forme canonique d'un système du deuxième ordre ? Quels sont ses trois paramètres ?", a:"\\(H(p) = \\dfrac{K\\,\\omega_0^2}{p^2 + 2\\xi\\omega_0\\,p + \\omega_0^2}\\), soit \\(H(p) = \\dfrac{K}{1 + \\frac{2\\xi}{\\omega_0}\\,p + \\frac{p^2}{\\omega_0^2}}\\). Paramètres : \\(K\\) le gain statique, \\(\\omega_0\\) la pulsation propre (rad/s), \\(\\xi\\) le facteur d'amortissement (sans dimension)."},
   {q:"Quels sont les trois régimes d'un système du deuxième ordre selon \\(\\xi\\) ?", a:"ξ > 1 : sur-amorti (2 pôles réels, pas d'oscillation). ξ = 1 : amortissement critique (pôle double, réponse la plus rapide sans dépassement). 0 < ξ < 1 : sous-amorti (2 pôles complexes, oscillations, dépassement)."},
-  {q:"Quelle est la formule du dépassement maximal \\(D_1\\) pour un système du deuxième ordre sous-amorti ?", a:"\\(D_1 = e^{-\\pi\\xi/\\sqrt{1-\\xi^2}} \\times 100\\,\\%\\). Pour ξ = 0,7 : D₁ ≈ 4,6 %. Pour ξ = 0,5 : D₁ ≈ 16 %."},
+  {q:"Quelle est la formule du dépassement maximal \\(D_1\\) pour un système du deuxième ordre sous-amorti ?", a:"\\(D_1 = e^{-\\pi\\xi/\\sqrt{1-\\xi^2}}\\), en proportion de la variation finale. Pour \\(\\xi = 0{,}7\\) : \\(D_1 \\approx 4{,}6\\ \\%\\) ; pour \\(\\xi = 0{,}5\\) : \\(D_1 \\approx 16\\ \\%\\)."},
   {q:"Quelle est la pulsation pseudo-périodique \\(\\omega_p\\) d'un deuxième ordre sous-amorti ?", a:"\\(\\omega_p = \\omega_0\\sqrt{1 - \\xi^2}\\) : c'est la pulsation des oscillations amorties de la réponse indicielle (pseudo-période \\(T_p = 2\\pi/\\omega_p\\)). Elle est inférieure à \\(\\omega_0\\)."},
-  {q:"Comment définit-on la classe d'un système en boucle ouverte ?", a:"C'est le nombre α d'intégrateurs (1/p) dans \\(H_{BO}(p)\\). \\(H_{BO}(p) = K_{BO}/p^\\alpha \\cdot G(p)\\) avec G(0)=1. Plus α est grand, meilleure est la précision."},
+  {q:"Comment définit-on la classe d'un système en boucle ouverte ?", a:"C'est le nombre \\(\\alpha\\) d'intégrateurs \\(\\dfrac1p\\) de \\(H_{BO}(p)\\), mise sous la forme \\(H_{BO}(p) = \\dfrac{K_{BO}}{p^\\alpha}\\,G(p)\\) avec \\(G(0) = 1\\). Plus \\(\\alpha\\) est grand, meilleure est la précision (si la boucle reste stable)."},
   {q:"Quelle est l'erreur statique à un échelon pour un système de classe 0 ? De classe 1 ?", a:"Classe 0 : \\(\\varepsilon_\\infty = E_0/(1+K_{BO}) \\neq 0\\). Classe 1 : \\(\\varepsilon_\\infty = 0\\). Pour annuler l'erreur à un échelon, il faut au moins un intégrateur (classe ≥ 1)."},
-  {q:"Quelle est l'erreur de traînage (à une rampe de pente a) pour un système de classe 1 ?", a:"\\(\\varepsilon_\\infty = a/K_{BO}\\). Pour classe 2 : ε∞ = 0 à la rampe. Pour classe 0 : ε∞ = ∞ à la rampe."},
+  {q:"Quelle est l'erreur de traînage (à une rampe de pente a) pour un système de classe 1 ?", a:"\\(\\varepsilon_\\infty = \\dfrac{a}{K_{BO}}\\). Sous la même rampe, en classe 2, \\(\\varepsilon_\\infty = 0\\) ; en classe 0, l'écart croît sans limite (\\(\\varepsilon_\\infty \\to +\\infty\\))."},
   {q:"Comment énonce-t-on le théorème de la valeur finale ?", a:"Si \\(f(t)\\) admet une limite finie, c'est-à-dire si tous les pôles de \\(p\\,F(p)\\) sont à partie réelle strictement négative : \\(\\lim_{t\\to+\\infty} f(t) = \\lim_{p\\to 0} p\\,F(p)\\). Il donne le régime permanent sans revenir au temps (énoncé admis, sans démonstration)."},
-  {q:"Quelle est la condition de stabilité d'un SLCI ?", a:"Tous les pôles de la FT en boucle fermée H_BF doivent avoir une partie réelle strictement négative (être dans le demi-plan gauche complexe)."},
+  {q:"Quelle est la condition de stabilité d'un SLCI ?", a:"Tous les pôles de sa fonction de transfert ont une partie réelle strictement négative (ils sont dans le demi-plan gauche du plan complexe). Pour un système asservi, ce sont les pôles de la fonction de transfert en boucle fermée \\(H_{BF}\\) qui comptent."},
   {q:"Comment définit-on la marge de phase M_φ ?", a:"\\(M_\\varphi = 180° + \\arg H_{BO}(j\\omega_{c0})\\), où \\(\\omega_{c0}\\) est la pulsation de coupure à 0 dB de la FTBO (\\(|H_{BO}(j\\omega_{c0})| = 1\\)). Elle doit être positive pour la stabilité ; on vise couramment au moins 45°."},
-  {q:"Comment définit-on la marge de gain M_G ?", a:"\\(M_G = -|H_{BO}(j\\omega_\\pi)|_{dB}\\) où ω_π est la pulsation de phase (arg[H_BO] = −180°). Doit être > 0 dB ; recommandée ≥ 6 dB."},
-  {q:"Quel est le lien approximatif entre marge de phase et facteur d'amortissement ?", a:"\\(\\xi \\approx M_\\varphi/100\\) (approximation valable pour M_φ ∈ [30°,70°]). Par exemple, M_φ = 45° → ξ ≈ 0,45."},
+  {q:"Comment définit-on la marge de gain M_G ?", a:"\\(M_G = -20\\log|H_{BO}(j\\omega_\\pi)|\\), où \\(\\omega_\\pi\\) est la pulsation pour laquelle \\(\\arg H_{BO}(j\\omega_\\pi) = -180°\\). Elle doit être positive ; on vise couramment au moins \\(6\\ \\text{dB}\\)."},
+  {q:"Quel est le lien approximatif entre marge de phase et facteur d'amortissement ?", a:"\\(\\xi \\approx \\dfrac{M_\\varphi}{100}\\) (marge de phase en degrés), approximation valable pour \\(30° \\leq M_\\varphi \\leq 70°\\). Par exemple, \\(M_\\varphi = 45°\\) donne \\(\\xi \\approx 0{,}45\\)."},
   {q:"Comment se comporte un système du 1er ordre \\(1/(1+\\tau p)\\) sur le diagramme de Bode à ω = 1/τ ?", a:"À la pulsation de cassure \\(\\omega = 1/\\tau\\) : gain \\(-3\\ \\text{dB}\\), phase \\(-45°\\). Au-delà : pente asymptotique \\(-20\\ \\text{dB/décade}\\), phase qui tend vers \\(-90°\\)."},
   {q:"Quelle est la pente asymptotique d'un système du 2e ordre \\(1/(1+2\\xi p/\\omega_0 + p^2/\\omega_0^2)\\) pour ω ≫ ω₀ ?", a:"Pente asymptotique \\(-40\\ \\text{dB/décade}\\) (deux pôles) et phase qui tend vers \\(-180°\\). À \\(\\omega = \\omega_0\\) : gain \\(-20\\log(2\\xi)\\ \\text{dB}\\) et phase \\(-90°\\)."},
   {q:"Quel est l'effet d'un correcteur intégral (I) sur la précision et la stabilité ?", a:"Il ajoute un intégrateur dans la FTBO : la classe augmente de 1 et l'écart statique à un échelon s'annule, si la boucle reste stable. Mais il retire \\(90°\\) de phase à toutes les pulsations : la marge de phase chute, souvent jusqu'à l'instabilité. On l'associe donc à une action proportionnelle : correcteur PI (vu en 2ᵉ année), dont la cassure est placée bien sous \\(\\omega_{c0}\\)."},
-  {q:"Quelle est la FT d'un correcteur PI et son avantage principal ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\(C(p) = K_p(1 + 1/(T_i p)) = K_p(1+T_i p)/(T_i p)\\). Avantage : précision parfaite à l'échelon (intégrateur) + K_p permet de régler la rapidité sans trop dégrader la phase si T_i est bien choisi."},
+  {q:"Quelle est la FT d'un correcteur PI et son avantage principal ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\(C(p) = K_p\\Big(1 + \\dfrac{1}{T_i\\,p}\\Big) = K_p\\,\\dfrac{1 + T_i\\,p}{T_i\\,p}\\). Avantage : l'intégrateur annule l'écart statique à un échelon, et le gain \\(K_p\\) règle la rapidité sans trop dégrader la phase si \\(T_i\\) est bien choisi."},
   {q:"Comment choisir T_i d'un correcteur PI pour minimiser la dégradation de la marge de phase ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : placer la pulsation de cassure \\(1/T_i\\) du PI bien en dessous de \\(\\omega_{c0}\\) (coupure à 0 dB de la FTBO) : typiquement \\(1/T_i \\leq \\omega_{c0}/5\\), souvent \\(\\omega_{c0}/10\\). Autour de \\(\\omega_{c0}\\), le PI se comporte alors presque comme un gain pur et ne retire que 6 à 11° de marge de phase."},
   {q:"Que signifie « linéaire » pour un système ?", a:"Il vérifie le principe de superposition : si \\(e_1 \\to s_1\\) et \\(e_2 \\to s_2\\), alors \\(\\lambda e_1 + \\mu e_2 \\to \\lambda s_1 + \\mu s_2\\). Conséquence : la forme d'une réponse ne dépend pas de l'amplitude de l'entrée."},
   {q:"Citer trois non-linéarités usuelles.", a:"Hors programme en PTSI (vu en deuxième année) : la saturation (sortie plafonnée), le seuil ou zone morte (pas de sortie pour une petite entrée, frottement sec), l'hystérésis (chemins différents à la montée et à la descente, jeu)."},
@@ -25817,7 +25844,11 @@ const slciCards = [
 {q:"Paramètres canoniques d'un système masse-ressort-amortisseur (entrée : force, sortie : position) ?", a:"\\(m\\,x'' + c\\,x' + k\\,x = F\\) donne \\(H(p) = \\dfrac{1/k}{1 + \\frac{c}{k}\\,p + \\frac{m}{k}\\,p^2}\\) : \\(K = \\dfrac1k\\), \\(\\omega_0 = \\sqrt{\\dfrac{k}{m}}\\), \\(\\xi = \\dfrac{c}{2\\sqrt{km}}\\) (position comptée depuis l'équilibre).", cat:'form'},
 {q:"Grandeurs d'effort et de flux dans les domaines électrique, mécanique et hydraulique ?", a:"Électrique : tension et courant. Translation : force et vitesse. Rotation : couple et vitesse angulaire. Hydraulique : pression et débit volumique. Leur produit est une puissance (en thermique, le couple température-flux thermique n'a pas cette propriété)."},
 {q:"La transformée de Laplace inverse est-elle exigible aux concours ?", a:"Non : le programme exclut la transformée inverse et la résolution des équations différentielles. On doit savoir lire sur \\(S(p)\\) la stabilité, les valeurs initiale et finale, la pente à l'origine, la réponse sinusoïdale, et connaître les réponses-types des modèles de référence."},
-{q:"Comment simuler la réponse du premier ordre \\(\\tau\\,s' + s = K\\,e\\) par la méthode d'Euler ?", a:"\\(s_{k+1} = s_k + h\\,\\dfrac{K\\,e(t_k) - s_k}{\\tau}\\), avec un pas \\(h\\) de l'ordre de \\(\\tau/10\\) ; on vérifie qu'en divisant \\(h\\) par 2 le résultat ne change plus.", cat:'form'}
+{q:"Comment simuler la réponse du premier ordre \\(\\tau\\,s' + s = K\\,e\\) par la méthode d'Euler ?", a:"\\(s_{k+1} = s_k + h\\,\\dfrac{K\\,e(t_k) - s_k}{\\tau}\\), avec un pas \\(h\\) de l'ordre de \\(\\tau/10\\) ; on vérifie qu'en divisant \\(h\\) par 2 le résultat ne change plus.", cat:'form'},
+{q:"Comment décompose-t-on un signal périodique ? Cas du créneau ?", a:"En une valeur moyenne plus une somme de sinusoïdes de pulsations \\(\\omega, 2\\omega, 3\\omega\\ldots\\) : le fondamental et les harmoniques. Créneau de 0 à \\(E_0\\) : valeur moyenne \\(\\dfrac{E_0}{2}\\), fondamental d'amplitude \\(\\dfrac{2E_0}{\\pi}\\), puis harmoniques impairs seulement, l'harmonique \\(k\\) ayant pour amplitude \\(\\dfrac{2E_0}{k\\pi}\\).", cat:'form'},
+{q:"Réponse permanente d'un SLCI stable à une entrée périodique quelconque ?", a:"Par linéarité, on traite chaque terme à part : la valeur moyenne est multipliée par \\(H(0)\\), l'harmonique de pulsation \\(k\\omega\\) par \\(|H(jk\\omega)|\\) et déphasé de \\(\\arg H(jk\\omega)\\), puis on additionne. Un système lent devant la période atténue les harmoniques : sa sortie reste proche de \\(H(0)\\) fois la valeur moyenne."},
+{q:"Modèles usuels d'un moteur à courant continu, d'un réducteur, d'un passage vitesse → position ?", a:"Moteur, entrée tension, sortie vitesse : premier ordre \\(\\dfrac{\\Omega(p)}{U(p)} = \\dfrac{1/K}{1 + \\tau_m\\,p}\\) (\\(K\\) constante de couple, inductance négligée). Réducteur de rapport \\(r\\) : gain pur, \\(\\omega_s = r\\,\\omega_e\\). D'une vitesse à une position : intégrateur \\(\\dfrac1p\\). En série, ces fonctions de transfert se multiplient."},
+{q:"Quelles hypothèses rendent linéaire le modèle d'une chaîne mécanique ? Comment le valider ?", a:"Solides indéformables et sans jeu, frottements visqueux (force proportionnelle à la vitesse), paramètres constants, aucune saturation, système au repos à l'instant initial. On compare ensuite sa réponse à un essai ou à une simulation : un écart signale une hypothèse à revoir."}
 ];
 
 const slciFlash = makeFlash(slciCards,'slci','slci-flash-content','slci-flash-prog','slci-stats');
@@ -28921,484 +28952,7 @@ const ppmFlash = makeFlash(ppmCards,'ppm','ppm-flash-content','ppm-flash-prog','
 /* === NOUVEAUX SIMULATEURS (refactor) =========== */
 /* ============================================== */
 
-/* ============================================== */
-/* ============== SLCI SIMULATEUR =============== */
-/* ============================================== */
-(function(){
-  const canvas = document.getElementById('slci-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let mode = 't1';  // t1, t2, b1, b2
-
-  // Listeners mode
-  document.querySelectorAll('[data-slci-mode]').forEach(b => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('[data-slci-mode]').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      mode = b.dataset.slciMode;
-      // Afficher/cacher les contrôles selon le mode
-      const need2 = (mode === 't2' || mode === 'b2');
-      document.getElementById('slci-tau-ctrl').style.display = need2 ? 'none' : 'flex';
-      document.getElementById('slci-w0-ctrl').style.display = need2 ? 'flex' : 'none';
-      document.getElementById('slci-z-ctrl').style.display = need2 ? 'flex' : 'none';
-      drawSlci();
-    });
-  });
-
-  // Listeners sliders
-  ['slci-K','slci-tau','slci-w0','slci-z'].forEach(id => {
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.addEventListener('input', () => {
-      const formats = {
-        'slci-K': v => Number(v).toFixed(1),
-        'slci-tau': v => Number(v).toFixed(2)+' s',
-        'slci-w0': v => Number(v).toFixed(1)+' rad/s',
-        'slci-z': v => Number(v).toFixed(3),
-      };
-      document.getElementById(id+'-val').textContent = formats[id](el.value);
-      drawSlci();
-    });
-  });
-
-  function getSlciParams(){
-    return {
-      K: parseFloat(document.getElementById('slci-K').value),
-      tau: parseFloat(document.getElementById('slci-tau').value),
-      w0: parseFloat(document.getElementById('slci-w0').value),
-      z: parseFloat(document.getElementById('slci-z').value),
-    };
-  }
-
-  function resizeCanvasSlci(){
-    const r = canvas.getBoundingClientRect();
-    canvas.width = r.width * devicePixelRatio;
-    canvas.height = r.height * devicePixelRatio;
-    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-  }
-
-  function drawSlci(){
-    if(!document.getElementById('slci-simu').classList.contains('active')) return;
-    resizeCanvasSlci();
-    const p = getSlciParams();
-    const W = canvas.width/devicePixelRatio, H = canvas.height/devicePixelRatio;
-    const colors = getCanvasColors();
-    ctx.clearRect(0,0,W,H);
-
-    // Grille de fond
-    ctx.strokeStyle = colors.grid;
-    ctx.lineWidth = 1;
-    for(let x=0;x<W;x+=24){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
-    for(let y=0;y<H;y+=24){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
-
-    if(mode === 't1')      drawSlciT1(W, H, p, colors);
-    else if(mode === 't2') drawSlciT2(W, H, p, colors);
-    else if(mode === 'b1') drawSlciB1(W, H, p, colors);
-    else if(mode === 'b2') drawSlciB2(W, H, p, colors);
-  }
-
-  function setupAxes(W, H, colors, xLabel, yLabel){
-    const padL = 50, padR = 20, padT = 25, padB = 35;
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB);
-    ctx.moveTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
-    ctx.stroke();
-    ctx.fillStyle = colors.muted;
-    ctx.font = '12px JetBrains Mono';
-    if(ctx.measureText(yLabel).width > padL - 20) ctx.fillText(yLabel, padL + 6, padT - 9);
-    else ctx.fillText(yLabel, padL - 35, padT + 10);
-    ctx.textAlign = 'right';
-    ctx.fillText(xLabel, W - padR, H - padB + 22);
-    ctx.textAlign = 'left';
-    return { padL, padR, padT, padB };
-  }
-
-  // --- 1er ordre temporel ---
-  function drawSlciT1(W, H, p, colors){
-    const { padL, padR, padT, padB } = setupAxes(W, H, colors, 't (s)', 's(t)');
-    const tMax = 6 * p.tau;
-    const sInf = p.K; // E0=1
-    const yMax = sInf * 1.1;
-    const xRange = W - padL - padR, yRange = H - padT - padB;
-
-    // Tracer s(t) = K(1 - e^(-t/tau))
-    ctx.strokeStyle = __CVchap(ctx.canvas);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const N = 400;
-    for(let i = 0; i <= N; i++){
-      const t = (i/N) * tMax;
-      const s = sInf * (1 - Math.exp(-t / p.tau));
-      const x = padL + (i/N) * xRange;
-      const y = (H - padB) - (s / yMax) * yRange;
-      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // Asymptote
-    ctx.strokeStyle = __CVA('accent2',0.5);
-    ctx.setLineDash([4,4]);
-    ctx.beginPath();
-    const yAsym = (H - padB) - (sInf / yMax) * yRange;
-    ctx.moveTo(padL, yAsym); ctx.lineTo(W - padR, yAsym);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().accent2;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('K = ' + sInf.toFixed(2), W - padR - 80, yAsym - 6);
-
-    // Marqueur à t = tau (s = 63.2%)
-    const xTau = padL + (p.tau / tMax) * xRange;
-    const sTau = sInf * (1 - Math.exp(-1));
-    const yTau = (H - padB) - (sTau / yMax) * yRange;
-    ctx.strokeStyle = __CVA('green',0.6);
-    ctx.setLineDash([3,3]);
-    ctx.beginPath();
-    ctx.moveTo(xTau, H - padB); ctx.lineTo(xTau, yTau);
-    ctx.moveTo(padL, yTau); ctx.lineTo(xTau, yTau);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().green;
-    ctx.beginPath(); ctx.arc(xTau, yTau, 4, 0, 2*Math.PI); ctx.fill();
-    ctx.fillText('τ', xTau + 6, H - padB - 6);
-    ctx.fillText('63,2%', xTau + 6, yTau + 4);
-
-    // Tangente à l'origine (pente K/τ)
-    ctx.strokeStyle = __CVA('accent2',0.4);
-    ctx.setLineDash([2,4]);
-    ctx.beginPath();
-    ctx.moveTo(padL, H - padB);
-    const tOnTangent = p.tau; // tangente coupe l'asymptote à t = tau
-    const xTanEnd = padL + (tOnTangent / tMax) * xRange;
-    ctx.lineTo(xTanEnd, yAsym);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Régime / badge
-    const badge = document.getElementById('slci-regime-display');
-    badge.textContent = '1er ordre · H(p) = K/(1+τp)';
-    badge.className = 'regime-badge pseudo';
-
-    // Info
-    setInfo('τ', p.tau.toFixed(2)+' s',
-            't₅%', (3*p.tau).toFixed(2)+' s (3τ)',
-            'Dépassement', 'Aucun',
-            'Valeur finale', sInf.toFixed(2));
-  }
-
-  // --- 2e ordre temporel ---
-  function drawSlciT2(W, H, p, colors){
-    const { padL, padR, padT, padB } = setupAxes(W, H, colors, 't (s)', 's(t)');
-    const w0 = p.w0, z = p.z;
-    // Échelle de temps : tMax = 8 / (taux de décroissance), borné à 80 s.
-    // Taux = ξ·ω0 (pseudo-périodique / critique) ; en apériodique, c'est le pôle
-    // LENT |r1| = ω0(ξ − √(ξ²−1)) qui fixe la durée (sinon la courbe est coupée
-    // bien avant d'atteindre K). Continu en ξ = 1 (|r1| → ω0).
-    const decay = Math.max(0.1, z > 1 ? w0 * (z - Math.sqrt(z*z - 1)) : z * w0);
-    const tMax = 8 / decay;
-    const sInf = p.K;
-
-    // Calcul de s(t) selon les 3 régimes
-    let sFn, regime, regimeClass, dep;
-    if(z > 1.0 + 1e-6){
-      // Apériodique : s(t) = K·[1 + (r2·e^(r1·t) − r1·e^(r2·t)) / (r1 − r2)]
-      // → s(0) = 0 et s'(0) = 0 (A + B = −1, A·r1 + B·r2 = 0).
-      const r1 = -w0*(z - Math.sqrt(z*z - 1));
-      const r2 = -w0*(z + Math.sqrt(z*z - 1));
-      const A = r2 / (r1 - r2);
-      const B = -r1 / (r1 - r2);
-      sFn = t => sInf * (1 + A*Math.exp(r1*t) + B*Math.exp(r2*t));
-      regime = 'Apériodique · ξ = ' + z.toFixed(3) + ' > 1';
-      regimeClass = 'aperiodique';
-      dep = 'Aucun';
-    } else if(Math.abs(z - 1.0) < 1e-6){
-      // Critique
-      sFn = t => sInf * (1 - (1 + w0*t) * Math.exp(-w0*t));
-      regime = 'Critique · ξ ≈ 1';
-      regimeClass = 'critique';
-      dep = 'Aucun';
-    } else {
-      // Pseudo-périodique
-      const wp = w0 * Math.sqrt(1 - z*z);
-      const alpha = w0 * z;
-      sFn = t => sInf * (1 - Math.exp(-alpha*t) * (Math.cos(wp*t) + (alpha/wp)*Math.sin(wp*t)));
-      regime = 'Pseudo-périodique · ξ = ' + z.toFixed(3);
-      regimeClass = 'pseudo';
-      // Premier dépassement à t = π/wp
-      const tPeak = Math.PI / wp;
-      const sPeak = sFn(tPeak);
-      const D1 = ((sPeak - sInf) / sInf) * 100;
-      dep = D1.toFixed(1) + ' %';
-    }
-
-    // Échelle y
-    let yMax = sInf * 1.2;
-    if(z < 1 - 1e-6){
-      // Avec dépassement, ajuster
-      const wp = w0 * Math.sqrt(1 - z*z);
-      const tPeak = Math.PI / wp;
-      const sPeak = sFn(tPeak);
-      yMax = Math.max(yMax, sPeak * 1.1);
-    }
-    const yMin = 0;
-    const xRange = W - padL - padR, yRange = H - padT - padB;
-
-    // Asymptote
-    ctx.strokeStyle = __CVA('accent2',0.5);
-    ctx.setLineDash([4,4]);
-    ctx.beginPath();
-    const yAsym = (H - padB) - ((sInf - yMin) / (yMax - yMin)) * yRange;
-    ctx.moveTo(padL, yAsym); ctx.lineTo(W - padR, yAsym);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().accent2;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('K = ' + sInf.toFixed(2), W - padR - 80, yAsym - 6);
-
-    // Courbe
-    ctx.strokeStyle = __CVchap(ctx.canvas);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const N = 600;
-    for(let i = 0; i <= N; i++){
-      const t = (i/N) * tMax;
-      const s = sFn(t);
-      const x = padL + (i/N) * xRange;
-      const y = (H - padB) - ((s - yMin) / (yMax - yMin)) * yRange;
-      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    const badge = document.getElementById('slci-regime-display');
-    badge.textContent = regime;
-    badge.className = 'regime-badge ' + regimeClass;
-
-    // Temps de réponse à 5%
-    let t5 = NaN;
-    if(z >= 1 - 1e-6){
-      // Critique / apériodique : s(t)/K croît de 0 à 1 sans dépassement →
-      // t₅% = racine de s(t) = 0,95·K, par dichotomie sur la formule exacte
-      // (précis, indépendant du pas d'échantillonnage de la courbe).
-      if(sInf !== 0){
-        let lo = 0, hi = tMax;
-        while(sFn(hi) / sInf < 0.95 && hi < 1e6) hi *= 2;   // borne haute si la fenêtre est trop courte
-        for(let k = 0; k < 60; k++){
-          const m = (lo + hi) / 2;
-          if(sFn(m) / sInf < 0.95) lo = m; else hi = m;
-        }
-        t5 = hi;
-      }
-    } else {
-      // Pseudo-périodique : recherche numérique, à rebours, du dernier instant où
-      // |s − K| > 5 %·K. Au-delà de T = ln(20/√(1−ξ²))/(ξω0), l'enveloppe garantit
-      // un écart < 5 % : on balaie [0, max(tMax, T)] au pas du tracé (la fenêtre
-      // tracée, bornée à 80 s, est plus courte que t₅% quand ξ·ω0 est petit).
-      const tFin = Math.max(tMax, Math.log(20 / Math.sqrt(1 - z*z)) / Math.max(z * w0, 1e-3));
-      const n5 = Math.min(Math.ceil(N * tFin / tMax), 20 * N);
-      for(let i = n5-1; i >= 0; i--){
-        const t = (i/n5) * tFin;
-        if(Math.abs(sFn(t) - sInf) / sInf > 0.05){ t5 = t; break; }
-      }
-    }
-
-    setInfo('ω₀', w0.toFixed(2)+' rad/s',
-            't₅%', isNaN(t5) ? '—' : t5.toFixed(t5 < 1 ? 3 : 2)+' s',   // 3 décimales sous 1 s (ω0 élevé)
-            'Dépassement', dep,
-            'Valeur finale', sInf.toFixed(2));
-  }
-
-  // --- Bode 1er ordre ---
-  function drawSlciB1(W, H, p, colors){
-    const { padL, padR, padT, padB } = setupAxes(W, H, colors, 'log ω (rad/s)', 'GdB / φ°');
-    const wMin = 0.01 / p.tau, wMax = 100 / p.tau;
-    const logWMin = Math.log10(wMin), logWMax = Math.log10(wMax);
-    const xRange = W - padL - padR, yRange = (H - padT - padB) / 2;
-
-    // Deux courbes : gain (haut), phase (bas)
-    // Gain : axe y de -40 à +20 dB
-    const gMin = -40, gMax = 20 + 20*Math.log10(Math.max(p.K, 1));
-    const fMin = -100, fMax = 10;  // phase de 0 à -90, marges
-    const yGain = (g) => padT + ((gMax - g)/(gMax - gMin)) * yRange;
-    const yPhase = (f) => (H - padB) - ((f - fMin)/(fMax - fMin)) * yRange;
-    const xLog = (w) => padL + ((Math.log10(w) - logWMin)/(logWMax - logWMin)) * xRange;
-
-    // Séparateur visuel
-    ctx.strokeStyle = colors.muted;
-    ctx.setLineDash([2,3]);
-    ctx.beginPath();
-    ctx.moveTo(padL, padT + yRange); ctx.lineTo(W - padR, padT + yRange);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = colors.muted;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('Gain (dB)', padL + 5, padT + 12);
-    ctx.fillText('Phase (°)', padL + 5, padT + yRange + 14);
-
-    // Courbe Gain
-    ctx.strokeStyle = __CVchap(ctx.canvas);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const N = 300;
-    for(let i = 0; i <= N; i++){
-      const lw = logWMin + (i/N)*(logWMax - logWMin);
-      const w = Math.pow(10, lw);
-      const G = 20 * Math.log10(p.K / Math.sqrt(1 + (p.tau*w)**2));
-      const x = xLog(w), y = yGain(G);
-      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // Asymptotes du gain
-    ctx.strokeStyle = __CVA('accent2',0.5);
-    ctx.setLineDash([4,4]);
-    ctx.lineWidth = 1.2;
-    // Horizontale à 20log(K)
-    ctx.beginPath();
-    const G0 = 20*Math.log10(p.K);
-    ctx.moveTo(padL, yGain(G0)); ctx.lineTo(xLog(1/p.tau), yGain(G0));
-    // Pente -20dB/déc à partir de 1/tau
-    ctx.lineTo(W - padR, yGain(G0 - 20*(logWMax - Math.log10(1/p.tau))));
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Courbe Phase
-    ctx.strokeStyle = __CV().accent2;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for(let i = 0; i <= N; i++){
-      const lw = logWMin + (i/N)*(logWMax - logWMin);
-      const w = Math.pow(10, lw);
-      const phi = -Math.atan(p.tau * w) * 180 / Math.PI;
-      const x = xLog(w), y = yPhase(phi);
-      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // Marqueur pulsation de cassure
-    const wc = 1/p.tau;
-    ctx.strokeStyle = __CVA('green',0.6);
-    ctx.setLineDash([3,3]);
-    ctx.beginPath();
-    ctx.moveTo(xLog(wc), padT); ctx.lineTo(xLog(wc), H - padB);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().green;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('1/τ = ' + wc.toFixed(2), xLog(wc) + 4, padT + 12);
-
-    const badge = document.getElementById('slci-regime-display');
-    badge.textContent = '1er ordre · Bode';
-    badge.className = 'regime-badge pseudo';
-
-    setInfo('ω cassure', wc.toFixed(3)+' rad/s',
-            'Gain @ ω→0', (20*Math.log10(p.K)).toFixed(1)+' dB',
-            'Pente HF', '−20 dB/déc',
-            'φ @ ω cassure', '−45°');
-  }
-
-  // --- Bode 2e ordre ---
-  function drawSlciB2(W, H, p, colors){
-    const { padL, padR, padT, padB } = setupAxes(W, H, colors, 'log ω (rad/s)', 'GdB / φ°');
-    const w0 = p.w0, z = p.z;
-    const wMin = 0.01 * w0, wMax = 100 * w0;
-    const logWMin = Math.log10(wMin), logWMax = Math.log10(wMax);
-    const xRange = W - padL - padR, yRange = (H - padT - padB) / 2;
-
-    const gMin = -60, gMax = Math.max(20, 30 + 20*Math.log10(p.K));
-    const fMin = -200, fMax = 20;
-    const yGain = (g) => padT + ((gMax - g)/(gMax - gMin)) * yRange;
-    const yPhase = (f) => (H - padB) - ((f - fMin)/(fMax - fMin)) * yRange;
-    const xLog = (w) => padL + ((Math.log10(w) - logWMin)/(logWMax - logWMin)) * xRange;
-
-    // Séparateur
-    ctx.strokeStyle = colors.muted;
-    ctx.setLineDash([2,3]);
-    ctx.beginPath();
-    ctx.moveTo(padL, padT + yRange); ctx.lineTo(W - padR, padT + yRange);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = colors.muted;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('Gain (dB)', padL + 5, padT + 12);
-    ctx.fillText('Phase (°)', padL + 5, padT + yRange + 14);
-
-    // Gain
-    ctx.strokeStyle = __CVchap(ctx.canvas);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const N = 400;
-    for(let i = 0; i <= N; i++){
-      const lw = logWMin + (i/N)*(logWMax - logWMin);
-      const w = Math.pow(10, lw);
-      const u = w / w0;
-      const denom = Math.sqrt((1 - u*u)**2 + (2*z*u)**2);
-      const G = 20 * Math.log10(p.K / denom);
-      const x = xLog(w), y = yGain(G);
-      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // Phase
-    ctx.strokeStyle = __CV().accent2;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for(let i = 0; i <= N; i++){
-      const lw = logWMin + (i/N)*(logWMax - logWMin);
-      const w = Math.pow(10, lw);
-      const u = w / w0;
-      let phi = -Math.atan2(2*z*u, 1 - u*u) * 180 / Math.PI;
-      const x = xLog(w), y = yPhase(phi);
-      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // Marqueur w0
-    ctx.strokeStyle = __CVA('green',0.6);
-    ctx.setLineDash([3,3]);
-    ctx.beginPath();
-    ctx.moveTo(xLog(w0), padT); ctx.lineTo(xLog(w0), H - padB);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().green;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('ω₀ = ' + w0.toFixed(2), xLog(w0) + 4, padT + 12);
-
-    // Résonance ?
-    const hasReson = z < 1/Math.sqrt(2);
-    let wr = NaN, Gr = NaN;
-    if(hasReson){
-      wr = w0 * Math.sqrt(1 - 2*z*z);
-      const u = wr/w0;
-      Gr = 20 * Math.log10(p.K / Math.sqrt((1-u*u)**2 + (2*z*u)**2));
-    }
-
-    const badge = document.getElementById('slci-regime-display');
-    badge.textContent = hasReson
-      ? '2e ordre · Résonance (ξ < √2/2)'
-      : '2e ordre · Pas de résonance';
-    badge.className = 'regime-badge ' + (hasReson ? 'pseudo' : 'critique');
-
-    setInfo('ω₀', w0.toFixed(2)+' rad/s',
-            'ξ', z.toFixed(3),
-            'ω résonance', hasReson ? wr.toFixed(2)+' rad/s' : 'Aucune',
-            'G max', hasReson ? Gr.toFixed(1)+' dB' : (20*Math.log10(p.K)).toFixed(1)+' dB');
-  }
-
-  function setInfo(l1, v1, l2, v2, l3, v3, l4, v4){
-    document.getElementById('slci-info-l1').textContent = l1;
-    document.getElementById('slci-info-v1').textContent = v1;
-    document.getElementById('slci-info-l2').textContent = l2;
-    document.getElementById('slci-info-v2').textContent = v2;
-    document.getElementById('slci-info-l3').textContent = l3;
-    document.getElementById('slci-info-v3').textContent = v3;
-    document.getElementById('slci-info-l4').textContent = l4;
-    document.getElementById('slci-info-v4').textContent = v4;
-  }
-
-  window.drawSlci = drawSlci;
-})();
+/* (Simulateur SLCI : chapitres/interactif/slci.js, chargé à la demande) */
 
 /* ============================================== */
 /* ============== FILTRES SIMULATEUR ============ */
