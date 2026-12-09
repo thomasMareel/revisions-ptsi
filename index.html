@@ -2426,6 +2426,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #mp-canvas{ --h:480px; }
 #cpt-canvas{ --h:520px; }
 #cap-canvas{ --h:540px; }
+#seq-canvas{ --h:560px; }   /* diagramme d'états (moitié haute) + chronogramme */
 #ech-canvas{ --h:520px; }
 #tou-canvas{ --h:500px; }
 #ecl-canvas{ --h:560px; }
@@ -15392,7 +15393,109 @@ const cstCards = [
 <section class="panel" id="seq-meth"></section>
 <section class="panel" id="seq-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Diagrammes d'états en action</h2>
+  <p class="lead">Un diagramme d'états ne prend vie que lorsque des événements arrivent. Ici, c'est toi qui les déclenches : l'état actif s'éclaire, la transition franchie se colore, un événement sans transition est signalé comme perdu, et le chronogramme des entrées, des sorties et des variables se construit au fil du temps. Le programme simulé suit la structure du §6 : une variable d'état, un cycle de 20 ms, un test par transition.</p>
+  <div class="mode-switch">
+    <button class="active" data-seq-mode="portail">Portail</button>
+    <button data-seq-mode="distributeur">Distributeur</button>
+    <button data-seq-mode="lavage">Lave-linge</button>
+    <button data-seq-mode="memoire">Mémoire et fronts</button>
+  </div>
+  <span class="regime-badge" id="seq-badge">Appuie sur « Télécommande » : dans l'état Fermé, l'événement tel déclenche l'ouverture</span>
+  <div class="sim-controls">
+    <div class="control" id="seq-montage-ctrl" style="display:none">
+      <label for="seq-montage" id="seq-montage-lab">Montage</label>
+      <select id="seq-montage">
+        <option value="arret" selected>Marche-arrêt, arrêt prioritaire</option>
+        <option value="marche">Marche-arrêt, marche prioritaire</option>
+        <option value="niveau">Télérupteur sur le niveau</option>
+        <option value="front">Télérupteur sur le front montant</option>
+      </select>
+    </div>
+    <div class="control" id="seq-ev-ctrl">
+      <label id="seq-ev-lab">Événements</label>
+      <div id="seq-evs" role="group" aria-labelledby="seq-ev-lab" style="grid-column:1 / -1; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.4rem; user-select:none; -webkit-user-select:none; touch-action:manipulation">
+        <button type="button" class="btn" data-seq-ev="tel">Télécommande (tel)</button>
+        <button type="button" class="btn" data-seq-ev="p10" style="display:none">10 c</button>
+        <button type="button" class="btn" data-seq-ev="p20" style="display:none">20 c</button>
+        <button type="button" class="btn" data-seq-ev="p50" style="display:none">50 c</button>
+        <button type="button" class="btn" data-seq-ev="p100" style="display:none">1 €</button>
+        <button type="button" class="btn" data-seq-ev="choix" style="display:none">Choix</button>
+        <button type="button" class="btn" data-seq-ev="annul" style="display:none">Annulation</button>
+        <button type="button" class="btn" data-seq-ev="m" style="display:none">Marche (m)</button>
+        <button type="button" class="btn" data-seq-ev="a" style="display:none">Arrêt (a)</button>
+        <button type="button" class="btn" data-seq-ev="b" style="display:none">Bouton (b)</button>
+        <button type="button" class="btn btn-ghost" data-seq-ev="raz">Réinitialiser</button>
+      </div>
+    </div>
+    <div class="control" id="seq-obs-ctrl">
+      <input type="checkbox" id="seq-obs">
+      <label for="seq-obs">Obstacle dans le faisceau (obs)</label>
+      <span class="value" id="seq-obs-val">libre</span>
+    </div>
+    <div class="control" id="seq-tempo-ctrl">
+      <label for="seq-tempo" id="seq-tempo-lab">Temporisation after(Δt) de l'état Ouvert</label>
+      <input type="range" id="seq-tempo" min="5" max="40" step="1" value="15">
+      <span class="value" id="seq-tempo-val">15 s</span>
+    </div>
+    <div class="control" id="seq-course-ctrl">
+      <label for="seq-course" id="seq-course-lab">Durée d'une course du portail</label>
+      <input type="range" id="seq-course" min="4" max="20" step="1" value="8">
+      <span class="value" id="seq-course-val">8 s</span>
+    </div>
+    <div class="control" id="seq-prix-ctrl" style="display:none">
+      <label for="seq-prix" id="seq-prix-lab">Prix de la boisson</label>
+      <input type="range" id="seq-prix" min="50" max="250" step="10" value="120">
+      <span class="value" id="seq-prix-val">120 c</span>
+    </div>
+    <div class="control" id="seq-prep-ctrl" style="display:none">
+      <label for="seq-prep" id="seq-prep-lab">Durée de la préparation</label>
+      <input type="range" id="seq-prep" min="3" max="20" step="1" value="8">
+      <span class="value" id="seq-prep-val">8 s</span>
+    </div>
+    <div class="control" id="seq-t-ctrl" style="display:none">
+      <label for="seq-t" id="seq-t-lab">Instant observé depuis l'appui sur départ</label>
+      <input type="range" id="seq-t" min="0" max="55" step="any" value="20.1667">
+      <span class="value" id="seq-t-val">20 min 10 s</span>
+    </div>
+    <div class="control" id="seq-tf-ctrl" style="display:none">
+      <label for="seq-tf" id="seq-tf-lab">Température de l'eau froide</label>
+      <input type="range" id="seq-tf" min="5" max="30" step="1" value="15">
+      <span class="value" id="seq-tf-val">15 °C</span>
+    </div>
+    <div class="control" id="seq-fuite-ctrl" style="display:none">
+      <label for="seq-fuite" id="seq-fuite-lab">Fuite détectée (0 : aucune)</label>
+      <input type="range" id="seq-fuite" min="0" max="52" step="1" value="0">
+      <span class="value" id="seq-fuite-val">aucune</span>
+    </div>
+    <div class="control" id="seq-tc-ctrl" style="display:none">
+      <label for="seq-tc" id="seq-tc-lab">Durée d'un cycle (ralentie pour l'œil)</label>
+      <input type="range" id="seq-tc" min="100" max="1000" step="50" value="400">
+      <span class="value" id="seq-tc-val">400 ms</span>
+    </div>
+    <div class="control" id="seq-vit-ctrl">
+      <label for="seq-vit" id="seq-vit-lab">Vitesse du temps simulé</label>
+      <select id="seq-vit">
+        <option value="1" selected>temps réel</option>
+        <option value="2">2 fois plus vite</option>
+        <option value="4">4 fois plus vite</option>
+      </select>
+    </div>
+    <div class="control" id="seq-anim-ctrl">
+      <input type="checkbox" id="seq-anim" checked>
+      <label for="seq-anim">Le temps s'écoule</label>
+      <span class="value" id="seq-anim-val">oui</span>
+    </div>
+  </div>
+  <canvas id="seq-canvas"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="seq-l1">—</span><span id="seq-i1">—</span></div>
+    <div><span class="lbl" id="seq-l2">—</span><span id="seq-i2">—</span></div>
+    <div><span class="lbl" id="seq-l3">—</span><span id="seq-i3">—</span></div>
+    <div><span class="lbl" id="seq-l4">—</span><span id="seq-i4">—</span></div>
+    <div><span class="lbl" id="seq-l5">—</span><span id="seq-i5">—</span></div>
+  </div>
+  <p class="notice">Modèles du cours. Portail (§5 à §7) : la transition de sécurité <code>when(obs)</code> est testée avant <code>when(ff)</code>, et la temporisation <code>after(Δt)</code> se compte depuis l'entrée dans Ouvert. Distributeur (§5) : crédit \(c\) en centimes, gardes complémentaires \([c \geq \text{prix}]\) et \([c \lt \text{prix}]\), transitions internes dans Paiement, transition d'achèvement à la fin de la préparation. Lave-linge (§4, exercice 5) : remplissage à 12 L/min jusqu'à 15 L, lavage de 40 min (Tourne 12 s, Repos 3 s ; Chauffe jusqu'à \(T_2 = 40\ \text{°C}\) à +1,7 °C/min, Veille jusqu'à \(T_1 = 37\ \text{°C}\) à −0,25 °C/min), vidange à 20 L/min, essorage de 8 min. Mémoire (§1, §2) : \(M_{k+1} = \overline{a_k}\,(m_k + M_k)\) ou \(M_{k+1} = m_k + \overline{a_k}\,M_k\) ; télérupteur \(L_{k+1} = L_k \oplus b_k\) sur le niveau, \(L_{k+1} = L_k \oplus \uparrow b_k\) sur le front, avec \(\uparrow b_k = b_k\cdot\overline{b_{k-1}}\). À essayer : régler une course de 12 s et after(30 s) pour retrouver le chronogramme du §7 ; appuyer sur tel pendant l'ouverture (événement perdu), couper le faisceau pendant la fermeture ; rejouer l'achat du §7 (50 c, 20 c, choix, 1 €, choix) avec une préparation de 8 s, puis choisir avec un crédit insuffisant ; placer la fuite pendant le lavage ; maintenir le bouton du télérupteur sur le niveau pendant plusieurs cycles, puis sur le front.</p>
 </div>
 </section>
 <section class="panel" id="seq-flash">
@@ -23755,7 +23858,24 @@ const seqCards = [
   {q:"Quel est le rôle de l'ordre des tests dans une branche du programme ?", a:"Il fixe la priorité quand deux transitions sont franchissables au même cycle : la sécurité (obstacle, défaut, arrêt) se teste en premier."},
   {q:"Durée typique d'un cycle de carte de commande, et conséquences ?", a:"De l'ordre de \\(1\\) à \\(10\\ \\text{ms}\\). Un appui de \\(0{,}2\\ \\text{s}\\) dure une vingtaine de cycles : réagir au front, pas au niveau. Une temporisation est détectée avec au plus un cycle de retard.", cat:'val'},
   {q:"Quatre propriétés à vérifier sur un diagramme d'états ?", a:"Déterminisme (gardes exclusives), complétude (chaque événement traité ou ignoré exprès), vivacité (aucun état puits ni inaccessible), sûreté (situations dangereuses impossibles)."},
-  {q:"Qu'est-ce qu'un chronogramme ?", a:"La représentation, sur un même axe des temps, des entrées, des sorties et de l'état actif d'un système séquentiel : des créneaux pour les variables logiques, une bande découpée en intervalles pour l'état."}
+  {q:"Qu'est-ce qu'un chronogramme ?", a:"La représentation, sur un même axe des temps, des entrées, des sorties et de l'état actif d'un système séquentiel : des créneaux pour les variables logiques, une bande découpée en intervalles pour l'état."},
+  {q:"Front descendant d'une entrée \\(b\\), en temps discret ?", a:"\\(\\downarrow b_k = \\overline{b_k}\\cdot b_{k-1}\\) : vrai au seul cycle où \\(b\\) passe de 1 à 0 (bouton relâché, objet qui quitte une cellule).", cat:'form'},
+  {q:"Comment tracer une variable numérique (crédit, compteur) dans un chronogramme ?", a:"En escalier : elle ne change qu'aux franchissements qui la modifient (effet d'une transition, transition interne, action d'entrée ou de sortie) et reste constante entre deux. On ajoute en pointillés le seuil auquel une garde la compare."},
+  {q:"Dans un programme de commande, quel type pour une entrée tout ou rien, un compteur, une date, le nom d'un état ?", a:"Booléen (bool), entier (int), flottant (float), chaîne de caractères (str). Un crédit se compte en centimes entiers : les flottants sont des valeurs approchées, et dix pièces de 0,10 € additionnées en euros flottants ne font pas exactement 1 €."},
+  {q:"Variable locale, variable globale : quelle différence ?", a:"Une variable affectée dans une fonction est locale : elle n'existe que pendant l'appel. Une globale est définie hors de toute fonction ; une fonction peut la lire, mais l'affecter la rend locale dans toute la fonction (erreur à l'exécution). On passe donc la valeur en argument et on renvoie la nouvelle."},
+  {q:"Qu'est-ce qu'une table de trace ?", a:"L'exécution d'un algorithme à la main : une ligne par tour de boucle, une colonne par variable. C'est l'outil de base pour analyser un algorithme inconnu ou trouver une erreur."},
+  {q:"Que contient la spécification d'un algorithme ?", a:"Ce qu'il fait, ses entrées (type, unité, hypothèses) et ce qu'il renvoie, sans dire comment. Elle s'écrit dans la chaîne de documentation de la fonction et sert de référence aux tests."},
+  {q:"Boucle bornée, boucle non bornée : un exemple de chaque dans une commande ?", a:"Non bornée : la boucle principale de la carte (while True), qui répète le cycle lire-calculer-écrire jusqu'à la coupure. Bornée : le parcours d'un enregistrement ou d'un scénario de test (for)."},
+  {q:"Pourquoi ne jamais tester une date ou un volume calculé par une égalité ?", a:"Une grandeur flottante calculée cycle après cycle tombe rarement pile sur la valeur visée : le test ne serait jamais vrai (temporisation jamais échue, pompe jamais arrêtée). On teste une inégalité, par exemple \\(t - t_e \\geq \\Delta t\\)."},
+  {q:"Que sont les rebonds d'un contact, et comment s'en protéger ?", a:"À l'appui, le contact d'un bouton mécanique s'ouvre et se ferme plusieurs fois pendant quelques millisecondes : un comptage de fronts verrait plusieurs appuis. On ne retient un changement de niveau qu'après qu'il est resté stable pendant un nombre fixé de cycles (filtre anti-rebond)."},
+  {q:"Deux événements au même cycle : pourquoi l'ordre de traitement compte-t-il ?", a:"Le programme les traite l'un après l'autre ; si le premier fait changer d'état, le second peut n'avoir plus de transition et être perdu. L'ordre se choisit pour la sûreté : au passage à niveau, l'annonce d'un train se traite avant la sortie du précédent."},
+  {q:"Qu'est-ce qu'une temporisation de surveillance ?", a:"Une transition after(\\(\\Delta t\\)), avec \\(\\Delta t\\) nettement supérieur à la durée normale, qui quitte un état d'attente vers un état de défaut si l'événement attendu (niveau atteint, fin de course) ne vient pas. Sans elle, une panne de capteur bloquerait le système sans alerte."},
+  {q:"Comment servir plus tard un événement qui survient dans un état où il n'a pas de transition ?", a:"Le mémoriser : une transition interne d'un état englobant met une variable à vrai, une garde la teste ensuite, et la variable est remise à faux quand la demande est servie. Une région concurrente dédiée peut jouer le même rôle."},
+  {q:"Barrière de parking : pourquoi deux états, Levée puis Passage ?", a:"Pour séparer l'attente de l'arrivée de la voiture et l'attente de son départ. Un seul état quitté quand la boucle de détection ne voit plus de véhicule ferait redescendre la lisse aussitôt levée, la voiture n'étant pas encore dessous."},
+  {q:"Que signifie « sécurité positive » ?", a:"Une panne (capteur, liaison, alimentation) doit conduire le système dans un état sûr : barrières d'un passage à niveau baissées, moteur arrêté, vanne fermée. La panne est ensuite signalée, par exemple par une temporisation de surveillance."},
+  {q:"Pour compter un train de plus pendant la protection d'un passage à niveau, transition interne ou réflexive ?", a:"Interne : elle modifie le compteur sans quitter l'état, donc sans réinitialiser les régions (feux, barrières) ni relancer les temporisations. Une réflexive ramènerait la région des barrières à son état initial alors qu'elles sont déjà baissées."},
+  {q:"Que porte l'en-tête du cadre d'un diagramme d'états SysML ?", a:"Le type de diagramme (stm), le nom du bloc dont il décrit le comportement et le nom du diagramme. La syntaxe SysML n'est pas exigible : la structure est fournie, à lire ou à compléter."},
+  {q:"Dans un chronogramme, comment apparaissent une activité do et une action ponctuelle ?", a:"Une activité do donne un créneau qui couvre tout le séjour dans l'état. Une action ponctuelle (entry, exit, effet d'une transition) donne une impulsion ou un changement de valeur à l'instant du franchissement."}
 ];
 const seqFlash = makeFlash(seqCards,'seq','seq-flash-content','seq-flash-prog','seq-stats');
 
