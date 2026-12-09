@@ -2361,6 +2361,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #en2-canvas{ --h:520px; }
 #dy2-canvas{ --h:540px; }
 #corr-canvas{ --h:560px; }
+#prec-canvas{ --h:560px; }   /* consigne et sortie, puis écart ε(t) ; ou trois graphes en fonction de K */
 #tph-canvas{ --h:540px; }
 #mca-canvas{ --h:540px; }
 #mcc-canvas{ --h:560px; }
@@ -15024,7 +15025,69 @@ const cstCards = [
 <section class="panel" id="prec-meth"></section>
 <section class="panel" id="prec-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Précision, rapidité et perturbation</h2>
+  <p class="lead">Une boucle à retour unitaire : choisis la classe de la FTBO, son gain K, la consigne et une perturbation. La consigne, la sortie et l'écart ε(t) sont tracés, et l'écart permanent prévu par le théorème de la valeur finale est comparé à la courbe. Le mode « Compromis selon K » montre, pour tous les gains, ce que gagne la précision et ce que perd l'amortissement.</p>
+  <div class="mode-switch">
+    <button class="active" data-prec-mode="temps">Réponse temporelle</button>
+    <button data-prec-mode="compromis">Compromis selon K</button>
+  </div>
+  <span class="regime-badge" id="prec-badge">Classe 0 : l'écart statique diminue quand K augmente, mais le dépassement croît</span>
+  <div class="sim-controls">
+    <div class="control" id="prec-classe-ctrl">
+      <label for="prec-classe">Classe de la FTBO</label>
+      <select id="prec-classe">
+        <option value="0" selected>classe 0 : K/((1 + 0,5p)(1 + 0,05p))</option>
+        <option value="1">classe 1 : K/(p(1 + 0,1p))</option>
+        <option value="2">classe 2 : K(1 + 0,5p)/(p²(1 + 0,05p))</option>
+        <option value="2s">classe 2 sans zéro : K/(p²(1 + 0,5p))</option>
+      </select>
+    </div>
+    <div class="control" id="prec-k-ctrl">
+      <label for="prec-k">Gain K de la FTBO (échelle logarithmique)</label>
+      <input type="range" id="prec-k" min="-1" max="3" step="0.001" value="1.279">
+      <span class="value" id="prec-k-val">19</span>
+    </div>
+    <div class="control" id="prec-cons-ctrl">
+      <label for="prec-cons">Consigne</label>
+      <select id="prec-cons">
+        <option value="echelon" selected>échelon E₀ = 1</option>
+        <option value="rampe">rampe de pente a = 1 par seconde</option>
+        <option value="parabole">parabole b t²/2, b = 1</option>
+      </select>
+    </div>
+    <div class="control" id="prec-pert-ctrl">
+      <label for="prec-pert">Perturbation en échelon D₀ = 0,5 (à mi-essai)</label>
+      <select id="prec-pert">
+        <option value="aucune" selected>aucune</option>
+        <option value="apres">présente (aucun intégrateur)</option>
+        <option value="avant" hidden disabled>entre avant l'intégrateur</option>
+      </select>
+    </div>
+    <div class="control" id="prec-pole-ctrl">
+      <label for="prec-pole">Constante de temps négligée de 0,02 s (actionneur)</label>
+      <input type="checkbox" id="prec-pole" style="width:auto;align-self:start">
+      <span class="value" id="prec-pole-val">non</span>
+    </div>
+    <div class="control" id="prec-etol-ctrl" style="display:none">
+      <label for="prec-etol">Écart permanent toléré</label>
+      <input type="range" id="prec-etol" min="0.01" max="0.3" step="0.005" value="0.05">
+      <span class="value" id="prec-etol-val">0,05</span>
+    </div>
+    <div class="control" id="prec-dtol-ctrl" style="display:none">
+      <label for="prec-dtol">Dépassement toléré</label>
+      <input type="range" id="prec-dtol" min="0" max="50" step="1" value="10">
+      <span class="value" id="prec-dtol-val">10 %</span>
+    </div>
+  </div>
+  <canvas id="prec-canvas"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="prec-l1">—</span><span id="prec-i1">—</span></div>
+    <div><span class="lbl" id="prec-l2">—</span><span id="prec-i2">—</span></div>
+    <div><span class="lbl" id="prec-l3">—</span><span id="prec-i3">—</span></div>
+    <div><span class="lbl" id="prec-l4">—</span><span id="prec-i4">—</span></div>
+    <div><span class="lbl" id="prec-l5">—</span><span id="prec-i5">—</span></div>
+  </div>
+  <p class="notice">Retour unitaire, FTBO : classe 0 \(\dfrac{K}{(1 + 0{,}5p)(1 + 0{,}05p)}\) (convoyeur du §8) ; classe 1 \(\dfrac{K}{p\,(1 + 0{,}1p)}\) (§4, §7) ; classe 2 \(\dfrac{K\,(1 + 0{,}5p)}{p^2\,(1 + 0{,}05p)}\) ; classe 2 sans zéro \(\dfrac{K}{p^2\,(1 + 0{,}5p)}\) (piège du §2). La perturbation \(D_0 = 0{,}5\) se soustrait entre la chaîne amont (correcteur, gain \(K\)) et la chaîne aval (processus, gain statique 1) ; « après l'intégrateur » place les intégrateurs dans le correcteur, « avant » dans le processus. La constante de temps négligée ajoute \(\dfrac{1}{1 + 0{,}02p}\) en amont. Réponses exactes du modèle linéaire. <strong>À essayer</strong> : classe 0, K = 19 puis 7,7 (figure du §8) ; classe 1 en rampe (§7) ; une perturbation avant puis après l'intégrateur (§3) ; la classe 2 sans zéro ; un fort gain avec la constante de temps négligée.</p>
 </div>
 </section>
 <section class="panel" id="prec-flash">
@@ -23336,28 +23399,28 @@ const stabCards = [
 const stabFlash = makeFlash(stabCards,'stab','stab-flash-content','stab-flash-prog','stab-stats');
 
 const precCards = [
-  {q:"Classe d'un système : définition.",a:"Nombre de pôles à l'origine (intégrateurs) de HBO(p). Classe = 0, 1, 2, ..."},
-  {q:"Erreur statique d'un système de classe 0 sur échelon E.",a:"ε₀ = E/(1+K₀) où K₀ = HBO(0). Non nulle si K₀ ≠ ∞."},
-  {q:"Erreur d'un système de classe ≥ 1 sur un échelon.",a:"ε∞ = 0. L'intégrateur assure le suivi parfait en régime permanent."},
-  {q:"Erreur de traînage εv d'un système de classe 1 sur rampe v·t.",a:"εv = v/Kv où Kv = lim(p→0) p·HBO(p)."},
+  {q:"Classe d'un système : définition.",a:"Le nombre \\( \\alpha \\) de pôles nuls (intégrateurs) de la FTBO : \\( H_{BO}(p) = \\dfrac{K}{p^\\alpha}\\cdot\\dfrac{1 + \\cdots}{1 + \\cdots} \\). Elle fixe la précision : écart statique nul dès la classe 1, écart de traînage nul dès la classe 2."},
+  {q:"Erreur statique d'un système de classe 0 sur échelon E.",a:"\\( \\varepsilon_s = \\dfrac{E_0}{1 + K} \\), avec \\( K = H_{BO}(0) \\) le gain de la FTBO (retour unitaire, boucle fermée stable) : il diminue quand \\( K \\) augmente, sans jamais s'annuler."},
+  {q:"Erreur d'un système de classe ≥ 1 sur un échelon.",a:"\\( \\varepsilon_\\infty = 0 \\) si la boucle fermée est stable : l'intégrateur de la FTBO annule l'écart statique, quel que soit le gain."},
+  {q:"Erreur de traînage εv d'un système de classe 1 sur rampe v·t.",a:"\\( \\varepsilon_v = \\dfrac{v}{K} \\), où \\( K = \\lim_{p \\to 0} p\\,H_{BO}(p) \\) est le gain de la FTBO (en \\( \\text{s}^{-1} \\)) ; retard de traînage \\( t_v = \\varepsilon_v/v = 1/K \\)."},
   {q:"Erreur d'un système de classe 0 sur une rampe.",a:"ε∞ → ∞. Le système ne peut pas suivre une consigne à vitesse constante."},
-  {q:"Théorème de la valeur finale.",a:"ε∞ = lim(p→0) p·ε(p). Valable seulement si le système est stable."},
-  {q:"Comment améliorer la précision sur échelon (classe 0) ?",a:"Augmenter K₀ (→ ε₀ diminue) ou ajouter un intégrateur (correcteur I → classe 1 → ε₀=0)."},
+  {q:"Théorème de la valeur finale.",a:"\\( \\lim_{t \\to +\\infty} f(t) = \\lim_{p \\to 0} p\\,F(p) \\), valable seulement si \\( f \\) a une limite finie (boucle fermée stable, entrée qui tend vers une constante). Ex. : \\( \\varepsilon_\\infty = \\lim_{p \\to 0} p\\,\\varepsilon(p) \\)."},
+  {q:"Comment améliorer la précision sur échelon (classe 0) ?",a:"Augmenter le gain \\( K \\) de la FTBO (\\( \\varepsilon_s = E_0/(1 + K) \\) diminue, mais les marges aussi) ou ajouter une action intégrale (classe 1 : \\( \\varepsilon_s = 0 \\), si la boucle reste stable)."},
   {q:"FT d'un correcteur Proportionnel.",a:"C(p) = KP. Augmente le gain sans modifier la phase ni la classe."},
-  {q:"FT d'un correcteur PI.",a:"C(p) = KP(1+1/(Ti·p)). Ajoute un intégrateur → monte la classe d'un cran → annule ε statique."},
+  {q:"FT d'un correcteur PI.",a:"Hors programme en PTSI (vu en 2ᵉ année) : \\( C(p) = K_p\\left(1 + \\dfrac{1}{T_ip}\\right) = K_p\\,\\dfrac{1 + T_ip}{T_ip} \\). Il ajoute un intégrateur : la classe augmente de 1 et l'écart statique s'annule."},
   {q:"FT d'un correcteur PD.",a:"Hors programme (pour aller plus loin) : C(p) = KP(1+Td·p). Avance de phase → améliore Mφ et accélère la réponse."},
   {q:"FT d'un correcteur PID.",a:"Hors programme (pour aller plus loin) : C(p) = KP(1+1/(Ti·p)+Td·p). Combine précision (I) et rapidité/stabilité (D)."},
   {q:"Où placer la cassure 1/Ti du correcteur PI ?",a:"Hors programme en PTSI (vu en 2ᵉ année) : une décade sous la pulsation de coupure, \\(1/T_i \\approx \\omega_{c0}/10\\). Le PI se comporte alors presque comme un gain pur en \\(\\omega_{c0}\\) et ne retire qu'environ 6° de marge de phase."},
   {q:"Règle de Ziegler-Nichols (boucle fermée) : données nécessaires.",a:"Hors programme (pour aller plus loin) : Gain ultime Kult (oscillations entretenues) et période ultime Tult."},
-  {q:"Paramètres PID par Ziegler-Nichols.",a:"Hors programme (pour aller plus loin) : KP = 0,6·Kult, Ti = Tult/2, Td = Tult/8.", cat:'form'},
+  {q:"Paramètres PID par Ziegler-Nichols.",a:"Hors programme (pour aller plus loin) : \\( K_P = 0{,}6\\,K_{ult} \\), \\( T_i = T_{ult}/2 \\), \\( T_d = T_{ult}/8 \\).", cat:'form'},
   {q:"Effet d'un correcteur I sur les marges.",a:"Un intégrateur pur ajoute \\(-90°\\) de phase à toutes les pulsations : la marge de phase chute fortement, souvent jusqu'à l'instabilité. Un PI (vu en 2ᵉ année), dont la cassure \\(1/T_i\\) est placée bien sous \\(\\omega_{c0}\\), limite cette perte à quelques degrés."},
   {q:"Effet d'un correcteur D sur les marges.",a:"Hors programme (pour aller plus loin) : Avance de phase → augmente Mφ. Inconvénient : amplifie les bruits haute fréquence."},
-  {q:"Compromis fondamental en asservissement.",a:"On ne peut pas maximiser simultanément précision, rapidité et marges. Toujours un compromis."},
-  {q:"Constante de vitesse Kv : comment la calculer ?",a:"Kv = lim(p→0) p·HBO(p). Unité : (unité de sortie)/(unité d'entrée × s)."},
+  {q:"Compromis fondamental en asservissement.",a:"Augmenter le gain améliore la précision et la rapidité mais dégrade l'amortissement et les marges, jusqu'à l'instabilité : on ne peut pas tout obtenir avec un simple gain, il faut un correcteur."},
+  {q:"Constante de vitesse Kv : comment la calculer ?",a:"C'est le gain \\( K \\) d'une FTBO de classe 1 : \\( K = \\lim_{p \\to 0} p\\,H_{BO}(p) \\), en \\( \\text{s}^{-1} \\) avec un retour unitaire. Il donne l'erreur de traînage \\( \\varepsilon_v = a/K \\) pour une rampe de pente \\( a \\)."},
   {q:"Un système de classe 2 : quelle erreur sur rampe ?",a:"\\(\\varepsilon_\\infty = 0\\) sur l'échelon et sur la rampe, à condition que la boucle fermée soit stable. Piège : la FTBO \\(\\dfrac{10}{p^2\\,(1 + 0{,}5p)}\\) est de classe 2 mais donne une boucle instable (pas de terme en \\(p\\) dans l'équation caractéristique) ; il faut un zéro, comme celui d'un PI."},
   {q:"Perturbation en entrée du processus : comment la rejeter ?",a:"Placer un intégrateur en amont de la perturbation (correcteur PI) : son effet permanent s'annule. Augmenter le gain amont ne fait que le réduire."},
-  {q:"Erreur statique relative d'un système classe 0.",a:"ε_rel = 1/(1+K₀). Pour K₀=9 : ε_rel = 10%. Pour K₀=99 : ε_rel = 1%."},
-  {q:"Avantage du correcteur PI sur le correcteur P pour la précision.",a:"PI : ε∞ = 0 sur échelon (intégrateur annule l'erreur). P : ε∞ = E/(1+KP·K₀) ≠ 0."},
+  {q:"Erreur statique relative d'un système classe 0.",a:"\\( \\dfrac{\\varepsilon_s}{E_0} = \\dfrac{1}{1 + K} \\) : 10 % pour \\( K = 9 \\), 1 % pour \\( K = 99 \\). Gagner un facteur 10 sur la précision coûte un facteur 10 sur le gain."},
+  {q:"Avantage du correcteur PI sur le correcteur P pour la précision.",a:"Hors programme en PTSI (vu en 2ᵉ année) : avec un PI, la FTBO gagne un intégrateur et \\( \\varepsilon_s = 0 \\) ; avec un P, \\( \\varepsilon_s = \\dfrac{E_0}{1 + K_pK} \\neq 0 \\) en classe 0."},
   {q:"Inconvénient du correcteur I pur.",a:"Ralentit le système (phase −90° supplémentaire), réduit Mφ, peut déstabiliser."},
   {q:"À quoi sert le terme D dans un PID ?",a:"Hors programme (pour aller plus loin) : Anticipation : réagit à la dérivée de l'erreur. Réduit les dépassements et accélère la convergence."},
   {q:"Quel correcteur choisir pour annuler une erreur sur rampe ?",a:"Il faut une FTBO de classe 2 stable : une action intégrale (PI, vu en 2ᵉ année) si le processus est déjà de classe 1. Un double intégrateur pur dans le correcteur ne convient pas : sa phase de \\(-180°\\) rend la boucle instable sans zéro pour la remonter."},
@@ -23375,7 +23438,12 @@ const precCards = [
 {q:"Rapidité d'une boucle fermée du premier ordre de constante de temps \\( \\tau' \\) ?", a:"\\( t_{r5\\%} = 3\\tau' \\), \\( t_m \\approx 2{,}2\\,\\tau' \\), bande passante à \\( -3 \\) dB \\( [0\\ ;\\ 1/\\tau'] \\) : le produit \\( t_{r5\\%}\\cdot\\omega_{-3\\,dB} = 3 \\) est fixe.", cat:'form'},
 {q:"Que fait un bouclage proportionnel sur un processus \\( \\dfrac{K}{1 + \\tau p} \\) ?", a:"Avec un gain total de boucle \\( K_{BO} \\) : FTBF \\( \\dfrac{K'}{1 + \\tau' p} \\), \\( K' = \\dfrac{K_{BO}}{1 + K_{BO}} \\) (écart statique \\( \\dfrac{1}{1 + K_{BO}} \\)) et \\( \\tau' = \\dfrac{\\tau}{1 + K_{BO}} \\). Ex. : \\( K_{BO} = 9 \\), boucle dix fois plus rapide, écart de 10 %.", cat:'form'},
 {q:"Pourquoi ne pas augmenter indéfiniment le gain pour gagner en précision ?", a:"Les marges de stabilité diminuent (dépassement, oscillations, voire instabilité) et la commande sature : à l'instant d'un échelon, elle vaut \\( K_p\\,\\varepsilon(0^+) \\), vite irréalisable (des milliers de volts pour \\( K_p \\approx 200 \\) et 15 V d'écart). Il faut une action intégrale."},
-{q:"FTBO \\( \\dfrac{10}{p^2\\,(1 + 0{,}5p)} \\) et consigne en rampe : l'écart de traînage est-il nul ?", a:"Le théorème de la valeur finale donne 0, mais il ne s'applique pas : l'équation caractéristique \\( 0{,}5p^3 + p^2 + 10 = 0 \\) n'a pas de terme en \\( p \\), la boucle est instable et la sortie diverge. Toujours vérifier la stabilité d'abord."}
+{q:"FTBO \\( \\dfrac{10}{p^2\\,(1 + 0{,}5p)} \\) et consigne en rampe : l'écart de traînage est-il nul ?", a:"Le théorème de la valeur finale donne 0, mais il ne s'applique pas : l'équation caractéristique \\( 0{,}5p^3 + p^2 + 10 = 0 \\) n'a pas de terme en \\( p \\), la boucle est instable et la sortie diverge. Toujours vérifier la stabilité d'abord."},
+{q:"Temps de réponse à 5 % : définition ?", a:"L'instant à partir duquel la sortie reste dans la bande \\( s_\\infty \\pm 5\\ \\% \\) autour de sa valeur finale (et non de la consigne). Premier ordre : \\( t_{r5\\%} = 3\\tau \\) ; deuxième ordre : abaque, minimum \\( t_{r5\\%} \\approx 3/\\omega_0 \\) vers \\( \\xi \\approx 0{,}7 \\)."},
+{q:"Bande passante à \\( -3 \\) dB d'une boucle fermée ?", a:"L'intervalle \\( [0\\ ;\\ \\omega_{BP}] \\) où \\( |H_{BF}(j\\omega)| \\geq |H_{BF}(0)|/\\sqrt2 \\). Premier ordre : \\( \\omega_{BP} = 1/\\tau' \\). Elle est voisine de \\( \\omega_{c0} \\) (entre \\( \\omega_{c0} \\) et \\( 2\\,\\omega_{c0} \\)) : plus elle est large, plus la boucle est rapide.", cat:'form'},
+{q:"Écart permanent dû à une perturbation en échelon \\( D_0 \\), selon la position des intégrateurs ?", a:"Aucun intégrateur : \\( \\dfrac{K_2D_0}{1 + K} \\) ; intégrateurs seulement en aval de la perturbation : \\( \\dfrac{D_0}{K_1} \\) ; au moins un en amont : \\( 0 \\). (\\( K_1 \\), \\( K_2 \\) : gains en amont et en aval, \\( K = K_1K_2 \\).)", cat:'form'},
+{q:"Quels critères chiffrent les performances d'un asservissement ?", a:"Stabilité : marges \\( M_\\varphi \\), \\( M_G \\), amortissement, dépassement \\( D_1 \\). Précision : écart (ou erreur) statique vis-à-vis de la consigne et des perturbations, erreur de traînage. Rapidité : \\( t_{r5\\%} \\), temps de montée, bande passante, retard de traînage."},
+{q:"Comment confronter un modèle d'asservissement à un essai ?", a:"Relever les mêmes critères (valeur finale, \\( D_1 \\), \\( t_{r5\\%} \\), \\( t_m \\)…), calculer les écarts relatifs, les comparer à la précision de mesure, chercher une cause (constante de temps ou retard négligés, frottement, saturation), puis dire si le modèle suffit pour conclure ou s'il faut l'enrichir."}
 ];
 const precFlash = makeFlash(precCards,'prec','prec-flash-content','prec-flash-prog','prec-stats');
 /* --- Systèmes séquentiels : diagrammes d'états et programmation (sequentiel) --- */
