@@ -53,4 +53,4 @@ monte `CACHE_VERSION` et publie.
 | Lot | État | Version |
 |---|---|---|
 | SI-1 | publié (6 chapitres, 3 nouveaux simulateurs, 2 refaits, 6 fiches) | v154 |
-| SI-2 | en cours (8 rédacteurs) | |
+| SI-2 | **en pause** depuis le 2026-12-09 (analyse faite, rédaction à reprendre : `docs/regeneration-1a/reprise-si2/`) | |
