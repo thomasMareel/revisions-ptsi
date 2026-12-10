@@ -165,6 +165,22 @@ Lot mis en pause le 2026-12-09 après la phase d'analyse (demande de l'utilisate
 - **`energsi`** : §11 « Démarrage : durée, énergie et rapport de réduction », §12 « Chaîne de puissance : flux et bilan d'énergie » ; quatre réponses de cartes réécrites ; treuil en exercice ★★ ; cartes 39 → 45 ; **nouveau simulateur** `drawEnsi` (inertie et couple ramenés, démarrage avec bilan d'énergie, durée selon le rapport de réduction).
 - **Six fiches** `data-annee="1"` (deux pages, trois pour `liaisons`).
 
+### Lot SI-4 : conception et fabrication (v157)
+
+Presque tout le lot relève de la 2ᵉ année (G2, S3) ou de la culture technique : chaque chapitre le dit dans son bloc « AU PROGRAMME · PTSI » (notice « vu en avance »), s'appuie sur les capacités de 1ʳᵉ année qu'il mobilise et renvoie aux chapitres voisins plutôt que de les répéter.
+
+- **`cotation`** : §10, exemple de battement corrigé (minimum −8,5 µm, battement 24,5 µm) ; exercice 08 corrigé (excentration et ovalisation) ; formules larges en `aligned` ; « Transfert de cotes » dans la partie hors programme ; cartes 39 → 45 ; simulateur : quatrième cas « Ajustement et enveloppe » (principe d'indépendance, effet de Ⓔ).
+- **`moulage`** : fonderie signalée « 2ᵉ année » partout (seuls l'injection et les composites sont exigibles en PTSI) ; §8 remplissage (rapport L/e, lignes de soudure) avec le schéma interactif `moul-remplissage` ; §13 « Lire le procédé sur la pièce », §14 « Fonctions intégrées » (charnière, clip, surmoulage) ; méthode 3 corrigée (diamètre brut d'un alésage : 74,7 mm) ; cartes 39 → 45 ; neuf tableaux dans leur propre cadre défilant.
+- **`deform`** : §1 comportement élastoplastique, §8 pliage repris (K_s, surpliage), §12 « Défauts, causes et remèdes » ; schéma interactif `def-pli` ; retour élastique de l'aluminium corrigé (≈ 2,5 fois celui de l'acier) ; cartes 37 → 45.
+- **`usinage`** : bloc programme corrigé (« PT » → « PTSI », chapitre vu en avance) ; §9 l'outil, §10 concevoir une pièce usinable ; débit, puissance, rugosité théorique et durée de vie en « pour aller plus loin » ; méthodes 6 → 9, exercices 7 → 11, cartes 29 → 44 (« m/min » et « Vc » réécrits en `\( \)`) ; **nouveau simulateur** `drawUsi` (tournage, fraisage, perçage, état de surface ; plages usuelles de V_c, limite de la broche, puissance).
+- **`assemblage`** : §1 modéliser un assemblage (1ʳᵉ année), §13 précharge et couple de serrage, §14 transmission des efforts dans un assemblage vissé ; exercice du gousset et sept cartes corrigés ; cartes 37 → 45.
+- **`addfab`** : bloc programme réécrit capacité par capacité ; modeleur volumique (B2, S2) au §1 ; §12 « Phénomènes physiques, retrait et défauts », §13 « Choisir l'orientation » ; cartes 36 → 45 ; **nouveau simulateur** `drawFad` (face inclinée, profil courbe à couches constantes ou variables, orientation d'un tirant) ; fiche de 3 pages.
+- **`trtherm`** : rien d'exigible en 1ʳᵉ année, métallurgie regroupée dans « Pour aller plus loin » ; §7 contrôle par la dureté (Vickers, Rockwell, Brinell) ; schémas interactifs `tth-revenu` et `tth-trc` (`chapitres/interactif/trtherm.js`, sans simulateur) ; méthodes 5 → 9, exercices 7 → 12, cartes 30 → 44.
+- **`trsurf`** : chapitre de culture ; §5 à §8 nouveaux (épaisseur et dureté, loi de Faraday signalée 2ᵉ année, rugosité, choix d'un traitement) ; carte 15 corrigée (outil coupant : PVD/CVD) ; méthodes 2 → 7, exercices 4 → 9, cartes 20 → 37.
+- **`cnd`** : chapitre de culture ; §5 ultrasons, §6 courants de Foucault, §7 radiographie et thermographie ; Foucault retiré des méthodes « volumiques », figures redessinées à 13 px ; méthodes 3 → 6, exercices 4 → 9, cartes 20 → 37.
+- **Neuf fiches** `data-annee="1"` (deux pages, trois pour `addfab`).
+- À harmoniser plus tard : seuil de chrome d'un inox (10,5 % dans `eph` et `trsurf`, 12 % dans `electrochimie` §9).
+
 ## Comptes rendus et consignes
 
 Comptes rendus versionnés (un fichier par chapitre, `<prefix>-revue.md` en général) :

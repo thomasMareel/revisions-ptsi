@@ -6,7 +6,9 @@
    tableau d'analyse d'une spécification par zone de tolérance (présentation des épreuves : éléments non idéaux,
    éléments idéaux, type, conformité) rempli pour douze spécifications, contrôle d'une pièce à la machine à
    mesurer (association des références, défauts de forme, d'orientation et de position), groupe de trous et
-   zone composée. Socle : chapitres/interactif/commun.js. */
+   zone composée, ajustement et exigence de l'enveloppe (nature de l'ajustement d'après les cotes, puis une paire
+   de pièces réalisées : tailles locales conformes, arbre cintré, assemblage possible ou non, avec ou sans Ⓔ).
+   Socle : chapitres/interactif/commun.js. */
 (function(){
   'use strict';
   const I = window.__interactif;
@@ -277,8 +279,8 @@
     const POL = '"Source Sans 3", system-ui, sans-serif';
     let mode = 'lire';
     const P = {};
-    const CTRL = { lire: ['spec', 'def'], controle: ['forme', 'incl', 'dec', 'defA', 'npts', 'tir'], groupe: ['dx', 'dy', 'rot', 'disp', 'T', 'libre', 'tir'] };
-    const TOUS = ['spec', 'def', 'forme', 'incl', 'dec', 'defA', 'npts', 'tir', 'dx', 'dy', 'rot', 'disp', 'T', 'libre'];
+    const CTRL = { lire: ['spec', 'def'], controle: ['forme', 'incl', 'dec', 'defA', 'npts', 'tir'], groupe: ['dx', 'dy', 'rot', 'disp', 'T', 'libre', 'tir'], ajust: ['es', 'arb', 'fle', 'ale', 'env'] };
+    const TOUS = ['spec', 'def', 'forme', 'incl', 'dec', 'defA', 'npts', 'tir', 'dx', 'dy', 'rot', 'disp', 'T', 'libre', 'es', 'arb', 'fle', 'ale', 'env'];
     const PLANA = 'Plan A : plan tangent à la face inférieure, du côté extérieur à la matière, qui minimise l\'écart maximal.';
     const AB = 'Droite commune A-B : axe de deux cylindres coaxiaux associés en même temps aux portées A et B (cylindres circonscrits de diamètre minimal).';
     // spécifications : pièce, symbole, cases du cadre, type, éléments non idéaux et idéaux, vue d'interprétation
@@ -332,6 +334,10 @@
       $('npts-val').textContent = nb(P.npts, 0); $('tir-val').textContent = nb(P.tir, 0);
       $('dx-val').textContent = moins(nb(P.dx, 0)) + ' µm'; $('dy-val').textContent = moins(nb(P.dy, 0)) + ' µm'; $('rot-val').textContent = moins(nb(P.rot, 1)) + ' mrad'; $('disp-val').textContent = nb(P.disp, 0) + ' µm';
       $('T-val').textContent = 'Ø ' + nb(P.T, 2) + ' mm'; $('libre-val').textContent = P.libre ? 'A seulement' : 'A | B | C';
+      if($('es-val')){
+        $('es-val').textContent = (P.es > 0 ? '+' : '') + moins(nb(P.es, 0)) + ' µm'; $('arb-val').textContent = nb(20 + P.arb / 1000, 3) + ' mm';
+        $('fle-val').textContent = nb(P.fle, 0) + ' µm'; $('ale-val').textContent = nb(20 + P.ale / 1000, 3) + ' mm'; $('env-val').textContent = P.env ? 'avec Ⓔ' : 'sans Ⓔ';
+      }
     }
     function visibles(){
       TOUS.forEach(c => { const el = $(c + '-ctrl'); if(el) el.style.display = CTRL[mode].includes(c) ? '' : 'none'; });
@@ -418,11 +424,11 @@
         const coteD = (x, r, nom, lettre) => { ligne(ctx, [[x, cy - R(r)], [x, cy + R(r)]], C.ink, 1); I.fleche(ctx, x, cy, x, cy - R(r), C.ink, 1, 6); I.fleche(ctx, x, cy, x, cy + R(r), C.ink, 1, 6);
           txt(ctx, nom, x + 4, cy + R(r) + 30, C.ink, 'center', 12, true); if(lettre) triangle(ctx, C, x, cy + R(r) + 3, 0, -1, lettre); };
         if(sp.c.includes('A-B')){ coteD(X(17), 10, '', 'A'); coteD(X(133), 10, '', 'B'); }
-        if(sp.cible === 'portA'){ coteD(X(17), 10, '', null); }
         if(sp.c.includes('C')) coteD(X(105), 15, '', 'C');
         const cy0 = b.y + 8, fin = cadre(ctx, C, X(40), cy0, sp, hl);
         let ax = X(75), ay = cy - R(15);
-        if(sp.cible === 'portA'){ ax = X(17); ay = cy - R(10); }
+        // circularité : la flèche touche le contour de la portée, à l'écart de toute ligne de cote (élément intégral)
+        if(sp.cible === 'portA'){ ax = X(10); ay = cy - R(10); }
         // élément dérivé (axe, plan médian) : la ligne de repère prolonge la ligne de cote de la taille
         if(sp.vue === 'coax' || sp.vue === 'sym'){
           const xd = sp.vue === 'coax' ? X(95) : X(75), rd = sp.vue === 'coax' ? 15 : 4;
@@ -711,6 +717,95 @@
         badge(ok ? 'Groupe conforme : chaque axe est dans sa zone' : 'Non conforme : au moins un axe sort de sa zone', ok ? '' : 'critique');
         info([['Écart avec les références A | B | C', 'Ø ' + nb(e0, 3) + ' mm'], ['Écart, groupe libre (référence A seule)', 'Ø ' + nb(P.libre ? e1 : ecart(best), 3) + ' mm' + (P.libre ? '' : ' (non recalé)')], ['Tolérance', 'Ø ' + nb(T0, 2) + ' mm'], ['Recalage du groupe', P.libre ? nb(1000 * best[0], 0) + ' ; ' + nb(1000 * best[1], 0) + ' µm, ' + nb(1000 * best[2], 2) + ' mrad' : 'aucun (zones fixes)'], ['Verdict', ok ? 'conforme' : 'non conforme']]);
         dessiner.etat = { mode, e0, e1 };
+      }
+
+      if(mode === 'ajust'){
+        // Ø 20 : alésage du dessin 20,000 à 20,021, arbre d'IT 13 µm placé par son écart supérieur es (écarts en µm).
+        // Pièces réalisées : alésage de forme parfaite (taille D) ; arbre de taille locale d constante, cintré (flèche f) :
+        // son enveloppe (plus petit cylindre qui le contient) vaut d + f (§2, §7).
+        const es = P.es, ei = es - 13, ES = 21, EI = 0, Jmax = ES - ei, Jmin = EI - es;
+        const nature = Jmin >= 0 ? 'glissant' : Jmax <= 0 ? 'serré' : 'incertain';
+        const d = P.arb, f = P.fle, D = P.ale, env = d + f, jr = D - env;
+        const tailleA = d >= ei - 1e-9 && d <= es + 1e-9, gabA = env <= es + 1e-9, okA = tailleA && (!P.env || gabA);
+        const okB = D >= EI - 1e-9 && D <= ES + 1e-9, mm = v => nb(20 + v / 1000, 3), um = v => moins(nb(v, 0)) + ' µm';
+        const b1 = compact ? { x: 8, y: 8, l: W - 16, h: H * 0.52 } : { x: 8, y: 8, l: W * 0.56, h: H - 16 };
+        const b2 = compact ? { x: 8, y: H * 0.52 + 16, l: W - 16, h: H * 0.48 - 24 } : { x: W * 0.6, y: 8, l: W * 0.4 - 12, h: H - 16 };
+        ctx.globalAlpha = 0.4; ctx.beginPath(); if(compact){ ctx.moveTo(8, H * 0.52 + 6); ctx.lineTo(W - 8, H * 0.52 + 6); } else { ctx.moveTo(W * 0.58, 12); ctx.lineTo(W * 0.58, H - 12); } ctx.strokeStyle = C.muted; ctx.stroke(); ctx.globalAlpha = 1;
+
+        /* coupe longitudinale, écarts exagérés : rayon dessiné = Rb + (v − vmin) k / 2 (v en µm sur le diamètre) */
+        txt(ctx, 'coupe longitudinale (écarts exagérés)', b1.x, b1.y + 8, C.muted, 'left', 12);
+        // échelle adaptée aux tailles en jeu (intervalles du dessin et pièces réalisées) : rayon dessiné Rb pour vmin
+        const vmin = Math.min(EI, ei, d) - 4, vmax = Math.max(ES, es, env, D) + 4, Rb = 12, cy = b1.y + b1.h / 2 + 6, demi = b1.h / 2 - 62;
+        const k = Math.min(7, 2 * (demi - Rb) / (vmax - vmin)), rad = v => Rb + (v - vmin) * k / 2;
+        const xg = b1.x + 16, L = b1.l - 32, rD = rad(D), ep = Math.max(22, rad(env) - rD + 12);   // paroi assez épaisse pour contenir la matière en trop
+        // arbre cintré : axe y(u) = cy + f k / 2 − f k sin(π u) ; enveloppe centrée sur l'axe de l'alésage
+        const fk = f * k, rd = rad(d), haut = [], bas = [];
+        for(let i = 0; i <= 60; i++){ const u = i / 60, x = xg + L * u, yc = cy + fk / 2 - fk * Math.sin(Math.PI * u); haut.push([x, yc - rd]); bas.push([x, yc + rd]); }
+        const arbre = () => { ctx.beginPath(); haut.concat(bas.slice().reverse()).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); };
+        ctx.fillStyle = T.chap; ctx.globalAlpha = 0.18; arbre(); ctx.fill(); ctx.globalAlpha = 1;
+        ligne(ctx, haut, T.chap, 2); ligne(ctx, bas, T.chap, 2);
+        ligne(ctx, [[xg - 16, cy], [xg + L + 16, cy]], C.muted, 1, axeTrait);
+        // alésage (pièce extérieure, matière hachurée) par-dessus ; la matière de l'arbre qui y pénètre : serrage
+        const bandes = () => { ctx.beginPath(); ctx.rect(xg, cy - rD - ep, L, ep); ctx.rect(xg, cy + rD, L, ep); };
+        ctx.fillStyle = C.paper; bandes(); ctx.fill();
+        ctx.save(); bandes(); ctx.clip(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.globalAlpha = 0.5;
+        for(let x = xg - 2 * ep; x < xg + L + ep; x += 8){ ctx.beginPath(); ctx.moveTo(x, cy - rD); ctx.lineTo(x + ep, cy - rD - ep); ctx.moveTo(x, cy + rD + ep); ctx.lineTo(x + ep, cy + rD); ctx.stroke(); }
+        ctx.globalAlpha = 0.55; ctx.fillStyle = C.accent; arbre(); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2; ctx.strokeRect(xg + 0.5, cy - rD - ep + 0.5, L, ep); ctx.strokeRect(xg + 0.5, cy + rD + 0.5, L, ep);
+        ligne(ctx, [[xg, cy - rD], [xg + L, cy - rD]], C.accent2, 2.4); ligne(ctx, [[xg, cy + rD], [xg + L, cy + rD]], C.accent2, 2.4);
+        if(P.env){ const rg = rad(es); ligne(ctx, [[xg - 8, cy - rg], [xg + L + 8, cy - rg]], C.amber, 1.6, [6, 4]); ligne(ctx, [[xg - 8, cy + rg], [xg + L + 8, cy + rg]], C.amber, 1.6, [6, 4]);
+          txt(ctx, 'tirets : enveloppe exigée, cylindre parfait Ø ' + mm(es), b1.x, b1.y + 28, C.amber, 'left', 12, true); }
+        // au sommet du cintrage (milieu), l'écart entre l'arbre et la paroi : jeu ou matière en trop
+        if(Math.abs(jr) >= 0.5){ const xc = xg + L / 2, ya = cy - rad(env), yp = cy - rD, c2 = jr >= 0 ? C.green : C.accent;
+          ligne(ctx, [[xc, ya], [xc, yp]], c2, 2); ligne(ctx, [[xc - 6, ya], [xc + 6, ya]], c2, 1.6); ligne(ctx, [[xc - 6, yp], [xc + 6, yp]], c2, 1.6);
+          txt(ctx, (jr >= 0 ? 'jeu ' : 'serrage ') + um(Math.abs(jr)), xc + 10, Math.max(ya, yp) + 13, c2, 'left', 12, true); }
+        txt(ctx, 'alésage réalisé Ø ' + mm(D), xg, cy - rD - ep - 10, C.accent2, 'left', 12, true);
+        txt(ctx, 'arbre : taille locale ' + mm(d) + ', flèche ' + um(f), xg, cy + rD + ep + 14, T.chap, 'left', 12, true);
+        txt(ctx, jr >= 0 ? 'l\'arbre entre : jeu de ' + um(jr) : nature === 'glissant' ? 'l\'arbre n\'entre pas librement : il manque ' + um(-jr) : 'serrage de ' + um(-jr) + ' : montage à la presse', xg, cy + rD + ep + 34, jr >= 0 ? C.green : nature === 'glissant' ? C.accent : C.amber, 'left', 13, true);
+
+        /* intervalles de tolérance autour de Ø 20 (µm) et tailles réalisées */
+        const hautV = Math.max(ES, es, env, D) + 6, basV = Math.min(EI, ei, d) - 6, pasV = hautV - basV > 80 || compact ? 20 : 10;
+        const v0 = Math.floor(basV / pasV) * pasV, v1 = Math.ceil(hautV / pasV) * pasV;
+        // légende sous le diagramme : sur une toile étroite, deux lignes au lieu de trois si elles tiennent (plus de hauteur au diagramme)
+        const leg2 = 'traits : réalisé ; tirets : d + f ; flèches : J max, J min';
+        ctx.font = '12px ' + POL; const serre = compact && ctx.measureText(leg2).width <= b2.l;
+        const x0 = b2.x + 40, yh = b2.y + (compact ? 30 : 34), yb = b2.y + b2.h - (serre ? 44 : 62), Y = v => yb - (v - v0) / (v1 - v0) * (yb - yh);
+        txt(ctx, 'intervalles de tolérance (µm)', b2.x, b2.y + 8, C.muted, 'left', 12);
+        for(let v = v0; v <= v1; v += pasV){ ligne(ctx, [[x0 - 4, Y(v)], [x0, Y(v)]], C.muted, 1); txt(ctx, (v > 0 ? '+' : '') + moins(String(v)), x0 - 7, Y(v), C.muted, 'right', 12); }
+        ligne(ctx, [[x0, yh], [x0, yb]], C.muted, 1);
+        const xz = b2.x + b2.l - 4; ligne(ctx, [[x0, Y(0)], [xz, Y(0)]], C.ink, 2); txt(ctx, 'Ø 20', xz, Y(0) - 9, C.ink, 'right', 12, true);
+        const bw = Math.min(56, (b2.l - 60) / 4), xa = x0 + 14, xb = xa + bw + Math.min(70, (b2.l - 60) / 3);
+        const boite = (x, v1b, v2b, c) => { ctx.fillStyle = c; ctx.globalAlpha = 0.16; ctx.fillRect(x, Y(v1b), bw, Y(v2b) - Y(v1b)); ctx.globalAlpha = 1; ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.strokeRect(x, Y(v1b), bw, Y(v2b) - Y(v1b)); };
+        boite(xa, ES, EI, C.accent2); boite(xb, es, ei, T.chap);
+        txt(ctx, 'alésage', xa + bw / 2, Y(ES) - 10, C.accent2, 'center', 12, true); txt(ctx, 'arbre', xb + bw / 2, Y(Math.max(es, env, 0)) - 12, T.chap, 'center', 12, true);
+        // tailles réalisées : alésage D, arbre d (trait plein), enveloppe d + f (tirets)
+        ligne(ctx, [[xa - 4, Y(D)], [xa + bw + 4, Y(D)]], C.accent2, 3);
+        ligne(ctx, [[xb - 4, Y(d)], [xb + bw + 4, Y(d)]], T.chap, 3);
+        if(f > 0) ligne(ctx, [[xb - 4, Y(env)], [xb + bw + 4, Y(env)]], T.chap, 2, [5, 3]);
+        // jeux extrêmes du dessin : J max (alésage maxi − arbre mini), J min (alésage mini − arbre maxi)
+        const xm = (xa + bw + xb) / 2, court = (u, v) => Math.abs(Y(u) - Y(v)) < 14;
+        const fl2 = (x, u, v, c) => { if(court(u, v)) ligne(ctx, [[x, Y(u)], [x, Y(v)]], c, 1.6); else { I.fleche(ctx, x, (Y(u) + Y(v)) / 2, x, Y(u), c, 1.4, 7); I.fleche(ctx, x, (Y(u) + Y(v)) / 2, x, Y(v), c, 1.4, 7); } };
+        fl2(xm - 6, ES, ei, C.ink); fl2(xm + 6, EI, es, C.accent);
+        txt(ctx, 'ajustement ' + nature + ' (cotes du dessin)', b2.x, yb + 16, C.ink, 'left', 13, true);
+        if(serre) txt(ctx, leg2, b2.x, yb + 34, C.muted, 'left', 12);
+        else { txt(ctx, 'traits : tailles réalisées ; tirets : d + f', b2.x, yb + 36, C.muted, 'left', 12);
+          txt(ctx, 'flèches : J max (à gauche), J min (à droite)', b2.x, yb + 52, C.muted, 'left', 12); }
+
+        let msg, cls = '';
+        if(!okA) { msg = !tailleA ? 'Arbre refusé : taille locale hors tolérance' : 'Arbre refusé par Ⓔ : son enveloppe ' + mm(env) + ' dépasse ' + mm(es); cls = 'critique'; }
+        else if(!okB){ msg = 'Alésage refusé : taille hors tolérance'; cls = 'critique'; }
+        else if(nature === 'glissant' && jr < 0){ msg = 'Pièces conformes, et pourtant l\'arbre n\'entre pas : sans Ⓔ, la taille ne limite pas la forme'; cls = 'critique'; }
+        else msg = 'Pièces conformes : ' + (jr >= 0 ? 'jeu réel de ' + um(jr) : 'serrage réel de ' + um(-jr)) + ' (ajustement ' + nature + ')';
+        badge(msg, cls);
+        // mesures courtes (18 caractères au plus : une case chacune)
+        info([
+          ['Ajustement du dessin', nature],
+          ['Jeu mini ; jeu maxi (dessin)', moins(nb(Jmin, 0)) + ' ; ' + moins(nb(Jmax, 0)) + ' µm'],
+          ['Enveloppe de l\'arbre réalisé', mm(env) + ' mm'],
+          ['Pièces réalisées', !tailleA ? 'arbre hors taille' : P.env && !gabA ? 'arbre refusé (Ⓔ)' : !okB ? 'alésage hors taille' : 'conformes'],
+          ['Assemblage réel', jr >= 0 ? 'jeu de ' + um(jr) : 'serrage de ' + um(-jr)]
+        ]);
+        dessiner.etat = { mode, nature, jr, okA, okB };
       }
     }
     window.drawCota = dessiner;

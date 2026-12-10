@@ -55,3 +55,4 @@ monte `CACHE_VERSION` et publie.
 | SI-1 | publié (6 chapitres, 3 nouveaux simulateurs, 2 refaits, 6 fiches) | v154 |
 | SI-2 | publié (8 chapitres, 4 nouveaux simulateurs, 3 refaits, 8 fiches ; pause d'une journée après l'analyse) | v155 |
 | SI-3 | publié (6 chapitres, 2 nouveaux simulateurs, 4 refaits, 6 fiches) | v156 |
+| SI-4 | publié (9 chapitres, 2 nouveaux simulateurs, 1 complété, 4 schémas interactifs, 9 fiches) | v157 |

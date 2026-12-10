@@ -852,3 +852,349 @@ Méthodes : 10 (M7 : durée de démarrage ; M8 : flux inversé et cycle ; 2 piè
 Exercices : 12 (EXO 05 Q4 récupération ; treuil passé de ★ à ★★ avec Q3-Q7 ; démarrage du premier ordre
 Q4 ; réordonnés par difficulté croissante, aucune vidéo ne renvoie à leurs numéros).
 Cartes : 39 → 45 (5 retouchées en réponse seule, 2 coupées pour le téléphone, 6 ajoutées à la fin).
+
+## Lot SI-4 : conception et fabrication (2026-12-10)
+
+### Inventaire : cotation (« Cotation & tolérances »), programme SII PTSI-PT 2021
+
+Source : `/home/user/pdf-pt/prog/si.txt`, compétence A5 (bloc S2, 1ʳᵉ année), commentaires compris.
+
+| Capacité / connaissance du programme | § du cours | État avant | Fait |
+|---|---|---|---|
+| Justifier le besoin fonctionnel d'une spécification | §1, §12 (méthode 10) | ✅ | rien à ajouter (carte 19 réalignée sur le libellé du programme) |
+| Principes : indépendance, pièce rigide, élément, dualité, invocation, responsabilité | §2 | ✅ | carte ajoutée (invocation, élément, responsabilité) |
+| Modèles : nominal, extrait, skin model | §3 | ✅ | — |
+| Opérations : partition, collection, filtrage, extraction, construction, association | §3, méthode 5 | ✅ | — |
+| Définition d'une spécification (condition unilimite) | §4 | ✅ | — |
+| Décoder les spécifications par taille | §5 | ✅ | formule « Cote tolérancée » en `aligned` (défilait) |
+| … par zone | §8 à §10 | ✅ | formule « Écart de localisation » en `aligned` ; exemple de battement du §10 recalculé (minimum −8,5 µm, battement 24,5 µm) ; exo 08 corrigé |
+| … par gabarit (exigence de l'enveloppe Ⓔ, seul modificateur) | §7, méthode 4 | ✅ | méthode 4 « Forme admise » réécrite ; 4ᵉ cas du simulateur |
+| Nature des ajustements (glissant, incertain, serré) | §6, méthodes 2 et 3 | ✅ | légende de la figure : notation H7/g6 non exigible |
+| Analyser le lien entre liaison et systèmes de références | §11, méthode 7 | ✅ | renvoi vers « Liaisons » (§2 critères L/D, §11 conditions géométriques) |
+| Fiche GPS (tableau d'analyse) | §12, méthode 9, simulateur | ✅ | carte ajoutée |
+
+Hors programme, signalé sur place (section « POUR ALLER PLUS LOIN · HORS PROGRAMME ») : ajustements normalisés ISO 286 (« non exigibles »), exigence du maximum de matière Ⓜ (seul modificateur au programme : Ⓔ), chaîne de cotes (définitions de \(a_i\), \(b_j\) ajoutées), transfert de cotes (paragraphe nouveau, exemple chiffré).
+
+2ᵉ année, signalé sur place : états de surface (rugosité \(R_a\)), contrôle tridimensionnel de la conformité (dispositifs, nuages de points, méthodes d'association chiffrées, S3), calibres, ajustements d'un montage de roulements.
+
+Renvois vers les chapitres voisins au lieu de doublons : « Liaisons, graphe et schéma cinématique » (critères L/D, angle de basculement, conditions géométriques d'un modèle hyperstatique) ; suite en 2ᵉ année : « Conception des liaisons », « Triptyque produit–procédé–matériau ».
+
+### Inventaire programme ↔ chapitre « Moulage » (`moulage`, préfixe `moul`)
+
+Programme de SII PTSI (compétence G2 « Industrialiser un produit », et capacités voisines). État avant la
+révision → ce qui a été fait (régénération 1A, lot SI-4).
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+| Capacité exigible (programme, abrégé) | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|
+| S2 — Évaluer la capacité d'un procédé à réaliser une **pièce plastique** : injection plastique | §5, §6, §7, §8 | ✅ | Conservé ; §8 complété par le **remplissage** (front, parcours \(L\), rapport \(L/e\), lignes de soudure, évent) et un **schéma interactif** `moul-remplissage` (3 emplacements de seuil, trou, épaisseur) ; exemple chiffré « où placer le seuil ». |
+| S2 — pièce plastique : **règles de conception** | §8, §14 | 🔶 (règles de tracé seules) | Nouveau **§14 « Intégrer des fonctions »** : charnière intégrée, crochet d'encliquetage (\(\varepsilon_{\max}=3ty/2L^2\), exemple, démoulage par fenêtre), vissage (fût, inserts, filetage moulé), surmoulage ; exemple économique clip / vis. Méthode 5 complétée. |
+| S2 — pièce plastique : **domaines d'application** | §5, §12, §13 | ✅ | Tableau « ce que chaque procédé permet et exclut » (§13). |
+| S2 — pièce plastique ou composite : **procédés additifs** | renvoi | ✅ (renvoi) | Renvois à `#addfab/cours` (§6 pour les composites à fibres continues) ; aucun doublon. |
+| S2 — Évaluer la capacité d'un procédé à réaliser une **pièce composite** : mise en forme | §10 | ✅ | Gelcoat, détourage, renvoi FA ajoutés ; tableau des procédés (\(V_f\), série) conservé. |
+| S2 — pièce composite : **domaines d'application, règles de conception** | §9, §11 | ✅ | Conservé ; carte « taux de fibres par procédé » ajoutée. |
+| Commentaire — **phénomènes physiques** (écoulement, refroidissement, contraction) | §1, §7, §8 | ✅ | Remplissage et \(L/e\) ajoutés au §8. |
+| Commentaire — **contraintes technologiques et économiques** | §6, §7, §12, §14 | ✅ | Notice « ce qui est exigible en PTSI » au §12 ; exemple de coût d'un clip (§14). |
+| Commentaire — **influence du procédé sur la géométrie** des pièces | §13 | ❌ | Nouveau **§13 « Lire le procédé sur la pièce »** : tableaux formes permises / exclues et indices (plan de joint, dépouille, éjecteurs, seuil, retassure, soudure, gelcoat…), figure d'une coque injectée en coupe, exemple « identifier trois pièces », méthode 10, exercice 04. |
+| S2 (voisine) — Modifier une pièce avec un **modeleur volumique 3D** (fonctions d'ajout et d'enlèvement de matière) | §13 | ❌ | Sous-partie « Dans le modeleur volumique 3D » : coque, dépouille (plan neutre), nervure, congés, ordre conseillé, analyse de dépouille (la capacité elle-même relève des TP de CAO). |
+| S1 (voisine) — Impact environnemental, cycle de vie | renvoi | ✅ (renvoi) | Renvoi à `#ingsys/cours` (§5) dans le bloc programme ; argument de fin de vie dans l'exemple du §14. |
+| S3 — Évaluer la capacité d'un procédé à réaliser une **pièce métallique** par moulage (2ᵉ année) | §2, §3, §4 | ⚠️ (non signalé) | Signalé partout « 2ᵉ année, vu en avance » : bloc programme, notice du §2, méthodes 3 (partie) et 4, exercices 01, 05, 11 (titres), 14 cartes préfixées « Hors programme en PTSI (vu en 2ᵉ année) ». Erreur corrigée (méthode 3 : diamètre brut d'un alésage). |
+| S3 — **Choisir et ordonnancer** des procédés (2ᵉ année) | §12 | ⚠️ (non signalé) | Notice au §12 (exigible : évaluer ; méthode de choix complète : 2ᵉ année) ; renvoi `#ppm/cours`. |
+| A5 / S4 — Compromis produit–procédé–matériau, triptyque (2ᵉ année) | renvoi | ✅ (renvoi) | Renvoi `#ppm/cours` (bloc programme, §9 sandwich, §12). |
+
+### Mise en forme par déformation et découpage (`deform`, préfixe `def`)
+
+Source : programme SI PTSI-PT 2021. **Tout le chapitre relève du semestre S3** (2ᵉ année) : compétence G2
+« Industrialiser un produit » (« évaluer la capacité d'un procédé à réaliser une pièce métallique » : mise en
+forme des bruts par déformation plastique, moulage et découpage, domaines d'application, règles de
+conception ; commentaires : approche qualitative, phénomènes physiques, contraintes technologiques et
+économiques, influence du procédé sur la géométrie) et A5 (propriétés des matériaux caractérisées par les
+essais de traction, dureté, résilience, fatigue). Seule capacité de 1ʳᵉ année qui s'y rattache : A1, S1
+(impact environnemental, analyse du cycle de vie, dont la phase « fabrication »). Le chapitre était déjà
+signalé « vu en avance (2ᵉ année) » ; il le reste. Base : commit 29f2079.
+
+| Capacité (texte du programme, abrégé) | Semestre | § du cours | État initial | Ce qui a été fait |
+|---|---|---|---|---|
+| A1 · Évaluer l'impact environnemental : ACV (extraction, **fabrication**, utilisation, fin de vie, recyclage, transport) | **S1** | §11 | 🔶 (non rattaché au programme de 1ʳᵉ année) | Bloc programme : capacité de 1ʳᵉ année signalée ; §11 « Environnement » rattaché à l'ACV (renvoi `ingsys` §5) ; carte 45. |
+| G2 · Phénomènes physiques des procédés : déformation plastique, écrouissage, conservation du volume, température, fibrage | S3 | §1, §2, §4 | ✅ (comportement élastoplastique non nommé, contrainte d'écoulement définie en passant, \(R_{p0,2}\) absent) | §1 : sous-partie « Comportement élastoplastique et contrainte d'écoulement » (\(\sigma_{\text{éc}}\), modèles parfaitement plastique et avec écrouissage, figure à deux volets, \(\varepsilon = \varepsilon_e + \varepsilon_p\), dislocations en culture) ; \(R_{p0,2}\), \(A = (L_u - L_0)/L_0\) ; cartes 38 à 40. |
+| A5 · Propriétés mécaniques par l'essai de traction (\(E\), \(R_e\), \(R_m\), \(A\)) | S3 | §1 | ✅ (libellé \(R_e\) de la figure masqué par un trait) | Libellé \(R_e\) déplacé ; renvoi à `ppm` pour dureté, résilience, fatigue (bloc programme). |
+| G2 · Capacité d'un procédé : forgeage, estampage, matriçage | S3 | §3 | ✅ | Calculs revérifiés ; inchangé. |
+| G2 · Capacité d'un procédé : laminage, filage (extrusion), tréfilage | S3 | §6 | ✅ (variantes du filage absentes) | §6 : variantes du filage (direct, inverse, par choc) ; cartes 13 et 14 précisées. |
+| G2 · Capacité d'un procédé : découpage, poinçonnage (effort, jeu, bord découpé, imbrication) | S3 | §7 | ✅ | Calculs revérifiés ; inchangé. |
+| G2 · Capacité d'un procédé : pliage (rayon minimal, développé, retour élastique, effort) | S3 | §8 | 🔶 (sens de l'angle de pliage ambigu ; rapport acier/aluminium du retour faux : « 3 à 4 fois » au lieu de ≈ 2,5) | §8 : angle de pliage \(\theta\) défini, \(K_s = \theta_f/\theta_i\) en formule, surpliage \(\theta_i = \theta/K_s\), compromis rayon/retour, rapport corrigé (≈ 2,5), développé d'un pli quelconque, procédés voisins (profilage, cintrage, roulage) ; **schéma interactif `def-pli`** (ancien graphe gardé en repli) ; méthode 8 et exercice 8 alignés ; carte 41. |
+| G2 · Capacité d'un procédé : emboutissage (outillage, défauts, flan, rapport, passes) | S3 | §9 | ✅ | Exercice 9 : question A3 (cornes d'emboutissage, anisotropie). |
+| G2 · Influence du procédé sur la géométrie, règles de conception (pièces forgées et estampées) | S3 | §5 | ✅ | Inchangé. |
+| G2 · Règles de conception des pièces en tôle (découpées, pliées, embouties ; rigidité par la forme) | S3 | §10 | ✅ (masse comparée ambiguë dans l'exemple) | Exemple de rigidité : masse comparée précisée ; carte 43. |
+| G2 · Critères de choix des procédés (forme, matériau, coûts, série, environnement) | S3 | §11 | ✅ (un arrondi : 6,515 € écrit 6,51 €) | Arrondi corrigé (6,52 €) ; carte 42 (seuil \(N^*\)). |
+| G2 · Contraintes technologiques : défauts propres à chaque procédé, causes et remèdes | S3 | — | ❌ (dispersés dans les « erreurs classiques ») | **§12 nouveau** « Défauts, causes et remèdes » (tableau de 12 défauts, exemple chiffré, renvoi `cnd`) ; exercice 8 Q5 ; « Pièges classiques » en fin de méthodes ; carte 44. |
+| Hors programme : déformations vraies, limite du tréfilage, modèle du retour élastique, autres procédés | — | Pour aller plus loin | ✅ signalé | Inchangé ; modèle du retour élastique relié au schéma interactif ; formage superplastique cité au bloc programme. |
+
+Voisins (renvois, pas de doublon) : `moulage` (fonderie, coût \(C_u\)), `usinage`, `assemblage`, `trtherm`
+(recuit), `cnd` (contrôle des criques), `cotation` ; en 2ᵉ année `ppm` §7 (choix et argumentation d'un
+procédé, découpes thermiques), `rdm` (loi de comportement, \(R_e\), \(R_{p0,2}\), \(R_{pg}\)), `conception`.
+Notations communes : \(\sigma\), \(E\), \(R_e\), \(R_{p0,2}\), \(R_m\), \(A\), \(R_g\) (résistance au cisaillement, comme `ppm`).
+
+Bilan : méthodes 10 (gardées) + encadré « Pièges classiques » ; exercices 12 (gardés, dont « Concours PT ») ;
+cartes 37 → 45 (9 réponses retouchées sur place, 8 cartes ajoutées en fin de paquet) ; fiche `fiches/src/deform.html`
+(`data-annee="1"`) ; pas de simulateur (chapitre qualitatif), un schéma interactif.
+
+### Inventaire programme ↔ chapitre « Usinage » (`usinage`, préfixe `usi`), lot SI-4
+
+Source : programme SI PTSI-PT 2021, compétence G2 « Industrialiser un produit » (lignes **S3** : tout
+l'usinage est au programme de 2ᵉ année) et les capacités S1-S2 qu'il emploie (isostatisme, spécifications).
+Base : commit 29f2079. Chapitres voisins (renvois, pas de doublon) : `ppm` §8-§9 (gamme, puissance de
+coupe, critères de choix d'un procédé), `moulage` (bruts), `liaisons` (degré d'hyperstatisme),
+`cotation` (spécifications, qualités IT). État avant : bloc intitulé « AU PROGRAMME · PT » (faux pour un
+chapitre de 1ʳᵉ année), §1 à §8 + « Pour aller plus loin », 6 méthodes, 7 exercices, 29 cartes, pas de
+simulateur.
+
+#### Vu en avance : 2ᵉ année (G2, S3), signalé dans le bloc programme et sur place
+
+| Capacité (texte du programme, abrégé) | Réf. | § | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| Évaluer la capacité d'un procédé à réaliser des opérations de finition · enlèvement de matière (principe de génération et cinématique) | G2, S3 | §1, §2, §4 | 🔶 (principe et génération présents ; rien sur ce qui se passe à l'arête) | §1 : sous-partie « À la pointe de l'outil » (cisaillement, faces de coupe et de dépouille, chaleur, effets sur la cote) ; §2 : opérations et outils usuels, ordres de grandeur ; §4 inchangé (forme / enveloppe, fraisage en bout ou de profil). Méthode 3, exercice 03. |
+| Choix de cinématique de machine · classification des machines à commande numérique (tours 2 et 3 axes, centres 3, 4 et 5 axes) | G2, S3 | §5 | ✅ | Gardé ; méthode 4 (directions d'accès, nombre de prises), exercices 04, 09, Concours PT. |
+| Choix des phases (définition détaillée des phases hors programme) | G2, S3 | §8 | 🔶 (logique de gamme seule) | Vocabulaire phase / prise / opération / gamme ; règles d'ordonnancement ; « contrat de phase détaillé : hors programme » écrit sur place. Méthode 6, exercices 02 et 09 (gamme d'un arbre de réducteur, nouveau). |
+| Choix d'une mise en position (seul le symbole d'élimination d'un degré de liberté en translation) | G2, S3 | §6 | 🔶 (dispositions types et placement des normales) | Sous-parties « Normales de repérage et liaisons : compter pour vérifier » (\(h = m + I_s - 6\), groupes appui plan / orientation / butée / centrages ↔ liaisons, renvoi `liaisons`) et « Maintien en position et porte-pièces usuels » (étau, mandrin, montage entre pointes, flasque ; le serrage n'est pas une normale). Méthodes 5 et 8, exercice 05 (nouveau). |
+| Évaluer la capacité d'un procédé : précision (IT) et état de surface accessibles | G2, S3 (et A5) | §7 | ❌ (« Place de l'usinage » qualitative, sans tableau) | Sous-partie « Capacité d'un procédé : qualité IT et rugosité accessibles » (tableau procédé → IT, \(R_a\) ; opération supplémentaire si la tolérance est plus serrée, renvoi `cotation`). Méthode 7, exercice 06 (nouveau). |
+| Choisir et ordonnancer des procédés du matériau à la pièce finie (critères : forme, matériau, coûts, série) | G2, S3 | §7, renvoi `ppm` | ✅ (place de l'usinage après moulage, forgeage) | Gardé ; renvoi à `ppm` pour les critères de choix, pas de doublon. |
+| Influence du procédé sur la géométrie ; règles de conception | G2, S3 (A5) | §10 (nouveau) | ❌ | §10 « Concevoir une pièce usinable » : coins de poche, trou borgne, gorges de dégagement, bossages et lamages, directions d'accès, parois, appuis prévus. Méthode 9, exercice 07 (nouveau). |
+
+#### Exigible en PTSI (S1, S2), employé dans le chapitre
+
+| Capacité | Réf. | § | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| Degré d'hyperstatisme d'un modèle ; liaisons normalisées | B2, S1-S2 | §6 | ❌ (lien non fait) | Correspondance normales ↔ liaisons et formule \(h = m + I_s - 6\) des deux classes ; renvoi `liaisons`. |
+| Spécifications de taille et géométriques, qualités IT | B2, S2 | §6, §7, §8 | 🔶 | Références du dessin = appuis ; tolérance fixée par la fonction ; renvois `cotation`. |
+
+#### Hors programme (signalé sur place, « pour aller plus loin »)
+
+| Contenu | § | État avant | Ce qui a été fait |
+|---|---|---|---|
+| Conditions de coupe chiffrées : \(V_c = \pi D N\), \(N = 1000\,V_c/(\pi D)\), \(f\), \(f_z\), \(V_f\), \(t_c\) | §3, Pour aller plus loin | ✅ (signalé) | Gardé ; méthode 2 « (pour aller plus loin) » ; exercice 08 (tournage, fraisage, perçage), exercice 10 partie B ; cartes préfixées « Hors programme en PT (pour aller plus loin) : ». |
+| Débit de copeaux, puissance et effort de coupe (\(Q\), \(k_c\), \(P_c\), \(F_c\), couple) | Pour aller plus loin | 🔶 | Sous-partie « Débit de copeaux et puissance de coupe » (notations de `ppm` §9) ; simulateur. |
+| Rugosité théorique en tournage (\(R_t \approx f^2/(8 r_\varepsilon)\)) ; durée de vie d'un outil | Pour aller plus loin | ❌ | Deux sous-parties nouvelles ; simulateur (cas « État de surface »). |
+
+#### Culture technique
+
+| Contenu | § | Ce qui a été fait |
+|---|---|---|
+| Matériaux d'outil (acier rapide, carbure, céramiques, CBN, diamant), usure, fluide de coupe | §9 (nouveau) | Qualitatif, ordres de grandeur de température. |
+| Plages usuelles de \(V_c\) et d'avance | §3 | Tableau matière × outil ; mêmes plages dans le simulateur. |
+
+#### Méthodes, exercices, cartes, simulateur (état final)
+
+- Méthodes : 6 → 9 (+ pièges). Exercices : 7 → 11 : quatre nouveaux (05, 06, 07, 09), questions
+  ajoutées à 01, 08 (tournage étendu au fraisage et au perçage) et 10 ; « Concours PT » (chape de vérin)
+  en dernier ; l'ancien concours « Reprise d'un moyeu » passé en exercice ★★★ avec une partie chiffrée
+  « pour aller plus loin ».
+- Cartes : 29 → 44 (15 ajoutées en fin de paquet ; cartes 8 à 14, 20, 21, 26 retouchées sur place).
+- Simulateur nouveau `drawUsi` (`chapitres/interactif/usinage.js`) : tournage, fraisage, perçage, état de
+  surface ; matière et outil, grandeurs calculées, plages usuelles, limites de la machine.
+- Fiche de révision `fiches/src/usinage.html` (`data-annee="1"`, 2 pages).
+
+### Inventaire programme ↔ chapitre `assemblage` (« Assemblages : soudage, rivetage, collage, vissage », préfixe `asm`)
+
+Programme officiel PTSI-PT 2021, sciences industrielles de l'ingénieur. Base : commit `29f2079` (chapitre de
+12 § + « Pour aller plus loin », 10 méthodes, 11 exercices + 1 « Concours PT », 37 cartes, pas de simulateur).
+
+**Constat** : aucune capacité propre aux assemblages n'est exigible en PTSI. Le soudage apparaît en G2
+(« Évaluer la capacité d'un procédé à réaliser une pièce métallique », S3), l'exigence technique
+« assemblage » en F3 (« Concevoir et dimensionner une liaison mécanique », S4), les critères de choix des
+procédés en G2 (S3), la résistance des matériaux en S3. Le chapitre, rangé en 1ʳᵉ année, est donc « vu en
+avance » ; la révision l'appuie explicitement sur les capacités de 1ʳᵉ année qu'il mobilise (liaisons,
+actions mécaniques, frottement, statique, vis-écrou, cycle de vie, modeleur 3D), signalées dans le bloc
+« AU PROGRAMME » et au début des § concernés. Chapitres voisins : `liaisons` (encastrement, classes
+d'équivalence, modeleur), `statique` (Coulomb, frottement réparti), `transm` (vis-écrou, filet en plan
+incliné), `cotation` (ajustements), `deform` (pliage), `trtherm`, `cnd` ; 2ᵉ année : `conception` (§3, §4),
+`rdm` (§7), `ppm`.
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+#### Capacités de 1ʳᵉ année (S1, S2) mobilisées
+
+| Capacité exigible (texte du programme, abrégé) | Sem. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| **B2** Proposer une modélisation des liaisons · liaisons normalisées (encastrement), classe d'équivalence cinématique | S1 | §1 | 🔶 (« liaison encastrement » citée en une phrase) | Sous-partie « Modéliser un assemblage » au §1 : encastrement, une seule classe d'équivalence (renvoi « Liaisons » §3, §7), tableau « par où passe chaque composante » (poulie en bout d'arbre) ; carte. |
+| **B2** Modéliser une action mécanique · torseur des actions transmissibles | S2 | §1 | ❌ | Torseur à six composantes de l'encastrement (renvoi « Liaisons » §6) ; concevoir un assemblage = un chemin pour chaque composante. |
+| **B2** Modéliser une action mécanique · modèle local, passage au modèle global | S2 | §10, §13, §14 | 🔶 (seulement \(F/S\)) | Pression sous la tête d'une vis (rondelle), frottement réparti sous la tête (rayon moyen, renvoi « Statique » §10), pression d'un fluide sur un couvercle → effort par vis (§14). |
+| **B2** Frottement sec, lois de Coulomb | S2 | §11, §13, §14 | 🔶 (\(T_{max}=f\,n_f\,n\,F_0\) seulement) | Notation \(f\) comme en « Statique » (\(f_0 = f\)) ; nouveau §13 : couple de serrage déduit du plan incliné et du frottement sous la tête ; desserrage ; §14 : adhérence d'un accouplement à plateaux, adhérence contre obstacle. |
+| **C2** Déterminer les actions mécaniques en statique · PFS | S2 | §14, concours | 🔶 (concours seulement) | §14 : effort dans les vis d'un couvercle sous pression, condition de non-décollement ; exercices 09, 11, concours. |
+| **C2** Relations géométriques · transmetteur vis-écrou | S2 | §13 | ❌ | Filet = plan incliné d'angle \(\alpha\), \(\tan\alpha = p/(\pi d_2)\) (renvoi « Transmission » §6, §8) ; serrage à l'angle : la tête avance de \(p\,\theta/2\pi\). |
+| **A1** Critères technico-économiques et environnementaux · ACV (fin de vie, recyclage) | S1 | §12 | ✅ | Renvoi « Ingénierie système » §5 ajouté. |
+| Intégrer ou modifier une pièce dans un assemblage à l'aide d'un modeleur volumique 3D | S2 | §1 | ❌ | Paragraphe au §1 : contraintes d'assemblage supprimant les six mouvements, ensemble soudé modélisé comme une pièce (renvoi « Liaisons » §7). |
+
+#### Vu en avance (2ᵉ année), signalé sur place
+
+| Capacité (texte du programme, abrégé) | Sem. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| **G2** Évaluer la capacité d'un procédé à réaliser une pièce métallique · assemblage par soudage : phénomènes physiques, domaines d'application, règles de conception, influence du procédé sur la géométrie (approche qualitative) | S3 | §2 à §8 | ✅ | Calculs revérifiés (énergie, ZAT, sections de chanfrein, gorge, métal déposé) ; renvois `trtherm`, `cnd`, `deform` complétés. |
+| **G2** Critères de choix des procédés (forme, matériau, coûts, série, impact environnemental) | S3 | §12 | ✅ | — |
+| **F3** Concevoir et dimensionner une liaison mécanique · exigence technique « assemblage » | S4 | §9 à §11, §13, §14 | 🔶 (vissage en une liste ; ni couple de serrage, ni vis cisaillée, ni répartition des efforts) | Nouveaux §13 « Serrer une vis : précharge et couple de serrage » (éléments filetés, classe de qualité, section résistante, tableau M6-M20, pourquoi précharger, formule du couple de serrage démontrée, répartition du couple, dispersion selon \(f\), desserrage et freinage, méthodes de serrage ; 2 figures) et §14 « Transmettre les efforts dans un assemblage vissé » (effort axial et non-décollement, pression sous la tête, effort transversal par adhérence ou par obstacle — cisaillement et matage d'une vis ajustée —, couple d'un accouplement à plateaux ; 1 figure). |
+| **F3/G2** Influence du procédé sur la géométrie ; triptyque produit-procédé-matériau | S4 | §5, §8 | ✅ | — |
+| **C2** RDM : contraintes dans une section (dimensionnement par contrainte moyenne) | S3 | §7, §9, §10, §13, §14 | ✅ | Renvoi « Résistance des matériaux » §7. |
+
+#### Culture technique et hors programme
+
+| Contenu | § | État avant | Ce qui a été fait |
+|---|---|---|---|
+| Procédés (tableau), familles de colles, rivets aveugles, clinchage, brasage | §2, §3, §9, §10 | ✅ (culture) | Signalé « culture technique » dans le bloc AU PROGRAMME. |
+| Relation d'Adams, carbone équivalent, Volkersen, procédés particuliers, méthode directionnelle | Pour aller plus loin | ✅ hors programme | Ajout : raideurs d'un assemblage boulonné (part de l'effort extérieur vue par la vis, ouverture du joint) et serrage à l'angle chiffré. |
+
+#### Corrections
+
+- Bloc « AU PROGRAMME » : liste réécrite d'après le texte réel du programme (l'ancienne liste prêtait au
+  programme des capacités qu'il ne nomme pas : « dimensionner un assemblage soudé, riveté, collé ou
+  vissé », « assemblages permanents par déformation ») ; compétence F3 nommée exactement.
+- Exercice « plat soudé sur un gousset », Q4 : « 48 mm, environ 55 mm avec les extrémités » sans
+  justification (48 + 2a = 60) : précisé (contour continu : une seule extrémité libre par cordon latéral).
+- Cartes 9, 15, 17 : « MIG/MAG », « et/ou » composés en fraction en italique mathématique ; carte 18 mêlant
+  texte et formules (« + » mathématique dans la phrase) réécrite en `\( … \)` ; carte 30 : « 60° » en
+  formule (espace parasite) ; cartes 19 et 22 complétées ; carte 33 : exemple chiffré sans la contrainte
+  admissible utilisée (\(\tau_{adm} = 180\) MPa ajoutée). Réponses seules retouchées, même rang.
+- Formules en ligne trop longues pour le téléphone (§3, §7, §10, frettage) coupées en morceaux.
+
+#### Méthodes, exercices, cartes
+
+- Méthodes : 10 → 10. Anciennes 3 et 4 (joint, métal déposé) fusionnées ; nouvelle méthode 9 « Serrer une
+  vis : précharge et couple de serrage » ; méthode 10 étendue (statique, non-décollement, plateaux, appuis,
+  frettage) ; rivetage élargi aux vis ajustées et aux pions ; « Pièges classiques » (8) en fin.
+- Exercices : 11 + concours → 11 + concours. Anciens 01 et 03 fusionnés (+ partie « Modéliser » de
+  1ʳᵉ année : classes d'équivalence, chemin des composantes) ; ordre de difficulté croissante ; console :
+  Q5 couple de serrage ; nouvel exercice 11 « Accouplement à plateaux » (précharge nécessaire, couple de
+  serrage, dispersion du frottement, variante par obstacle) ; concours : D2 précharge, couple, joint fermé.
+- Cartes : 37 → 45 (8 ajoutées en fin : classe de qualité, précharge, couple de serrage, répartition du
+  couple, desserrage, vis ajustée, plateaux, modélisation). Migration : 37 états gardés, 0 remis à zéro.
+
+### Inventaire programme ↔ chapitre `addfab` (Fabrication additive)
+
+Programme officiel PTSI-PT 2021, sciences industrielles, compétence **G2** « Industrialiser un produit »
+(lignes S2 sur les pièces plastiques et composites, avec leurs commentaires), et compétence **B2** (modeleur
+volumique, S2), traitée ici parce qu'aucun autre chapitre ne la couvrait. Les capacités traitées ailleurs sont
+renvoyées. Base : commit 29f2079 (11 § + « Pour aller plus loin · frittage conventionnel », 10 méthodes,
+12 exercices, 36 cartes, pas de simulateur).
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+| Capacité exigible (texte du programme, abrégé) | Sem. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| **G2** Évaluer la capacité d'un procédé à réaliser une **pièce plastique** · injection plastique et **procédés additifs** | S2 | §1 à §4 (injection : renvoi à `moulage` §5 à §8) | ✅ | Bloc « AU PROGRAMME · PTSI » réécrit, capacité par capacité. Chaîne numérique complétée (formule \(N = H/h\), exemple facettes et couches). Cartes 12 et 33 corrigées (métal = 2ᵉ année). |
+| **G2** Évaluer la capacité d'un procédé à réaliser une **pièce composite** · mise en forme des composites et procédés additifs | S2 | §6 (moulage des composites : renvoi à `moulage` §9 à §11) | ✅ | Calculs revérifiés. |
+| **G2** **Domaines d'application** (pièces plastiques et composites) | S2 | §3, §4, §6, §11 | ✅ | Formule du coût unitaire nommée (`data-nom`). Calculs revérifiés. |
+| **G2** **Règles de conception** | S2 | §7 à §10, §13 | 🔶 (orientation traitée qualitativement seulement ; surfaces courbes absentes ; convention d'angle des logiciels non signalée) | **§10** : contour à mi-couche (figure, écart \(\pm c/2\)) ; nouvelle sous-partie « Surfaces courbes et épaisseur de couche variable » (\(c(z) = h\,z/R\), exemple du dôme : 72 couches au lieu de 100). **§8** : encadré sur la convention d'angle. **Nouveau §13** « Choisir l'orientation : un compromis chiffré » : \(H = L\sin\theta + e\cos\theta\), durées en poudre et en fil, figure, tableau à quatre orientations du tirant du §7, démarche en cinq étapes. Méthodes 1, 4, 6 et 7 complétées. Exercices 06 et 07 : nouvelle question. Cartes. Simulateur `drawFad`. |
+| **Commentaire** : appui sur les **phénomènes physiques** associés aux procédés | S2 | §3, §4, §12 | ❌ (fusion et soudure à peine évoquées) | **Nouveau §12** « Phénomènes physiques, retrait et défauts » : soudure des cordons au-dessus de \(T_g\) ; retrait \(\Delta L/L = \alpha_{\text{th}}(T_g - T_{\text{amb}})\) avec l'exemple PLA / ABS ; durée minimale par couche ; réticulation des résines ; fenêtre de température du PA12 ; tableau défaut / cause / remède. Méthode 6 et exercice 04 (nouvelle question) complétés. Cartes. |
+| **Commentaire** : **contraintes technologiques et économiques** | S2 | §3, §11, §13 | ✅ | Durées chiffrées selon le procédé au §13. |
+| **Commentaire** : **influence du procédé sur la géométrie** des pièces | S2 | §1, §8 à §10 | ✅ | Voir les règles de conception. Simulateur : marches, porte-à-faux, dôme. |
+| **B2** Intégrer ou modifier une pièce dans un assemblage à l'aide d'un **modeleur volumique 3D** · esquisse (contrainte, robustesse, paramétrage), fonctions (ajout et enlèvement de matière) | S2 | §1 | ❌ (aucun chapitre) | Nouvelle sous-partie du §1 « Le modèle volumique : esquisses, contraintes et fonctions ». Définition de l'**esquisse robuste**. Contraintes d'assemblage renvoyées vers `liaisons` §7. Exigences pour l'impression : volume fermé, épaisseurs paramétrées. Première étape de la méthode 1. Carte. |
+| **G2** Évaluer la capacité d'un procédé à réaliser une **pièce métallique** · procédés additifs | S3 | §5 | ✅ (déjà signalé « 2ᵉ année ») | Signalement gardé. Cartes 17 à 20 : préfixe « Hors programme en PTSI (vu en 2ᵉ année) ». |
+| **G2** Choisir et ordonnancer des procédés (critères de choix) | S3 | §11 | ✅ (signalé) | Renvoi à « Triptyque produit–procédé–matériau ». |
+| **G1** Réaliser tout ou partie d'un **prototype** (prototypage rapide) | S4 | §11 | ✅ (cité) | Signalé « vu en avance » dans le bloc programme. |
+| Frittage conventionnel (métallurgie des poudres) | — | Pour aller plus loin | ✅ (signalé culture) | Cartes 1 à 6 : préfixe « Hors programme en PTSI (pour aller plus loin) ». |
+
+### Inventaire du programme : `trtherm` (« Traitements thermiques », SI, préfixe `tth`)
+
+Source : programme de sciences industrielles de l'ingénieur PTSI-PT (2021), texte `si.txt`.
+Base : commit `29f2079` (bloc « AU PROGRAMME · PT », §1 à §6 + « Pour aller plus loin », 5 méthodes + pièges,
+7 exercices dont 1 « Concours PT », 30 cartes, pas de simulateur).
+
+#### Constat principal
+
+**Aucune capacité de ce chapitre n'est de 1ʳᵉ année.** Les traitements thermiques des aciers relèvent de la
+compétence G2 « Industrialiser un produit », capacité « Évaluer la capacité d'un procédé à réaliser une pièce
+métallique », au semestre **S3** (2ᵉ année), avec ce commentaire : « Les traitements thermiques des aciers se
+limitent aux aspects fonctionnels. L'étude des phénomènes métallurgiques est exclue. » Les essais de dureté et de
+résilience relèvent de A5 (S3) ; les désignations normalisées des matériaux ne sont pas au programme.
+Le chapitre est rangé en 1ʳᵉ année avec les autres procédés : c'est une **avance de culture technique**, non
+exigible en PTSI, remobilisée en 2ᵉ année dans `ppm` (« Triptyque produit–procédé–matériau », §2 essais, §7
+procédés). La métallurgie (diagramme fer-carbone, courbes TRC, martensite) est **hors programme en PTSI comme en
+PT** : regroupée en fin de cours, « pour aller plus loin ».
+
+Chapitres voisins (renvois, pas de doublon) : `cristallin` (physique-chimie PTSI 4.3 : variétés allotropiques du
+fer, sites interstitiels de la maille CFC, insertion du carbone) ; `deform` (écrouissage, recristallisation) ;
+`usinage` (rectification) ; `assemblage` (soudage) ; `cnd` (contrôle des fissures) ; `ppm` (essais, procédés) ;
+`oemcond` (effet de peau, physique de 2ᵉ année).
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+| Capacité (texte du programme, abrégé) | Sem. | § du cours | État de départ | Ce qui a été fait |
+|---|---|---|---|---|
+| G2 · Traitements thermiques des aciers : **principes physiques** | S3 | §1 à §4 | 🔶 (les trois réglages d'un cycle, sans effet du milieu de trempe ; profondeur de diffusion et effet de peau seulement cités) | §1 : sévérité des milieux de trempe et son prix (déformations, tapures) ; §3 : loi de profondeur \(e \approx k\sqrt t\) (ordre de grandeur, non exigible) avec exemple chiffré ; §4 : épaisseur de peau \(\delta\) en formule (physique de 2ᵉ année, fournie) et application chiffrée |
+| G2 · **Matériaux associés** | S3 | §2, §3, §4, §5 | ✅ | Tableau « deux aciers, plusieurs états » (§2) qui chiffre la trempabilité (limite d'élasticité minimale selon le diamètre) ; nuances signalées non exigibles |
+| G2 · **Caractéristiques mécaniques modifiées** par les traitements volumiques (trempe, revenu, recuit) | S3 | §2 | 🔶 (tableau qualitatif ; revenu en deux phrases ; recuits non distingués) | Courbe de revenu (schéma interactif `tth-revenu`, figure fixe de repli) : dureté, résistance estimée, usinabilité, zone de revenu évitée ; les trois recuits (complet, de détente, de recristallisation) ; ordres de grandeur chiffrés |
+| G2 · ... et surfaciques (trempe superficielle, cémentation, nitruration) | S3 | §3, §4, §5 | ✅ | Durées et profondeurs chiffrées (§3), choix de la fréquence d'induction (§4) |
+| G2 · **Domaines d'application** | S3 | §5 | ✅ | inchangé (relu) |
+| G2 · **Règles de conception** | S3 | §6 | ✅ | inchangé (relu) ; renvoi au nouveau §7 pour la spécification de la profondeur |
+| A5 · Propriétés caractérisées par les **essais de dureté** (et de résilience) | S3 | §7 (nouveau) | ❌ (renvoi à `ppm` seulement) | §7 « Contrôler un traitement : la dureté » : Vickers (formule, exemple), Rockwell C, Brinell, table de correspondance HV–HRC, estimation \(R_m \approx 3{,}2\,HV\), profil de dureté et profondeurs conventionnelles (cémentation, trempe superficielle, nitruration), contrôle sur éprouvette témoin |
+| G2 (commentaire) · étude des phénomènes métallurgiques **exclue** | — | Pour aller plus loin | ✅ (déjà regroupée en fin de cours) | Complétée et toujours signalée : diagramme fer-carbone simplifié (figure), courbe TRC (schéma interactif `tth-trc`, figure fixe de repli), dureté de la martensite selon le carbone ; liens avec `cristallin` |
+| A5 (commentaire) · désignations normalisées **non exigibles** | — | partout | ✅ | Rappel dans le bloc programme ; énoncés d'exercices qui décrivent l'acier (« non allié à 0,45 % de carbone ») avant de le nommer |
+
+Hors programme signalé sur place : titre « Pour aller plus loin » (métallurgie), mentions « ordre de grandeur,
+non exigible » (lois de profondeur, épaisseur de peau, relation dureté–résistance), titres des exercices et de la
+méthode qui lisent une courbe TRC, préfixe « Hors programme en PTSI et en PT (pour aller plus loin) : » des
+cartes de métallurgie.
+
+### Inventaire programme ↔ chapitre `trsurf` (Traitements de surface, culture technologique)
+
+Programme officiel PTSI-PT 2021 : sciences industrielles (lignes S1 à S4) et physique-chimie (PTSI 4.4.2,
+PT 6.3 et 6.4). **Aucune capacité exigible ne porte sur les revêtements, les dépôts, la conversion ou le
+grenaillage** : le programme de SI ne cite, en G2 (S3), que les traitements thermiques des aciers, volumiques
+et surfaciques (trempe superficielle, cémentation, nitruration), traités dans `trtherm`. Le chapitre reste
+donc de la **culture technologique** ; il s'appuie sur des capacités exigibles ailleurs, auxquelles il renvoie.
+Base : commit `29f2079` (4 §, 2 méthodes + pièges, 4 exercices dont 1 « Concours PT », 20 cartes).
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+| Capacité ou notion (texte du programme, abrégé) | Sem. / chapitre de référence | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| **G2** Évaluer la capacité d'un procédé à réaliser une pièce métallique · traitements thermiques des aciers **surfaciques** (trempe, cémentation, nitruration) : caractéristiques modifiées, domaines, règles de conception | S3 · `trtherm` §3 à §6 | §5 (renvoi, situation) | 🔶 (nitruration citée comme « côté thermochimique » sans renvoi précis) | **Nouveau §5** : diffusion et trempe superficielle situées parmi les traitements de surface (épaisseur, dureté, température), renvoi à `trtherm` ; aucun doublon des règles de conception. |
+| **G2** Critères de choix des procédés (forme, matériau, coût, série, **impact environnemental**) ; **A5** justifier le choix d'un matériau et/ou d'un procédé | S3 · `ppm` | §8 | 🔶 (choix par objectif seulement, en 4 lignes) | **Nouveau §8** « Choisir un traitement » : besoin, contraintes (substrat, température du procédé et revenu, cotes, géométrie, série), environnement et santé (Cr(VI), cadmium, COV, effluents), place dans la gamme ; tableau besoin → solutions ; méthodes 1 et 7. |
+| **PC PTSI 4.4.2** Oxydants, réducteurs, demi-équations ; nombre d'oxydation ; prévoir le caractère favorisé d'une réaction à partir des \(E^\circ\) (règle du γ, \(K^\circ\)) | S1-S2 (exigible) · `oxred` §1, §2, §4 | §3, §6 | ❌ (« moins noble » jamais relié aux potentiels standard) | §3 : demi-équations de la corrosion du fer, échelle des \(E^\circ\) des métaux usuels, règle du γ et \(K^\circ\) (Zn/Fe²⁺, Fe/Sn²⁺) ; §6 : \(n\) lu sur le nombre d'oxydation (Cr(VI) → Cr). Méthode 2, exercice 04. |
+| **PC PT 6.4** Corrosion uniforme et de deux métaux en contact ; protection par **revêtement**, **anode sacrificielle**, courant imposé ; **passivation** | 2ᵉ année · `electrochimie` §7 à §9 | §3 | ⚠️ (protection barrière / sacrificielle présentée sans dire où elle est exigible) ; 🔶 (revêtement plus noble rayé, passivation, rapport des surfaces absents) | §3 réécrit en aperçu signalé « Hors programme en PTSI (vu en 2ᵉ année) » : trois modes (barrière, sacrificiel, passivation), revêtement plus noble rayé (corrosion concentrée), piège des \(E^\circ\) (aluminium, chrome passivés), rapport des surfaces, anode sacrificielle et courant imposé en une ligne avec renvoi. Figure refaite (deux cas). Méthode 3, exercices 02 et 04. |
+| **PC PT 6.3** Électrolyse : déterminer la **masse de produit formé**, le **rendement faradique** | 2ᵉ année · `electrochimie` §6 | §6 | ❌ | **Nouveau §6** « Estimer une épaisseur déposée » (signalé « vu en 2ᵉ année ») : établi avec les seuls outils de 1ʳᵉ année (demi-équation, \(Q = I\,\Delta t\), \(F\)) ; densité de courant, rendement faradique, hydrogène et fragilisation, effet de pointe. Méthodes 4 et 5, exercices 05 et 07. |
+| États de surface : rugosité \(R_a\) (définie dans `cotation`, rugosité théorique en usinage dans `ppm` §9) | 2ᵉ année (cotation, usinage) | §7 | ❌ (polissage cité en une ligne) | **Nouveau §7** : \(R_a\), \(R_t\), profil en dents de scie \(R_a = R_t/4\), ordres de grandeur par procédé, effets (fatigue, frottement, étanchéité, adhérence, corrosion), finitions (rectification, rodage, polissage, galetage), revêtement mince qui recopie la rugosité. |
+| Culture : revêtements et dépôts (électrolytiques, nickel chimique, galvanisation, anodisation, conversion, PVD/CVD, peinture, poudre, cataphorèse) | — | §2 | 🔶 (une liste de 5 lignes, sans principe ni ordre de grandeur) | §2 réécrit : principe de chaque famille, schéma de la cuve d'électrolyse, épaisseurs, températures, usages ; préparation de surface ; tableau de repères. |
+| Culture : grenaillage de précontrainte, galetage | — | §4 | ✅ (principe) ; 🔶 (ni ordre de grandeur, ni limites) | §4 complété : profil des contraintes résiduelles (figure), superposition avec la contrainte de service, limites (relaxation à chaud, surcharge), décapage ≠ précontrainte, galetage. Exercice 03, Concours partie B. |
+| Culture : situer les traitements (épaisseur, dureté, température) | — | §5 | ❌ | Figure « échelle des épaisseurs » (12 traitements, échelle logarithmique) et tableau dureté / température. Méthode 7. |
+| Culture : épaisseur ajoutée et cotation (cote avant traitement) | `cotation` (1ʳᵉ année) | §8 | ❌ | Règle de l'épaisseur par face (\(2e\) sur un diamètre, moitié vers l'intérieur pour l'anodisation) ; méthode 6, exercice 08. |
+
+Points de vigilance relevés (hors de mon périmètre) :
+- `electrochimie` §9 donne « au moins 12 % de chrome » pour un inox, `eph` « au moins 10,5 % » (seuil de la
+  norme) : le présent chapitre écrit « au moins 10,5 % (souvent 12 % et plus) ».
+
+### Inventaire du programme : « Contrôle non destructif (culture, hors programme) » (`cnd`, SI, préfixe `cnd`)
+
+Programme de SI PTSI-PT (2021) lu en entier : **aucune ligne ne cite le contrôle non destructif**, en
+1ʳᵉ comme en 2ᵉ année. Le seul « contrôle » du programme de SI est le contrôle de **conformité
+géométrique et dimensionnelle** (G2, S3 : dispositifs de contrôle, nuages de points, méthodes
+d'association), traité en 2ᵉ année dans `ppm` §10. Le chapitre reste donc de la **culture
+technologique** ; il s'appuie sur des capacités exigibles d'autres chapitres (physique de PTSI surtout),
+auxquels il renvoie au lieu de les refaire.
+
+| Capacité (texte du programme, abrégé) | § du cours | État avant | Ce que j'ai fait |
+|---|---|---|---|
+| **Physique 1.6** : onde progressive \(f(t-x/c)\), célérité, **retard temporel** (exigible PTSI, chapitre `ondes` §2) | §3, §5 | 🔶 seulement \(p=ct/2\) donné | §5 nouveau : temps de vol, écho de fond, mesure d'épaisseur, étalonnage de \(c\), A-scan ; renvoi à `ondes` §2 (pas de doublon) |
+| **Physique 1.6** : relation \(\lambda=c/f\), ordres de grandeur des fréquences acoustiques (ultrasons) (`ondes` §1, §3) | §5 | ❌ | §5 : longueur d'onde dans l'acier, plus petit défaut détectable, compromis résolution / atténuation |
+| **Physique 1.6** : milieu dispersif ou non ; célérités (ordres de grandeur) | §5 | ❌ | tableau des célérités (ondes longitudinales et transversales, acier, aluminium, eau, air, plexiglas) |
+| **Physique (optique)** : lois de Snell-Descartes (`optgeo` §3, §4) | §5 | ❌ | traducteur d'angle : application qualitative, calcul de l'angle d'incidence en « pour aller plus loin » (exercice 5) |
+| **Physique 1.7.5** : expliquer l'origine des **courants de Foucault** et en citer des exemples d'utilisation (exigible PTSI, `induction` §10) | §3, §6 | 🔶 une phrase | §6 nouveau : principe, effet sur l'impédance de la sonde, usages (fissures, corrosion, revêtements, conductivité) ; renvoi à `induction` §10 |
+| **Physique 1.7.4** : circuits couplés en régime sinusoïdal, impédance ramenée \(\underline Z_e=R_1+jL_1\omega+M^2\omega^2/(R_2+jL_2\omega)\) (`induction` §6) | §6 | ❌ | modèle de la sonde comme deux circuits couplés (§6, exercice 7) |
+| **Physique 3 (thermo)** : distinguer conduction, convection, rayonnement | §7 | ❌ | thermographie (caméra infrarouge, thermographie active) |
+| **Physique PT (2ᵉ année)** : effet de peau, \(\delta=\sqrt{2/(\mu_0\sigma\omega)}\) (`oemcond` §4) | §6 | ❌ | encadré « Hors programme en PTSI (vu en 2ᵉ année) » : \(\delta=1/\sqrt{\pi f\mu\sigma}\), tableau à 100 kHz, profondeur sondée ≈ 3δ, choix de la fréquence |
+| **Physique PT (2ᵉ année)** : diffusion thermique, \(\tau\sim L^2/a\) (`diffth` §5) | §7 | ❌ | ordre de grandeur du temps d'apparition d'un défaut en thermographie (hors programme en PTSI) |
+| **SI G2 (S3)** : procédés (moulage, soudage, traitements thermiques), **défauts** associés (`moulage` §4, `assemblage` §4, `trtherm`) | §1 | 🔶 liste de défauts sans origine | §1 : tableau des défauts (origine, position, forme), renvois aux chapitres des procédés |
+| **SI G2 (S2)** : mise en forme des composites | §1, §7 | ❌ | délaminage, décollement : ultrasons et thermographie |
+| **SI G2 (S3)** : contrôler la conformité géométrique et dimensionnelle (2ᵉ année, `ppm` §10) | §4 | ✅ complémentarité citée | gardé, renvoi précis à `ppm` §10 |
+| **SI D2 (S2, S3)** : choisir la grandeur à mesurer ; justifier le choix d'un capteur ou d'un appareil (`capteurs` §9) | §4 | 🔶 trois critères | §4 : démarche de choix (matériau, position, orientation, taille, géométrie, cadence, sécurité, coût), tableau comparatif des six méthodes |
+| **SI D3 (S2)** : identifier les erreurs de mesure et de méthode (`capteurs` §12) | §5 | ❌ | erreur de célérité (étalonnage), zone morte, résolution en profondeur |
+| **Culture (hors des deux programmes)** : ressuage, magnétoscopie, ultrasons, radiographie, courants de Foucault, thermographie ; impédance acoustique, loi d'atténuation des rayons X | §2 à §7 | ⚠️ cadre déjà honnête (notice « hors programme ») | bloc « AU PROGRAMME · PTSI » créé ; chaque notion hors programme signalée sur place ; thermographie ajoutée (§7) |
+
+#### Erreurs ou faiblesses corrigées dans l'existant
+
+- §3 rangeait les courants de Foucault parmi les méthodes « volumiques » : ils ne sondent que la surface et
+  la sous-surface (épaisseur de peau) ; précisé.
+- Cartes : « ultrasons pour matériaux denses » (vague : il faut un matériau qui transmet les ultrasons et un
+  couplant) ; radiographie « plus sombre sur l'image » (vrai sur un film, inversé sur bien des écrans) ;
+  méthodes de surface sans les courants de Foucault ; CND limité « après l'obtention » (il sert aussi en
+  maintenance).
+- Figures : libellés à 8,5 px (illisibles, repli en défilement) → figures redessinées à 13 px.
