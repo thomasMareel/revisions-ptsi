@@ -2444,6 +2444,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #ensi-canvas{ --h:560px; }   /* chaîne et barres d'inertie ; ou vitesse, puissances et énergies ; ou durée selon la réduction */
 #dif-canvas{ --h:560px; }   /* écran d'observation + profil d'éclairement (+ schéma du montage) */
 #dyn-canvas{ --h:600px; }   /* scène (à gauche, ou en haut au téléphone) + deux graphes */
+#usi-canvas{ --h:580px; }   /* scène du procédé (ou profil agrandi) + jauges des plages usuelles (ou Ra selon f) */
 /* Simulateurs où l'on glisse un objet au doigt : pas de défilement/zoom tactile sur la toile */
 #cpx-canvas, #es-canvas, #es2-canvas, #emag-canvas, #mgs-canvas, #oev-canvas{ touch-action:none; cursor:grab; }
 
@@ -16134,7 +16135,107 @@ const cstCards = [
 <section class="panel" id="usi-meth"></section>
 <section class="panel" id="usi-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Conditions de coupe en tournage, fraisage et perçage</h2>
+  <p class="lead">Choisissez la matière usinée et le matériau de l'outil, puis réglez vitesse de coupe, avance et profondeur de passe. Le simulateur calcule fréquence de rotation, vitesse d'avance, durée de la passe, débit de copeaux et puissance, dessine la surface engendrée et situe chaque réglage dans les plages usuelles et les limites de la machine. Les calculs chiffrés sont hors programme (fin du cours) ; les tendances sont à connaître.</p>
+  <div class="mode-switch">
+    <button class="active" data-usi-mode="tournage">Tournage (chariotage)</button>
+    <button data-usi-mode="fraisage">Fraisage (surfaçage)</button>
+    <button data-usi-mode="percage">Perçage</button>
+    <button data-usi-mode="surface">État de surface</button>
+  </div>
+  <span class="regime-badge" id="usi-badge">Réglages dans les plages usuelles : 3,2 kW au moteur sur 7,5 kW disponibles</span>
+  <div class="sim-controls">
+    <div class="control" id="usi-mat-ctrl">
+      <label for="usi-mat" id="usi-mat-lab">Matière usinée</label>
+      <select id="usi-mat">
+        <option value="acier" selected>Acier non allié (kc ≈ 1 900 N/mm²)</option>
+        <option value="inox">Acier inoxydable (kc ≈ 2 500 N/mm²)</option>
+        <option value="fonte">Fonte (kc ≈ 1 200 N/mm²)</option>
+        <option value="alu">Alliage d'aluminium (kc ≈ 700 N/mm²)</option>
+      </select>
+    </div>
+    <div class="control" id="usi-outil-ctrl">
+      <label for="usi-outil" id="usi-outil-lab">Matériau de l'outil</label>
+      <select id="usi-outil">
+        <option value="ars">Acier rapide (ARS)</option>
+        <option value="carbure" selected>Carbure revêtu</option>
+      </select>
+    </div>
+    <div class="control" id="usi-vc-ctrl">
+      <label for="usi-vc" id="usi-vc-lab">Vitesse de coupe Vc (usuel : 150 à 300 m/min)</label>
+      <input type="range" id="usi-vc" min="60" max="480" step="5" value="200">
+      <span class="value" id="usi-vc-val">200 m/min</span>
+    </div>
+    <div class="control" id="usi-dp-ctrl">
+      <label for="usi-dp" id="usi-dp-lab">Diamètre de la pièce D</label>
+      <input type="range" id="usi-dp" min="10" max="200" step="1" value="50">
+      <span class="value" id="usi-dp-val">50 mm</span>
+    </div>
+    <div class="control" id="usi-df-ctrl" style="display:none">
+      <label for="usi-df" id="usi-df-lab">Diamètre de la fraise D</label>
+      <input type="range" id="usi-df" min="10" max="125" step="1" value="50">
+      <span class="value" id="usi-df-val">50 mm</span>
+    </div>
+    <div class="control" id="usi-dr-ctrl" style="display:none">
+      <label for="usi-dr" id="usi-dr-lab">Diamètre du foret D</label>
+      <input type="range" id="usi-dr" min="2" max="30" step="0.5" value="10">
+      <span class="value" id="usi-dr-val">10 mm</span>
+    </div>
+    <div class="control" id="usi-z-ctrl" style="display:none">
+      <label for="usi-z" id="usi-z-lab">Nombre de dents Z</label>
+      <input type="range" id="usi-z" min="1" max="10" step="1" value="4">
+      <span class="value" id="usi-z-val">4 dents</span>
+    </div>
+    <div class="control" id="usi-f-ctrl">
+      <label for="usi-f" id="usi-f-lab">Avance f</label>
+      <input type="range" id="usi-f" min="0.02" max="0.6" step="0.01" value="0.2">
+      <span class="value" id="usi-f-val">0,20 mm/tr</span>
+    </div>
+    <div class="control" id="usi-fz-ctrl" style="display:none">
+      <label for="usi-fz" id="usi-fz-lab">Avance par dent fz</label>
+      <input type="range" id="usi-fz" min="0.02" max="0.4" step="0.01" value="0.1">
+      <span class="value" id="usi-fz-val">0,10 mm/dent</span>
+    </div>
+    <div class="control" id="usi-fp-ctrl" style="display:none">
+      <label for="usi-fp" id="usi-fp-lab">Avance du foret f</label>
+      <input type="range" id="usi-fp" min="0.02" max="0.5" step="0.01" value="0.15">
+      <span class="value" id="usi-fp-val">0,15 mm/tr</span>
+    </div>
+    <div class="control" id="usi-ap-ctrl">
+      <label for="usi-ap" id="usi-ap-lab">Profondeur de passe ap</label>
+      <input type="range" id="usi-ap" min="0.1" max="6" step="0.1" value="2">
+      <span class="value" id="usi-ap-val">2,0 mm</span>
+    </div>
+    <div class="control" id="usi-ae-ctrl" style="display:none">
+      <label for="usi-ae" id="usi-ae-lab">Engagement radial ae</label>
+      <input type="range" id="usi-ae" min="10" max="100" step="5" value="70">
+      <span class="value" id="usi-ae-val">35,0 mm (70 % de D)</span>
+    </div>
+    <div class="control" id="usi-r-ctrl">
+      <label for="usi-r" id="usi-r-lab">Rayon de bec de l'outil rε</label>
+      <input type="range" id="usi-r" min="0.2" max="1.6" step="0.2" value="0.8">
+      <span class="value" id="usi-r-val">0,8 mm</span>
+    </div>
+    <div class="control" id="usi-L-ctrl">
+      <label for="usi-L" id="usi-L-lab">Longueur de la passe L</label>
+      <input type="range" id="usi-L" min="10" max="400" step="5" value="100">
+      <span class="value" id="usi-L-val">100 mm</span>
+    </div>
+    <div class="control" id="usi-h-ctrl" style="display:none">
+      <label for="usi-h" id="usi-h-lab">Profondeur du trou h</label>
+      <input type="range" id="usi-h" min="5" max="100" step="1" value="25">
+      <span class="value" id="usi-h-val">25 mm (2,5 D)</span>
+    </div>
+  </div>
+  <canvas id="usi-canvas"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="usi-l1">—</span><span id="usi-i1">—</span></div>
+    <div><span class="lbl" id="usi-l2">—</span><span id="usi-i2">—</span></div>
+    <div><span class="lbl" id="usi-l3">—</span><span id="usi-i3">—</span></div>
+    <div><span class="lbl" id="usi-l4">—</span><span id="usi-i4">—</span></div>
+    <div><span class="lbl" id="usi-l5">—</span><span id="usi-i5">—</span></div>
+  </div>
+  <p class="notice">Relations de la fin du cours (« Pour aller plus loin ») : \(N = 1000\,V_c/(\pi D)\) ; \(V_f = f\,N\), ou \(f_z\,Z\,N\) en fraisage ; durée \(L/V_f\), ou \((h + 0{,}3\,D)/V_f\) en perçage ; débit \(Q\) (\(a_p\,f\,V_c\), \(a_p\,a_e\,V_f\) ou \(\pi D^2 V_f/4\)) et \(P_c = k_c\,Q\) ; \(R_t \approx f^2/(8\,r_\varepsilon)\), \(R_a \approx R_t/4\). Plages usuelles du §3 (en perçage hors acier : ordres de grandeur) ; les fabricants d'outils donnent les leurs. Machines supposées : tour de 7,5 kW limité à 4 000 tr/min, centre d'usinage de 11 kW limité à 10 000 tr/min, rendement de transmission 0,8. Les dessins agrandissent la passe et les sillons pour les rendre visibles. Les réglages de départ sont ceux de l'exemple de chariotage du cours.</p>
 </div>
 </section>
 
@@ -26448,28 +26549,43 @@ const usiCards = [
   {q:"Principe et produits du fraisage ?", a:"L'OUTIL (fraise) tourne, la pièce est sur une table mobile → surfaces planes, rainures, contours, formes complexes. Machine : la fraiseuse / centre d'usinage."},
   {q:"En tournage, qu'est-ce qui tourne ? Et en fraisage ?", a:"Tournage : la PIÈCE tourne. Fraisage : l'OUTIL (la fraise) tourne. (Piège classique à ne pas confondre.)"},
   {q:"À quoi sert le perçage ? la rectification ?", a:"Perçage : réaliser des trous avec un foret. Rectification : finition de très haute précision (état de surface très fin) par une meule abrasive."},
-  {q:"Définir la vitesse de coupe Vc.", a:"La vitesse relative entre l'arête de l'outil et la pièce au point de coupe, en m/min. Elle dépend du couple matériau usiné / matériau de l'outil."},
-  {q:"Relation entre Vc, diamètre D et fréquence de rotation N ?", a:"Vc = π·D·N. En unités pratiques (Vc en m/min, D en mm) : N = 1000·Vc/(π·D) en tr/min."},
-  {q:"Quel est le piège d'unités dans N = 1000·Vc/(π·D) ?", a:"Le facteur 1000 : Vc est en m/min mais D en mm. L'oublier donne un N faux d'un facteur 1000."},
-  {q:"En tournage, quel diamètre prend-on pour calculer N ? En fraisage/perçage ?", a:"Tournage : le diamètre de la PIÈCE. Fraisage/perçage : le diamètre de l'OUTIL."},
-  {q:"À Vc constante, comment évolue N quand le diamètre diminue ?", a:"N augmente : N = 1000·Vc/(π·D), donc N est inversement proportionnel à D."},
-  {q:"Définir l'avance f et son influence.", a:"f (mm/tr) = déplacement de l'outil par tour. Elle fixe l'épaisseur du copeau et l'état de surface : une avance forte dégrade l'état de surface."},
-  {q:"Qu'est-ce que la profondeur de passe ap ?", a:"L'épaisseur de matière enlevée à chaque passe (en mm)."},
+  {q:"Définir la vitesse de coupe \\(V_c\\).", a:"La vitesse relative entre l'arête de l'outil et la pièce au point de coupe, \\(V_c\\), en m/min. Elle dépend du couple matériau usiné / matériau de l'outil."},
+  {q:"Relation entre Vc, diamètre D et fréquence de rotation N ?", a:"\\(V_c = \\pi\\,D\\,N\\). En unités pratiques (\\(V_c\\) en m/min, \\(D\\) en mm) : \\(N = \\dfrac{1000\\,V_c}{\\pi\\,D}\\) en tr/min."},
+  {q:"Quel est le piège d'unités dans \\(N = \\dfrac{1000\\,V_c}{\\pi\\,D}\\) ?", a:"Le facteur 1000 : \\(V_c\\) est en m/min mais \\(D\\) en mm. L'oublier donne un \\(N\\) faux d'un facteur 1000."},
+  {q:"En tournage, quel diamètre prend-on pour calculer \\(N\\) ? En fraisage et en perçage ?", a:"Tournage : le diamètre de la PIÈCE. Fraisage et perçage : le diamètre de l'OUTIL (fraise, foret)."},
+  {q:"À Vc constante, comment évolue N quand le diamètre diminue ?", a:"\\(N\\) augmente : \\(N = \\dfrac{1000\\,V_c}{\\pi\\,D}\\) est inversement proportionnelle à \\(D\\)."},
+  {q:"Définir l'avance f et son influence.", a:"\\(f\\), en mm/tr : déplacement de l'outil par tour. Elle fixe l'épaisseur du copeau et l'état de surface : une avance forte dégrade l'état de surface."},
+  {q:"Qu'est-ce que la profondeur de passe \\(a_p\\) ?", a:"L'épaisseur de matière enlevée à chaque passe (en mm)."},
   {q:"À quoi sert un fluide de coupe ?", a:"À lubrifier et refroidir la zone de coupe : il limite l'échauffement et l'usure de l'outil, et améliore l'état de surface."},
   {q:"Atouts de l'usinage ?", a:"Grande précision (tolérances serrées) et excellent état de surface (Ra faible), grande liberté de formes."},
   {q:"Limites de l'usinage ?", a:"Matière perdue en copeaux, temps d'usinage et usure des outils → coût élevé à la pièce. À réserver aux surfaces fonctionnelles."},
   {q:"Pourquoi n'usine-t-on que les surfaces fonctionnelles ?", a:"Parce que l'usinage est coûteux (temps, outil, matière). On part d'un brut proche de la forme finale et on n'usine que les portées, alésages et surfaces de contact."},
   {q:"Que représente la surépaisseur d'usinage vue depuis l'usinage ?", a:"C'est la matière en excès laissée sur le brut aux surfaces fonctionnelles : c'est exactement ce que l'usinage enlèvera pour atteindre la cote finale."},
-  {q:"Comment situer l'usinage dans une gamme de fabrication ?", a:"En général en FINITION : obtention du brut (moulage/forgeage) → parachèvement → usinage des surfaces fonctionnelles → contrôle."},
-  {q:"Calculer N pour D = 40 mm et Vc = 120 m/min.", a:"Hors programme en PT (pour aller plus loin) : N = 1000·120/(π·40) ≈ 955 tr/min.", cat:'form'},
+  {q:"Comment situer l'usinage dans une gamme de fabrication ?", a:"En général en FINITION : obtention du brut (moulage, forgeage) → parachèvement → usinage des surfaces fonctionnelles → contrôle."},
+  {q:"Calculer \\(N\\) pour \\(D = 40\\) mm et \\(V_c = 120\\) m/min.", a:"Hors programme en PT (pour aller plus loin) : \\(N = \\dfrac{1000 \\times 120}{\\pi \\times 40} \\approx 955\\) tr/min.", cat:'form'},
   {q:"Génératrice et directrice d'une surface usinée : de quoi s'agit-il ?", a:"La surface est le balayage d'une ligne, la génératrice, qui se déplace en s'appuyant sur une autre ligne, la directrice. Cylindre obtenu par chariotage : génératrice droite (avance), directrice cercle (rotation de la pièce)."},
 {q:"Travail de forme : définition et exemple ?", a:"La génératrice est matérialisée par l'arête de l'outil, dont le profil se reproduit sur la pièce : gorge en plongée, perçage au foret, alésage à l'alésoir. La précision dépend surtout de l'outil ; il faut un outil par forme."},
 {q:"Travail d'enveloppe : définition et exemple ?", a:"L'arête ne touche la surface qu'en un point ; génératrice et directrice viennent toutes deux des mouvements, et la surface est l'enveloppe des positions de l'outil : chariotage, dressage, contournage. La précision dépend surtout de la machine."},
 {q:"Fraisage en bout ou de profil : comment l'axe de la fraise est-il placé ?", a:"En bout (surfaçage) : axe perpendiculaire à la surface, engendrée par le cercle des dents de bout translaté par l'avance. De profil : axe parallèle à la surface (flanc, épaulement, contour), engendrée par l'arête périphérique le long de la trajectoire."},
-{q:"Axes d'une machine à commande numérique : comment sont-ils nommés ?", a:"\\(Z\\) suit l'axe de la broche ; \\(X\\) est la direction perpendiculaire de plus grande course (radiale sur un tour) ; \\(Y\\) complète le trièdre direct. \\(A\\), \\(B\\), \\(C\\) : rotations autour de \\(X\\), \\(Y\\), \\(Z\\). Sens positif : l'outil s'éloigne de la pièce."},
+{q:"Axes d'une machine à commande numérique : comment sont-ils nommés ?", a:"\\(Z\\) suit l'axe de la broche ; \\(X\\) est la direction perpendiculaire de plus grande course (radiale sur un tour) ; \\(Y\\) complète le trièdre direct. \\(A, B, C\\) : rotations autour de \\(X\\), \\(Y\\), \\(Z\\). Sens positif : l'outil s'éloigne de la pièce."},
 {q:"Tour 2 axes, tour 3 axes, centres 3, 4 et 5 axes : qu'apporte chaque axe ?", a:"Tour 2 axes (\\(X\\), \\(Z\\)) : surfaces de révolution. Tour 3 axes : + broche orientée \\(C\\) et outils tournants (méplats, trous hors de l'axe). Centre 3 axes : accès selon une seule direction. 4 axes : + une rotation, faces réparties autour d'un axe. 5 axes : + deux rotations, faces inclinées et surfaces gauches en une prise."},
 {q:"Normale de repérage : que représente-t-elle ?", a:"Un contact ponctuel théorique entre la pièce et le porte-pièce, qui élimine un degré de liberté en translation : flèche perpendiculaire à la surface, côté extérieur, pointée vers la matière, numérotée. Six normales bien placées suffisent pour une mise en position isostatique."},
-{q:"Pourquoi usiner dans une même prise deux surfaces liées par une coaxialité ou une perpendicularité serrée ?", a:"Parce que chaque démontage ajoute l'erreur de remise en position à la relation entre les surfaces. Dans une même prise, cette relation ne dépend plus que de la machine."}
+{q:"Pourquoi usiner dans une même prise deux surfaces liées par une coaxialité ou une perpendicularité serrée ?", a:"Parce que chaque démontage ajoute l'erreur de remise en position à la relation entre les surfaces. Dans une même prise, cette relation ne dépend plus que de la machine."},
+{q:"Mise en position et maintien en position : quelle différence ?", a:"Mise en position : les appuis (normales de repérage) placent chaque pièce toujours au même endroit par rapport à la machine. Maintien en position : le serrage conserve cette position sous les efforts de coupe, sans déformer la pièce ; il se dirige vers les appuis et ne compte pas comme une normale."},
+{q:"Mise en position d'une pièce prismatique : quel principe ?", a:"Le principe 3-2-1 : un appui plan de trois normales écartées sur la surface la plus étendue, deux normales alignées et éloignées sur une deuxième surface, une butée sur une troisième : \\(I_s = 3 + 2 + 1 = 6\\) normales, toutes utiles, mise en position isostatique."},
+{q:"Mise en position d'une pièce de révolution longue ? courte ?", a:"Longue : centrage long (quatre normales) et butée sur une face (une). Courte : appui plan sur une face (trois) et centrage court (deux). La rotation autour de l'axe reste libre ; une sixième normale (méplat, rainure) seulement si l'opération doit être orientée."},
+{q:"À quelle liaison équivaut chaque groupe de normales de repérage ?", a:"Appui plan (trois normales) : liaison appui plan. Orientation (deux normales alignées) : linéaire rectiligne. Butée (une) : ponctuelle. Centrage long (quatre) : pivot glissant. Centrage court (deux) : linéaire annulaire."},
+{q:"Degré d'hyperstatisme d'une mise en position ?", a:"\\(h = m + I_s - 6\\), avec \\(I_s\\) le nombre de normales et \\(m\\) le nombre de degrés de liberté laissés à la pièce (formule de « Liaisons » pour deux classes). Isostatique si \\(h = 0\\) ; si \\(h > 0\\), la pièce ne touche pas tous ses appuis ou se déforme au serrage.", cat:'form'},
+{q:"Acier rapide (ARS) ou carbure : que change le matériau de l'outil ?", a:"L'acier rapide, tenace et bon marché, s'adoucit vers 600 °C : vitesses de coupe \\(V_c\\) faibles (forets, tarauds, petites fraises). Le carbure reste dur jusque vers 1 000 °C : vitesses de coupe 5 à 10 fois plus élevées, mais il est plus fragile (plaquettes amovibles)."},
+{q:"Qualité IT et rugosité usuelles : perçage, finition à l'outil, alésage, rectification ?", a:"Perçage : IT 10 à 12, \\(R_a\\) de 3,2 à 12,5 µm. Tournage ou fraisage de finition : IT 7 à 9, \\(R_a\\) de 0,8 à 3,2 µm. Alésage : IT 7 à 8, \\(R_a\\) de 0,8 à 1,6 µm. Rectification : IT 5 à 7, \\(R_a\\) de 0,1 à 0,8 µm.", cat:'val'},
+{q:"Portée d'arbre trempée, IT 6 et \\(R_a = 0{,}4\\) µm : quelle suite d'opérations ?", a:"Tournage avant la trempe en laissant une surépaisseur, trempe, puis rectification. L'outil coupant ne tient pas sur l'acier trempé, et IT 6 avec \\(R_a = 0{,}4\\) µm est hors de portée du tournage."},
+{q:"Pourquoi une poche fraisée ne peut-elle pas avoir de coins intérieurs vifs ?", a:"La fraise est ronde : vu selon son axe, un coin intérieur a au moins le rayon de l'outil. On dessine des coins de rayon au moins égal à celui de la fraise ; pour loger un objet à angles vifs, on ajoute un petit dégagement dans chaque coin."},
+{q:"Trou borgne taraudé : que faut-il prévoir ?", a:"Un perçage plus profond que la longueur filetée utile : le foret laisse un fond conique (pointe à 118°, de hauteur \\(\\approx 0{,}3\\,D\\)) et le taraud ne descend pas jusqu'au fond (filets d'entrée). On cote la longueur filetée utile et la profondeur de perçage."},
+{q:"À quoi sert une gorge de dégagement en bout de filetage ou au pied d'un épaulement à rectifier ?", a:"À laisser sortir l'outil : l'outil à fileter et la meule ne peuvent pas s'arrêter net contre un épaulement. Sans gorge, le dernier filet serait incomplet et le pied de l'épaulement mal rectifié."},
+{q:"Phase, prise, opération, gamme : définitions ?", a:"Phase : tout ce qui est fait sur un même poste de travail. Prise (ou sous-phase) : une mise en position de la pièce au cours d'une phase. Opération : le travail d'un outil sur une surface ou un groupe de surfaces. Gamme : la suite ordonnée des phases, du brut à la pièce contrôlée."},
+{q:"Vitesse d'avance en fraisage ?", a:"Hors programme en PT (pour aller plus loin) : \\(V_f = f_z\\,Z\\,N\\) en mm/min, avec \\(f_z\\) l'avance par dent (mm/dent), \\(Z\\) le nombre de dents et \\(N\\) la fréquence de rotation de la fraise (tr/min). En tournage et en perçage : \\(V_f = f\\,N\\).", cat:'form'},
+{q:"Puissance de coupe en tournage : comment l'estimer ?", a:"Hors programme en PT (pour aller plus loin) : effort \\(F_c = k_c\\,a_p\\,f\\), puis \\(P_c = F_c\\,V_c\\) avec \\(V_c\\) en m/s ; ou \\(P_c = k_c\\,Q\\) avec le débit de copeaux \\(Q = a_p\\,f\\,V_c\\). Pour un acier, \\(k_c \\approx 1\\,900\\) N/mm².", cat:'form'},
+{q:"Comment l'avance agit-elle sur l'état de surface en tournage ?", a:"Hors programme en PT (pour aller plus loin) : \\(R_t \\approx f^2/(8\\,r_\\varepsilon)\\) et \\(R_a \\approx R_t/4\\). L'avance agit au carré : la diviser par deux divise la rugosité théorique par quatre ; un plus grand rayon de bec \\(r_\\varepsilon\\) l'améliore aussi.", cat:'form'}
 ];
 const usiFlash = makeFlash(usiCards,'usi','usi-flash-content','usi-flash-prog','usi-stats');
 
