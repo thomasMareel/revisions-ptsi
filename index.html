@@ -2427,6 +2427,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #osc-canvas{ --h:520px; }
 #eme-canvas{ --h:560px; }
 #mp-canvas{ --h:480px; }
+#rco-canvas{ --h:560px; }   /* schéma du circuit (moitié haute) + puissances ou graphe */
 #cpt-canvas{ --h:520px; }
 #cap-canvas{ --h:540px; }
 #lia-canvas{ --h:600px; }   /* liaison en perspective + torseurs, ou association, ou pompe et fermeture */
@@ -4416,7 +4417,95 @@ window.__rendreFocus = function(op, repli){
 <section class="panel" id="rco-meth"></section>
 <section class="panel" id="rco-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Circuits en régime continu</h2>
+  <p class="lead">Trois situations du cours : un circuit à deux sources résolu par les lois de Kirchhoff, avec le mouvement des porteurs et le bilan de puissance ; un pont diviseur branché sur une charge, qui se comporte comme un générateur de Thévenin ; la mesure d'une résistance au voltmètre et à l'ampèremètre, en montage amont ou aval.</p>
+  <div class="mode-switch">
+    <button class="active" data-rco-mode="mailles">Deux sources : lois de Kirchhoff</button>
+    <button data-rco-mode="diviseur">Pont diviseur chargé</button>
+    <button data-rco-mode="mesure">Mesurer une résistance</button>
+  </div>
+  <span class="regime-badge" id="rco-badge">La source 2 reçoit de la puissance : elle fonctionne en récepteur, comme une batterie en charge</span>
+  <div class="sim-controls">
+    <div class="control" id="rco-E1-ctrl">
+      <label for="rco-E1">Force électromotrice E₁</label>
+      <input type="range" id="rco-E1" min="0" max="24" step="0.5" value="12">
+      <span class="value" id="rco-E1-val">12,0 V</span>
+    </div>
+    <div class="control" id="rco-E2-ctrl">
+      <label for="rco-E2">Force électromotrice E₂</label>
+      <input type="range" id="rco-E2" min="0" max="24" step="0.5" value="6">
+      <span class="value" id="rco-E2-val">6,0 V</span>
+    </div>
+    <div class="control" id="rco-R1-ctrl">
+      <label for="rco-R1">Résistance R₁</label>
+      <input type="range" id="rco-R1" min="1" max="20" step="0.5" value="2">
+      <span class="value" id="rco-R1-val">2,0 Ω</span>
+    </div>
+    <div class="control" id="rco-R2-ctrl">
+      <label for="rco-R2">Résistance R₂</label>
+      <input type="range" id="rco-R2" min="1" max="20" step="0.5" value="3">
+      <span class="value" id="rco-R2-val">3,0 Ω</span>
+    </div>
+    <div class="control" id="rco-R3-ctrl">
+      <label for="rco-R3">Résistance R₃ (branche du milieu)</label>
+      <input type="range" id="rco-R3" min="1" max="20" step="0.5" value="6">
+      <span class="value" id="rco-R3-val">6,0 Ω</span>
+    </div>
+    <div class="control" id="rco-anim-ctrl">
+      <label for="rco-anim">Mouvement des porteurs</label>
+      <input type="checkbox" id="rco-anim" checked style="width:auto;align-self:start">
+      <span class="value" id="rco-anim-val">oui</span>
+    </div>
+    <div class="control" id="rco-dE-ctrl" style="display:none">
+      <label for="rco-dE">Force électromotrice E</label>
+      <input type="range" id="rco-dE" min="1" max="15" step="0.5" value="5">
+      <span class="value" id="rco-dE-val">5,0 V</span>
+    </div>
+    <div class="control" id="rco-dR1-ctrl" style="display:none">
+      <label for="rco-dR1">Résistance R₁ (en série)</label>
+      <input type="range" id="rco-dR1" min="0.1" max="10" step="0.1" value="1">
+      <span class="value" id="rco-dR1-val">1,0 kΩ</span>
+    </div>
+    <div class="control" id="rco-dR2-ctrl" style="display:none">
+      <label for="rco-dR2">Résistance R₂ (vers la masse)</label>
+      <input type="range" id="rco-dR2" min="0.1" max="10" step="0.1" value="2">
+      <span class="value" id="rco-dR2-val">2,0 kΩ</span>
+    </div>
+    <div class="control" id="rco-dRL-ctrl" style="display:none">
+      <label for="rco-dRL">Résistance de charge R<sub>L</sub></label>
+      <input type="range" id="rco-dRL" min="0" max="18" step="1" value="7">
+      <span class="value" id="rco-dRL-val">2 kΩ</span>
+    </div>
+    <div class="control" id="rco-mR-ctrl" style="display:none">
+      <label for="rco-mR">Résistance mesurée R</label>
+      <input type="range" id="rco-mR" min="0" max="21" step="1" value="15">
+      <span class="value" id="rco-mR-val">100 kΩ</span>
+    </div>
+    <div class="control" id="rco-mRA-ctrl" style="display:none">
+      <label for="rco-mRA">Résistance de l'ampèremètre R<sub>A</sub></label>
+      <input type="range" id="rco-mRA" min="0.1" max="10" step="0.1" value="1">
+      <span class="value" id="rco-mRA-val">1,0 Ω</span>
+    </div>
+    <div class="control" id="rco-mRV-ctrl" style="display:none">
+      <label for="rco-mRV">Résistance du voltmètre R<sub>V</sub></label>
+      <input type="range" id="rco-mRV" min="1" max="20" step="1" value="10">
+      <span class="value" id="rco-mRV-val">10 MΩ</span>
+    </div>
+    <div class="control" id="rco-aval-ctrl" style="display:none">
+      <label for="rco-aval">Montage aval (au lieu d'amont)</label>
+      <input type="checkbox" id="rco-aval" style="width:auto;align-self:start">
+      <span class="value" id="rco-aval-val">amont</span>
+    </div>
+  </div>
+  <canvas id="rco-canvas"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="rco-l1">—</span><span id="rco-i1">—</span></div>
+    <div><span class="lbl" id="rco-l2">—</span><span id="rco-i2">—</span></div>
+    <div><span class="lbl" id="rco-l3">—</span><span id="rco-i3">—</span></div>
+    <div><span class="lbl" id="rco-l4">—</span><span id="rco-i4">—</span></div>
+    <div><span class="lbl" id="rco-l5">—</span><span id="rco-i5">—</span></div>
+  </div>
+  <p class="notice">Modèles du cours : lois des nœuds et des mailles, écrites ici en potentiels avec M à la masse, \(V_N = \dfrac{E_1/R_1 + E_2/R_2}{1/R_1 + 1/R_2 + 1/R_3}\), et bilan \(E_1 i_1 + E_2 i_2 = R_1 i_1^2 + R_2 i_2^2 + R_3 i_3^2\) (§4, §5) ; le pont chargé, vu de la charge, est un générateur de Thévenin de f.é.m. \(E_{\text{th}} = E\,R_2/(R_1 + R_2)\) et de résistance \(R_{\text{th}} = R_1 \parallel R_2\) (§9, §10, méthode 8) ; mesure d'une résistance (§11, exercice 7) : \(U/I = R + R_A\) en montage amont, \(R \parallel R_V\) en montage aval, source idéale de \(5\ \text{V}\).</p>
 </div>
 </section>
 
@@ -23638,30 +23727,46 @@ const rcoCards = [
   {q:"Source idéale de tension vs source idéale de courant ?", a:"Source de tension : impose u = E (f.é.m.). Source de courant : impose i = η, quelle que soit la charge."},
   {q:"Loi des nœuds ?", a:"La somme des intensités entrant dans un nœud égale la somme de celles qui en sortent (conservation de la charge)."},
   {q:"Loi des mailles ?", a:"La somme algébrique des tensions rencontrées le long d'une maille est nulle."},
-  {q:"Comportement de C et L en régime continu établi ?", a:"Condensateur = interrupteur ouvert (i = 0) ; bobine = fil (u = 0)."},
-  {q:"Associations de résistances en série et en parallèle ?", a:"Série : R_eq = Σ R_k. Parallèle : 1/R_eq = Σ 1/R_k.", cat:'form'},
-  {q:"Formule du diviseur de tension ?", a:"Pour des résistances en série sous u : u_k = u·R_k/(Σ R_j)."},
+  {q:"Comportement de C et L en régime continu établi ?", a:"Condensateur = interrupteur ouvert (i = 0) ; bobine idéale = fil (u = 0) ; bobine réelle = sa résistance r."},
+  {q:"Associations de résistances en série et en parallèle ?", a:"Série (même courant) : \\( R_{\\text{éq}} = \\sum_k R_k \\). Parallèle (même tension) : \\( \\dfrac{1}{R_{\\text{éq}}} = \\sum_k \\dfrac{1}{R_k} \\) ; pour deux résistances, \\( R_{\\text{éq}} = \\dfrac{R_1 R_2}{R_1 + R_2} \\).", cat:'form'},
+  {q:"Formule du diviseur de tension ?", a:"Pour des résistances en série sous u, parcourues par le même courant (rien n'est prélevé entre elles) : u_k = u·R_k/(Σ R_j).", cat:'form'},
   {q:"Puissance reçue par un dipôle ?", a:"P = u·i (en convention récepteur ; P positive = puissance reçue)."},
-  {q:"Modèle de Thévenin d'un générateur réel ?", a:"Source idéale de tension e (f.é.m.) en SÉRIE avec une résistance interne r : u = e − r·i. À vide u = e ; en charge la tension chute de r·i."},
-  {q:"Modèle de Norton d'un générateur réel ?", a:"Hors programme en PTSI : source idéale de courant i₀ en PARALLÈLE avec la résistance interne r : i = i₀ − u/r. Le programme ne demande que le modèle de Thévenin."},
-  {q:"Équivalence Thévenin ↔ Norton ?", a:"Hors programme en PTSI : même dipôle vu de l'extérieur si i₀ = e/r (avec la même résistance interne r). On convertit librement pour simplifier un circuit."},
+  {q:"Modèle de Thévenin d'un générateur réel ?", a:"Source idéale de tension E (f.é.m.) en SÉRIE avec une résistance interne r : u = E − r·i (convention générateur). À vide u = E ; en charge la tension chute de r·i."},
+  {q:"Modèle de Norton d'un générateur réel ?", a:"Hors programme en PTSI : source idéale de courant η en PARALLÈLE avec la résistance interne r : i = η − u/r. Le programme ne demande que le modèle de Thévenin."},
+  {q:"Équivalence Thévenin ↔ Norton ?", a:"Hors programme en PTSI : même dipôle vu de l'extérieur si η = E/r, le courant de court-circuit (avec la même résistance interne r). On convertit librement pour simplifier un circuit."},
   {q:"Qu'est-ce que le point de fonctionnement d'un circuit ?", a:"L'intersection, dans le plan (i, u), de la caractéristique du générateur et de celle du récepteur : c'est le couple (i, u) réellement imposé."},
   {q:"Comment brancher un voltmètre et un ampèremètre idéaux ?", a:"Voltmètre (résistance infinie) en PARALLÈLE du dipôle ; ampèremètre (résistance nulle) en SÉRIE."},
   {q:"Pourquoi peut-on traiter l'intensité comme une grandeur continue, alors que la charge est quantifiée ?", a:"La charge élémentaire \\( e = 1{,}6\\times10^{-19} \\) C est minuscule : même 1 µA correspond à \\( 6\\times10^{12} \\) électrons par seconde. Sur toute durée mesurable, il en passe des millions, et un électron de plus ou de moins est indétectable."},
 {q:"Condition de validité de l'ARQS ?", a:"La durée de propagation \\( L/c \\) d'un bout à l'autre du circuit doit être très petite devant la période \\( T \\) des signaux : \\( L \\ll \\lambda = c/f \\) (en pratique \\( L \\lt \\lambda/10 \\)). Exemple : à 50 Hz, \\( \\lambda = 6\\,000 \\) km.", cat:'form'},
 {q:"Que permet l'ARQS dans un circuit ?", a:"À chaque instant, le courant est le même en tout point d'une branche (aucune accumulation de charge) et les lois de Kirchhoff s'appliquent aux valeurs instantanées \\( u(t) \\), \\( i(t) \\), comme en régime continu."},
-{q:"Ordres de grandeur d'intensités : LED, appareil électroménager, démarreur, foudre ?", a:"LED : 10 à 20 mA ; bouilloire ou radiateur sous 230 V : environ 10 A ; démarreur de voiture : 100 à 300 A ; foudre : 10 à 100 kA.", cat:'val'},
-{q:"Ordres de grandeur de tensions : ECG, pile, batterie de voiture, secteur, ligne THT ?", a:"ECG : de l'ordre du mV ; pile : 1,5 V ; batterie de voiture : 12 V ; secteur : 230 V efficaces ; ligne à très haute tension : 400 kV.", cat:'val'},
+{q:"Ordres de grandeur d'intensités : LED, appareil électroménager, démarreur, foudre ?", a:"LED : \\( 10 \\) à \\( 20\\ \\text{mA} \\) ; bouilloire ou radiateur sous \\( 230\\ \\text{V} \\) : environ \\( 10\\ \\text{A} \\) ; démarreur de voiture : \\( 100 \\) à \\( 300\\ \\text{A} \\) ; foudre : \\( 10 \\) à \\( 100\\ \\text{kA} \\).", cat:'val'},
+{q:"Ordres de grandeur de tensions : ECG, pile, batterie de voiture, secteur, ligne THT ?", a:"ECG : de l'ordre du mV ; pile : \\( 1{,}5\\ \\text{V} \\) ; batterie de voiture : \\( 12\\ \\text{V} \\) ; secteur : \\( 230\\ \\text{V} \\) efficaces ; ligne à très haute tension : \\( 400\\ \\text{kV} \\).", cat:'val'},
 {q:"Tension \\( u_{AB} \\) : définition et représentation ?", a:"\\( u_{AB} = V_A - V_B \\), différence de potentiel ; flèche dirigée vers A (la première lettre). Les potentiels dépendent de la référence choisie (la masse, \\( V = 0 \\)), les tensions non."},
 {q:"En convention générateur, que représente le produit \\( ui \\) ?", a:"La puissance fournie par le dipôle au reste du circuit (flèches de \\( u \\) et \\( i \\) de même sens). En convention récepteur, \\( ui \\) est la puissance reçue. Un résultat négatif signifie l'inverse."},
 {q:"De quel principe la loi des nœuds découle-t-elle ?", a:"De la conservation de la charge : dans l'ARQS, aucune charge ne s'accumule en un nœud, donc ce qui arrive par unité de temps repart : \\( \\sum i_{\\text{arrivant}} = \\sum i_{\\text{partant}} \\)."},
-{q:"Ordres de grandeur de résistances : fil de TP, résistances usuelles, oscilloscope, voltmètre, GBF ?", a:"Fil de connexion : 0,01 à 0,1 Ω ; résistances de TP : 10 Ω à 1 MΩ ; entrée d'oscilloscope : 1 MΩ ; voltmètre numérique : 10 MΩ ; sortie de GBF : 50 Ω.", cat:'val'},
+{q:"Ordres de grandeur de résistances : fil de TP, résistances usuelles, oscilloscope, voltmètre, GBF ?", a:"Fil de connexion : \\( 0{,}01 \\) à \\( 0{,}1\\ \\Omega \\) ; résistances de TP : \\( 10\\ \\Omega \\) à \\( 1\\ \\text{M}\\Omega \\) ; entrée d'oscilloscope : \\( 1\\ \\text{M}\\Omega \\) ; voltmètre numérique : \\( 10\\ \\text{M}\\Omega \\) ; sortie de GBF : \\( 50\\ \\Omega \\).", cat:'val'},
 {q:"Résistance de sortie et résistance d'entrée d'un montage ?", a:"Résistance de sortie \\( R_s \\) : résistance du générateur de Thévenin qui modélise le montage vu de sa sortie. Résistance d'entrée \\( R_e = u_e/i_e \\) : résistance qui modélise le montage vu de son entrée."},
 {q:"À quelle condition une tension est-elle transmise sans perte d'un montage au suivant ?", a:"La liaison est un diviseur de tension : \\( u_e = E_s\\,\\dfrac{R_e}{R_e + R_s} \\). Il faut \\( R_e \\gg R_s \\) (à 1 % près si \\( R_e \\geq 100\\,R_s \\)).", cat:'form'},
 {q:"Comment mesurer la résistance de sortie d'un GBF ?", a:"Méthode de la tension moitié : mesurer la tension à vide, puis brancher en sortie une résistance variable et la régler jusqu'à lire la moitié de cette tension ; elle vaut alors \\( R_s \\) (environ 50 Ω pour un GBF)."},
 {q:"Formule du diviseur de courant ?", a:"Pour \\( R_1 \\) et \\( R_2 \\) en parallèle se partageant \\( i \\) : \\( i_2 = i\\,\\dfrac{R_1}{R_1 + R_2} = i\\,\\dfrac{G_2}{G_1 + G_2} \\) (l'autre résistance au numérateur).", cat:'form'},
 {q:"Puissance maximale qu'une source \\( (E, r) \\) peut fournir à une résistance ?", a:"\\( P_{\\max} = \\dfrac{E^2}{4r} \\), obtenue pour \\( R = r \\) (adaptation) ; le rendement vaut alors 50 %.", cat:'form'},
-{q:"Comment déterminer E et r d'une source réelle par deux mesures ?", a:"La caractéristique est la droite \\( u = E - ri \\) : \\( r = (u_1 - u_2)/(i_2 - i_1) \\) (opposé de la pente) et \\( E = u_1 + ri_1 \\), la tension à vide."}
+{q:"Comment déterminer E et r d'une source réelle par deux mesures ?", a:"La caractéristique est la droite \\( u = E - ri \\) : \\( r = (u_1 - u_2)/(i_2 - i_1) \\) (opposé de la pente) et \\( E = u_1 + ri_1 \\), la tension à vide."},
+{q:"Méthode : circuit en régime continu permanent contenant des condensateurs et des bobines ?", a:"Remplacer chaque condensateur par un interrupteur ouvert et chaque bobine par un fil (ou par sa résistance \\( r \\)), résoudre le circuit résistif obtenu, puis en déduire les tensions \\( u_C \\) des condensateurs, les courants \\( i_L \\) des bobines et les énergies stockées \\( \\tfrac12 C u_C^2 \\) et \\( \\tfrac12 L i_L^2 \\)."},
+{q:"Comment observer une intensité à l'oscilloscope ?", a:"Insérer en série dans la branche une petite résistance connue \\( r_0 \\), une borne reliée à la masse, et observer la tension à ses bornes : le courant vaut \\( i = u_{r_0}/r_0 \\) à chaque instant. La résistance \\( r_0 \\) doit être petite devant le reste de la maille (elle réduit le courant d'environ \\( r_0/R_{\\text{tot}} \\)), mais assez grande pour donner une tension lisible.", cat:'form'},
+{q:"Lien entre calibre, nombre de points et résolution d'un multimètre ?", a:"Résolution (plus petite variation affichée) : \\( q = X_{\\text{cal}}/N \\) ; sur un appareil de 2 000 points, le calibre 2 V affiche au millivolt. On prend le plus petit calibre supérieur à la valeur mesurée : il affiche le plus de chiffres significatifs.", cat:'form'},
+{q:"Brancher un voltmètre, un ampèremètre, un ohmmètre réels : précautions ?", a:"Voltmètre en dérivation (grande résistance d'entrée : \\( 10\\ \\text{M}\\Omega \\)). Ampèremètre en série, en ouvrant le circuit pour l'insérer (petite résistance interne) ; jamais en parallèle sur une source : court-circuit. Ohmmètre aux bornes du dipôle hors tension et isolé du reste du circuit."},
+{q:"Mesurer une résistance au voltmètre et à l'ampèremètre : montage amont ou aval ?", a:"Amont (voltmètre aux bornes de l'ampèremètre et de \\( R \\)) : \\( R_{\\text{mes}} = R + R_A \\), pour les grandes résistances. Aval (voltmètre aux bornes de \\( R \\) seule) : \\( R_{\\text{mes}} = R \\parallel R_V \\), pour les petites. Erreurs égales pour \\( R = \\sqrt{R_A R_V} \\), quelques kΩ.", cat:'form'},
+{q:"Comment mesurer la résistance d'entrée d'un appareil (oscilloscope, carte d'acquisition) ?", a:"Intercaler une résistance variable \\( R_v \\) en série entre une source de faible résistance de sortie et l'entrée : l'appareil reçoit \\( E\\,R_e/(R_e + R_v) \\). On règle \\( R_v \\) jusqu'à lire la moitié de l'indication obtenue sans elle : alors \\( R_v = R_e \\)."},
+{q:"Pourquoi faut-il soigner les masses en TP ?", a:"Les masses du GBF et de l'oscilloscope sont reliées à la terre par la prise : elles sont au même potentiel. Brancher la masse de l'oscilloscope ailleurs qu'à celle du GBF court-circuite les dipôles placés entre ces deux points. On n'observe directement que des tensions dont une borne est à la masse (sinon : différence de deux voies, ou dipôles en série permutés)."},
+{q:"Risque électrique : quelques ordres de grandeur ?", a:"Corps humain : \\( 1 \\) à \\( 100\\ \\text{k}\\Omega \\). Au-delà d'une dizaine de mA, on ne peut plus lâcher ; quelques dizaines de mA pendant une fraction de seconde peuvent provoquer une fibrillation cardiaque, d'où le disjoncteur différentiel de \\( 30\\ \\text{mA} \\). Le secteur est dangereux (sous \\( 230\\ \\text{V} \\), à travers \\( 2\\ \\text{k}\\Omega \\), plus de \\( 100\\ \\text{mA} \\)), les tensions de TP non : on câble pourtant hors tension.", cat:'val'},
+{q:"Résistance d'un fil conducteur ?", a:"\\( R = \\rho\\,\\ell/S \\) (résistivité \\( \\rho \\), longueur \\( \\ell \\), section \\( S \\)) ; pour le cuivre, \\( \\rho = 1{,}7\\times10^{-8}\\ \\Omega\\cdot\\text{m} \\) ; un fil de TP (\\( 0{,}01 \\) à \\( 0{,}1\\ \\Omega \\)) est négligeable devant les résistances du montage.", cat:'form'},
+{q:"Combien d'équations indépendantes donnent les lois de Kirchhoff ?", a:"Pour \\( n \\) nœuds et \\( b \\) branches : \\( n - 1 \\) lois des nœuds et \\( b - n + 1 \\) lois des mailles indépendantes, soit \\( b \\) équations pour les \\( b \\) courants de branche. Les autres sont des conséquences."},
+{q:"Générateur de Thévenin équivalent à un réseau, vu d'une charge ?", a:"\\( E_{\\text{th}} \\) : tension à vide entre les bornes A et B de la charge débranchée. \\( R_{\\text{th}} \\) : résistance vue entre A et B, sources éteintes (source de tension remplacée par un fil, source de courant par un interrupteur ouvert). Avec une charge \\( R \\) : \\( i = E_{\\text{th}}/(R_{\\text{th}} + R) \\).", cat:'form'},
+{q:"Ordres de grandeur des résistances internes de sources ?", a:"Pile alcaline neuve : environ \\( 0{,}1\\ \\Omega \\) (beaucoup plus en fin de vie) ; pile plate de \\( 4{,}5\\ \\text{V} \\) : environ \\( 1\\ \\Omega \\) ; batterie de voiture : environ \\( 0{,}01\\ \\Omega \\) ; alimentation stabilisée de laboratoire : quasi nulle, tant qu'on reste sous sa limite de courant.", cat:'val'},
+{q:"Comment contrôler la résolution d'un circuit par un bilan de puissance ?", a:"La somme des puissances fournies par les sources (\\( E i \\) en convention générateur, négative pour une source qui reçoit) doit égaler la somme des puissances reçues par les résistances (\\( R i^2 \\), toujours positives). Un écart signale une erreur de signe ou de calcul."},
+{q:"Pourquoi une lampe s'allume-t-elle dès qu'on ferme l'interrupteur, alors que les électrons avancent de quelques centimètres par heure ?", a:"Ce n'est pas un électron qui voyage de l'interrupteur à la lampe : tous les électrons du circuit se mettent en mouvement presque ensemble, sous l'effet du champ électrique, dont la modification se propage à une vitesse proche de \\( c \\). Leur vitesse d'ensemble \\( v = I/(neS) \\) n'est que de l'ordre de \\( 10^{-5}\\ \\text{m·s}^{-1} \\)."},
+{q:"Mesurer une résistance au voltmètre avec une résistance étalon ?", a:"Placer \\( R \\) en série avec un étalon \\( R_0 \\) sous une tension \\( E \\) mesurée, et mesurer \\( u \\) aux bornes de \\( R \\). Diviseur : \\( u = E\\,R/(R + R_0) \\), d'où \\( R = R_0\\,u/(E - u) \\). Le plus précis quand \\( R \\) et \\( R_0 \\) sont du même ordre, soit pour \\( u \\approx E/2 \\).", cat:'form'},
+{q:"Que représente la « capacité » d'une batterie, en mAh ?", a:"Une charge : \\( Q = I\\,\\Delta t \\), avec \\( 1\\ \\text{mAh} = 3{,}6\\ \\text{C} \\). Une batterie de 3 000 mAh peut débiter 3 A pendant une heure ; sous 3,7 V, elle stocke environ \\( 3{,}7\\times3{,}0 = 11\\ \\text{Wh} \\), soit \\( 4\\times10^{4}\\ \\text{J} \\).", cat:'val'}
 ];
 const rcoFlash = makeFlash(rcoCards,'rco','rco-flash-content','rco-flash-prog','rco-stats');
 
