@@ -44,7 +44,11 @@ monte `CACHE_VERSION` et publie.
 | SI-2 | `slci`, `schblocs`, `sys1`, `sys2`, `bode`, `stabilite`, `precision`, `sequentiel` | `bode`, `stabilite`, `precision`, `sequentiel` |
 | SI-3 | `cine`, `liaisons`, `statique`, `transm`, `dynsolide`, `energsi` | `liaisons` (3D, mobilités), `energsi` (inertie équivalente, démarrage) |
 | SI-4 | `cotation`, `moulage`, `deform`, `usinage`, `assemblage`, `addfab`, `trtherm`, `trsurf`, `cnd` | `usinage` (conditions de coupe), `addfab` (effet d'escalier) |
-| PC-… | physique-chimie (38 chapitres) | à décider par lot |
+| PC-1 | `regimecontinu`, `premierordre`, `rlc`, `signaux`, `filtres`, `incertitudes`, `constantes` | `regimecontinu` (circuits en régime continu) ; les autres simulateurs existants sont revus |
+| PC-2 | `ondes`, `optgeo`, `optique`, `optiqued`, `estat`, `emag`, `induction`, `lorentz` | simulateurs existants revus |
+| PC-3 | `cinept`, `mecpt`, `energie`, `oscill`, `mcinc`, `chcentral`, `mvtsolide` | simulateurs existants revus |
+| PC-4 | `thermo1`, `thermo2`, `thermo3`, `machines`, `changement`, `fluides`, `fluiddyn` (aperçus : statique et dynamique des fluides sont au programme de PT) | simulateurs existants revus |
+| PC-5 | `atome`, `molecules`, `cristallin`, `equilchim`, `cinetique`, `acidobase`, `precipitation`, `oxred`, `eph` | `equilchim` (évolution vers l'équilibre) ; les autres revus |
 | MA-… | maths (22 chapitres) | à décider par lot |
 | IN-… | informatique (14 chapitres) | — |
 
