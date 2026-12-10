@@ -10,6 +10,8 @@
      à un échelon ; marge de phase.
    - Mode « Compromis selon K » : écart permanent, D₁ et t5 % pour tous les gains, zone instable (critère de
      Routh), gains admissibles pour un écart et un dépassement tolérés.
+   - Mode « Tableau des écarts » : ε(t) pour les classes 0, 1, 2 (lignes) et les trois consignes (colonnes), au
+     même gain K, et l'écart permanent prévu par le TVF dans chaque case (tableau du §2 en courbes).
    Réponses exactes du modèle linéaire : exponentielle de matrice, entrées constantes par morceaux, générateur de
    la rampe ou de la parabole dans l'état. Socle : chapitres/interactif/commun.js. */
 (function(){
@@ -260,6 +262,7 @@
     $('etol-val').textContent = sig(P.etol, 2);
     $('dtol-val').textContent = nb(P.dtol, 0) + ' %';
     ['etol', 'dtol'].forEach(c => { $(c + '-ctrl').style.display = mode === 'compromis' ? '' : 'none'; });
+    ['classe', 'cons', 'pert'].forEach(c => { $(c + '-ctrl').style.display = mode === 'tableau' ? 'none' : ''; });
   }
   function info(l){ for(let i = 1; i <= 5; i++){ const x = l[i - 1] || ['', '']; $('l' + i).textContent = x[0]; $('i' + i).textContent = x[1]; $('l' + i).parentNode.style.display = x[0] ? '' : 'none'; } }
   function badge(txt, cls){ const b = $('badge'); b.textContent = txt; b.className = 'regime-badge' + (cls ? ' ' + cls : ''); }
@@ -503,6 +506,64 @@
     return { stable: S.st, admissibles: adm.map(([a, b]) => [dix(a), dix(b)]), instables: B.instables.map(([a, b]) => [dix(a), dix(b)]), ecart: ek.tot, D: S.D, t5: S.t5, t5min: pmin ? pmin.t5 : null };
   }
 
+  /* ---------- mode « Tableau des écarts » ---------- */
+  const CONS = [['echelon', 'échelon E₀ = 1', 'échelon'], ['rampe', 'rampe a = 1 s⁻¹', 'rampe'], ['parabole', 'parabole b = 1 s⁻²', 'parabole']];
+  function dessinerTableau(T){
+    const { ctx, C, W, H } = T, compact = W < 600;
+    const gauche = compact ? 58 : 118, haut = 30, bas = 46, gx = compact ? 6 : 12, gy = compact ? 12 : 16;
+    const cw = (W - gauche - 10 - 2 * gx) / 3, ch = (H - haut - bas - 2 * gy) / 3;
+    const cases = [];
+    CONS.forEach(([, lib, court], j) => txt(ctx, compact ? court : lib, gauche + j * (cw + gx) + cw / 2, haut - 14, C.ink, 'center', 13, true));
+    ['0', '1', '2'].forEach((cl, i) => {
+      const y0 = haut + i * (ch + gy), S = indicielle(cl, P.K, P.neg, 1200);
+      txt(ctx, 'classe ' + cl, 4, y0 + ch / 2 - (compact ? 0 : 9), C.ink, 'left', 13, true);
+      if(!compact) txt(ctx, cl === '0' ? 'aucun intégrateur' : cl === '1' ? '1 intégrateur' : '2 intégrateurs', 4, y0 + ch / 2 + 9, C.muted, 'left', 12);
+      // même durée pour les trois consignes d'une classe : régime permanent atteint
+      const tv = S.st ? Math.max(3 * (S.t5 || S.tf / 4), S.m.wc ? 12 / S.m.wc : 0) : (S.m.wc ? 15 / S.m.wc : 5);
+      CONS.forEach(([cons], j) => {
+        const g = { x: gauche + j * (cw + gx), y: y0, l: cw, h: ch };
+        const R = simuler(modele(cl, P.K, 'amont', P.neg, cons), tv, 600, null), eps = R.map(r => [r[0], r[1] - r[2]]);
+        const v = ecartPrevu(cl, P.K, cons, null).c, ys = eps.map(q => q[1]).filter(isFinite);
+        let lo = Math.min(0, ...ys), hi = Math.max(0, ...ys);
+        if(S.st && isFinite(v)){ lo = Math.min(lo, v); hi = Math.max(hi, v); }
+        if(!S.st){ lo = Math.max(lo, -3); hi = Math.min(hi, 3); }
+        if(hi - lo < 1e-6) hi = lo + 1;
+        const m = 0.12 * (hi - lo);
+        const G = I.graphe(T, g, { xmin: 0, xmax: tv, ymin: lo - m, ymax: hi + m, nx: 4, ny: 2, fmtX: null, fmtY: null });
+        decoupe(ctx, g);
+        ligne(ctx, [[g.x, G.Y(0)], [g.x + g.l, G.Y(0)]], C.muted, 1);
+        if(S.st && isFinite(v)) ligne(ctx, [[g.x, G.Y(v)], [g.x + g.l, G.Y(v)]], C.green, 1.8, [6, 4]);
+        courbe(ctx, g, G, eps, C.accent, 2.2);
+        ctx.restore();
+        let s, c;
+        if(!S.st){ s = 'instable'; c = C.accent2; }
+        else if(!isFinite(v)){ s = compact ? 'ε∞ infini' : 'ε∞ infini (croît)'; c = C.accent2; }
+        else { s = 'ε∞ = ' + (v === 0 ? '0' : f3(v)); c = C.green; }
+        etiquette(ctx, C, s, g.x + g.l - 4, g.y + 12, c, 'right', 12, true);
+        const fin = eps[eps.length - 1];
+        cases.push({ classe: cl, consigne: cons, stable: S.st, prevu: v, lu: fin ? fin[1] : null, duree: tv });
+      });
+    });
+    legende(ctx, C, gauche + 4, H - bas + 14, [['écart ε(t) = e(t) − s(t)', C.accent], ['écart permanent prévu (TVF)', C.green, true]]);
+    const ligneCl = cl => CONS.map(([cons, , court]) => {
+      const v = ecartPrevu(cl, P.K, cons, null).c;
+      return court + ' ' + (!isFinite(v) ? 'infini' : v === 0 ? '0' : f3(v));
+    }).join(' ; ');
+    const inst = cases.filter(x => !x.stable).map(x => x.classe).filter((x, k, a) => a.indexOf(x) === k);
+    const st = cl => inst.indexOf(cl) < 0 ? ligneCl(cl) : 'boucle instable pour ce gain';
+    info([
+      ['Classe 0 : E₀/(1 + K), puis infini', st('0')],
+      ['Classe 1 : 0, a/K, puis infini', st('1')],
+      ['Classe 2 : 0, 0, b/K', st('2')],
+      ['Gain K (même valeur pour les trois classes)', sig(P.K, 3) + ' (unité selon la classe : s⁻¹ pour la classe 1, s⁻² pour la classe 2)'],
+      ['Règle (tableau du §2)', 'un intégrateur de plus dans la FTBO annule l\'écart pour la consigne de degré suivant']
+    ]);
+    const qui = inst.length === 1 ? 'la classe ' + inst[0] : 'les classes ' + inst.slice(0, -1).join(', ') + ' et ' + inst[inst.length - 1];
+    if(inst.length) badge('Boucle instable pour ' + qui + ' avec ce gain (constante de temps négligée) : le TVF ne s\'applique pas', 'critique');
+    else badge('Tableau des écarts : chaque intégrateur de plus dans la FTBO annule l\'écart pour une consigne de degré plus élevé', '');
+    return { cases };
+  }
+
   function dessiner(){
     if(!I.affiche(canvas)) return;
     const T = I.toile(canvas);
@@ -513,6 +574,8 @@
     if(mode === 'temps'){
       const h = H - 112, g1 = { x: gx, y: 28, l, h: h * 0.58 }, g2 = { x: gx, y: 28 + h * 0.58 + 44, l, h: h * 0.42 };
       r = dessinerTemps(T, g1, g2);
+    } else if(mode === 'tableau'){
+      r = dessinerTableau(T);
     } else {
       const h3 = (H - 150) / 3, g1 = { x: gx, y: 28, l, h: h3 }, g2 = { x: gx, y: 28 + h3 + 40, l, h: h3 }, g3 = { x: gx, y: 28 + 2 * h3 + 80, l, h: h3 };
       r = dessinerCompromis(T, g1, g2, g3);
