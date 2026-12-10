@@ -1,0 +1,32 @@
+# Rapport : `energsi` (commit 72da891) (Énergétique des systèmes, préfixe `ensi`), lot SI-3, base 9101262
+
+- **Programme** : le bloc « AU PROGRAMME · PTSI » a été réécrit. Il distingue la physique 1ʳᵉ année (2.3, 2.7), la SI S1/S2 (chaînes, flux, effort × flux, réversibilité), l'énergétique des solides « vue en avance » (S3) et ce qui n'est « vu qu'en 2ᵉ année » (rapport optimal, adaptation d'inertie, couple thermique, rendement inverse). Une ligne *Programme* figure sous chaque § 1 à 10. Inventaire : `inventaire.md`.
+- **Ajouts** :
+  - **§11** « Démarrage : durée, énergie et rapport de réduction » : durée à couple constant (sans et avec pertes), bilan d'énergie du démarrage, exemple chiffré d'un treuil, influence du rapport avec figure t_d(n), adaptation d'inertie encadrée « Hors programme en PTSI (vu en 2ᵉ année) ».
+  - **§12** « Chaîne de puissance : flux et bilan d'énergie » : effort × flux, bilan d'une chaîne, réversibilité (renvois à transm, cvs et hacheurs), cycle d'élévateur avec ou sans récupération, figure.
+  - §3 : systèmes déformables. §5 : équivalence entre le TEC et le TMC scalaire.
+- **Corrections** : aucune erreur de calcul trouvée ; tous les résultats ont été revérifiés en Python. Quatre réponses de cartes étaient trompeuses ou ambiguës et ont été réécrites sur place, sans toucher aux questions : réducteur et inertie, RSG, rapport des couples, bielle-manivelle. Une carte a été signalée hors programme : rendement inverse. Les longues formules ont été coupées avec `aligned`, ce qui supprime le défilement au téléphone (§2, §3, §6, exemples, M6, M10, EXO 01/03/11, Concours).
+- **Méthodes** : 10 → 10. M7 gagne « durée de démarrage » avec un exemple, M8 « flux inversé et cycle » avec un exemple, et la liste des pièges gagne 2 entrées.
+- **Exercices** : 12 → 12, toujours avec un Concours PT.
+  - Le treuil, auparavant ★, devient un ★★ en 7 questions (chaîne de puissance et démarrage).
+  - EXO 05 gagne une Q4 sur la récupération ; l'exercice « démarrage du premier ordre » gagne une Q4.
+  - Les exercices sont reclassés par difficulté croissante.
+- **Cartes** : 39 → 45. 6 cartes sont ajoutées en fin de paquet ; 6 réponses ont été retouchées sur place, sans perte de progression.
+- **Simulateur** : `drawEnsi` est nouveau (`chapitres/interactif/energsi.js`, toile `--h:560px`). Il offre 3 modes :
+  - « inertie et couple ramenés » : schéma de la chaîne, barres des inerties et masse équivalente ;
+  - « démarrage » : solution exacte avec un frottement visqueux éventuel, ω(t), puissances, bilan d'énergie et animation ;
+  - « rapport de réduction » : t_d(n), zones « ne démarre pas » et « > 3 000 tr/min », optimum.
+  - On choisit entre une charge en levage et un chariot. Les valeurs par défaut sont celles de l'exemple du §11 (0,140 s ; 105 J).
+- **Fiche** : `fiches/src/energsi.html` (`data-annee="1"`), composée en **2 pages** (aperçu vérifié).
+- **Contrôles** :
+  - chapitres.js : OK.
+  - validate.py : seulement les [X] attendus (registre des fiches, onglets sans fiche du lot) et `liaisons → drawLia`.
+  - check_js : 0 erreur ; `node --check` : OK.
+  - Aperçu ordinateur : ✓ aucun problème. Aperçu téléphone : ✓ aucun problème, avec une seule info, une formule du cours qui défile de 3 px.
+  - Suite site : seul échec « drawFn : liaisons → drawLia ».
+  - Suite mobile : OK.
+  - Suite interactions : arrêtée deux fois par sa limite de 14 min dans l'étape « simulateurs à la demande ». Cette étape parcourt les ~100 chapitres interactifs, et le conteneur est partagé avec les suites des autres rédacteurs (charge 6 à 7 sur 4 cœurs). Toutes les étapes d'avant passent. J'ai reproduit son étape f) pour energsi seul (`etape_f.js`) : 3 cas, toile peinte, badge rempli, aucune mesure vide, environ 30 ms par cas, animation à 60 images/s.
+- **Points d'attention** :
+  - `drawLia` (chapitre liaisons, autre rédacteur du lot) est absent sur la base 9101262 et fait échouer validate et la suite site. Ce n'est pas lié à energsi.
+  - La fiche reste à publier par `node tools/fiches.js --site` (intégrateur).
+  - Les exercices ont été renumérotés : aucune vidéo ne renvoie à leurs numéros.

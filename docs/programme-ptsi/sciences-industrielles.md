@@ -595,3 +595,260 @@ régénération (complété), ➜ renvoi vers un chapitre voisin.
 | Codage de l'information, carte programmable, échantillonnage | — | ➜ | Renvoi `capteurs` §5 et §10, chapitres d'informatique (pas de doublon) |
 
 Hors programme : GRAFCET, réseaux de Petri, Moore / Mealy (« POUR ALLER PLUS LOIN », inchangé).
+
+## Lot SI-3 : mécanique (2026-12-10)
+
+### Inventaire du programme : « Cinématique » (cine)
+
+Source : programme SI PTSI-PT 2021, lignes S1 et S2 (plus les S3 voisines, signalées).
+Légende : ✅ couvert au niveau attendu ; 🔶 à approfondir ; ❌ absent ; ⚠️ hors programme présenté comme exigible.
+État = état **avant** la révision ; la dernière colonne dit ce qui a été fait.
+
+| Capacité exigible (compétence, semestre) | § | État avant | Ce que j'ai fait |
+|---|---|---|---|
+| Modéliser la cinématique d'un ensemble de solides : **vecteur position** (B2, S1) | §1, §2 | ✅ | Gardé ; vecteur position d'un point d'un solide écrit dans le repère d'étude (§3). |
+| **Paramètres géométriques linéaires et angulaires** ; repère lié à un solide, équivalence solide/repère (B2, S1 ; S3 pour l'équivalence) | §1 | ❌ | Compléments au §1 : repère lié à chaque classe, un paramètre par degré de liberté, figure de changement de base (figure SVG), relations de projection, produits scalaires et vectoriels des vecteurs de base, exemple. Méthode 6. |
+| **Trajectoire d'un point** (B2 et C2, S1) | §2, §5 | ❌ | Définition, dépendance au référentiel (valve d'un vélo : cercle ou cycloïde), équation paramétrique puis cartésienne ; trajectoire dans un mouvement composé (chariot de grue : spirale) au §5 ; exercices 2 et 10. |
+| **Mouvements simples (translation, rotation) et composé** ; caractériser le mouvement d'un repère par rapport à un autre (B2 et C2, S1) | §3, §5 | 🔶 | Définitions gardées (translation circulaire, rotation autour d'un axe fixe) ; formes particulières du torseur (couple, glisseur, automoment) ; mouvement composé = chaîne de mouvements simples (§5). |
+| **Définition du vecteur vitesse et du vecteur taux de rotation** (B2, S1) | §2, §3 | 🔶 | Vitesse d'un point d'un solide définie par dérivation dans le repère d'étude ; notion de point coïncident ; taux de rotation défini par la dérivée des vecteurs de base ; formule de dérivation dans une base mobile (démontrée, exemple) ; démonstration de la relation de transport (« BABAR ») et de l'équiprojectivité. Méthode 7. |
+| **Définition du vecteur accélération** (B2, S1) | §2, §7 | 🔶 (point seulement) | Nouveau §7 : accélération d'un point d'un solide par dérivation, pas de transport (relation démontrée en complément), rotation autour d'un axe fixe (tangentielle, normale), exemples chiffrés (disque de meuleuse, piston au point mort haut). Méthode 10. Notation \(\vec\Gamma\) des chapitres de dynamique. |
+| **Composition des mouvements** (vitesses, vecteurs rotation, torseurs) (B2, S1) | §5 | ✅ | Démonstration ajoutée (relation de Chasles des mouvements, chaîne de n solides, mouvement inverse), figure de la grue (triangle des vitesses). Méthode 8. |
+| **Contact ponctuel entre deux solides : roulement et glissement** (B2, S1) | §6, §10 | 🔶 | Définitions détaillées dans « Liaisons », §5 (pas de doublon) ; §6 gardé ; nouveau §10 : vitesse de glissement par composition, maintien du contact, roues de friction (rapport \(-R_1/R_2\)), came excentrique et poussoir plat (figure du triangle des vitesses). Méthode 9. |
+| **Torseur cinématique (champ des vecteurs vitesse)** (B2, S1) | §3, §6 | ✅ | Gardé ; ajouts : formes particulières (couple, glisseur), automoment, existence du CIR en mouvement plan. |
+| Liaisons, degrés de liberté, schéma cinématique, graphe (B2, S1) | §4, §6 | ✅ (renvoi) | Rappel gardé, notations harmonisées avec « Liaisons » (\(\vec V(P, 2/1)\)) ; tout le reste dans « Liaisons ». |
+| Proposer une démarche permettant d'obtenir une **loi entrée-sortie géométrique** : fermetures géométriques (C1, S1, ⇆ I) | §6, §8 | 🔶 (méthode sans exemple dans ce chapitre) | Nouveau §8 : démarche en six étapes, fermeture vectorielle et angulaire, bielle-manivelle traitée entièrement (figure paramétrée, élimination, choix de la racine, course, points morts, désaxage), résolution numérique (exercice Python 11). |
+| Déterminer les relations entre les grandeurs géométriques ou cinématiques : **loi entrée-sortie géométrique et cinématique** (C2, S2, ⇆ I) | §8, §9, §10 | 🔶 | Nouveau §9 : dériver la loi ou la fermeture, ou écrire la fermeture cinématique (même système, démontré sur la bielle-manivelle), rapport instantané, points morts, chiffrage (vitesse du piston à 3 000 tr/min). Méthode 4 enrichie. |
+| Transmetteurs de puissance : vis-écrou, roue et vis sans fin, trains d'engrenages, trains épicycloïdaux, pignon-crémaillère, poulies-courroie (C2, S2) | — | renvoi | Traités dans « Transmission de puissance » ; ici le principe commun (roulement sans glissement des cercles primitifs, §10) et deux exercices (train simple, train planétaire). |
+| Mobilité, hyperstatisme (B2, S2) | §6 | renvoi | Gardé (rappel), renvoi « Liaisons », §10. |
+| Repère de Frenet, accélération en coordonnées cylindriques | §1, §2 | ⚠️ (présentés sans le dire) | Signalés comme rappels du cours de physique « Cinématique du point » (pas au programme de SI). |
+| Composition des accélérations, accélération de Coriolis | §5 | ✅ (signalée « pour aller plus loin ») | Gardée et signalée. |
+| Torseur des petits déplacements (B2, **S3**) | — | — | Cité comme 2ᵉ année dans le bloc « Au programme ». |
+
+Méthodes : 5 → 10 (paramétrer, dériver dans une base mobile, composer, roulement et glissement, accélération), plus l'encadré des pièges.
+Exercices : 7 → 12, dont 1 « Concours PT » (robot mobile à deux roues motrices).
+Cartes : 27 → 45.
+Simulateur : refait (l'ancien traçait des trajectoires de point, déjà dans « Cinématique du point ») : mécanismes plans (bielle-manivelle, excentrique et poussoir, système à coulisse), loi entrée-sortie, vitesses et composition.
+
+### Inventaire programme ↔ chapitre `liaisons` (Liaisons, graphe et schéma cinématique)
+
+Programme officiel de SI PTSI-PT 2021, lignes S1 et S2 qui concernent la modélisation des mécanismes
+(compétences B2 « Proposer un modèle de connaissance et de comportement », C1 « Proposer une démarche de
+résolution »), avec les capacités S3-S4 voisines (signalées). Base : commit 9101262 (bloc « AU PROGRAMME »,
+§1 à §12 + « Pour aller plus loin », 10 méthodes, 12 exercices dont 1 « Concours PT », 30 cartes, pas de
+simulateur). Capacités traitées dans un chapitre voisin : renvoyées (`cine` : vitesses, composition des
+mouvements, roulement sans glissement ; `statique` : actions mécaniques, PFS, frottement ; `transm` :
+transmetteurs ; `chaines` en 2ᵉ année).
+
+Remarque de semestre : associations de liaisons, liaisons équivalentes, mobilité, hyperstatisme,
+substitution de liaisons et modélisation plane sont des lignes **S2** du programme (l. 649-668) : elles sont
+**exigibles en 1ʳᵉ année** et le restent dans le chapitre (le chapitre `chaines` de 2ᵉ année les reprend).
+Relèvent de la 2ᵉ année : graphe de structure et choix des isolements (S3), torseur des petits
+déplacements (S3), lecture et production de schémas en E1/E2 (S4, pratiquées dès la 1ʳᵉ année).
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+| Capacité exigible (texte du programme, abrégé) | Sem. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| **B2** Proposer une modélisation des liaisons · liaisons parfaites, degrés de liberté | S1 | §1 | ✅ | — |
+| **B2** · classe d'équivalence cinématique | S1 | §7 | ✅ | Sous-partie « Depuis une maquette numérique » (§7) : contraintes d'assemblage du modeleur ↔ liaisons, animation de la maquette pour trouver les classes ; méthode 4 complétée. |
+| **B2** · géométrie des contacts entre deux solides | S1 | §2 | ✅ | Tableau « Des solutions technologiques aux modèles » (§2) : roulements, paliers lisses, douille à billes, rail à billes, vis à billes, embout à rotule, galet, joint de cardan → modèle usuel. |
+| **B2** · liaisons normalisées, caractéristiques géométriques, repères d'expression privilégiés ; symboles normalisés | S1 | §3, §4, §6 | ✅ | Simulateur, mode « Les onze liaisons » : chaque liaison en 3D (à tourner), ses mouvements animés, symboles plan, torseurs cinématique et transmissible, et leur forme en un point d'écriture choisi (domaine de validité). |
+| **B2** Proposer un modèle cinématique paramétré (système réel, maquette numérique, plan d'ensemble) · paramètres linéaires et angulaires, graphe de liaisons, schéma cinématique | S1 | §1, §7, §8 | ✅ | Maquette numérique (§7, voir plus haut). |
+| **B2** Modéliser la cinématique d'un ensemble de solides · torseur cinématique (champ des vitesses) ; contact ponctuel (roulement, glissement) | S1 | §4, §5 | ✅ (vitesses, trajectoires, composition : `cine`) | Renvois vers `cine` précisés ; formules trop larges coupées. |
+| **C1** Proposer une démarche permettant d'obtenir une loi entrée-sortie géométrique · fermetures géométriques | S1 | §8 | ✅ (aussi `cine`) | — |
+| **B2** Modéliser une action mécanique · torseur des actions transmissibles ; torseurs couple et glisseur ; résistance au roulement et au pivotement | S2 | §5, §6 | ✅ (PFS, frottement, action extérieure : `statique`) | Formule de la puissance des actions mutuelles coupée (elle défilait). |
+| **B2** Simplifier un modèle · associations de liaisons en série et en parallèle ; **liaisons équivalentes (approches cinématique et statique)** | S2 | §9 | 🔶 (série traitée seulement en cinématique, parallèle seulement en statique) | Nouvelle sous-partie du §9 « Deux approches pour chaque association » : tableau (série : somme des torseurs cinématiques ou torseur transmis commun ; parallèle : mouvement commun ou somme des torseurs transmissibles), porte sur deux gonds par l'approche cinématique, patin à rotule par l'approche statique ; méthode 8 refondue ; exercice 07 Q5 ; simulateur, mode « Liaisons équivalentes » (rangs calculés) ; cartes. |
+| **B2** · conditions et limites de la modélisation plane | S2 | §12 | ✅ | — |
+| **B2** Modifier un modèle pour le rendre isostatique · mobilité, hyperstatisme du modèle ; substitution de liaisons et ajout de solide ; conditions géométriques associées | S2 | §10, §11 | ✅ | Simulateur, mode « Pompe : mobilité et hyperstatisme » : on choisit les liaisons de la pompe du cours, le rang de la fermeture cinématique donne \(m\), \(h\) et les lignes « 0 = 0 » (conditions géométriques) ; formules coupées ; cartes. |
+| **C1** Graphe de structure, choix des isolements | **S3** | Pour aller plus loin | ✅ signalé 2ᵉ année | — |
+| **B2** Modéliser les petits déplacements · torseur des petits déplacements | **S3** | Pour aller plus loin | ✅ signalé 2ᵉ année | — |
+| **E1/E2** Lire et produire un schéma cinématique | **S4** | §8 | ✅ (pratiqué dès la 1ʳᵉ année) | Mentionné dans le bloc « AU PROGRAMME ». |
+| Calcul des inconnues hyperstatiques (modèle déformable) | hors programme | §10, Pour aller plus loin | ✅ signalé | — |
+
+**Vérifications.** Toutes les valeurs numériques du cours, des méthodes et des exercices ont été recalculées
+(pompe : course 82,1 mm et 316 cm³ ; porte : 73,6 N ; arbre sur trois paliers : 975 N, 1 125 N ; presse à vis :
+23,6 kN ; ouvre-trappe : λ, course 304 mm, \(\dot\theta\) = 0,04 rad/s, F = 530 N et 465 N à 45°, couples 0,34 et
+0,96 N·m ; SCARA : 0,97 m/s ; décomptes \(I_c\), \(I_s\), \(m\), \(h\) de tous les exemples) : aucune erreur de calcul.
+Une incohérence corrigée : l'exemple « bague longue » du §2 prenait \(L/D = 1{,}5\), à la frontière de la règle \(L/D \gt 1{,}5\)
+qu'il illustrait ; il prend désormais \(L = 40\ \text{mm}\) (\(L/D = 2\), \(\alpha \approx 1\cdot10^{-3}\ \text{rad}\)).
+Six formules défilaient sur ordinateur (§4, §5, §6, §10 ×2, exercice 11) : coupées.
+
+Cartes : 30 → 44 (14 ajoutées en fin de paquet, les 30 existantes inchangées). Fiche de révision : `fiches/src/liaisons.html`, 3 pages.
+
+### Inventaire programme ↔ chapitre `statique` (Statique)
+
+Programme officiel PTSI de sciences industrielles, semestre S2, compétences A2, B2, C2 (base `9101262`).
+
+| Capacité | § | État | Ce que j'ai fait |
+|---|---|---|---|
+| A2 · Isoler un système et justifier l'isolement (frontière, milieu extérieur) | §7, §13 | 🔶 → ✅ | Le §7 « Isoler » demandait seulement le bilan. Ajout du **§13** « Mécanisme à plusieurs solides : choisir les isolements » : critères d'un isolement pertinent, ordre (graphe, solides à deux glisseurs, au plus 3 inconnues, actions réciproques), contrôle par le dénombrement, figure et exemple de la presse à genouillère. Méthode 1 et carte 46 mises à jour. |
+| B2 · Actions à distance et de contact ; modèle local (densités linéique, surfacique, volumique) | §1 | ✅ | Relu. |
+| B2 · Modèle global : torseur d'une action mécanique extérieure ; moment, transport | §2 | ✅ | Formules trop larges découpées (`aligned`). |
+| B2 · Torseurs glisseur et couple | §3 | ✅ | Exemple du tournevis précisé ; démonstration (automoment, point où le moment s'annule) découpée pour le téléphone. |
+| B2 · Passage du modèle local au modèle global (charges réparties, pression uniforme, pression hydrostatique) | §4 | ✅ | Formules découpées. |
+| B2 · Pression de contact sous un appui plan (répartition linéaire, tiers central) | §5 | ✅ | Relu. |
+| B2 · Torseur des actions mécaniques transmissibles par une liaison parfaite | §6 | ✅ | Tableau MathJax `array` → tableau HTML (il défilait). Renvoi au tableau complet de « Liaisons » §6. |
+| B2 · Mobilité, hyperstatisme du modèle (dénombrement statique) | §6 | ✅ | Relu ; approche cinématique : renvoi « Liaisons » §10-§11. |
+| B2 · Liaisons équivalentes par l'approche statique (association série et parallèle) | renvoi | ❌ → ✅ | Le cours n'y renvoyait pas : renvoi explicite à « Liaisons » §9 dans le bloc AU PROGRAMME. |
+| B2 · Conditions et limites de la modélisation plane | §8 | ✅ | Relu ; renvoi « Liaisons » §12. |
+| C2 · Référentiel galiléen, principe fondamental de la statique (TRS, TMS) | §7 | ✅ | Formule du PFS allégée : les noms des théorèmes passent dans le texte. |
+| C2 · Principe des actions réciproques | §7 | ✅ | Carte 6 reformulée (« Énoncer le principe… »). |
+| C2 · Solide soumis à deux ou trois glisseurs ; résolution graphique | §9, §10 | 🔶 → ✅ | Ajout au §10 d'un encadré « Résolution graphique avec le cône » (réaction de direction connue au seuil, triangle des forces). Exemple de la caisse sur une pente (traction au seuil). Méthode 8 complétée. Nouvel exercice 08 (bride de serrage, résolutions graphique et analytique). |
+| B2/C2 · Frottement sec : lois de Coulomb, adhérence, glissement, cône de frottement | §10 | ✅ | Tableau des coefficients → tableau HTML. Cartes 15, 16, 26, 27 corrigées (f₀, φ₀, démarche hypothèse puis vérification, usage graphique du cône). |
+| C2 · Arc-boutement | §11 | ✅ | **Erreur corrigée** : point K de la figure (209,5 ; 123,2) mal placé ; zone commune des cônes dessinée. Carte 29 : l'échelle n'est plus donnée comme exemple d'arc-boutement. |
+| B2 · Frottement visqueux, résistance au roulement et au pivotement | §12 | ✅ | Formules découpées. |
+| Graphe de structure / graphe des liaisons et des efforts (S3, démarche systématique) | §13 (amorce) | 2ᵉ année | Utilisé au §13 pour ordonner les isolements ; la démarche systématique reste en 2ᵉ année (signalé dans le bloc AU PROGRAMME). |
+| Hors programme : statique des solides déformables, méthode des travaux virtuels | POUR ALLER PLUS LOIN | ⚠️ | Laissé en fin de cours, signalé ; la question Q6 de l'exercice 10 (travaux virtuels) est marquée « Hors programme ». |
+
+#### Méthodes, exercices, cartes, simulateur
+
+- Méthodes : 10 → 10 (méthode 1 : justifier l'isolement + étape « Mécanisme » ; méthode 5 : deux pivots coaxiaux ; méthode 8 : triangle au seuil).
+- Exercices : 12 → 12, remis par difficulté croissante (★ → ★★★, puis Concours PT « frein à sabot ») ; anciens 01 et 06 fusionnés (poutre encastrée avec couple, Q5 cohésion en 2ᵉ année) ; nouvel exercice 08 « bride de serrage ».
+- Cartes : 45 → 46 (une ajoutée en fin de paquet ; retouches en place, une seule face à la fois ; migration de l'état vérifiée : aucune carte remise à zéro).
+- Simulateur : réécrit dans `chapitres/interactif/statique.js`, 3 cas (échelle contre un mur, caisse sur un plan incliné, coulisseau et arc-boutement), cône de frottement, triangle ou polygone des forces, graphe F/Q.
+- Fiche : `fiches/src/statique.html`, `data-annee="1"`, 2 pages.
+
+### Inventaire programme ↔ chapitre « Transmission de puissance » (`transm`)
+
+Programme officiel de SI PTSI-PT 2021 (`si.txt`) : lignes S1 et S2 qui concernent les transmetteurs de
+puissance, et lignes S3/S4 voisines (rendement, réversibilité, choix), vues en avance. Base : commit
+`9101262` (9 § ; 6 méthodes ; 12 exercices dont 4 « Concours PT » ; 38 cartes ; simulateur `drawTrain`
+dans `index.html`, train épicycloïdal seul).
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+#### 1ʳᵉ année : exigible (S1, S2)
+
+| Capacité exigible (texte du programme, abrégé) | Réf. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| Déterminer les relations entre les grandeurs géométriques ou cinématiques : loi entrée-sortie géométrique et cinématique des transmetteurs (vis-écrou, roue et vis sans fin, trains d'engrenages simples, trains épicycloïdaux, pignon-crémaillère, poulies-courroie) | C2, S2 | §1 à §4, §6, §10, §12 | 🔶 (lois cinématiques données ; ni entraxe, ni sens d'une roue et vis, ni loi géométrique de la vis, ni chaîne complète, ni satellites doubles) | Module, rayon primitif, entraxe et exemple chiffré (§1) ; roue et vis : loi et sens de rotation (§2, méthode 8) ; Willis sous forme linéaire, condition de montage des satellites (§3) ; courroie avec glissement (§4) ; lois géométriques \(x = p_h\theta/2\pi\), \(x = R\theta\) (§6) ; nouveaux §10 (rapport global \(k\) d'une chaîne, \(v = k\,\omega_m\)) et §12 (satellites doubles, coaxialité, différentiel) ; méthodes 1, 2, 3, 7, 8, 9, 10 ; exercices 01 à 06, 08, 09, 11 ; simulateur à quatre cas |
+| Modéliser la cinématique d'un ensemble de solides : contact ponctuel, roulement sans glissement, composition des mouvements | B2, S1 | §1, §3 (approches 1 et 3) | ✅ (renvoi « Cinématique », §5 et §6) | Méthode 7 (loi entrée-sortie par roulement sans glissement, champ des vitesses projeté sur la tangente) ; renvois précisés |
+| Proposer un modèle cinématique paramétré : symboles normalisés, graphe de liaisons, schéma cinématique | B2, S1 | §11 | ❌ | Nouveau §11 : symboles des transmetteurs (figure), classe d'équivalence d'un arbre et de ses roues, liaison « engrenage » dans le graphe ; renvoi « Liaisons », §7 et §8 |
+| Identifier et décrire les chaînes fonctionnelles (fonction transmettre) ; grandeurs d'effort et de flux | A3, S1 ; D1, S2 | §10 | 🔶 (une phrase de l'introduction) | Nouveau §10 : figure d'un axe de machine (moteur, réducteur, courroie, vis), effort et flux à chaque frontière, \(F = \eta\,C_m/k\), exemple chiffré |
+| Modéliser une action mécanique : frottement sec (lois de Coulomb) | B2, S2 | §4, §5, §8, §11 | 🔶 (réversibilité d'une vis seulement) | Adhérence d'une courroie (tensions des brins, \(F_1/F_2 \le e^{f\theta}\) fournie, tension de pose), couple d'un embrayage \(C = n\,f\,F_n\,R_{moy}\), action d'une dent sur l'autre (\(F_t\), \(F_r\), \(\alpha_0 = 20°\)) ; renvoi « Statique », §10 et §11 ; méthode 10, exercice 05 |
+| Déterminer les actions mécaniques en statique (PFS, actions réciproques) appliqué aux transmetteurs | C2, S2 | §11, §12 | ❌ | Action d'une dent et efforts sur les paliers (§11) ; équilibre des couples d'un train épicycloïdal \(C_p + C_c + C_{ps} = 0\) (§12, la conservation de la puissance étant vue en avance) ; exercices 09 (moyeu) et 11 (différentiel) |
+
+#### 2ᵉ année : vu en avance (S3, S4)
+
+| Capacité (texte du programme, abrégé) | Réf. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| Caractériser un constituant de la chaîne de puissance : transmetteurs, caractéristiques, réversibilité, domaines d'application | A3, S3 | §2, §4, §5, §7 à §9 | ✅ (annoncé « préparé ici », sans être marqué comme vu en avance) | Bloc AU PROGRAMME séparé « exigible / vu en avance » ; mention « Vu en avance » en tête des §7, §8, §9 ; titres « (vu en avance) » des méthodes 4 à 6 et des exercices 07, 10 et du concours ; tableau de synthèse du §9 resserré (5 colonnes) |
+| Rendement en régime permanent | C2, S3 | §7 | ✅ | Rendement inverse \(\eta'\), marche directe et inverse, ordre de grandeur des pertes ; renvoi « Énergétique des systèmes », §8 ; méthode 4 ; simulateur (couples de sortie, rendements d'une vis) |
+| Proposer et hiérarchiser des critères de choix ; choisir un transmetteur ; dimensionner à partir du rapport de transmission | F2, F3, S4 | §9, §10 | 🔶 (tableau et exemple) | Méthode 6, exemple de la plateforme élévatrice, exercice 10 (portail), concours (vérin électrique) ; renvoi « Chaînes fonctionnelles : choisir et dimensionner les composants », §6 et §7 |
+
+#### Culture technique (à savoir exploiter)
+
+| Notion | § | État avant | Ce qui a été fait |
+|---|---|---|---|
+| Formule d'Euler des courroies, accouplements et embrayages, rendement d'une vis par l'angle d'hélice | §4, §5, §8 | ✅ (signalés) | Euler « fournie par l'énoncé » dans la méthode 10, l'exercice 05 et la carte 43 ; liste complétée par le profil des dentures et l'angle de pression (§11) |
+
+Aucun contenu hors programme n'était présenté comme exigible (pas de ⚠️).
+
+### Inventaire programme ↔ chapitre `dynsolide` (Dynamique du solide)
+
+Programme officiel PTSI-PT 2021 : sciences industrielles (lignes S1 à S4) et physique-chimie PTSI (partie 2.7
+« Mouvement d'un solide », capacité expérimentale « Mesurer une masse, un moment d'inertie »). Base : commit
+`9101262` (chapitre réécrit au lot 8 du 2026-11-22 : 11 § + « Pour aller plus loin », 10 méthodes,
+12 exercices, 41 cartes, simulateur `drawPend` dans `index.html`).
+
+**Constat de départ.** En sciences industrielles, **toute la dynamique est au semestre S3** (2ᵉ année) :
+caractéristiques d'inertie (B2), torseurs cinétique et dynamique, principe fondamental, mouvement imposé, loi
+de mouvement (C2), démarche PFD ou théorème de l'énergie cinétique (C1). Ce qui est exigible en PTSI autour de
+ce chapitre vient de la **physique** (solide en rotation autour d'un axe fixe, moment d'inertie fourni,
+théorème scalaire du moment cinétique, couple, liaison pivot, pendule pesant ; mouvement plan général exclu)
+et de quelques capacités de SI des semestres S1 et S2 (référentiel galiléen, actions réciproques,
+mouvements de rotation, modèle par équation différentielle et fonction de transfert, confrontation
+modèle-mesure, erreurs de mesure). L'ancien bloc programme disait « tout ce chapitre relève du S3 » : vrai
+pour la SI, mais il oubliait ce que la physique exige et ne signalait rien sur place.
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+#### Exigible en PTSI
+
+| Capacité exigible (texte du programme, abrégé) | Réf. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| Définition d'un solide ; repère lié ; masse | PC 2.7 ; SI S3 (B2) | §1 | ✅ | — |
+| Rotation autour d'un axe fixe : trajectoire circulaire d'un point, vitesse \(r\omega\) ; accélérations tangentielle et normale | PC 2.7 ; SI S1 (cinématique) | §5, §6 | ✅ | Renvoi « Cinématique » ; signalé exigible. |
+| Moment cinétique d'un solide en rotation autour d'un axe : \(\sigma_\Delta = J_\Delta\omega\), moment d'inertie **fourni** ; relier qualitativement \(J\) à la répartition des masses | PC 2.7 | §2, §5 | ✅ (non signalé) | Signalé exigible au §2 ; le calcul intégral reste une explication. |
+| Couple ; liaison pivot : la définir et justifier le moment qu'elle peut produire | PC 2.7 | §8 | 🔶 (pivot parfait seulement) | §8 : ce qu'un pivot peut transmettre (résultante, moments transversaux, aucun moment sur l'axe s'il est parfait ; pivot réel = couple de frottement). |
+| Théorème scalaire du moment cinétique, solide en rotation autour d'un axe fixe, référentiel galiléen | PC 2.7 | §8 | ✅ | Signalé exigible ; lien avec la physique. |
+| Pendule pesant : équation, intégrale première, étude énergétique | PC 2.7 | §8, exo | ✅ (renvoi `mvtsolide`) | Mode « mouvement libre » du simulateur (actions du pivot pendant l'oscillation). |
+| Énergie cinétique \(\tfrac12 J\omega^2\), théorème de l'énergie cinétique, équivalence avec le TMC scalaire | PC 2.7 | renvoi `energsi`, `mvtsolide` | ✅ | — (pas de doublon) |
+| **Mesurer un moment d'inertie à partir d'une période ; repérer la position d'un centre de masse** | PC, capacités expérimentales | — | ❌ (traité nulle part sur le site) | **Nouveau §12** (suspension, pesée sur deux appuis, pendule pesant composé, pendule de torsion avec étalon), méthode 3, exercice, cartes. |
+| Référentiel galiléen ; principe des actions réciproques | SI S2 (C2) | §7 | ✅ | Signalés S2 (déjà vus en statique). |
+| Modèle de connaissance par équation différentielle et fonction de transfert | SI S1 (B2) | §8 | 🔶 (premier ordre écrit, transfert absent) | §8 : \(\Omega/C_m = 1/(f_v + Jp)\), renvoi « Machine à courant continu » §4 et « Systèmes du premier ordre ». |
+| Vérifier la cohérence d'un modèle en confrontant résultats analytiques/numériques et expérimentaux | SI S2 (B3) | — | ❌ | §12 : modeleur 3D ↔ mesure, écart relatif, contre-essai par une 2ᵉ suspension. |
+| Identifier les erreurs de mesure et de méthode (incertitudes, résolution) | SI S2 (D3) | — | ❌ | §12 : chronométrage sur plusieurs périodes, amplitude, frottement, incertitude sur \(J_G\) obtenu par différence. |
+
+#### Vu en avance : 2ᵉ année (S3)
+
+| Capacité | Réf. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| Caractéristiques d'inertie : centre d'inertie, moment d'inertie, matrice d'inertie (calculs intégraux non évalués) | B2, S3 | §1 à §4 | ✅ (non signalé sur place) | Encadré « Hors programme en PTSI (vu en 2ᵉ année) » en tête des §3 et §4. |
+| Torseurs cinétique et dynamique d'un solide | C2, S3 | §5, §6 | ✅ | Signalés sur place. |
+| Principe fondamental de la dynamique en référentiel galiléen | C2, S3 | §7 | ✅ | Signalé sur place. |
+| Déterminer les actions mécaniques en dynamique quand le mouvement est imposé | C2, S3 | §8, §9 | ✅ | Signalé (§9) ; ce qui se fait avec le seul TMC scalaire est dit. |
+| Déterminer la loi de mouvement quand les efforts sont connus | C2, S3 | §8, §10 | ✅ | — |
+| Mouvement plan (rouler, glisser) — exclu explicitement du programme de physique | C2, S3 | §10 | ✅ | Signalé sur place ; mode « Rouler ou glisser » du simulateur. |
+| Démarche : graphe de structure, choix des isolements, PFD ou théorème de l'énergie cinétique | C1, S3 | §11 | ✅ | Signalé sur place. |
+| Énergie cinétique, inertie et masse équivalentes, puissances, rendement | C2, S3 | renvoi `energsi` | ✅ | — |
+| Équilibrage, Huygens généralisé, 3D | 2ᵉ année | Pour aller plus loin | ✅ | — |
+
+#### Bilan de la révision
+
+- **Cours** : bloc « AU PROGRAMME · PTSI » réécrit (exigible / vu en avance, avec références) ; encadrés
+  « Hors programme en PTSI (vu en 2ᵉ année) » en tête des §3 à §7 et §9 à §11 ; §2 (exigible : sens physique,
+  valeur fournie), §8 (ce que transmet un pivot, pivot réel, fonction de transfert d'un axe) ; **nouveau §12**
+  « Mesurer les caractéristiques d'inertie » (suspension, pesée sur deux appuis, pendule pesant composé,
+  pendule de torsion étalonné, exemple de la bielle avec contre-essai et incertitudes, erreurs de mesure, de
+  méthode et du modèle). Formules longues mises en `aligned` (aucune formule qui défile sur ordinateur).
+- **Méthodes** : 10 → 10 (méthode 3 remplacée par « Mesurer un moment d'inertie et repérer un centre
+  d'inertie » ; titres des méthodes de 2ᵉ année marqués ; méthode 8 : fonction de transfert).
+- **Exercices** : 12 → 12 (11 + Concours PT) : roue freinée et volant fusionnés en un exercice progressif ;
+  nouvel exercice « Mesurer le moment d'inertie d'une roue de vélo » (deux montages, incertitudes) ; titres
+  des exercices de 2ᵉ année marqués ; valeurs vérifiées par calcul.
+- **Cartes** : 41 → 45 (4 ajoutées en fin : mesure au pendule, repérer G, liaison pivot, fonction de
+  transfert) ; 17 réponses retouchées (préfixe hors programme, réécriture en `\( … \)`) ; la carte 22 avait
+  une réponse mal rendue.
+- **Simulateur** : l'ancien pendule pesant d'`index.html` (doublon de `mvtsolide`) remplacé par
+  `chapitres/interactif/dynsolide.js`, trois cas : mouvement imposé (barrière du Concours PT : couple
+  moteur C = J ω̇ + K cos θ, action du pivot), mouvement libre (pendule pesant composé : période exacte,
+  non-isochronisme, frottement visqueux, action du pivot), rouler ou glisser (2ᵉ année).
+- **Fiche** : `fiches/src/dynsolide.html`, `data-annee="1"`, 2 pages, limitée à l'exigible (§1, §2, §8, §12),
+  renvoi à la fiche de 2ᵉ année pour le reste.
+
+### Inventaire programme ↔ cours : `energsi` (Énergétique des systèmes, préfixe `ensi`)
+
+Programme réel : physique PTSI (parties 2.3 et 2.7) pour ce qui est exigible en 1ʳᵉ année ; SI PTSI
+(S1, S2) pour la chaîne de puissance ; l'essentiel de l'énergétique des solides est en SI au semestre S3
+(vu en avance), le choix du rapport et le couple thermique en S4.
+
+| capacité | § | état | ce que j'ai fait |
+|---|---|---|---|
+| Physique 2.3 : puissance et travail d'une force ; force motrice ou résistante | §2 | ✅ | ligne Programme ; inchangé |
+| Physique 2.3 : énergies potentielles de pesanteur et élastique, énergie mécanique, conservation | §4 | ✅ | ligne Programme |
+| Physique 2.7 : énergie cinétique d'un solide en rotation autour d'un axe fixe (J donné) | §1 | ✅ | ligne Programme ; formule raccourcie |
+| Physique 2.7 : TEC pour un solide en rotation, équivalent au théorème scalaire du moment cinétique | §5 | 🔶 → ✅ | réciproque ajoutée à la démonstration (division par ω, renvoi « Mouvement d'un solide » §8) |
+| Physique 2.7 : système déformable, travail des forces intérieures (tabouret d'inertie) | §3 | 🔶 → ✅ | phrase ajoutée dans l'encadré, renvoi « Mouvement d'un solide » §10 |
+| SI A3/D1 S1 : chaînes fonctionnelles, constituants (alimenter… agir) | §12 | ❌ → ✅ | renvoi « Ingénierie système » §8 ; §12 nouveau (bilan d'énergie sur la chaîne) |
+| SI A2 S2 : nature des flux ; D1 S2 : grandeurs d'effort et de flux | §12 | ❌ → ✅ | encadré « Puissance = effort × flux » (u i, C ω, F v, p Q_v) |
+| SI B2 S2 : réversibilité des convertisseurs statiques | §12 | ❌ → ✅ | réversibilité de toute la chaîne (renvois « Convertisseurs statiques », « Les hacheurs ») |
+| SI C2 S1 : réponse temporelle d'un premier ordre | §7, §11 | ✅ | rappel au §11 (MCC sous tension constante, 3τ) |
+| SI S3 (avance) : énergie cinétique d'un ensemble, König | §1 | ✅ | — |
+| SI S3 : puissance d'une action extérieure (torseurs) | §2 | ✅ | formule coupée en trois lignes (téléphone) |
+| SI S3 : puissance intérieure, liaisons parfaites, frottements | §3 | ✅ | formules coupées |
+| SI S3 : TEC d'un ensemble | §5 | ✅ | — |
+| SI S3 : inertie et masse équivalentes | §6 | ✅ | — |
+| SI S3 : loi de mouvement quand les efforts sont connus | §7, §11 | 🔶 → ✅ | §11 nouveau : durée de démarrage à couple constant, avec pertes, bilan d'énergie, exemple chiffré |
+| SI S3 : rendement en régime permanent | §8, §12 | ✅ | rendement de retour (η′) dans l'exemple du cycle |
+| SI S3 : couple et puissance moteur sur un cycle | §9 | ✅ | — |
+| SI C1 S3 : choix PFD ou TEC | §10 | ✅ | — |
+| SI A3 S3 : réversibilité des transmetteurs et actionneurs | §12 | ❌ → ✅ | h3 « Réversibilité », exemple d'élévateur avec et sans récupération, figure |
+| SI S4 : choix du rapport de transmission, adaptation d'inertie | §11 | ⚠️ | encadré « Hors programme en PTSI (vu en 2ᵉ année) » ; influence du rapport traitée comme application du §11, figure t_d(n) |
+| SI S4 : couple thermique équivalent | fin | ⚠️ | reste dans « Pour aller plus loin » |
+| Comoment 3D, rendement inverse (C_m = η′C_r), inertie variable | fin, §6 | ⚠️ | signalés 2ᵉ année (bloc programme, §12, carte 38 préfixée) |
+
+Méthodes : 10 (M7 : durée de démarrage ; M8 : flux inversé et cycle ; 2 pièges ajoutés).
+Exercices : 12 (EXO 05 Q4 récupération ; treuil passé de ★ à ★★ avec Q3-Q7 ; démarrage du premier ordre
+Q4 ; réordonnés par difficulté croissante, aucune vidéo ne renvoie à leurs numéros).
+Cartes : 39 → 45 (5 retouchées en réponse seule, 2 coupées pour le téléphone, 6 ajoutées à la fin).
