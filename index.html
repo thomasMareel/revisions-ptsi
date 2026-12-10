@@ -4464,12 +4464,13 @@ window.__rendreFocus = function(op, repli){
 <section class="panel" id="po-simu">
 <div class="sim-wrapper">
   <h2>Simulateur — Régimes transitoires du premier ordre</h2>
-  <p class="lead">Les situations types du cours : charge et décharge d'un condensateur à travers une résistance, établissement puis rupture du courant dans une bobine (avec une résistance en parallèle, siège d'une forte tension), réponse d'un circuit RC à un signal créneau, et circuit à deux mailles ramené à un générateur de Thévenin.</p>
+  <p class="lead">Les situations types du cours : charge et décharge d'un condensateur à travers une résistance, établissement puis rupture du courant dans une bobine (avec une résistance en parallèle, siège d'une forte tension), réponse d'un circuit RC à un signal créneau (régime périodique entre deux niveaux), circuit à deux mailles ramené à un générateur de Thévenin, et résolution numérique par la méthode d'Euler comparée à la solution exacte.</p>
   <div class="mode-switch">
     <button class="active" data-po-mode="rc">Circuit RC</button>
     <button data-po-mode="rl">Bobine : établissement et rupture</button>
     <button data-po-mode="creneau">Réponse à un créneau</button>
     <button data-po-mode="mailles">Deux mailles</button>
+    <button data-po-mode="euler">Méthode d'Euler</button>
   </div>
   <span class="regime-badge" id="po-badge">Charge : la tension est continue, le courant saute à E/R puis décroît</span>
   <div class="sim-controls">
@@ -4508,6 +4509,16 @@ window.__rendreFocus = function(op, repli){
       <input type="range" id="po-R2" min="0.5" max="20" step="0.5" value="6">
       <span class="value" id="po-R2-val">6,0 kΩ</span>
     </div>
+    <div class="control" id="po-h-ctrl" style="display:none">
+      <label for="po-h" id="po-h-lab">Pas de calcul h (en unités de τ)</label>
+      <input type="range" id="po-h" min="0.05" max="2.5" step="0.05" value="0.5">
+      <span class="value" id="po-h-val">0,50 τ</span>
+    </div>
+    <div class="control" id="po-sin-ctrl" style="display:none">
+      <label for="po-sin">Entrée sinusoïdale (ωτ = 1) au lieu de l'échelon</label>
+      <input type="checkbox" id="po-sin" style="width:auto;align-self:start">
+      <span class="value" id="po-sin-val">échelon</span>
+    </div>
     <div class="control" id="po-anim-ctrl">
       <label for="po-anim">Animation</label>
       <input type="checkbox" id="po-anim" checked style="width:auto;align-self:start">
@@ -4527,7 +4538,7 @@ window.__rendreFocus = function(op, repli){
     <div><span class="lbl" id="po-l4">—</span><span id="po-i4">—</span></div>
     <div><span class="lbl" id="po-l5">—</span><span id="po-i5">—</span></div>
   </div>
-  <p class="notice">Modèles du cours : \(\tau\,\frac{\mathrm du}{\mathrm dt} + u = E\), \(\tau = RC\) (§3-4) ; bobine de résistance \(r = 10\ \Omega\) : \(\tau = L/r\), rupture du courant à travers \(R'\) avec \(\tau' = L/(r + R')\) et une tension \(-R'i_L\) (§5) ; créneau : succession d'échelons, calcul exact pas à pas ; deux mailles (§7) : générateur équivalent de force électromotrice \(ER_2/(R_1+R_2)\) et de résistance \(R_1\parallel R_2\).</p>
+  <p class="notice">Modèles du cours : \(\tau\,\frac{\mathrm du}{\mathrm dt} + u = E\), \(\tau = RC\) (§3-4) ; bobine de résistance \(r = 10\ \Omega\) : \(\tau = L/r\), la source impose \(E\) aux bornes de \(R'\) tant que K est fermé, puis le courant de la bobine se referme par \(R'\) : \(\tau' = L/(r + R')\) et tension \(-R'i_L\) (§5) ; créneau entre 0 et \(E = 5\ \text{V}\) : succession d'échelons calculée exactement, régime périodique entre \(U_{\max} = E/(1+a)\) et \(U_{\min} = aE/(1+a)\) avec \(a = e^{-T/(2\tau)}\) (§10) ; deux mailles (§7) : générateur équivalent de force électromotrice \(ER_2/(R_1+R_2)\) et de résistance \(R_1\parallel R_2\) ; méthode d'Euler (§9) : \(u_{k+1} = u_k + h\,(e(t_k) - u_k)/\tau\), stable seulement si \(h \lt 2\tau\).</p>
 </div>
 </section>
 
@@ -23923,12 +23934,12 @@ const rcoFlash = makeFlash(rcoCards,'rco','rco-flash-content','rco-flash-prog','
 
 const poCards = [
   {q:"Constante de temps d'un circuit RC ? d'un circuit RL ?", a:"τ = RC (circuit RC) ; τ = L/R (circuit RL). En secondes.", cat:'form'},
-  {q:"Forme canonique d'une équation différentielle du 1er ordre ?", a:"dx/dt + x/τ = x∞/τ (x∞ = valeur en régime permanent)."},
+  {q:"Forme canonique d'une équation différentielle du 1er ordre ?", a:"τ·dx/dt + x = x∞ : τ, coefficient de la dérivée, est la constante de temps (positive) ; x∞ est la valeur en régime permanent."},
   {q:"Réponse d'un condensateur à un échelon E (charge) ?", a:"u_C(t) = E·(1 − e^(−t/τ)).", cat:'form'},
   {q:"Décharge d'un condensateur ?", a:"u_C(t) = U₀·e^(−t/τ).", cat:'form'},
   {q:"Solution générale d'un système du 1er ordre ?", a:"x(t) = x∞ + (x₀ − x∞)·e^(−t/τ).", cat:'form'},
   {q:"Quelles grandeurs sont continues (conditions initiales) ?", a:"La tension aux bornes d'un condensateur et le courant dans une bobine sont continus."},
-  {q:"Durée du régime transitoire ?", a:"Environ 5τ : l'écart à la valeur finale est alors inférieur à 1 %."},
+  {q:"Durée du régime transitoire ?", a:"Quelques τ : régime permanent atteint à 5 % près au bout de 3τ (τ·ln 20), à moins de 1 % au bout de 5τ."},
   {q:"Énergies stockées par un condensateur et une bobine ?", a:"½·C·u² (condensateur) ; ½·L·i² (bobine)."},
   {q:"Énergie dissipée lors de la charge d'un condensateur sous E ?", a:"½·C·E² (la moitié de l'énergie fournie par la source), indépendante de R."},
   {q:"Établissement du courant dans un circuit RL soumis à un échelon E ?", a:"i(t) = (E/R)·(1 − e^(−t/τ)) avec τ = L/R. À l'ouverture, la bobine provoque une surtension de rupture."},
@@ -23946,7 +23957,24 @@ const poCards = [
 {q:"Méthode d'Euler pour un circuit RC soumis à une tension e(t) ?", a:"\\( \\tau\\,\\dfrac{\\mathrm{d}u}{\\mathrm{d}t} + u = e(t) \\) donne \\( u_{k+1} = u_k + h\\,\\dfrac{e(t_k) - u_k}{\\tau} \\), avec \\( t_k = kh \\) et \\( u_0 \\) donné par la continuité.", cat:'form'},
 {q:"Comment choisir le pas h de la méthode d'Euler pour un circuit du premier ordre ?", a:"\\( h \\ll \\tau \\) (en pratique \\( h \\leq \\tau/20 \\)) : l'erreur est proportionnelle à \\( h \\), et la solution numérique diverge en oscillant si \\( h \\gt 2\\tau \\). On valide sur l'échelon, puis en refaisant le calcul avec \\( h/2 \\)."},
 {q:"Comment mesurer τ précisément sur un relevé de décharge ?", a:"Tracer \\( \\ln|x - x_\\infty| \\) en fonction de \\( t \\) : droite de pente \\( -1/\\tau \\) si le système est du premier ordre ; la régression linéaire utilise tous les points (plus précis que la lecture à 37 % ou la tangente à l'origine)."},
-{q:"Pourquoi la résistance de sortie du GBF compte-t-elle dans la mesure de τ ?", a:"Elle est en série avec \\( R \\) dans la maille : \\( \\tau = (R + R_s)\\,C \\) avec \\( R_s = 50\\ \\Omega \\). Avec \\( R = 1\\ \\text{k}\\Omega \\), l'oublier fausse \\( C \\) de 5 %."}
+{q:"Pourquoi la résistance de sortie du GBF compte-t-elle dans la mesure de τ ?", a:"Elle est en série avec \\( R \\) dans la maille : \\( \\tau = (R + R_s)\\,C \\) avec \\( R_s = 50\\ \\Omega \\). Avec \\( R = 1\\ \\text{k}\\Omega \\), l'oublier fausse \\( C \\) de 5 %."},
+{q:"Comportement d'un condensateur déchargé et d'une bobine sans courant juste après la fermeture d'un interrupteur ?", a:"À \\( t = 0^+ \\), le condensateur déchargé a une tension nulle : il se comporte un instant comme un fil. La bobine garde \\( i_L = 0 \\) : elle se comporte un instant comme un interrupteur ouvert."},
+{q:"Quelles grandeurs peuvent être discontinues lors d'une manœuvre d'interrupteur ?", a:"Toutes sauf \\( u_C \\) et \\( i_L \\) : le courant dans un condensateur, la tension aux bornes d'une bobine, les tensions et courants des résistances. On les calcule à \\( t = 0^+ \\) par les lois de Kirchhoff."},
+{q:"Charge d'un condensateur : fraction de E atteinte à τ, 3τ et 5τ ?", a:"63 % à \\( \\tau \\) (\\( 1 - e^{-1} \\)), 95 % à \\( 3\\tau \\), plus de 99 % à \\( 5\\tau \\).", cat:'val'},
+{q:"Durée au bout de laquelle la tension d'un condensateur qui se décharge est divisée par deux ?", a:"\\( t_{1/2} = \\tau\\ln 2 \\approx 0{,}69\\,\\tau \\), quel que soit l'instant de départ (analogue du temps de demi-réaction d'une réaction d'ordre 1).", cat:'form'},
+{q:"Instant où une grandeur d'un circuit du premier ordre atteint la valeur x₁ ?", a:"\\( t_1 = \\tau\\ln\\dfrac{x(0^+) - x_\\infty}{x_1 - x_\\infty} \\), logarithme d'un nombre supérieur à 1.", cat:'form'},
+{q:"Énergie fournie par la source pendant la charge complète d'un condensateur sous E ?", a:"\\( W_E = E\\,q_{\\text{finale}} = CE^2 \\) : la moitié est stockée (\\( \\tfrac12 CE^2 \\)), l'autre moitié dissipée dans la résistance, quelle que soit sa valeur.", cat:'form'},
+{q:"Bilan de puissance d'un circuit RC série alimenté par E ?", a:"La loi des mailles multipliée par \\( i \\) donne \\( Ei = Ri^2 + \\dfrac{\\mathrm{d}}{\\mathrm{d}t}\\left(\\tfrac12 C u_C^2\\right) \\) : puissance fournie = puissance dissipée par effet Joule + puissance stockée.", cat:'form'},
+{q:"Énergie dissipée dans la résistance pendant la décharge complète d'un condensateur chargé sous U₀ ?", a:"Toute l'énergie stockée, \\( \\tfrac12 C U_0^2 \\), quelle que soit la résistance : elle ne fixe que la durée de la décharge."},
+{q:"Pourquoi une surtension à l'ouverture d'un circuit qui contient une bobine ?", a:"\\( i_L \\) est continu : s'il devait s'annuler en un temps très court, \\( u_L = L\\,\\mathrm{d}i_L/\\mathrm{d}t \\) deviendrait énorme (étincelle entre les contacts). On protège la bobine par une résistance ou une diode de roue libre en parallèle."},
+{q:"Tension aux bornes d'une résistance R' en parallèle sur une bobine, juste après l'ouverture du circuit (courant établi I) ?", a:"Le courant \\( I \\) de la bobine se referme par \\( R' \\) : tension \\( -R'I \\), soit \\( R'I \\) en valeur absolue (parfois bien plus que la source), puis décroissance avec \\( \\tau' = L/(r + R') \\).", cat:'form'},
+{q:"Valeur finale et constante de temps du circuit E – R₁ – (C ∥ R₂) ?", a:"Générateur de Thévenin vu par \\( C \\) : \\( u_\\infty = E_{\\text{th}} = \\dfrac{R_2}{R_1 + R_2}\\,E \\) et \\( \\tau = (R_1 \\parallel R_2)\\,C = \\dfrac{R_1R_2}{R_1 + R_2}\\,C \\).", cat:'form'},
+{q:"Créneau entre 0 et E appliqué à un circuit RC : quelle demi-période pour mesurer τ ?", a:"Au moins \\( 5\\tau \\) : chaque charge et chaque décharge est alors complète. Plus courte, les charges sont incomplètes et la tension oscille, en régime périodique, entre \\( U_{\\min} \\) et \\( U_{\\max} \\) autour de \\( E/2 \\)."},
+{q:"Créneau entre 0 et E, de période T, appliqué à un circuit RC : extrema et ondulation en régime périodique ?", a:"Avec \\( a = e^{-T/(2\\tau)} \\) : \\( U_{\\max} = \\dfrac{E}{1 + a} \\), \\( U_{\\min} = \\dfrac{aE}{1 + a} \\), \\( \\Delta U = E\\,\\dfrac{1 - a}{1 + a} \\), environ \\( \\dfrac{ET}{4\\tau} \\) si \\( T \\ll \\tau \\).", cat:'form'},
+{q:"Valeur moyenne de la tension d'un condensateur en régime périodique (circuit RC) ?", a:"\\( \\langle u_C \\rangle = \\langle e \\rangle \\) : la charge reprend la même valeur à chaque période, donc \\( \\langle i \\rangle = 0 \\), et la moyenne de \\( e = Ri + u_C \\) donne le résultat.", cat:'form'},
+{q:"Le modèle du premier ordre ailleurs qu'en électricité ?", a:"Même équation \\( \\tau\\,\\dot x + x = x_\\infty \\) : chute avec frottement fluide linéaire (\\( \\tau = m/\\alpha \\)), réaction d'ordre 1 (\\( \\tau = 1/k \\)), système asservi en SI (\\( H(p) = K/(1 + \\tau p) \\), temps de réponse à 5 % égal à \\( 3\\tau \\))."},
+{q:"Comment confronter une constante de temps mesurée à la valeur théorique RC ?", a:"Incertitudes-types : une tolérance \\( \\pm a \\) donne \\( a/\\sqrt3 \\), et les incertitudes relatives de \\( R \\) et \\( C \\) s'ajoutent en quadrature. Puis écart normalisé \\( E_N = \\dfrac{|\\tau_{\\text{mes}} - \\tau_{\\text{th}}|}{\\sqrt{u_{\\text{mes}}^2 + u_{\\text{th}}^2}} \\) : compatibles si \\( E_N \\lt 2 \\)."},
+{q:"Pente à l'origine de la charge d'un condensateur sous E ?", a:"\\( \\dfrac{\\mathrm{d}u_C}{\\mathrm{d}t}(0^+) = \\dfrac{E}{\\tau} = \\dfrac{i(0^+)}{C} \\) : la tangente à l'origine atteint l'asymptote \\( E \\) à \\( t = \\tau \\).", cat:'form'}
 ];
 const poFlash = makeFlash(poCards,'po','po-flash-content','po-flash-prog','po-stats');
 
