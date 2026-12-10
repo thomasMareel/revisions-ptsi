@@ -4316,11 +4316,12 @@ window.__rendreFocus = function(op, repli){
 <section class="panel" id="sig-simu">
 <div class="sim-wrapper">
   <h2>Simulateur — Signaux périodiques</h2>
-  <p class="lead">Trois expériences du cours sur les signaux périodiques : la synthèse de Fourier d'un carré, d'un triangle ou d'une dent de scie (on ajoute les harmoniques un à un et on lit le spectre), les valeurs moyenne et efficace et ce qu'affiche un voltmètre selon son mode, et un système non linéaire (saturation, redressement) qui crée des fréquences absentes de l'entrée.</p>
+  <p class="lead">Quatre expériences du cours sur les signaux périodiques : la synthèse de Fourier d'un carré, d'un triangle ou d'une dent de scie (on ajoute les harmoniques rang par rang et on lit le spectre) ; les valeurs moyenne et efficace d'un signal de GBF et ce qu'affiche un multimètre selon son mode ; un système non linéaire (saturation, redressement) qui crée des fréquences absentes de l'entrée ; l'analyse spectrale d'une note échantillonnée, où l'on choisit la fréquence d'échantillonnage et la durée d'acquisition.</p>
   <div class="mode-switch">
     <button class="active" data-sig-mode="fourier">Synthèse de Fourier</button>
     <button data-sig-mode="mesures">Moyenne et valeur efficace</button>
     <button data-sig-mode="nonlineaire">Système non linéaire</button>
+    <button data-sig-mode="acquisition">Analyse spectrale</button>
   </div>
   <span class="regime-badge" id="sig-badge">Carré : harmoniques impairs en 1/n ; oscillations de Gibbs près des fronts</span>
   <div class="sim-controls">
@@ -4330,17 +4331,17 @@ window.__rendreFocus = function(op, repli){
       <span class="value" id="sig-type-val">carré</span>
     </div>
     <div class="control" id="sig-n-ctrl">
-      <label for="sig-n" id="sig-n-lab">Nombre d'harmoniques sommés</label>
+      <label for="sig-n" id="sig-n-lab">Rang maximal sommé n</label>
       <input type="range" id="sig-n" min="1" max="40" step="1" value="5">
       <span class="value" id="sig-n-val">5</span>
     </div>
     <div class="control" id="sig-A-ctrl" style="display:none">
-      <label for="sig-A" id="sig-A-lab">Amplitude</label>
+      <label for="sig-A" id="sig-A-lab">Amplitude (réglage du GBF)</label>
       <input type="range" id="sig-A" min="0.5" max="20" step="0.5" value="5">
       <span class="value" id="sig-A-val">5,0 V</span>
     </div>
     <div class="control" id="sig-off-ctrl" style="display:none">
-      <label for="sig-off" id="sig-off-lab">Composante continue (décalage)</label>
+      <label for="sig-off" id="sig-off-lab">Décalage (offset) du GBF</label>
       <input type="range" id="sig-off" min="-5" max="5" step="0.5" value="0">
       <span class="value" id="sig-off-val">0,0 V</span>
     </div>
@@ -4348,6 +4349,16 @@ window.__rendreFocus = function(op, repli){
       <label for="sig-nl" id="sig-nl-lab">Opération non linéaire</label>
       <input type="range" id="sig-nl" min="0" max="2" step="1" value="0">
       <span class="value" id="sig-nl-val">saturation à ±10 V</span>
+    </div>
+    <div class="control" id="sig-fe-ctrl" style="display:none">
+      <label for="sig-fe" id="sig-fe-lab">Fréquence d'échantillonnage fe</label>
+      <input type="range" id="sig-fe" min="0" max="9" step="1" value="8">
+      <span class="value" id="sig-fe-val">10 kHz</span>
+    </div>
+    <div class="control" id="sig-np-ctrl" style="display:none">
+      <label for="sig-np" id="sig-np-lab">Durée d'acquisition (en périodes de la note)</label>
+      <input type="range" id="sig-np" min="1" max="40" step="0.5" value="10">
+      <span class="value" id="sig-np-val">10,0</span>
     </div>
   </div>
   <canvas id="sig-canvas"></canvas>
@@ -4358,7 +4369,7 @@ window.__rendreFocus = function(op, repli){
     <div><span class="lbl" id="sig-l4">—</span><span id="sig-i4">—</span></div>
     <div><span class="lbl" id="sig-l5">—</span><span id="sig-i5">—</span></div>
   </div>
-  <p class="notice">Décompositions du cours (§6) : carré \(\frac{4E}{\pi}\sum\frac{\sin n\omega t}{n}\) et triangle \(\frac{8E}{\pi^2}\sum\frac{\cos n\omega t}{n^2}\) (n impair), dent de scie \(\frac{2E}{\pi}\sum(-1)^{n+1}\frac{\sin n\omega t}{n}\) ; valeur efficace \(S_{\text{eff}}^2 = S_0^2 + \sum\frac{S_n^2}{2}\) (§7) ; système non linéaire (§8) : spectre de la sortie calculé par transformée de Fourier discrète sur une période.</p>
+  <p class="notice">Décompositions du cours (§6) : carré \(\frac{4E}{\pi}\sum\frac{\sin n\omega t}{n}\) et triangle \(\frac{8E}{\pi^2}\sum\frac{\cos n\omega t}{n^2}\) (n impair), dent de scie \(\frac{2E}{\pi}\sum(-1)^{n+1}\frac{\sin n\omega t}{n}\) ; valeur efficace \(S_{\text{eff}}^2 = S_0^2 + \sum\frac{S_n^2}{2}\) (§7) ; un multimètre non TRMS affiche \(\frac{\pi}{2\sqrt2}\langle|s|\rangle\), juste pour une sinusoïde seulement (§5) ; système non linéaire (§8) : spectre de la sortie calculé par transformée de Fourier discrète sur une période. Analyse spectrale (§9 à §11) : note de 440 Hz d'harmoniques 2 et 3 (\(f_{\max} = 1\,320\) Hz) ; \(N = f_e T_a\) points, spectre calculé tous les \(\Delta f = 1/T_a\) jusqu'à \(f_e/2\) ; il faut \(f_e > 2f_{\max}\), sinon une raie se replie à \(|nf - kf_e|\). Les cercles marquent les raies vraies.</p>
 </div>
 </section>
 
@@ -23561,31 +23572,31 @@ const rsxCards = [
 const rsxFlash = makeFlash(rsxCards,'rsx','rsx-flash-content','rsx-flash-prog','rsx-stats');
 
 const sigCards = [
-  {q:"Valeur moyenne d'un signal périodique.", a:"⟨s⟩ = (1/T)∫₀ᵀ s(t)dt. Aire algébrique sur une période divisée par T."},
-  {q:"Valeur efficace (rms) d'un signal périodique.", a:"S_eff = √[(1/T)∫₀ᵀ s²(t)dt]. Pour une sinusoïde : S_eff = S_m/√2."},
-  {q:"Valeur efficace d'une sinusoïde d'amplitude S_m.", a:"S_eff = S_m/√2 ≈ 0,707·S_m", cat:'form'},
+  {q:"Valeur moyenne d'un signal périodique.", a:"\\( \\langle s\\rangle = \\frac1T\\int_0^T s(t)\\,\\mathrm{d}t \\) : aire algébrique sous la courbe sur une période, divisée par \\( T \\). C'est la composante continue du signal."},
+  {q:"Valeur efficace (rms) d'un signal périodique.", a:"\\( S_{\\text{eff}} = \\sqrt{\\langle s^2\\rangle} = \\sqrt{\\frac1T\\int_0^T s^2(t)\\,\\mathrm{d}t} \\) : la tension continue qui dissiperait la même puissance moyenne dans une résistance. Pour une sinusoïde : \\( S_{\\text{eff}} = S_m/\\sqrt2 \\)."},
+  {q:"Valeur efficace d'une sinusoïde d'amplitude S_m.", a:"\\( S_{\\text{eff}} = S_m/\\sqrt2 \\approx 0{,}707\\,S_m \\), car \\( \\langle\\cos^2\\rangle = 1/2 \\).", cat:'form'},
   {q:"Valeur efficace d'un signal carré d'amplitude A.", a:"Carré symétrique \\( \\pm A \\) : \\( S_{\\text{eff}} = A \\), car \\( s^2 = A^2 \\) à chaque instant. Attention, un créneau entre 0 et \\( A \\) de rapport cyclique \\( 1/2 \\) a pour valeur efficace \\( A/\\sqrt2 \\).", cat:'form'},
-  {q:"Formule du coefficient a₀ dans la série de Fourier.", a:"a₀ = (1/T)∫₀ᵀ s(t)dt = ⟨s⟩. La valeur moyenne."},
+  {q:"Formule du coefficient a₀ dans la série de Fourier.", a:"\\( a_0 = \\frac1T\\int_0^T s(t)\\,\\mathrm{d}t = \\langle s\\rangle \\) : c'est la composante continue \\( S_0 \\), la raie à 0 Hz du spectre, égale à la valeur moyenne."},
   {q:"Formule des coefficients aₙ et bₙ dans la série de Fourier.", a:"Hors programme en PTSI : \\( a_n = \\frac2T\\int_0^T s(t)\\cos(n\\omega t)\\,\\mathrm{d}t \\) et \\( b_n = \\frac2T\\int_0^T s(t)\\sin(n\\omega t)\\,\\mathrm{d}t \\), avec un facteur \\( 2/T \\) (et non \\( 1/T \\) comme pour \\( a_0 \\)). Le programme demande seulement d'exploiter une décomposition fournie."},
   {q:"Signal pair → quels coefficients de Fourier sont nuls ?", a:"Hors programme en PTSI : \\( b_n = 0 \\) pour tout \\( n \\) ; la décomposition ne contient que des cosinus."},
   {q:"Signal impair → quels coefficients de Fourier sont nuls ?", a:"Hors programme en PTSI : \\( a_n = 0 \\) pour tout \\( n \\), y compris \\( a_0 = 0 \\) ; la décomposition ne contient que des sinus."},
   {q:"Propriété demi-onde s(t+T/2) = −s(t) → conséquence sur Fourier ?", a:"Hors programme en PTSI : \\( a_n = b_n = 0 \\) pour \\( n \\) pair. Seuls les harmoniques de rangs impairs (1, 3, 5…) sont présents, et la valeur moyenne est nulle (carré, triangle)."},
-  {q:"Série de Fourier du signal carré impair d'amplitude A.", a:"s(t) = (4A/π)·Σ [sin(nω₀t)/n] pour n impair = (4A/π)[sin(ω₀t) + sin(3ω₀t)/3 + ...]"},
+  {q:"Série de Fourier du signal carré impair d'amplitude A.", a:"\\( s(t) = \\frac{4A}{\\pi}\\Big[\\sin(\\omega t) + \\frac{\\sin(3\\omega t)}{3} \\) \\( {}+ \\frac{\\sin(5\\omega t)}{5} + \\cdots\\Big] \\), où \\( \\omega \\) est la pulsation du signal : rangs impairs seulement, amplitudes \\( 4A/(n\\pi) \\) décroissant en \\( 1/n \\). Décomposition fournie : son calcul est hors programme."},
   {q:"Théorème de Parseval.", a:"Le carré de la valeur efficace est la somme des carrés des valeurs efficaces de la composante continue et des harmoniques : \\( S_{\\text{eff}}^2 = S_0^2 + \\sum_{n\\geq1} S_n^2/2 \\). Dans une résistance, les puissances des différentes fréquences s'ajoutent ; les phases n'interviennent pas."},
   {q:"Définition du taux de distorsion harmonique (THD).", a:"Hors programme en PTSI : \\( \\text{THD} = \\sqrt{\\sum_{n\\geq2} S_n^2}\\,/\\,S_1 \\), rapport de la valeur efficace des harmoniques à celle du fondamental (racine carrée du rapport des puissances). 48 % pour un carré."},
-  {q:"Impédance complexe d'une inductance L à la pulsation ω.", a:"Z_L = jLω", cat:'form'},
-  {q:"Impédance complexe d'un condensateur C à la pulsation ω.", a:"Z_C = 1/(jCω)", cat:'form'},
-  {q:"Dérivation en notation complexe : d/dt ↔ ?", a:"d/dt ↔ jω. Multiplier le phaseur par jω."},
-  {q:"Puissance active en RSF.", a:"Hors programme en physique-chimie (vu en SI) : P = U_eff · I_eff · cos φ où φ est le déphasage tension-courant."},
-  {q:"Puissance active d'une résistance pure en RSF.", a:"P = R·I_eff² = U_eff²/R (φ = 0, cos φ = 1).", cat:'form'},
-  {q:"Quelle est la puissance active d'une inductance ou d'un condensateur idéaux ?", a:"P = 0 (réactifs purs, φ = ±90°, cos φ = 0). Ils ne dissipent pas d'énergie."},
-  {q:"Comment additionner des valeurs efficaces d'harmoniques ?", a:"On N'additionne PAS les valeurs efficaces. On additionne les puissances (Parseval) : S_eff² = Σ Sₙ,eff²."},
-  {q:"Facteur de crête d'une sinusoïde.", a:"k_c = S_m / S_eff = √2 ≈ 1,414", cat:'form'},
-  {q:"Effet d'un filtre passe-bas sur un signal carré.", a:"Il atténue les harmoniques de rang élevé : les fronts s'arrondissent. Si sa coupure est entre \\( f \\) et \\( 3f \\), il ne reste presque que le fondamental (une sinusoïde) ; si elle est très inférieure à \\( f \\), le filtre intègre : un petit triangle autour de la valeur moyenne."},
-  {q:"Fréquence des raies spectrales d'un signal périodique de fréquence f₀.", a:"f₀, 2f₀, 3f₀, ... Les harmoniques sont aux multiples entiers de la fréquence fondamentale."},
+  {q:"Impédance complexe d'une inductance L à la pulsation ω.", a:"\\( \\underline Z_L = jL\\omega \\) (chapitre « Régime sinusoïdal forcé et filtrage linéaire », §2).", cat:'form'},
+  {q:"Impédance complexe d'un condensateur C à la pulsation ω.", a:"\\( \\underline Z_C = \\dfrac{1}{jC\\omega} \\) (chapitre « Régime sinusoïdal forcé et filtrage linéaire », §2).", cat:'form'},
+  {q:"Dérivation en notation complexe : d/dt ↔ ?", a:"\\( \\dfrac{\\mathrm{d}}{\\mathrm{d}t} \\leftrightarrow j\\omega \\) : dériver un signal sinusoïdal revient à multiplier son amplitude complexe par \\( j\\omega \\) (chapitre « Régime sinusoïdal forcé et filtrage linéaire », §1)."},
+  {q:"Puissance active en RSF.", a:"Hors programme en physique-chimie (SI de 2ᵉ année) : \\( P = U_{\\text{eff}}\\,I_{\\text{eff}}\\cos\\varphi \\), où \\( \\varphi \\) est le déphasage de la tension sur le courant."},
+  {q:"Puissance active d'une résistance pure en RSF.", a:"\\( P = R\\,I_{\\text{eff}}^2 = U_{\\text{eff}}^2/R \\) : tension et courant sont en phase (\\( \\varphi = 0 \\)). C'est le sens même de la valeur efficace.", cat:'form'},
+  {q:"Quelle est la puissance active d'une inductance ou d'un condensateur idéaux ?", a:"\\( P = 0 \\) en moyenne (\\( \\varphi = \\pm90^\\circ \\), \\( \\cos\\varphi = 0 \\)) : ils stockent puis restituent l'énergie à chaque période, sans en dissiper."},
+  {q:"Comment additionner des valeurs efficaces d'harmoniques ?", a:"On n'additionne pas les valeurs efficaces, mais leurs carrés (les puissances) : \\( S_{\\text{eff}}^2 = S_0^2 + \\sum_n S_{n,\\text{eff}}^2 \\), avec \\( S_{n,\\text{eff}} = S_n/\\sqrt2 \\). Deux sinusoïdes de 1 V efficace et de fréquences différentes donnent \\( \\sqrt2\\ \\text{V} \\) efficaces, pas 2 V."},
+  {q:"Facteur de crête d'une sinusoïde.", a:"\\( k_c = S_m/S_{\\text{eff}} = \\sqrt2 \\approx 1{,}414 \\) (1 pour un carré, \\( \\sqrt3 \\) pour un triangle).", cat:'form'},
+  {q:"Effet d'un filtre passe-bas sur un signal carré.", a:"Il atténue les harmoniques de rang élevé : les fronts s'arrondissent. S'il coupe entre \\( f \\) et \\( 3f \\) et qu'il est assez sélectif (ordre 2), il ne reste presque que le fondamental (une sinusoïde) ; si sa coupure est très inférieure à \\( f \\), le filtre intègre : un petit triangle autour de la valeur moyenne (chapitre « Régime sinusoïdal forcé et filtrage linéaire », §8)."},
+  {q:"Fréquence des raies spectrales d'un signal périodique de fréquence f₀.", a:"\\( 0 \\) (composante continue), \\( f_0 \\), \\( 2f_0 \\), \\( 3f_0 \\)… : un signal périodique a un spectre de raies, aux multiples entiers de sa fréquence (fondamental en \\( f_0 \\), harmonique de rang \\( n \\) en \\( nf_0 \\))."},
   {q:"À quoi correspond le phénomène de Gibbs ?", a:"Hors programme en PTSI : près d'une discontinuité, la somme des premiers harmoniques dépasse le signal d'environ 9 % de la hauteur du saut (soit \\( 1{,}18\\,E \\) au lieu de \\( E \\) pour un carré \\( \\pm E \\)). Ajouter des harmoniques resserre ce dépassement sans le réduire."},
-  {q:"Puissance complexe : formule.", a:"Hors programme en physique-chimie (vu en SI) : P_complexe = (1/2)·Ū·Ī* (convention amplitude) ou U_eff·I_eff* (convention efficace). Partie réelle = puissance active."},
-  {q:"Phaseur d'un signal s(t) = S_m cos(ωt + φ).", a:"Amplitude complexe \\( \\underline S_m = S_m\\,e^{j\\varphi} \\) : module = amplitude, argument = phase à l'origine ; \\( s(t) = \\mathrm{Re}\\big(\\underline S_m\\,e^{j\\omega t}\\big) \\) (chapitre « Filtres », §1).", cat:'form'},
+  {q:"Puissance complexe : formule.", a:"Hors programme en physique-chimie (SI de 2ᵉ année) : \\( \\underline S = \\frac12\\,\\underline U_m\\,\\underline I_m^{*} \\) avec les amplitudes complexes (ou \\( \\underline U_{\\text{eff}}\\,\\underline I_{\\text{eff}}^{*} \\) avec les valeurs efficaces complexes) ; sa partie réelle est la puissance active."},
+  {q:"Phaseur d'un signal s(t) = S_m cos(ωt + φ).", a:"Amplitude complexe \\( \\underline S_m = S_m\\,e^{j\\varphi} \\) : module = amplitude, argument = phase à l'origine ; \\( s(t) = \\mathrm{Re}\\big(\\underline S_m\\,e^{j\\omega t}\\big) \\) (chapitre « Régime sinusoïdal forcé et filtrage linéaire », §1).", cat:'form'},
   {q:"Comment passer d'un décalage temporel \\( \\Delta t \\) entre deux sinusoïdes de période \\( T \\) à leur déphasage ?", a:"\\( |\\varphi| = 2\\pi\\,|\\Delta t|/T \\) (ou \\( 360^\\circ\\times|\\Delta t|/T \\)), avec le plus court des décalages, \\( |\\Delta t| \\leq T/2 \\). Le signal qui atteint son maximum le premier est en avance.", cat:'form'},
 {q:"En mode XY, à quoi reconnaît-on deux signaux en phase ?", a:"L'ellipse se referme en un segment de pente positive (de pente négative : opposition de phase). C'est la façon la plus précise de repérer un déphasage nul."},
 {q:"Valeur efficace d'un signal ayant une composante continue ?", a:"\\( S_{\\text{eff}}^2 = \\langle s\\rangle^2 + S_{\\sim\\text{eff}}^2 \\), où \\( S_{\\sim\\text{eff}} \\) est la valeur efficace de la composante alternative. Donc \\( S_{\\text{eff}} \\geq |\\langle s\\rangle| \\).", cat:'form'},
@@ -23597,10 +23608,15 @@ const sigCards = [
 {q:"Comment détecter qu'un système n'est pas linéaire ?", a:"On lui applique une sinusoïde pure de fréquence \\( f \\) : si la sortie contient des fréquences absentes de l'entrée (\\( 2f \\), \\( 3f \\), composante continue…), le système n'est pas linéaire. Un système linéaire ne crée aucune fréquence."},
 {q:"Quelles fréquences nouvelles crée une non-linéarité y = ax + bx² pour une entrée sinusoïdale de fréquence f ?", a:"Une composante continue et l'harmonique \\( 2f \\), car \\( \\cos^2\\omega t = \\frac12(1 + \\cos 2\\omega t) \\). Un écrêtage symétrique crée, lui, les rangs impairs \\( 3f \\), \\( 5f \\)…"},
 {q:"Quelle résolution en fréquence donne une acquisition de durée Tₐ ?", a:"\\( \\Delta f = 1/T_a \\) : la finesse du spectre dépend de la durée d'acquisition, pas de la fréquence d'échantillonnage.", cat:'form'},
-{q:"Comment choisir la fréquence d'échantillonnage pour analyser un signal dont la plus haute fréquence utile est f_max ?", a:"\\( f_e \\gt 2f_{\\max} \\) (critère de Nyquist-Shannon, étudié en 2ᵉ année), avec une marge ; le spectre calculé s'étend de 0 à \\( f_e/2 \\)."},
+{q:"Comment choisir la fréquence d'échantillonnage pour analyser un signal dont la plus haute fréquence utile est f_max ?", a:"\\( f_e \\gt 2f_{\\max} \\) (critère de Nyquist-Shannon, utilisé en SI dès la 1ʳᵉ année et démontré en 2ᵉ année), avec une marge ; le spectre calculé s'étend de 0 à \\( f_e/2 \\). Sinon, les raies au-delà de \\( f_e/2 \\) se replient à de fausses fréquences."},
 {q:"Amplitude et valeur crête à crête de la tension du secteur ?", a:"230 V efficaces à 50 Hz : amplitude \\( 230\\sqrt2 \\approx 325\\ \\text{V} \\), crête à crête 650 V.", cat:'val'},
-{q:"Un spectre contient des raies à \\( 300 \\), \\( 500 \\) et \\( 700\\ \\text{Hz} \\) seulement. Quelle est la fréquence du signal ?", a:"\\( 100\\ \\text{Hz} \\), plus grand diviseur commun des fréquences présentes : le fondamental et l'harmonique de rang 2 sont absents, mais la période est bien celle d'un signal de \\( 100\\ \\text{Hz} \\)."},
-{q:"Que fixent la hauteur et le timbre d'un son périodique ?", a:"La hauteur est fixée par la fréquence du fondamental, le timbre par les amplitudes relatives des harmoniques."}
+{q:"Un spectre contient des raies à \\( 300 \\), \\( 500 \\) et \\( 700\\ \\text{Hz} \\) seulement. Quelle est la fréquence du signal ?", a:"\\( 100\\ \\text{Hz} \\), plus grand diviseur commun des fréquences présentes : ce sont les rangs 3, 5 et 7. Le fondamental et les rangs pairs sont absents, mais la période est bien celle d'un signal de \\( 100\\ \\text{Hz} \\) (10 ms)."},
+{q:"Que fixent la hauteur et le timbre d'un son périodique ?", a:"La hauteur est fixée par la fréquence du fondamental, le timbre par les amplitudes relatives des harmoniques."},
+{q:"Valeurs moyennes sur une période de \\( \\cos(\\omega t + \\varphi) \\), \\( \\sin(\\omega t + \\varphi) \\), \\( \\cos^2(\\omega t + \\varphi) \\) et \\( \\sin^2(\\omega t + \\varphi) \\) ?", a:"\\( 0 \\), \\( 0 \\), \\( 1/2 \\) et \\( 1/2 \\). Pour les carrés, sans calcul : \\( \\cos^2 \\) et \\( \\sin^2 \\) ont la même moyenne (courbes décalées d'un quart de période) et leur somme vaut 1.", cat:'form'},
+{q:"Comment régler un GBF pour obtenir \\( s(t) = S_0 + S_m\\cos(2\\pi f t) \\) ?", a:"Forme sinusoïdale, fréquence \\( f \\), amplitude \\( S_m \\) (soit \\( 2S_m \\) crête à crête, « Vpp »), offset \\( S_0 \\) : l'offset est la valeur moyenne. Contrôle à l'oscilloscope en couplage DC ; un GBF réglé pour une charge de \\( 50\\ \\Omega \\) délivre le double sur une entrée haute impédance."},
+{q:"Quelle est la résolution d'une mesure numérisée sur \\( n \\) bits, ou affichée avec un nombre de points donné ?", a:"Le quantum \\( q = U_{\\text{plage}}/2^n \\) : l'étendue du calibre divisée par le nombre de niveaux (ou de points d'affichage : 1 mV sur le calibre 2 V d'un multimètre de 2 000 points). On choisit le plus petit calibre qui contient tout le signal.", cat:'form'},
+{q:"Oscilloscope numérique qui enregistre \\( N \\) points sur l'écran : durée d'acquisition et fréquence d'échantillonnage pour une base de temps \\( b \\) ?", a:"\\( T_a = 10\\,b \\) (10 divisions) et \\( f_e = N/T_a \\). Une base de temps lente affine le spectre (\\( \\Delta f = 1/T_a \\)) mais abaisse \\( f_e \\), qui doit rester supérieure à \\( 2f_{\\max} \\).", cat:'form'},
+{q:"Comment mesurer précisément une fréquence ?", a:"À l'oscilloscope, sur plusieurs périodes (image stable grâce au déclenchement). Au fréquencemètre : il compte les périodes pendant un temps de porte \\( \\tau \\), d'où une résolution \\( 1/\\tau \\) ; aux basses fréquences, mode période (horloge rapide comptée pendant une période du signal). Avec une carte d'acquisition : passages par zéro, ou raie du spectre à \\( 1/T_a \\) près."}
 ];
 const sigFlash = makeFlash(sigCards,'sig','sig-flash-content','sig-flash-prog','sig-stats');
 
