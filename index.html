@@ -2444,6 +2444,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #ensi-canvas{ --h:560px; }   /* chaîne et barres d'inertie ; ou vitesse, puissances et énergies ; ou durée selon la réduction */
 #dif-canvas{ --h:560px; }   /* écran d'observation + profil d'éclairement (+ schéma du montage) */
 #dyn-canvas{ --h:600px; }   /* scène (à gauche, ou en haut au téléphone) + deux graphes */
+#fad-canvas{ --h:600px; }   /* vues des couches, du dôme ou du tirant (haut) + graphe (bas) */
 /* Simulateurs où l'on glisse un objet au doigt : pas de défilement/zoom tactile sur la toile */
 #cpx-canvas, #es-canvas, #es2-canvas, #emag-canvas, #mgs-canvas, #oev-canvas{ touch-action:none; cursor:grab; }
 
@@ -16226,7 +16227,65 @@ const cstCards = [
 <section class="panel" id="fad-meth"></section>
 <section class="panel" id="fad-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Couches, marches et orientation</h2>
+  <p class="lead">Une pièce imprimée est un empilement de couches d'épaisseur \(h\). Sur une face inclinée, elles laissent des marches ; sous une face en surplomb, chaque couche déborde de la précédente ; sur une surface courbe, la hauteur des marches change d'un point à l'autre ; et l'orientation de la pièce fixe à la fois le nombre de couches, les supports, la durée et la résistance. Chaque mode chiffre l'un de ces effets avec les formules du cours.</p>
+  <div class="mode-switch">
+    <button class="active" data-fad-mode="face">Face inclinée</button>
+    <button data-fad-mode="dome">Profil courbe</button>
+    <button data-fad-mode="orient">Orientation</button>
+  </div>
+  <span class="regime-badge critique" id="fad-badge">Surplomb à 30°, sous l'angle limite de 41,6° : le cordon déborde de plus de w/2, il faut des supports</span>
+  <div class="sim-controls">
+    <div class="control" id="fad-h-ctrl">
+      <label for="fad-h" id="fad-h-lab">Épaisseur de couche h</label>
+      <input type="range" id="fad-h" min="0.05" max="0.3" step="0.01" value="0.2">
+      <span class="value" id="fad-h-val">0,20 mm</span>
+    </div>
+    <div class="control" id="fad-a-ctrl">
+      <label for="fad-a" id="fad-a-lab">Inclinaison α de la face sur le plan des couches</label>
+      <input type="range" id="fad-a" min="10" max="90" step="1" value="30">
+      <span class="value" id="fad-a-val">30°</span>
+    </div>
+    <div class="control" id="fad-w-ctrl">
+      <label for="fad-w" id="fad-w-lab">Largeur du cordon w (dépôt de fil)</label>
+      <input type="range" id="fad-w" min="0.3" max="0.8" step="0.05" value="0.45">
+      <span class="value" id="fad-w-val">0,45 mm</span>
+    </div>
+    <div class="control" id="fad-R-ctrl" style="display:none">
+      <label for="fad-R" id="fad-R-lab">Rayon R du dôme</label>
+      <input type="range" id="fad-R" min="5" max="40" step="1" value="20">
+      <span class="value" id="fad-R-val">20 mm</span>
+    </div>
+    <div class="control" id="fad-cont-ctrl" style="display:none">
+      <label for="fad-cont" id="fad-cont-lab">Contour de chaque couche</label>
+      <select id="fad-cont">
+        <option value="mi" selected>calculé à mi-hauteur de la couche</option>
+        <option value="int">intérieur à la surface (en manque)</option>
+        <option value="ext">extérieur à la surface (surépaisseur)</option>
+      </select>
+    </div>
+    <div class="control" id="fad-t-ctrl" style="display:none">
+      <label for="fad-t" id="fad-t-lab">Inclinaison θ du tirant (0° : couché, 90° : debout)</label>
+      <input type="range" id="fad-t" min="0" max="90" step="1" value="30">
+      <span class="value" id="fad-t-val">30°</span>
+    </div>
+    <div class="control" id="fad-proc-ctrl" style="display:none">
+      <label for="fad-proc" id="fad-proc-lab">Procédé</label>
+      <select id="fad-proc">
+        <option value="fil" selected>dépôt de fil fondu (PLA plein)</option>
+        <option value="poudre">fusion sur lit de poudre (PA12)</option>
+      </select>
+    </div>
+  </div>
+  <canvas id="fad-canvas"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="fad-l1">—</span><span id="fad-i1">—</span></div>
+    <div><span class="lbl" id="fad-l2">—</span><span id="fad-i2">—</span></div>
+    <div><span class="lbl" id="fad-l3">—</span><span id="fad-i3">—</span></div>
+    <div><span class="lbl" id="fad-l4">—</span><span id="fad-i4">—</span></div>
+    <div><span class="lbl" id="fad-l5">—</span><span id="fad-i5">—</span></div>
+  </div>
+  <p class="notice">Modèles du cours (§8, §10, §13) : marches \(c = h\cos\alpha\), rugosité \(R_a \approx c/4\), contour à mi-couche (écart \(\pm c/2\)) ; débord \(d = h/\tan\alpha\), sans support tant que \(d \leq w/2\), soit \(\tan\alpha \geq 2h/w\) ; sur un dôme, \(c = h\,z/R\), l'écart étant calculé exactement à chaque marche ; couches variables d'au plus 0,3 mm. Tirant de 8 × 8 × 80 mm tendu par 1 500 N, posé sur une arête : \(H = L\sin\theta + e\cos\theta\), \(N = H/h\) ; dépôt de fil à 60 mm/s, débit \(Q = w\,h\,v\), déplacements comptés par un facteur 1,25, durée minimale de 5 s par couche, supports remplis à 20 % ; lit de poudre à 10 s par couche ; résistance retenue 50 MPa (PLA) ou 45 MPa (PA12) dans le plan des couches, 25 ou 40 MPa dès que l'effort les traverse. À essayer : trouver l'angle limite pour des couches de 0,3 mm ; comparer les trois contours du dôme ; chercher l'orientation la plus rapide en lit de poudre, puis en dépôt de fil avec des couches de 0,1 mm.</p>
 </div>
 </section>
 
@@ -26475,26 +26534,26 @@ const asmCards = [
 const asmFlash = makeFlash(asmCards,'asm','asm-flash-content','asm-flash-prog','asm-stats');
 
 const fadCards = [
-  {q:"Qu'est-ce que le frittage (métallurgie des poudres) ?", a:"Hors programme (pour aller plus loin) : Mettre en forme une poudre (métal/céramique) en la comprimant puis en la chauffant SOUS sa température de fusion : les grains se soudent par diffusion → pièce solide."},
-  {q:"Le frittage fait-il fondre la poudre ?", a:"Hors programme (pour aller plus loin) : Non : on chauffe sous la température de fusion. La liaison des grains se fait par DIFFUSION à l'état solide (densification)."},
-  {q:"Quelles sont les étapes du frittage ?", a:"Hors programme (pour aller plus loin) : 1) Compression de la poudre dans une matrice (comprimé « à cru »). 2) Frittage (chauffage sous T fusion → soudure des grains). 3) Finition éventuelle (calibrage, imprégnation)."},
-  {q:"Atouts du frittage ?", a:"Hors programme (pour aller plus loin) : Forme quasi définitive (near net shape, peu d'usinage), grande série, matériaux difficiles à fondre/usiner (carbures, réfractaires), porosité contrôlée, mélanges de matériaux."},
-  {q:"Limites du frittage ?", a:"Hors programme (pour aller plus loin) : Outillage coûteux (rentable en grande série), formes limitées (compression uniaxiale : pas de contre-dépouille), porosité résiduelle (propriétés < pièce massive), taille modérée."},
-  {q:"Comment fabrique-t-on un palier autolubrifiant ?", a:"Hors programme (pour aller plus loin) : Par frittage : la porosité résiduelle contrôlée est imprégnée d'huile, qui sert de réserve de lubrifiant."},
+  {q:"Qu'est-ce que le frittage (métallurgie des poudres) ?", a:"Hors programme en PTSI (pour aller plus loin) : Mettre en forme une poudre (métal ou céramique) en la comprimant puis en la chauffant sous sa température de fusion : les grains se soudent par diffusion → pièce solide."},
+  {q:"Le frittage fait-il fondre la poudre ?", a:"Hors programme en PTSI (pour aller plus loin) : Non : on chauffe sous la température de fusion. La liaison des grains se fait par diffusion à l'état solide (densification)."},
+  {q:"Quelles sont les étapes du frittage ?", a:"Hors programme en PTSI (pour aller plus loin) : 1) Compression de la poudre dans une matrice (comprimé « à cru »). 2) Frittage (chauffage sous T fusion → soudure des grains). 3) Finition éventuelle (calibrage, imprégnation)."},
+  {q:"Atouts du frittage ?", a:"Hors programme en PTSI (pour aller plus loin) : Forme quasi définitive (near net shape, peu d'usinage), grande série, matériaux difficiles à fondre ou à usiner (carbures, réfractaires), porosité contrôlée, mélanges de matériaux."},
+  {q:"Limites du frittage ?", a:"Hors programme en PTSI (pour aller plus loin) : Outillage coûteux (rentable en grande série), formes limitées (compression uniaxiale : pas de contre-dépouille), porosité résiduelle (propriétés < pièce massive), taille modérée."},
+  {q:"Comment fabrique-t-on un palier autolubrifiant ?", a:"Hors programme en PTSI (pour aller plus loin) : Par frittage : la porosité résiduelle contrôlée est imprégnée d'huile, qui sert de réserve de lubrifiant."},
   {q:"Que signifie « near net shape » ?", a:"« Au plus près de la forme finale » : la pièce sort du procédé quasiment à sa forme définitive, ce qui réduit fortement l'usinage."},
-  {q:"Qu'est-ce que la fabrication additive ?", a:"Construire la pièce COUCHE PAR COUCHE à partir d'un modèle numérique (CAO tranchée). On AJOUTE la matière (inverse de l'usinage qui en enlève)."},
-  {q:"Fabrication additive vs usinage : quelle opposition ?", a:"La FA est ADDITIVE (ajoute la matière couche par couche) ; l'usinage est SOUSTRACTIF (enlève de la matière en copeaux)."},
+  {q:"Qu'est-ce que la fabrication additive ?", a:"Construire la pièce couche par couche à partir de son modèle numérique (CAO tranchée), sans outillage propre à la pièce. On ajoute la matière (inverse de l'usinage, qui en enlève)."},
+  {q:"Fabrication additive vs usinage : quelle opposition ?", a:"La fabrication additive ajoute la matière couche par couche ; l'usinage est soustractif : il enlève de la matière à un brut, en copeaux."},
   {q:"Principe du dépôt de fil fondu (FDM) ?", a:"Un fil thermoplastique est fondu et déposé par une buse, couche par couche."},
   {q:"Principe de la stéréolithographie (SLA) ?", a:"Une résine photopolymère est durcie couche par couche par un laser / une source UV."},
-  {q:"Principe du SLS / SLM (fusion de poudre sur lit) ?", a:"Un laser fritte (SLS) ou fond (SLM) sélectivement une poudre (polymère ou métal) étalée en couches successives."},
+  {q:"Principe du SLS / SLM (fusion de poudre sur lit) ?", a:"Une racle étale une couche de poudre, un laser en fond sélectivement la section, et l'on recommence couche après couche. Poudre polymère (SLS, en polyamide : la poudre non fondue soutient la pièce, sans supports) ou métallique (SLM ou L-PBF, vue en 2ᵉ année)."},
   {q:"Atouts de la fabrication additive ?", a:"Formes très complexes (canaux internes, treillis, optimisation topologique) impossibles autrement ; aucun outillage → prototypage, petite série, personnalisation ; peu de perte de matière."},
   {q:"Limites de la fabrication additive ?", a:"Lente (couche par couche), état de surface en « marches d'escalier », anisotropie (plan des couches plus fragile), volume limité, finition souvent nécessaire."},
   {q:"Pourquoi la FA est-elle idéale pour le prototypage ?", a:"Parce qu'elle ne nécessite aucun outillage : on passe directement du modèle CAO à la pièce, sans moule ni matrice à fabriquer."},
-  {q:"Quels critères guident le choix d'un procédé d'obtention ?", a:"La série, le matériau, la géométrie, la précision/état de surface exigés et le coût d'outillage."},
-  {q:"Quel procédé pour une pièce aluminium, très grande série, parois minces ?", a:"Moulage sous pression."},
-  {q:"Quel procédé pour une bielle acier en grande série, tenue mécanique maximale ?", a:"Estampage (forgeage en matrice) : le fibrage épouse la pièce → propriétés optimales."},
-  {q:"Quel procédé pour une pièce titane, 20 exemplaires, canaux internes complexes ?", a:"Fabrication additive (fusion de poudre métallique, ex. SLM) : pas d'outillage, géométrie très complexe."},
-  {q:"Quel procédé pour un grand bâti en fonte, quelques exemplaires ?", a:"Moulage en sable : grande pièce, petite série, fonte (point de fusion élevé), outillage peu coûteux."},
+  {q:"Quels critères guident le choix d'un procédé d'obtention ?", a:"La série, le matériau, la géométrie, la précision et l'état de surface exigés, et le coût d'outillage."},
+  {q:"Quel procédé pour une pièce aluminium, très grande série, parois minces ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : moulage sous pression."},
+  {q:"Quel procédé pour une bielle acier en grande série, tenue mécanique maximale ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : estampage (forgeage en matrice) : le fibrage épouse la pièce → propriétés optimales."},
+  {q:"Quel procédé pour une pièce titane, 20 exemplaires, canaux internes complexes ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : fabrication additive (fusion de poudre métallique, ex. SLM) : pas d'outillage, géométrie très complexe."},
+  {q:"Quel procédé pour un grand bâti en fonte, quelques exemplaires ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : moulage en sable : grande pièce, petite série, fonte (point de fusion élevé), outillage peu coûteux."},
   {q:"Soustractif et additif sont-ils concurrents ou complémentaires ?", a:"Souvent complémentaires : on imprime (ou moule) la pièce, puis on usine les surfaces fonctionnelles (portées, alésages) pour la précision."},
   {q:"Quelle est l'étape de finition commune à la plupart des bruts ?", a:"L'usinage des surfaces fonctionnelles (portées, alésages, surfaces de contact), à partir de la surépaisseur prévue sur le brut."},
   {q:"Quelles sont les étapes de la chaîne numérique d'une fabrication additive ?", a:"Modèle CAO, maillage en facettes (fichier STL), préparation (orientation, supports, paramètres), tranchage en couches et trajectoires, fabrication, post-traitement (retrait des supports, nettoyage, usinage des surfaces fonctionnelles)."},
@@ -26507,10 +26566,19 @@ const fadCards = [
 {q:"Comment éviter les supports en dépôt de fil ?", a:"Surplombs inclinés à plus de 45° environ, chanfrein à 45° plutôt qu'un congé sous une arête, trous horizontaux en goutte, ponts courts (une dizaine de millimètres), autre orientation, ou pièce découpée en deux."},
 {q:"Effet d'escalier : hauteur des marches et rugosité ?", a:"\\( c = h\\cos\\alpha \\), avec \\( \\alpha \\) l'inclinaison de la surface sur le plan des couches, et \\( R_a \\approx c/4 \\). Les surfaces faiblement inclinées sont les plus marquées ; diviser \\( h \\) par 2 double la durée.", cat:'form'},
 {q:"Ordres de grandeur du dépôt de fil : couche, cordon, paroi minimale, précision, jeu ?", a:"Couche de \\( 0{,}1 \\) à \\( 0{,}3 \\) mm ; cordon d'environ \\( 0{,}45 \\) mm pour une buse de \\( 0{,}4 \\) mm ; paroi d'au moins deux cordons ; précision d'environ \\( \\pm 0{,}2 \\) mm ; jeu de \\( 0{,}2 \\) à \\( 0{,}5 \\) mm entre pièces imprimées.", cat:'val'},
-{q:"Pourquoi une pièce métallique imprimée demande-t-elle supports et post-traitements ?", a:"Les supports tiennent la pièce, évacuent la chaleur et limitent les déformations dues aux contraintes résiduelles de la fusion laser. Ensuite : traitement de détente, découpe du plateau, retrait des supports, usinage des surfaces fonctionnelles. Notion de deuxième année, vue en avance."},
+{q:"Pourquoi une pièce métallique imprimée demande-t-elle supports et post-traitements ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : les supports tiennent la pièce, évacuent la chaleur et limitent les déformations dues aux contraintes résiduelles de la fusion laser. Ensuite : traitement de détente, découpe du plateau, retrait des supports, usinage des surfaces fonctionnelles."},
 {q:"Comment réaliser une pièce composite par fabrication additive ?", a:"Dépôt de fil chargé de fibres courtes (deux à quatre fois plus rigide), ou fibre continue déposée dans certaines couches, le long des efforts et autour des trous. Le renfort n'agit que dans le plan des couches ; entre elles, la pièce reste faible."},
 {q:"Dans quels cas la fabrication additive s'impose-t-elle ?", a:"Prototypes, formes impossibles autrement (canaux internes, treillis, optimisation topologique), pièces uniques ou personnalisées, très petites séries, regroupement de plusieurs pièces en une seule."},
-{q:"Fabrication additive ou injection : comment trancher par le coût ?", a:"L'additif a un coût fixe faible et un coût variable élevé, l'injection l'inverse. Seuil \\( N^* = \\dfrac{C_{o2} - C_{o1}}{C_{v1} - C_{v2}} \\), à comparer à la série sur toute la vie du produit.", cat:'form'}
+{q:"Fabrication additive ou injection : comment trancher par le coût ?", a:"L'additif a un coût fixe faible et un coût variable élevé, l'injection l'inverse. Seuil \\( N^* = \\dfrac{C_{o2} - C_{o1}}{C_{v1} - C_{v2}} \\), à comparer à la série sur toute la vie du produit.", cat:'form'},
+{q:"Qu'est-ce qu'une esquisse robuste dans un modeleur volumique ?", a:"Une esquisse entièrement contrainte (contraintes géométriques et cotes, souvent pilotées par des paramètres) : changer une cote met la forme à jour sans la casser. Les fonctions d'ajout et d'enlèvement de matière (extrusion, révolution, perçage…) bâtissent ensuite le volume, qui doit être fermé pour être imprimé."},
+{q:"Nombre de couches et durée d'une fabrication en lit de poudre ?", a:"\\( N = H/h \\) (hauteur de construction sur épaisseur de couche) et \\( t \\approx N\\,t_c \\) : chaque couche coûte à peu près le même temps \\( t_c \\), quelle que soit sa surface. On réduit la hauteur et on remplit le bac.", cat:'form'},
+{q:"Contour calculé à mi-hauteur de couche : où passe la surface voulue ?", a:"Au milieu des marches : l'écart de forme reste entre \\( -c/2 \\) et \\( +c/2 \\), avec \\( c = h\\cos\\alpha \\). Contour pris en haut ou en bas de la couche : écart d'un seul côté, jusqu'à \\( c \\)."},
+{q:"Hauteur des marches sur un dôme de rayon R, et intérêt des couches variables ?", a:"\\( c(z) = h\\cos\\alpha = h\\,z/R \\) : nulle au pied, maximale au sommet. Des couches épaisses sur les flancs raides et fines près du sommet gardent la même marche maximale avec moins de couches (dôme de 20 mm : 72 couches au lieu de 100).", cat:'form'},
+{q:"Retrait d'une couche de thermoplastique en dépôt de fil ?", a:"\\( \\Delta L/L = \\alpha_{\\text{th}}\\,(T_g - T_{\\text{amb}}) \\) : environ 0,25 % pour le PLA, 0,7 % pour l'ABS. Empêché par les couches du dessous, il gauchit la pièce (coins relevés) : plateau chauffé, enceinte, coins arrondis.", cat:'form'},
+{q:"Pourquoi les couches d'une pièce en dépôt de fil sont-elles mal soudées entre elles ?", a:"Le cordon ne se soude à la couche du dessous que tant que leur interface reste au-dessus de la transition vitreuse (les chaînes de polymère s'interpénètrent). L'interface refroidit vite, et les cordons ovales ne se touchent que sur une bande étroite en laissant des vides : soudure incomplète, d'où la faiblesse à travers les couches."},
+{q:"Que se passe-t-il dans la résine en photopolymérisation ?", a:"La lumière ultraviolette déclenche une polymérisation : la résine réticule en un réseau à trois dimensions, thermodurcissable. Chaque couche se lie chimiquement à la précédente (faible anisotropie). Retrait de quelques pour cent, puis lavage et post-polymérisation sous ultraviolets."},
+{q:"Pourquoi maintient-on la poudre de polyamide juste sous sa température de fusion en frittage laser ?", a:"Le PA12 fond vers 180 °C mais ne recristallise que vers 150 °C : le bac est tenu entre les deux (\\( T \\approx 170 \\) °C). Le laser n'apporte qu'un petit supplément d'énergie, et la matière fondue ne cristallise pas pendant la construction. Pas de contraintes entre couches, donc ni gauchissement ni forte anisotropie ; tout cristallise ensemble pendant le refroidissement lent."},
+{q:"Comment choisir l'orientation d'une pièce imprimée ?", a:"Efforts principaux dans le plan des couches, surfaces fonctionnelles verticales ou sur le dessus, surplombs sous l'angle limite évités, appui stable ; puis chiffrer hauteur, couches, supports et durée (en dépôt de fil : volume déposé, et durée minimale \\( t_{\\text{min}} \\approx 5 \\) s par couche). Tirant de 80 mm : couché, 40 couches et 20 min ; debout, 400 couches, 33 min et deux fois moins résistant."}
 ];
 const fadFlash = makeFlash(fadCards,'fad','fad-flash-content','fad-flash-prog','fad-stats');
 
