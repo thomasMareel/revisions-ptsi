@@ -2438,6 +2438,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #ali-canvas{ --h:480px; }
 #itf-canvas{ --h:560px; }   /* montage (45 %) + graphe en fonction du temps */   /* trajectoire seule (échelle automatique, barre d'échelle) */
 #oec-canvas{ --h:600px; }   /* champs (56 %) + graphe d'énergie, de δ(f), de spectre ou de dispersion */
+#ensi-canvas{ --h:560px; }   /* chaîne et barres d'inertie ; ou vitesse, puissances et énergies ; ou durée selon la réduction */
 #dif-canvas{ --h:560px; }   /* écran d'observation + profil d'éclairement (+ schéma du montage) */
 #dyn-canvas{ --h:300px; }   /* pendule + barres + portrait de phase : ≈ 210 px de dessin (largeur limitée) */
 /* Simulateurs où l'on glisse un objet au doigt : pas de défilement/zoom tactile sur la toile */
@@ -14726,7 +14727,82 @@ const cstCards = [
 <section class="panel" id="ensi-meth"></section>
 <section class="panel" id="ensi-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Énergétique d'une chaîne motorisée</h2>
+  <p class="lead">Un moteur entraîne, à travers un réducteur, un tambour qui lève une masse ou tire un chariot. Ramenez inerties et efforts sur l'arbre moteur terme à terme, simulez un démarrage à couple limité (vitesse, puissances, bilan d'énergie) et cherchez le rapport de réduction qui démarre le plus vite.</p>
+  <div class="mode-switch">
+    <button class="active" data-ensi-mode="inertie">Inertie et couple ramenés</button>
+    <button data-ensi-mode="demarrage">Démarrage</button>
+    <button data-ensi-mode="rapport">Choix du rapport</button>
+  </div>
+  <span class="regime-badge" id="ensi-badge">La charge domine l'inertie ramenée sur le moteur</span>
+  <div class="sim-controls">
+    <div class="control" id="ensi-ch-ctrl">
+      <label for="ensi-ch" id="ensi-ch-lab">Charge entraînée</label>
+      <select id="ensi-ch">
+        <option value="levage" selected>Masse levée (effort : son poids)</option>
+        <option value="chariot">Chariot horizontal (résistance au roulement : 2 % du poids)</option>
+      </select>
+    </div>
+    <div class="control" id="ensi-m-ctrl">
+      <label for="ensi-m" id="ensi-m-lab">Masse de la charge m</label>
+      <input type="range" id="ensi-m" min="0" max="500" step="10" value="200">
+      <span class="value" id="ensi-m-val">200 kg</span>
+    </div>
+    <div class="control" id="ensi-n-ctrl">
+      <label for="ensi-n" id="ensi-n-lab">Réduction n (rapport i = 1/n)</label>
+      <input type="range" id="ensi-n" min="2" max="100" step="1" value="20">
+      <span class="value" id="ensi-n-val">i = 1/20</span>
+    </div>
+    <div class="control" id="ensi-Jm-ctrl">
+      <label for="ensi-Jm" id="ensi-Jm-lab">Inertie du rotor</label>
+      <input type="range" id="ensi-Jm" min="0.25" max="10" step="0.25" value="2">
+      <span class="value" id="ensi-Jm-val">2,00 × 10⁻³ kg·m²</span>
+    </div>
+    <div class="control" id="ensi-Jt-ctrl">
+      <label for="ensi-Jt" id="ensi-Jt-lab">Inertie du tambour</label>
+      <input type="range" id="ensi-Jt" min="0" max="0.5" step="0.01" value="0.1">
+      <span class="value" id="ensi-Jt-val">0,10 kg·m²</span>
+    </div>
+    <div class="control" id="ensi-R-ctrl">
+      <label for="ensi-R" id="ensi-R-lab">Rayon du tambour R</label>
+      <input type="range" id="ensi-R" min="0.05" max="0.2" step="0.01" value="0.1">
+      <span class="value" id="ensi-R-val">0,10 m</span>
+    </div>
+    <div class="control" id="ensi-eta-ctrl">
+      <label for="ensi-eta" id="ensi-eta-lab">Rendement du réducteur η</label>
+      <input type="range" id="ensi-eta" min="0.5" max="1" step="0.01" value="1">
+      <span class="value" id="ensi-eta-val">1,00</span>
+    </div>
+    <div class="control" id="ensi-Cm-ctrl" style="display:none">
+      <label for="ensi-Cm" id="ensi-Cm-lab">Couple moteur limité par le variateur</label>
+      <input type="range" id="ensi-Cm" min="2" max="30" step="0.5" value="15">
+      <span class="value" id="ensi-Cm-val">15,0 N·m</span>
+    </div>
+    <div class="control" id="ensi-v-ctrl" style="display:none">
+      <label for="ensi-v" id="ensi-v-lab">Vitesse visée de la charge</label>
+      <input type="range" id="ensi-v" min="0.1" max="1.5" step="0.05" value="0.5">
+      <span class="value" id="ensi-v-val">0,50 m/s</span>
+    </div>
+    <div class="control" id="ensi-fv-ctrl" style="display:none">
+      <label for="ensi-fv" id="ensi-fv-lab">Frottement visqueux sur l'arbre moteur</label>
+      <input type="range" id="ensi-fv" min="0" max="50" step="1" value="0">
+      <span class="value" id="ensi-fv-val">aucun</span>
+    </div>
+    <div class="control" id="ensi-anim-ctrl" style="display:none">
+      <label for="ensi-anim">Animation</label>
+      <input type="checkbox" id="ensi-anim" checked style="width:auto;align-self:start">
+      <span class="value" id="ensi-anim-val">oui</span>
+    </div>
+  </div>
+  <canvas id="ensi-canvas"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="ensi-l1">—</span><span id="ensi-i1">—</span></div>
+    <div><span class="lbl" id="ensi-l2">—</span><span id="ensi-i2">—</span></div>
+    <div><span class="lbl" id="ensi-l3">—</span><span id="ensi-i3">—</span></div>
+    <div><span class="lbl" id="ensi-l4">—</span><span id="ensi-i4">—</span></div>
+    <div><span class="lbl" id="ensi-l5">—</span><span id="ensi-i5">—</span></div>
+  </div>
+  <p class="notice">Modèles du cours : \(J_{eq} = J_m + J_t\,i^2 + m\,(R\,i)^2\) et \(C_{r,eq} = F\,R\,i\) (§6, §7) ; démarrage à couple limité \(C_m\) : \(J_m\,\dot\omega_m + (J_{aval}\,\dot\omega_m + C_{r,eq})/\eta\) \(= C_m - f_v\,\omega_m\), résolu exactement, puis vitesse régulée ; sans frottement visqueux, \(t_d = J'\omega_c/(C_m - C_{r,eq}/\eta)\) avec \(J' = J_m + J_{aval}/\eta\) (§11) ; bilan d'énergie (§12). Les réglages de départ sont ceux de l'exemple du §11. Choix du rapport : l'adaptation d'inertie est de 2ᵉ année.</p>
 </div>
 </section>
 <section class="panel" id="ensi-flash">
@@ -22333,7 +22409,7 @@ const ensiCards = [
   {q:"TEC sous forme dérivée.", a:"dE_c/dt = P_ext + P_int (puissance totale des forces extérieures et inter-efforts)."},
   {q:"Énergie cinétique d'un système avec moment d'inertie équivalent J_eq.", a:"E_c = (1/2)J_eq·q̇²", cat:'form'},
   {q:"Comment obtenir l'équation du mouvement par l'équation de puissance ?", a:"Dériver E_c = (1/2)J_eq·q̇², égaler à P_tot = C_eq·q̇, diviser par q̇ : J_eq·q̈ = C_eq."},
-  {q:"Formule du moment d'inertie équivalent d'une charge J_c via un réducteur r.", a:"\\(J_c\\,i^2\\), avec \\(i = \\omega_s/\\omega_e\\) le rapport de transmission (noté \\(r\\) dans la question). Un réducteur (\\(i \\lt 1\\)) divise l'inertie de la charge par \\(1/i^2\\) : pour \\(i = 1/10\\), elle est divisée par 100."},
+  {q:"Formule du moment d'inertie équivalent d'une charge J_c via un réducteur r.", a:"\\(J_c\\,i^2\\), avec \\(i = \\omega_s/\\omega_e\\) le rapport de transmission (noté \\(r\\) dans la question). Un réducteur (\\(i \\lt 1\\)) réduit l'inertie ramenée de la charge : pour \\(i = 1/10\\), elle est divisée par 100."},
   {q:"Rendement global d'une chaîne de transmission.", a:"η_total = η₁·η₂·…·η_n (produit des rendements des étages en série)."},
   {q:"Relation couple−puissance−vitesse sur un arbre.", a:"P = C·Ω (couple en N·m, vitesse en rad/s, puissance en W).", cat:'form'},
   {q:"Énergie potentielle stockée dans un ressort de raideur k et allongement x.", a:"E_p = (1/2)k·x²", cat:'form'},
@@ -22342,9 +22418,9 @@ const ensiCards = [
   {q:"Constante de temps d'un système du 1er ordre J·dΩ/dt + f·Ω = C.", a:"τ = J/f", cat:'form'},
   {q:"Vitesse limite dans un système 1er ordre J·dΩ/dt = C_m − C_r(Ω).", a:"Vitesse telle que C_m = C_r(Ω_lim). Obtenue en annulant dΩ/dt."},
   {q:"Quelle est la répartition de l'énergie lors de la charge d'un circuit RL ?", a:"L'énergie stockée dans la bobine tend vers \\(\\tfrac{1}{2}LI^2\\), avec \\(I = E/R\\) le courant final ; mais une fois le régime établi, le générateur fournit en permanence \\(E^2/R\\), entièrement dissipé par effet Joule dans \\(R\\) : il n'y a pas de partage « moitié-moitié » (ce résultat est celui de la charge d'un condensateur sous tension constante). Bilan à chaque instant : \\(E\\,i = R\\,i^2 + \\dfrac{\\mathrm{d}}{\\mathrm{d}t}\\left(\\tfrac{1}{2}L\\,i^2\\right)\\)."},
-  {q:"Pourquoi les réactions de liaison ne travaillent-elles pas dans un RSG ?", a:"Le point de contact est instantanément immobile (vitesse nulle) → P = F·v = 0."},
-  {q:"Comment le réducteur amplifie-t-il le couple ?", a:"C_s = η·C_e/r (si r=Ω_s/Ω_e<1, réducteur). Le couple est multiplié par 1/r (amplifié)."},
-  {q:"Dans un mécanisme bielle-manivelle, le moment d'inertie équivalent est-il constant ?", a:"Non, il dépend de l'angle θ (la vitesse du piston varie avec θ). Cela crée des irrégularités de couple."},
+  {q:"Pourquoi les réactions de liaison ne travaillent-elles pas dans un RSG ?", a:"Le point de contact \\( I \\) de la roue a une vitesse nulle par rapport au sol (pas de glissement) : la puissance des actions de contact, \\( \\vec R\\cdot\\vec V(I, \\text{roue}/\\text{sol}) \\), est nulle. Il faut pourtant de l'adhérence ; en réalité, la résistance au roulement dissipe un peu d'énergie."},
+  {q:"Comment le réducteur amplifie-t-il le couple ?", a:"Par conservation de la puissance aux pertes près, \\( C_s\\,\\omega_s = \\eta\\,C_e\\,\\omega_e \\) donne \\( C_s = \\eta\\,C_e/r \\) avec \\( r = \\omega_s/\\omega_e \\lt 1 \\). La vitesse est multipliée par \\( r \\) et le couple par \\( \\eta/r \\) : un peu moins que \\( 1/r \\), car le rendement porte sur la puissance."},
+  {q:"Dans un mécanisme bielle-manivelle, le moment d'inertie équivalent est-il constant ?", a:"Non : il dépend de l'angle θ de la manivelle, car la vitesse du piston varie avec θ (nulle aux points morts). À couple moteur constant, la vitesse de rotation ondule ; un volant d'inertie lisse cette ondulation."},
   {q:"Conservation de l'énergie mécanique : condition.", a:"Toutes les forces qui travaillent sont conservatives (pesanteur, ressort). Pas de frottement."},
   {q:"Que représente la puissance P = C·Ω dans une transmission ?", a:"L'énergie mécanique transmise par unité de temps via l'arbre portant le couple C tournant à ω."},
   {q:"Pourquoi les convertisseurs à découpage (hacheurs) sont-ils plus efficaces que les résistances de réglage ?", a:"Un interrupteur parfait est soit fermé (tension nulle à ses bornes), soit ouvert (courant nul) : la puissance \\(u\\,i\\) qu'il dissipe est nulle, seules les commutations et les imperfections coûtent. Une résistance de réglage, elle, dissipe \\(R\\,i^2\\) en permanence."},
@@ -22353,7 +22429,7 @@ const ensiCards = [
   {q:"Pourquoi un solide indéformable a-t-il une puissance intérieure nulle ?", a:"Les forces intérieures se compensent deux à deux (3e loi de Newton) et les points d'application sont liés rigidement → travaux opposés qui s'annulent."},
   {q:"Énergie cinétique d'un solide en mouvement plan (théorème de König) ; d'un ensemble de solides ?", a:"\\( E_c = \\tfrac12 m\\,V(G)^2 + \\tfrac12 J_G\\,\\omega^2 \\) : translation de \\( G \\) plus rotation autour de \\( G \\) (rotation autour d'un axe fixe : \\( \\tfrac12 J_\\Delta\\omega^2 \\)). Pour un ensemble, les énergies cinétiques des solides s'additionnent.", cat:'form'},
 {q:"Puissance d'une action mécanique de résultante \\( \\vec R \\) et de moment \\( \\vec M(A) \\) sur un solide \\( S \\) en mouvement par rapport à \\( \\mathcal R_g \\) ?", a:"\\( \\mathcal P = \\vec R\\cdot\\vec V(A, S/\\mathcal R_g) + \\vec M(A)\\cdot\\vec\\Omega(S/\\mathcal R_g) \\), les deux torseurs étant écrits au même point \\( A \\), quelconque (c'est leur comoment). Force en \\( P \\) : \\( \\vec F\\cdot\\vec V(P) \\) ; couple : \\( C\\,\\omega \\) ; poids : \\( -mg\\,\\dot z_G \\).", cat:'form'},
-{q:"De quoi dépend la puissance des actions mutuelles entre deux solides \\( S_1 \\) et \\( S_2 \\) ?", a:"Du seul mouvement relatif : \\( \\mathcal P(S_1\\leftrightarrow S_2) = \\vec R(1\\to2)\\cdot\\vec V(A, 2/1) + \\vec M(A, 1\\to2)\\cdot\\vec\\Omega(2/1) \\). Elle est la même dans tous les référentiels, nulle pour une liaison parfaite, négative pour un frottement.", cat:'form'},
+{q:"De quoi dépend la puissance des actions mutuelles entre deux solides \\( S_1 \\) et \\( S_2 \\) ?", a:"Du seul mouvement relatif : \\( \\mathcal P(S_1\\leftrightarrow S_2) \\) \\( = \\vec R(1\\to2)\\cdot\\vec V(A, 2/1) \\) \\( + \\vec M(A, 1\\to2)\\cdot\\vec\\Omega(2/1) \\). Elle est la même dans tous les référentiels, nulle pour une liaison parfaite, négative pour un frottement.", cat:'form'},
 {q:"Moteur dont le stator est fixé sur une pièce mobile 1 et le rotor entraîne la pièce 2 : puissance si l'on isole {1, 2} ?", a:"C'est une puissance intérieure : \\( \\mathcal P = C_m\\,\\omega(2/1) \\), avec la vitesse du rotor par rapport au stator, pas sa vitesse absolue. Si le stator est fixé au bâti, la même puissance est extérieure : \\( C_m\\,\\omega_m \\)."},
 {q:"Énergie potentielle d'un ressort de torsion de raideur \\( k_t \\) ; à quelle condition l'énergie mécanique se conserve-t-elle ?", a:"\\( E_p = \\tfrac12 k_t\\,(\\theta - \\theta_0)^2 \\) (\\( k_t \\) en N·m/rad). \\( E_m = E_c + E_p \\) se conserve si toutes les autres actions ont une puissance nulle : liaisons parfaites, ni moteur, ni frein, ni frottement.", cat:'form'},
 {q:"Contribution à l'inertie équivalente ramenée sur le moteur d'une masse \\( m \\) entraînée par un tambour (ou un pignon) de rayon \\( R \\), après un réducteur de rapport \\( i \\) ?", a:"\\( m\\,(R\\,i)^2 \\), puisque \\( v = R\\,i\\,\\omega_m \\). Réciproquement, vu de la charge, le rotor équivaut à une masse \\( J_m/(R\\,i)^2 \\), souvent bien plus lourde que la charge.", cat:'form'},
@@ -22363,8 +22439,14 @@ const ensiCards = [
 {q:"Pourquoi définit-on le rendement « en régime permanent » ?", a:"En régime transitoire, une partie de la puissance reçue est stockée (énergie cinétique, potentielle) puis rendue : le rapport instantané \\( \\mathcal P_s/\\mathcal P_e \\) ne mesure plus les pertes (il peut dépasser 1 au freinage). On raisonne sur un régime établi ou sur un cycle complet."},
 {q:"Couple moteur pendant une accélération, avec une transmission de rendement \\( \\eta \\) (charge résistante) ?", a:"\\( C_m = J_{amont}\\,\\dot\\omega_m + \\dfrac{J_{aval}\\,\\dot\\omega_m + C_{r,eq}}{\\eta} \\) : les pertes ne portent que sur la puissance qui traverse la transmission ; l'inertie du rotor (en amont) n'est pas divisée par \\( \\eta \\).", cat:'form'},
 {q:"Ordres de grandeur des rendements : engrenages, courroie, vis à billes, vis trapézoïdale, roue et vis sans fin ?", a:"Engrenages 0,95 à 0,99 par étage ; courroie, chaîne 0,95 à 0,98 ; vis à billes 0,85 à 0,95 ; vis trapézoïdale 0,3 à 0,5 ; roue et vis sans fin 0,4 à 0,9 ; moteur électrique 0,75 à 0,95 selon sa taille.", cat:'val'},
-{q:"La charge entraîne le moteur (descente d'une masse) : comment le rendement intervient-il ?", a:"La puissance circule de la charge vers le moteur, qui freine (génératrice) : en régime permanent, \\( C_m = \\eta'\\,C_{r,eq} \\), avec \\( \\eta' \\) le rendement inverse, et non \\( C_{r,eq}/\\eta \\). Le moteur reçoit moins que ce que cède la charge. Si \\( \\eta' \\leq 0 \\), le transmetteur est irréversible."},
-{q:"Peut-on calculer la tension d'un câble avec le théorème de l'énergie cinétique appliqué à tout le mécanisme ?", a:"Non : la tension est intérieure et un câble inextensible ne travaille pas, elle n'apparaît dans aucune puissance. Il faut le principe fondamental sur un isolement qui coupe le câble (la charge seule). Le TEC sert à la loi de mouvement ou au couple moteur d'un mécanisme à un paramètre."}
+{q:"La charge entraîne le moteur (descente d'une masse) : comment le rendement intervient-il ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : la puissance circule de la charge vers le moteur, qui freine (génératrice) : en régime permanent, \\( C_m = \\eta'\\,C_{r,eq} \\), avec \\( \\eta' \\) le rendement inverse, et non \\( C_{r,eq}/\\eta \\). Le moteur reçoit moins que ce que cède la charge. Si \\( \\eta' \\leq 0 \\), le transmetteur est irréversible."},
+{q:"Peut-on calculer la tension d'un câble avec le théorème de l'énergie cinétique appliqué à tout le mécanisme ?", a:"Non : la tension est intérieure et un câble inextensible ne travaille pas, elle n'apparaît dans aucune puissance. Il faut le principe fondamental sur un isolement qui coupe le câble (la charge seule). Le TEC sert à la loi de mouvement ou au couple moteur d'un mécanisme à un paramètre."},
+{q:"Durée de démarrage à couple moteur constant \\( C_m \\), jusqu'à la vitesse \\( \\omega_c \\) de l'arbre moteur ?", a:"\\( t_d = \\dfrac{J_{eq}\\,\\omega_c}{C_m - C_{r,eq}} \\) : l'accélération est constante et seule la différence \\( C_m - C_{r,eq} \\) accélère. Angle parcouru : \\( \\theta_d = \\tfrac12\\,\\omega_c\\,t_d \\). Il faut \\( C_m \\gt C_{r,eq} \\), sinon le moteur ne démarre pas.", cat:'form'},
+{q:"Bilan d'énergie d'un démarrage à couple moteur constant (transmission parfaite) ?", a:"Le moteur fournit \\( C_m\\,\\theta_d \\) : \\( C_{r,eq}\\,\\theta_d \\) vont à la charge (énergie potentielle, frottement), le reste devient énergie cinétique, \\( \\tfrac12 J_{eq}\\,\\omega_c^2 = (C_m - C_{r,eq})\\,\\theta_d \\). La puissance du moteur culmine à \\( C_m\\,\\omega_c \\) en fin de démarrage, au-dessus de celle du régime établi."},
+{q:"Puissance sur une liaison d'une chaîne de puissance : grandeur d'effort et grandeur de flux dans chaque domaine ?", a:"Électrique \\( u\\,i \\) ; rotation \\( C\\,\\omega \\) ; translation \\( F\\,v \\) ; hydraulique ou pneumatique \\( p\\,Q_v \\) (pression et débit volumique). Un transmetteur échange du flux contre de l'effort sans créer de puissance : \\( \\mathcal P_s = \\eta\\,\\mathcal P_e \\).", cat:'form'},
+{q:"Bilan d'énergie d'une chaîne de puissance entre deux instants ; sur un cycle ?", a:"Entre deux instants, l'énergie prélevée sur la source se répartit ainsi : \\( W_{source} = \\Delta E_c + \\Delta E_p \\) \\( + W_{utile} + W_{pertes}. \\) Sur un cycle qui ramène le système dans son état de départ, \\( \\Delta E_c = \\Delta E_p = 0 \\) et toute l'énergie prélevée finit en travail utile et en pertes.", cat:'form'},
+{q:"Freinage, descente d'une charge : à quelles conditions l'énergie revient-elle à la source ?", a:"Si toute la chaîne est réversible : transmetteur réversible (pas de vis ou de roue et vis sans fin irréversible), machine fonctionnant en génératrice, variateur ou hacheur réversible en courant, source capable de la recevoir (batterie, réseau). Sinon, elle est dissipée dans une résistance de freinage ou un frein. En remontant la chaîne, elle subit encore des pertes."},
+{q:"Rapport de réduction qui démarre le plus vite une charge purement inertielle \\( J_c \\), à couple moteur donné ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\( i = \\sqrt{J_m/J_c} \\) (adaptation d'inertie), pour lequel l'inertie ramenée \\( J_c\\,i^2 \\) égale celle du rotor. Une charge levée demande plus de réduction, et la vitesse maximale du moteur limite ce choix.", cat:'form'}
 ];
 const ensiFlash = makeFlash(ensiCards,'ensi','ensi-flash-content','ensi-flash-prog','ensi-stats');
 
