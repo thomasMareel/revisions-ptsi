@@ -40,6 +40,9 @@ par `#prec-canvas{ --h:560px; }`.
   sont mesurés sur la courbe ; une loupe montre l'écart permanent.
 - **Mode « compromis »** : écart, D₁ et t5 % en fonction de K ; zones où chaque critère est respecté ;
   gains admissibles ; limite de stabilité.
+- **Mode « tableau des écarts »** (ajouté à l'intégration, la suite `interactions` exigeant 3 cas) : ε(t)
+  pour les classes 0, 1, 2 (lignes) et l'échelon, la rampe, la parabole (colonnes), au même gain K, avec
+  l'écart permanent prévu par le TVF dans chaque case (tableau du §2 en courbes).
 - **Vérifié contre le cours** :
   - K = 19 : εs = 0,050, D₁ = 26,5 %, t5 = 0,27 s, Mφ = 44° ;
   - K = 7,7 : D₁ = 10 % ;
