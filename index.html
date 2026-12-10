@@ -2420,6 +2420,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #cvs-canvas{ --h:620px; }   /* schéma (1/3) + tension, courants, bande des interrupteurs passants */
 #msol-canvas{ --h:500px; }
 #mcin-canvas{ --h:480px; }
+#cine-canvas{ --h:600px; }   /* mécanisme (moitié haute) + loi entrée-sortie géométrique et cinématique */
 #cc-canvas{ --h:540px; }
 #osc-canvas{ --h:520px; }
 #eme-canvas{ --h:560px; }
@@ -14279,60 +14280,97 @@ const cstCards = [
 <!-- ============ CINE : SIMULATEUR ============ -->
 <section class="panel" id="cine-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur Cinématique — Trajectoires et bases</h2>
-  <p class="lead">Trace différentes trajectoires classiques en repère cartésien, et visualise les bases mobiles (polaire, intrinsèque/Frenet). La position est paramétrée par t (slider).</p>
-
+  <h2>Simulateur — Mécanismes plans et lois entrée-sortie</h2>
+  <p class="lead">Trois mécanismes à une seule mobilité, menés par une manivelle qui tourne : on suit la position et la vitesse de la pièce de sortie en fonction de l'angle d'entrée \(\theta\), et la composition des vitesses au point clé du mécanisme. L'animation est ralentie (un quart de tour par seconde) ; les vitesses affichées sont celles de la fréquence de rotation choisie.</p>
   <div class="mode-switch">
-    <button class="active" data-cine-mode="cart">Trajectoire (cartésien)</button>
-    <button data-cine-mode="polaire">Base polaire</button>
-    <button data-cine-mode="frenet">Base de Frenet</button>
+    <button class="active" data-cine-mode="bielle">Bielle-manivelle</button>
+    <button data-cine-mode="came">Excentrique et poussoir</button>
+    <button data-cine-mode="coulisse">Système à coulisse</button>
   </div>
-
-  <div id="cine-regime-display" class="regime-badge">—</div>
-
+  <span class="regime-badge" id="cine-badge">Le piston recule ; CIR de la bielle tracé en I</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>Trajectoire</label>
-      <select id="cine-traj">
-        <option value="cercle">Cercle (circulaire uniforme)</option>
-        <option value="ellipse">Ellipse</option>
-        <option value="spirale">Spirale d'Archimède</option>
-        <option value="cycloide">Cycloïde</option>
-        <option value="parabole">Parabole (chute libre)</option>
-        <option value="lissajous">Lissajous (1:2)</option>
+    <div class="control" id="cine-th-ctrl">
+      <label for="cine-th" id="cine-th-lab">Angle de la manivelle θ</label>
+      <input type="range" id="cine-th" min="0" max="360" step="0.5" value="40">
+      <span class="value" id="cine-th-val">40°</span>
+    </div>
+    <div class="control" id="cine-N1-ctrl">
+      <label for="cine-N1" id="cine-N1-lab">Fréquence de rotation de la manivelle</label>
+      <input type="range" id="cine-N1" min="500" max="6000" step="100" value="3000">
+      <span class="value" id="cine-N1-val">3 000 tr/min</span>
+    </div>
+    <div class="control" id="cine-r-ctrl">
+      <label for="cine-r" id="cine-r-lab">Longueur de la manivelle r</label>
+      <input type="range" id="cine-r" min="20" max="70" step="1" value="40">
+      <span class="value" id="cine-r-val">40 mm</span>
+    </div>
+    <div class="control" id="cine-L-ctrl">
+      <label for="cine-L" id="cine-L-lab">Longueur de la bielle L</label>
+      <input type="range" id="cine-L" min="120" max="300" step="1" value="140">
+      <span class="value" id="cine-L-val">140 mm</span>
+    </div>
+    <div class="control" id="cine-e-ctrl">
+      <label for="cine-e" id="cine-e-lab">Désaxage e de la glissière</label>
+      <input type="range" id="cine-e" min="-40" max="40" step="1" value="0">
+      <span class="value" id="cine-e-val">0 mm</span>
+    </div>
+    <div class="control" id="cine-N2-ctrl" style="display:none">
+      <label for="cine-N2" id="cine-N2-lab">Fréquence de rotation de la came</label>
+      <input type="range" id="cine-N2" min="100" max="3000" step="50" value="600">
+      <span class="value" id="cine-N2-val">600 tr/min</span>
+    </div>
+    <div class="control" id="cine-ex-ctrl" style="display:none">
+      <label for="cine-ex" id="cine-ex-lab">Excentricité e</label>
+      <input type="range" id="cine-ex" min="5" max="25" step="1" value="15">
+      <span class="value" id="cine-ex-val">15 mm</span>
+    </div>
+    <div class="control" id="cine-R-ctrl" style="display:none">
+      <label for="cine-R" id="cine-R-lab">Rayon du disque R</label>
+      <input type="range" id="cine-R" min="30" max="50" step="1" value="30">
+      <span class="value" id="cine-R-val">30 mm</span>
+    </div>
+    <div class="control" id="cine-type-ctrl" style="display:none">
+      <label for="cine-type" id="cine-type-lab">Contact avec la came</label>
+      <select id="cine-type">
+        <option value="plat" selected>poussoir plat</option>
+        <option value="galet">galet</option>
       </select>
-      <span class="value" style="visibility:hidden">x</span>
     </div>
-    <div class="control">
-      <label>Position t</label>
-      <input type="range" id="cine-t" min="0" max="100" step="0.5" value="30">
-      <span class="value" id="cine-t-val">30 %</span>
+    <div class="control" id="cine-rho-ctrl" style="display:none">
+      <label for="cine-rho" id="cine-rho-lab">Rayon du galet ρ</label>
+      <input type="range" id="cine-rho" min="5" max="20" step="1" value="10">
+      <span class="value" id="cine-rho-val">10 mm</span>
     </div>
-    <div class="control">
-      <label>Paramètre A</label>
-      <input type="range" id="cine-a" min="0.5" max="3" step="0.05" value="1.5">
-      <span class="value" id="cine-a-val">1.50</span>
+    <div class="control" id="cine-N3-ctrl" style="display:none">
+      <label for="cine-N3" id="cine-N3-lab">Fréquence de rotation de la manivelle</label>
+      <input type="range" id="cine-N3" min="5" max="120" step="5" value="30">
+      <span class="value" id="cine-N3-val">30 tr/min</span>
     </div>
-    <div class="control">
-      <label>Paramètre B</label>
-      <input type="range" id="cine-b" min="0.3" max="3" step="0.05" value="1">
-      <span class="value" id="cine-b-val">1.00</span>
+    <div class="control" id="cine-rk-ctrl" style="display:none">
+      <label for="cine-rk" id="cine-rk-lab">Longueur de la manivelle r</label>
+      <input type="range" id="cine-rk" min="40" max="110" step="1" value="100">
+      <span class="value" id="cine-rk-val">100 mm</span>
     </div>
-    <div class="control">
-      <label>Animation</label>
+    <div class="control" id="cine-d-ctrl" style="display:none">
+      <label for="cine-d" id="cine-d-lab">Entraxe d = O′O</label>
+      <input type="range" id="cine-d" min="120" max="300" step="1" value="200">
+      <span class="value" id="cine-d-val">200 mm</span>
+    </div>
+    <div class="control" id="cine-anim-ctrl">
+      <label for="cine-anim">Animation (ralentie)</label>
       <input type="checkbox" id="cine-anim" style="width:auto;align-self:start">
       <span class="value" id="cine-anim-val">arrêtée</span>
     </div>
   </div>
-
   <canvas id="cine-canvas"></canvas>
-
   <div class="sim-info">
-    <div><span class="lbl">Position</span><span id="cine-info-pos">—</span></div>
-    <div><span class="lbl">Vitesse</span><span id="cine-info-v">—</span></div>
-    <div><span class="lbl">Accélération</span><span id="cine-info-a">—</span></div>
-    <div><span class="lbl" id="cine-info-l4">|v|</span><span id="cine-info-v4">—</span></div>
+    <div><span class="lbl" id="cine-l1">—</span><span id="cine-i1">—</span></div>
+    <div><span class="lbl" id="cine-l2">—</span><span id="cine-i2">—</span></div>
+    <div><span class="lbl" id="cine-l3">—</span><span id="cine-i3">—</span></div>
+    <div><span class="lbl" id="cine-l4">—</span><span id="cine-i4">—</span></div>
+    <div><span class="lbl" id="cine-l5">—</span><span id="cine-i5">—</span></div>
   </div>
+  <p class="notice">Modèles du cours : bielle-manivelle \(\lambda = r\cos\theta + \sqrt{L^2 - (r\sin\theta - e)^2}\) (§8, exercice 11), vitesse par composition \(\vec V(B, 2/0) = \vec V(A, 2/0) + \overrightarrow{BA}\wedge\vec\Omega(2/0)\) et CIR de la bielle (§9) ; excentrique \(y = R + e\sin\theta\) (poussoir plat) ou \(y = e\sin\theta + \sqrt{(R + \rho)^2 - e^2\cos^2\theta}\) (galet), vitesse de glissement au contact (§10, exercice 5) ; coulisse \(\tan\varphi = (d + r\sin\theta)/(r\cos\theta)\) et \(\vec V(A, 1/0) = \vec V(A, 3/2) + \vec V(A, 2/0)\) (exercice 9). À essayer : trouver les points morts et la position où la bielle est en translation instantanée ; allonger la bielle et voir la vitesse du piston devenir sinusoïdale ; désaxer la glissière ; comparer poussoir plat et galet ; rapprocher \(O'\) de \(O\) pour accentuer le retour rapide.</p>
 </div>
 </section>
 
@@ -25703,31 +25741,49 @@ const hachFlash = makeFlash(hachCards,'hach','hach-flash-content','hach-flash-pr
 const cineCards = [
   {q:"Quelle est la différence entre un référentiel et un repère ?", a:"Un référentiel est un solide de référence muni d'une horloge (objet physique : Terre, véhicule…). Un repère est un outil mathématique : une origine + 3 vecteurs de base permettant de paramétrer les positions."},
   {q:"Comment exprimer OM en coordonnées cylindriques ?", a:"\\(\\overrightarrow{OM} = r\\,\\vec{e}_r + z\\,\\vec{z}\\) avec \\(\\vec{e}_r = \\cos\\theta\\,\\vec{x}+\\sin\\theta\\,\\vec{y}\\) et \\(\\vec{e}_\\theta = -\\sin\\theta\\,\\vec{x}+\\cos\\theta\\,\\vec{y}\\)."},
-  {q:"Quelles sont les relations de dérivation des vecteurs de base cylindriques ?", a:"\\(\\dot{\\vec{e}}_r = \\dot{\\theta}\\,\\vec{e}_\\theta\\) et \\(\\dot{\\vec{e}}_\\theta = -\\dot{\\theta}\\,\\vec{e}_r\\). Ces vecteurs varient dans le temps si θ varie — ne pas les oublier !"},
-  {q:"Qu'est-ce que le repère de Frenet et comment est-il défini ?", a:"Repère lié à la trajectoire : T (tangent, sens du mouvement), N (normal principal, centripète vers le centre de courbure), B = T×N (binormal). R = rayon de courbure."},
-  {q:"Exprimer la vitesse d'un point M en coordonnées cartésiennes.", a:"\\(\\vec{v} = \\dot{x}\\,\\vec{x}+\\dot{y}\\,\\vec{y}+\\dot{z}\\,\\vec{z}\\). Les vecteurs de base cartésiens sont fixes dans ℛ, leur dérivée est nulle."},
-  {q:"Exprimer la vitesse d'un point M en coordonnées cylindriques.", a:"\\(\\vec{v} = \\dot{r}\\,\\vec{e}_r + r\\dot{\\theta}\\,\\vec{e}_\\theta + \\dot{z}\\,\\vec{z}\\). Le terme \\(r\\dot{\\theta}\\,\\vec{e}_\\theta\\) vient de la dérivation de \\(r\\vec{e}_r\\)."},
-  {q:"Exprimer la vitesse en repère de Frenet.", a:"\\(\\vec{v} = \\dot{s}\\,\\vec{T} = v\\,\\vec{T}\\) où s est l'abscisse curviligne et v = ds/dt la vitesse algébrique."},
+  {q:"Quelles sont les relations de dérivation des vecteurs de base cylindriques ?", a:"\\(\\dot{\\vec{e}}_r = \\dot{\\theta}\\,\\vec{e}_\\theta\\) et \\(\\dot{\\vec{e}}_\\theta = -\\dot{\\theta}\\,\\vec{e}_r\\). Ces vecteurs varient dans le temps si θ varie — ne pas les oublier ! C'est la dérivation dans une base mobile : \\(\\dot{\\vec{e}}_r = \\vec\\Omega\\wedge\\vec e_r\\) avec \\(\\vec\\Omega = \\dot\\theta\\,\\vec z\\)."},
+  {q:"Qu'est-ce que le repère de Frenet et comment est-il défini ?", a:"Rappel du cours de physique (ce repère ne sert pas en SI) : repère lié à la trajectoire, T (tangent, sens du mouvement), N (normal principal, centripète vers le centre de courbure), B = T×N (binormal). R = rayon de courbure."},
+  {q:"Exprimer la vitesse d'un point M en coordonnées cartésiennes.", a:"\\(\\vec{V} = \\dot{x}\\,\\vec{x}+\\dot{y}\\,\\vec{y}+\\dot{z}\\,\\vec{z}\\). Les vecteurs de base cartésiens sont fixes dans ℛ, leur dérivée est nulle."},
+  {q:"Exprimer la vitesse d'un point M en coordonnées cylindriques.", a:"\\(\\vec{V} = \\dot{r}\\,\\vec{e}_r + r\\dot{\\theta}\\,\\vec{e}_\\theta + \\dot{z}\\,\\vec{z}\\). Le terme \\(r\\dot{\\theta}\\,\\vec{e}_\\theta\\) vient de la dérivation de \\(r\\vec{e}_r\\)."},
+  {q:"Exprimer la vitesse en repère de Frenet.", a:"\\(\\vec{V} = \\dot{s}\\,\\vec{T} = v\\,\\vec{T}\\) où s est l'abscisse curviligne et v = ds/dt la vitesse algébrique."},
   {q:"Exprimer l'accélération en coordonnées cylindriques.", a:"\\(\\vec{a} = (\\ddot{r}-r\\dot{\\theta}^2)\\,\\vec{e}_r + (r\\ddot{\\theta}+2\\dot{r}\\dot{\\theta})\\,\\vec{e}_\\theta + \\ddot{z}\\,\\vec{z}\\). Les termes croisés \\(-r\\dot{\\theta}^2\\) et \\(2\\dot{r}\\dot{\\theta}\\) sont importants."},
   {q:"Exprimer l'accélération en repère de Frenet.", a:"\\(\\vec{a} = \\dot{v}\\,\\vec{T} + \\dfrac{v^2}{R}\\,\\vec{N}\\). Composante tangentielle \\(a_T=\\dot{v}\\) (variation de vitesse scalaire), composante normale \\(a_N = v^2/R\\) (centripète, toujours ≥ 0)."},
   {q:"Un point se déplace à vitesse constante sur une trajectoire courbe. Son accélération est-elle nulle ?", a:"Non. L'accélération tangentielle est nulle (vitesse constante), mais l'accélération normale \\(a_N = v^2/R \\neq 0\\) dès que R est fini (trajectoire courbe). L'accélération totale est centripète."},
-  {q:"Qu'est-ce que le vecteur rotation instantanée \\(\\vec{\\Omega}(S/\\mathcal{R})\\) ?", a:"Le vecteur caractérisant la rotation du solide S dans ℛ à un instant donné. Il est le même en tout point du solide. Pour une rotation autour d'un axe fixe d'orientation \\(\\vec{u}\\) : \\(\\vec{\\Omega} = \\dot{\\theta}\\,\\vec{u}\\)."},
-  {q:"Énoncer la formule fondamentale du champ des vitesses d'un solide (« BABAR »).", a:"Pour deux points A, B du même solide S : \\(\\vec{v}(B) = \\vec{v}(A) + \\overrightarrow{BA} \\wedge \\vec{\\Omega}(S/\\mathcal{R})\\). Mnémo BABAR : B – A – BA – R, où R est la Résultante du torseur cinématique (le vecteur rotation Ω). Valable quel que soit le choix de A."},
-  {q:"Qu'est-ce que l'équiprojectivité du champ des vitesses ?", a:"Pour tout couple (A, B) de points d'un même solide : \\(\\vec{v}(A)\\cdot\\overrightarrow{AB} = \\vec{v}(B)\\cdot\\overrightarrow{AB}\\). Les vitesses de deux points d'un solide ont la même projection sur la droite qui les joint."},
-  {q:"Qu'est-ce que le torseur cinématique d'un solide ?", a:"L'objet mathématique résumant le champ des vitesses : résultante = \\(\\vec{\\Omega}\\), moment en A = \\(\\vec{v}(A)\\). La formule de transport (BABAR) donne le moment en B : \\(\\vec{v}(B) = \\vec{v}(A) + \\overrightarrow{BA}\\wedge\\vec{\\Omega}\\)."},
-  {q:"Quel est le DDL d'une liaison pivot d'axe Δ = (A, z) ?", a:"1 degré de liberté (\\(n_c = 1\\)) : seule la rotation autour de l'axe est permise. Torseur cinématique : \\(\\vec{\\Omega} = \\dot{\\theta}\\,\\vec{z}\\) et \\(\\vec v(P) = \\vec{0}\\) en tout point \\(P\\) de l'axe (pas ailleurs). Liaison parfaite : 5 composantes d'effort transmissibles."},
-  {q:"Quel est le DDL d'une liaison glissière de direction z ?", a:"1 degré de liberté (\\(n_c = 1\\)) : seule la translation selon \\(\\vec z\\) est permise. Torseur cinématique : \\(\\vec{\\Omega} = \\vec{0}\\) et \\(\\vec v(P) = \\dot{\\lambda}\\,\\vec{z}\\) en tout point. Liaison parfaite : 5 composantes d'effort transmissibles."},
-  {q:"Quel est le DDL d'une rotule (liaison sphérique) en A ?", a:"3 degrés de liberté (\\(n_c = 3\\)) : les trois rotations, aucune translation. Torseur cinématique : \\(\\vec{\\Omega}\\) quelconque et \\(\\vec v(A) = \\vec{0}\\), au centre \\(A\\) seulement. Liaison parfaite : 3 composantes d'effort (une force passant par \\(A\\))."},
-  {q:"Quel est le DDL d'un appui plan de normale z ?", a:"3 degrés de liberté (\\(n_c = 3\\)) : rotation autour de la normale \\(\\vec z\\) et translations selon \\(\\vec x\\) et \\(\\vec y\\). Torseur cinématique : \\(\\vec\\Omega = \\omega_z\\,\\vec z\\) et \\(\\vec v(P) = v_x\\,\\vec x + v_y\\,\\vec y\\), en tout point. Liaison parfaite : 3 composantes d'effort (force normale et deux moments)."},
+  {q:"Qu'est-ce que le vecteur rotation instantanée \\(\\vec{\\Omega}(S/\\mathcal{R})\\) ?", a:"Le vecteur caractérisant la rotation du solide S dans ℛ à un instant donné (vecteur taux de rotation, en rad/s). Il est le même en tout point du solide et se définit par la dérivée des vecteurs liés à S : \\(\\left.\\dfrac{d\\vec u}{dt}\\right|_{\\mathcal R} = \\vec\\Omega\\wedge\\vec u\\). Pour une rotation autour d'un axe fixe d'orientation \\(\\vec{u}\\) : \\(\\vec{\\Omega} = \\dot{\\theta}\\,\\vec{u}\\)."},
+  {q:"Énoncer la formule fondamentale du champ des vitesses d'un solide (« BABAR »).", a:"Pour deux points A, B du même solide S : \\(\\vec{V}(B) = \\vec{V}(A) + \\overrightarrow{BA} \\wedge \\vec{\\Omega}(S/\\mathcal{R})\\). Mnémo BABAR : B – A – B – A – R, où R est la Résultante du torseur cinématique (le vecteur rotation Ω). Valable quel que soit le choix de A."},
+  {q:"Qu'est-ce que l'équiprojectivité du champ des vitesses ?", a:"Pour tout couple (A, B) de points d'un même solide : \\(\\vec{V}(A)\\cdot\\overrightarrow{AB} = \\vec{V}(B)\\cdot\\overrightarrow{AB}\\). Les vitesses de deux points d'un solide ont la même projection sur la droite qui les joint."},
+  {q:"Qu'est-ce que le torseur cinématique d'un solide ?", a:"L'objet mathématique résumant le champ des vitesses : résultante = \\(\\vec{\\Omega}\\), moment en A = \\(\\vec{V}(A)\\) ; on note \\(\\{\\mathcal V(2/1)\\}\\) pour le mouvement de 2 par rapport à 1. La formule de transport (BABAR) donne le moment en B : \\(\\vec{V}(B) = \\vec{V}(A) + \\overrightarrow{BA}\\wedge\\vec{\\Omega}\\)."},
+  {q:"Quel est le DDL d'une liaison pivot d'axe Δ = (A, z) ?", a:"1 degré de liberté (\\(n_c = 1\\)) : seule la rotation autour de l'axe est permise. Torseur cinématique : \\(\\vec{\\Omega} = \\dot{\\theta}\\,\\vec{z}\\) et \\(\\vec V(P) = \\vec{0}\\) en tout point \\(P\\) de l'axe (pas ailleurs). Liaison parfaite : 5 composantes d'effort transmissibles."},
+  {q:"Quel est le DDL d'une liaison glissière de direction z ?", a:"1 degré de liberté (\\(n_c = 1\\)) : seule la translation selon \\(\\vec z\\) est permise. Torseur cinématique : \\(\\vec{\\Omega} = \\vec{0}\\) et \\(\\vec V(P) = \\dot{\\lambda}\\,\\vec{z}\\) en tout point. Liaison parfaite : 5 composantes d'effort transmissibles."},
+  {q:"Quel est le DDL d'une rotule (liaison sphérique) en A ?", a:"3 degrés de liberté (\\(n_c = 3\\)) : les trois rotations, aucune translation. Torseur cinématique : \\(\\vec{\\Omega}\\) quelconque et \\(\\vec V(A) = \\vec{0}\\), au centre \\(A\\) seulement. Liaison parfaite : 3 composantes d'effort (une force passant par \\(A\\))."},
+  {q:"Quel est le DDL d'un appui plan de normale z ?", a:"3 degrés de liberté (\\(n_c = 3\\)) : rotation autour de la normale \\(\\vec z\\) et translations selon \\(\\vec x\\) et \\(\\vec y\\). Torseur cinématique : \\(\\vec\\Omega = \\omega_z\\,\\vec z\\) et \\(\\vec V(P) = v_x\\,\\vec x + v_y\\,\\vec y\\), en tout point. Liaison parfaite : 3 composantes d'effort (force normale et deux moments)."},
   {q:"Comment se composent les vecteurs rotation entre deux référentiels ?", a:"\\(\\vec{\\Omega}(S/\\mathcal{R}_0) = \\vec{\\Omega}(S/\\mathcal{R}_1) + \\vec{\\Omega}(\\mathcal{R}_1/\\mathcal{R}_0)\\). Les vecteurs rotation s'additionnent vectoriellement — c'est la loi de composition."},
-  {q:"Qu'est-ce que le Centre Instantané de Rotation (CIR) ?", a:"Le point I tel que \\(\\vec{v}(I, S_2/S_1) = \\vec{0}\\). Sa vitesse relative est nulle à l'instant considéré. Il se trouve à l'intersection des perpendiculaires aux vitesses de deux points du solide."},
+  {q:"Qu'est-ce que le Centre Instantané de Rotation (CIR) ?", a:"Dans un mouvement plan qui n'est pas une translation, le point I tel que \\(\\vec{V}(I, S_2/S_1) = \\vec{0}\\). Sa vitesse relative est nulle à l'instant considéré. Il se trouve à l'intersection des perpendiculaires aux vitesses de deux points du solide, et les vitesses sont proportionnelles aux distances à I."},
   {q:"Où se trouve le CIR dans le cas d'un roulement sans glissement ?", a:"Le CIR est le point de contact I entre les deux solides. Par définition du RSG, la vitesse relative au point de contact est nulle → I est le CIR."},
-  {q:"Quelle est la condition de roulement sans glissement (RSG) ?", a:"La vitesse du point de contact I est la même dans les deux solides : \\(\\vec{v}(I, S_2/\\mathcal{R}) = \\vec{v}(I, S_1/\\mathcal{R})\\), soit \\(\\vec{v}(I, S_2/S_1) = \\vec{0}\\)."},
+  {q:"Quelle est la condition de roulement sans glissement (RSG) ?", a:"La vitesse du point de contact I est la même dans les deux solides : \\(\\vec{V}(I, S_2/\\mathcal{R}) = \\vec{V}(I, S_1/\\mathcal{R})\\), soit \\(\\vec{V}(I, S_2/S_1) = \\vec{0}\\) : la vitesse de glissement est nulle."},
   {q:"Pour une roue de rayon R roulant sans glisser à vitesse \\(\\dot\\theta\\), quelle est la vitesse de son centre ?", a:"\\(v_C = R\\,|\\dot{\\theta}|\\) en norme. En algébrique, le signe dépend des orientations : avec \\(\\vec\\Omega = \\dot\\theta\\,\\vec z\\) (\\(\\vec z\\) sortant de la figure), une roue qui avance selon \\(+\\vec x\\) sur un sol de normale \\(\\vec y\\) a \\(v_C = -R\\dot\\theta\\) : elle tourne dans le sens horaire. Le point de contact est instantanément immobile."},
   {q:"Comment calculer la mobilité m d'un mécanisme plan ?", a:"En l'observant (bloquer l'entrée, puis chercher ce qui bouge encore), ou par le rang \\(r_c\\) des fermetures cinématiques : \\(m = I_c - r_c\\), avec \\(I_c = \\sum n_c\\). Le décompte plan \\(3(n-1) - I_s\\) (\\(n\\) classes, bâti compris ; \\(I_s = \\sum n_s\\) et \\(n_s = 3 - n_c\\) en plan) ne donne que \\(m - h\\) : il ne vaut \\(m\\) que si le mécanisme est isostatique (\\(h = 0\\))."},
-  {q:"Quelle est la méthode de fermeture de chaîne pour analyser un mécanisme ?", a:"1) Écrire \\(\\sum\\overrightarrow{\\text{vecteurs chaîne}} = \\vec{0}\\). 2) Projeter sur x et y → équations géométriques. 3) Dériver → équations de vitesses. 4) Résoudre pour les vitesses inconnues."},
-  {q:"Comment se composent les torseurs cinématiques de trois solides 0, 1 et 2 ?", a:"\\( \\{\\mathcal V(2/0)\\} = \\{\\mathcal V(2/1)\\} + \\{\\mathcal V(1/0)\\} \\), tous écrits au même point : \\( \\vec\\Omega(2/0) = \\vec\\Omega(2/1) + \\vec\\Omega(1/0) \\) et \\( \\vec v(P\\in2/0) = \\vec v(P\\in2/1) + \\vec v(P\\in1/0) \\) (vitesse d'entraînement). Le long d'une chaîne fermée, la somme est nulle : fermeture cinématique.", cat:'form'},
-{q:"Qu'est-ce qu'un mouvement de translation ? de rotation autour d'un axe fixe ?", a:"Translation : \\( \\vec\\Omega = \\vec 0 \\), tous les points ont la même vitesse et des trajectoires superposables, rectilignes ou non (nacelle d'une grande roue : translation circulaire). Rotation autour d'un axe fixe : les points de l'axe sont immobiles, les autres décrivent des cercles centrés sur l'axe, à la vitesse \\( r\\,|\\dot\\theta| \\)."}
+  {q:"Quelle est la méthode de fermeture de chaîne pour analyser un mécanisme ?", a:"1) Paramétrer le schéma (une figure de changement de base par rotation). 2) Écrire \\(\\sum\\overrightarrow{\\text{vecteurs chaîne}} = \\vec{0}\\). 3) Projeter sur x et y → équations géométriques. 4) Éliminer les paramètres intermédiaires (isoler cos et sin, sommer les carrés) et choisir le signe de la racine → loi géométrique. 5) Dériver → équations de vitesses (loi cinématique), à résoudre pour les vitesses inconnues."},
+  {q:"Comment se composent les torseurs cinématiques de trois solides 0, 1 et 2 ?", a:"\\( \\{\\mathcal V(2/0)\\} = \\{\\mathcal V(2/1)\\} + \\{\\mathcal V(1/0)\\} \\), tous écrits au même point : \\( \\vec\\Omega(2/0) = \\vec\\Omega(2/1) + \\vec\\Omega(1/0) \\) et \\( \\vec V(P, 2/0) = \\vec V(P, 2/1) + \\vec V(P, 1/0) \\) (vitesse d'entraînement). Le long d'une chaîne fermée, la somme est nulle : fermeture cinématique.", cat:'form'},
+{q:"Qu'est-ce qu'un mouvement de translation ? de rotation autour d'un axe fixe ?", a:"Translation : \\( \\vec\\Omega = \\vec 0 \\), tous les points ont la même vitesse et des trajectoires superposables, rectilignes ou non (nacelle d'une grande roue : translation circulaire). Rotation autour d'un axe fixe : les points de l'axe sont immobiles, les autres décrivent des cercles centrés sur l'axe, à la vitesse \\( r\\,|\\dot\\theta| \\)."},
+  {q:"Combien de paramètres fixent la position d'un solide par rapport à un autre ? Lesquels ?", a:"Six au plus : trois paramètres linéaires (les coordonnées de l'origine de son repère) et trois paramètres angulaires (l'orientation de sa base). Une liaison en laisse libres autant qu'elle a de degrés de liberté : un angle pour une pivot, une longueur pour une glissière."},
+  {q:"La base 1 est tournée de \\(\\theta\\) autour de \\(\\vec z_0\\) par rapport à la base 0. Exprimer \\(\\vec x_1\\) et \\(\\vec y_1\\) dans la base 0.", a:"\\(\\vec x_1 = \\cos\\theta\\,\\vec x_0 + \\sin\\theta\\,\\vec y_0\\) et \\(\\vec y_1 = -\\sin\\theta\\,\\vec x_0 + \\cos\\theta\\,\\vec y_0\\). On les lit sur la figure de changement de base, dessinée avec un angle petit et positif.", cat:'form'},
+  {q:"Base 1 tournée de \\(\\theta\\) autour de \\(\\vec z_0\\) : que valent \\(\\vec x_0\\cdot\\vec y_1\\), \\(\\vec x_0\\wedge\\vec x_1\\) et \\(\\vec x_0\\wedge\\vec y_1\\) ?", a:"\\(\\vec x_0\\cdot\\vec y_1 = -\\sin\\theta\\) (vecteurs séparés de \\(\\theta + \\pi/2\\)), \\(\\vec x_0\\wedge\\vec x_1 = \\sin\\theta\\,\\vec z_0\\) et \\(\\vec x_0\\wedge\\vec y_1 = \\cos\\theta\\,\\vec z_0\\).", cat:'form'},
+  {q:"Énoncer la formule de dérivation d'un vecteur dans une base mobile.", a:"\\(\\left.\\dfrac{d\\vec u}{dt}\\right|_{\\mathcal R_0} = \\left.\\dfrac{d\\vec u}{dt}\\right|_{\\mathcal R_1} + \\vec\\Omega(\\mathcal R_1/\\mathcal R_0)\\wedge\\vec u\\). Exemple : \\(\\left.\\dfrac{d\\vec x_1}{dt}\\right|_0 = \\dot\\theta\\,\\vec z_0\\wedge\\vec x_1 = \\dot\\theta\\,\\vec y_1\\).", cat:'form'},
+  {q:"Comment définit-on la vitesse d'un point \\(P\\) d'un solide S par rapport à \\(\\mathcal R_0\\) ?", a:"\\(\\vec V(P, S/\\mathcal R_0) = \\left.\\dfrac{d\\overrightarrow{O_0P}}{dt}\\right|_{\\mathcal R_0}\\), avec \\(O_0\\) fixe dans \\(\\mathcal R_0\\) et \\(P\\) fixe dans S. Notations équivalentes : \\(\\vec V(P\\in S/\\mathcal R_0)\\) ; pour deux pièces, \\(\\vec V(P, 2/1)\\) ou \\(\\vec V_{P\\in 2/1}\\).", cat:'form'},
+  {q:"Pourquoi faut-il toujours préciser le solide dans \\(\\vec V(I, \\dots)\\) quand \\(I\\) est un point de contact ?", a:"Le point géométrique \\(I\\) peut être vu comme appartenant à chacun des solides qui s'y touchent, et ses vitesses diffèrent : au contact d'une roue qui roule sans glisser, \\(\\vec V(I, \\text{roue}/\\text{sol}) = \\vec 0\\), alors que le point géométrique de contact avance avec la voiture."},
+  {q:"Démontrer la relation de « BABAR » en une ligne.", a:"\\(\\vec V(B) - \\vec V(A) = \\left.\\dfrac{d\\overrightarrow{AB}}{dt}\\right|_{\\mathcal R}\\), qui vaut, par la formule de la base mobile, \\(\\left.\\dfrac{d\\overrightarrow{AB}}{dt}\\right|_{S} + \\vec\\Omega\\wedge\\overrightarrow{AB}\\) ; or \\(\\overrightarrow{AB}\\) est fixe dans S (solide indéformable), d'où \\(\\vec V(B) = \\vec V(A) + \\overrightarrow{BA}\\wedge\\vec\\Omega\\)."},
+  {q:"Quelle est la forme du torseur cinématique d'une translation ? d'une rotation autour d'un axe ?", a:"Translation : torseur couple \\(\\{\\vec 0 \\;;\\; \\vec V\\}\\), même moment en tout point. Rotation autour de l'axe \\(\\Delta\\) : torseur glisseur \\(\\{\\vec\\Omega \\;;\\; \\vec 0\\}_A\\) en tout point \\(A\\) de \\(\\Delta\\). En mouvement plan, l'automoment \\(\\vec\\Omega\\cdot\\vec V\\) est nul et il existe un CIR dès que \\(\\vec\\Omega \\neq \\vec 0\\)."},
+  {q:"La trajectoire d'un point dépend-elle du référentiel ? Donner un exemple.", a:"Oui. La valve d'une roue de vélo décrit un cercle dans le repère du cadre, une cycloïde dans celui de la route ; le chariot d'une grue à tour décrit un segment dans le repère de la flèche, une spirale d'Archimède dans celui du mât."},
+  {q:"Accélération d'un point \\(P\\) d'un solide en rotation autour d'un axe fixe, avec \\(\\overrightarrow{OP} = r\\,\\vec x_1\\) ?", a:"\\(\\vec\\Gamma(P, 1/0) = r\\ddot\\theta\\,\\vec y_1 - r\\dot\\theta^2\\,\\vec x_1\\) : composante tangentielle \\(r\\ddot\\theta\\), composante normale \\(r\\dot\\theta^2 = V^2/r\\), dirigée vers l'axe. Il n'y a pas de formule de transport pour les accélérations : on dérive la vitesse.", cat:'form'},
+  {q:"Qu'est-ce qu'une loi entrée-sortie géométrique ? cinématique ?", a:"Géométrique : relation entre le paramètre de sortie et le paramètre d'entrée, indépendante du temps (par exemple \\(\\lambda = f(\\theta)\\)), obtenue par une fermeture géométrique. Cinématique : relation entre leurs vitesses, \\(\\dot\\lambda = f'(\\theta)\\,\\dot\\theta\\), obtenue en dérivant la loi géométrique ou par composition des vitesses."},
+  {q:"Qu'est-ce qu'une fermeture géométrique ?", a:"Sur un cycle du graphe des liaisons, la somme des vecteurs qui joignent les points caractéristiques successifs des liaisons est nulle : \\(\\overrightarrow{OA} + \\overrightarrow{AB} + \\dots + \\overrightarrow{KO} = \\vec 0\\). En plan, elle donne deux équations scalaires, plus une fermeture angulaire si toutes les rotations ont des axes parallèles."},
+  {q:"Comment élimine-t-on un angle intermédiaire \\(\\beta\\) d'une fermeture géométrique ?", a:"On isole \\(\\cos\\beta\\) et \\(\\sin\\beta\\) dans les deux équations projetées, puis on somme leurs carrés (\\(\\cos^2\\beta + \\sin^2\\beta = 1\\)) ; ou on les divise pour obtenir \\(\\tan\\beta\\). Le signe de la racine se choisit sur une position simple du mécanisme."},
+  {q:"Loi entrée-sortie géométrique du système bielle-manivelle (manivelle \\(r\\), bielle \\(L\\), piston sur une droite passant par \\(O\\)) ?", a:"\\(\\lambda(\\theta) = r\\cos\\theta + \\sqrt{L^2 - r^2\\sin^2\\theta}\\), avec \\(\\sin\\beta = -\\dfrac{r}{L}\\sin\\theta\\). Course \\(2r\\) ; en \\(\\theta = 90^\\circ\\), \\(\\lambda = \\sqrt{L^2 - r^2}\\), et non le milieu de course.", cat:'form'},
+  {q:"Qu'est-ce qu'un point mort d'un système bielle-manivelle ?", a:"Une position où la manivelle et la bielle sont alignées (\\(\\theta = 0\\) ou \\(\\pi\\) pour un système centré) : \\(d\\lambda/d\\theta = 0\\), le piston s'arrête et change de sens. Dans un moteur, l'effort du piston passe alors par l'axe de la manivelle : c'est le volant d'inertie qui fait franchir les points morts."},
+  {q:"Vitesse de glissement entre deux solides en contact en \\(I\\) : définition et condition de maintien du contact ?", a:"\\(\\vec V(I, 2/1) = \\vec V(I, 2/0) - \\vec V(I, 1/0)\\), chaque terme calculé à partir d'un point connu de son propre solide. Maintien du contact : \\(\\vec V(I, 2/1)\\cdot\\vec n = 0\\) (glissement dans le plan tangent) ; roulement sans glissement : \\(\\vec V(I, 2/1) = \\vec 0\\).", cat:'form'},
+  {q:"Deux roues de friction de rayons \\(R_1\\) et \\(R_2\\), d'axes fixes, roulent sans glisser l'une sur l'autre. Que vaut \\(\\omega_2/\\omega_1\\) ?", a:"\\(\\dfrac{\\omega_2}{\\omega_1} = -\\dfrac{R_1}{R_2}\\) en contact extérieur (sens opposés), \\(+\\dfrac{R_1}{R_2}\\) en contact intérieur. Le point de contact a la même vitesse dans les deux roues : \\(R_1|\\omega_1| = R_2|\\omega_2|\\).", cat:'form'},
+  {q:"Excentrique (excentricité \\(e\\), disque de rayon \\(R\\)) et poussoir plat : loi entrée-sortie ?", a:"\\(y = R + e\\sin\\theta\\) et \\(\\dot y = e\\,\\dot\\theta\\cos\\theta\\) : course \\(2e\\), mouvement sinusoïdal à vitesse de rotation constante. La face glisse sur la came à la vitesse \\(\\dot\\theta\\,(R + e\\sin\\theta)\\) ; un galet supprime ce glissement.", cat:'form'}
 ];
 
 const cineFlash = makeFlash(cineCards,'cine','cine-flash-content','cine-flash-prog','cine-stats');
@@ -29259,351 +29315,7 @@ const ppmFlash = makeFlash(ppmCards,'ppm','ppm-flash-content','ppm-flash-prog','
 /* === SIMULATEURS Cinématique & Intégrales ===== */
 /* ============================================== */
 
-/* ============================================== */
-/* =========== CINÉMATIQUE SIMULATEUR =========== */
-/* ============================================== */
-(function(){
-  const canvas = document.getElementById('cine-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let mode = 'cart';
-  let animId = null;
-  let animT = 0;
-
-  document.querySelectorAll('[data-cine-mode]').forEach(b => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('[data-cine-mode]').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      mode = b.dataset.cineMode;
-      drawCine();
-    });
-  });
-
-  document.getElementById('cine-traj').addEventListener('change', drawCine);
-
-  const SLIDERS = {
-    'cine-t': v => Number(v).toFixed(0)+' %',
-    'cine-a': v => Number(v).toFixed(2),
-    'cine-b': v => Number(v).toFixed(2),
-  };
-  Object.keys(SLIDERS).forEach(id => {
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.addEventListener('input', () => {
-      document.getElementById(id+'-val').textContent = SLIDERS[id](el.value);
-      drawCine();
-    });
-  });
-
-  // Animation
-  document.getElementById('cine-anim').addEventListener('change', e => {
-    if(e.target.checked){
-      document.getElementById('cine-anim-val').textContent = 'en cours';
-      animT = parseFloat(document.getElementById('cine-t').value);
-      const tick = () => {
-        animT = (animT + 0.5) % 100;
-        const slider = document.getElementById('cine-t');
-        slider.value = animT;
-        document.getElementById('cine-t-val').textContent = animT.toFixed(0)+' %';
-        drawCine();
-        animId = requestAnimationFrame(tick);
-      };
-      animId = requestAnimationFrame(tick);
-    } else {
-      document.getElementById('cine-anim-val').textContent = 'arrêtée';
-      if(animId !== null){ cancelAnimationFrame(animId); animId = null; }
-    }
-  });
-
-  // Définition des trajectoires : retourne {pos:{x,y}, vel:{x,y}, acc:{x,y}, tau:[a,b]}
-  // tau = paramètre dans [0, 2π] ou autre selon la traj
-  function traj(name, t, A, B){
-    // t in [0,1]
-    if(name === 'cercle'){
-      const theta = 2*Math.PI*t;
-      return {
-        x: A*Math.cos(theta), y: A*Math.sin(theta),
-        vx: -A*2*Math.PI*Math.sin(theta), vy: A*2*Math.PI*Math.cos(theta),
-        ax: -A*(2*Math.PI)**2*Math.cos(theta), ay: -A*(2*Math.PI)**2*Math.sin(theta),
-        eqn: 'r = A constante'
-      };
-    }
-    if(name === 'ellipse'){
-      const theta = 2*Math.PI*t;
-      return {
-        x: A*Math.cos(theta), y: B*Math.sin(theta),
-        vx: -A*2*Math.PI*Math.sin(theta), vy: B*2*Math.PI*Math.cos(theta),
-        ax: -A*(2*Math.PI)**2*Math.cos(theta), ay: -B*(2*Math.PI)**2*Math.sin(theta),
-        eqn: '(x/A)² + (y/B)² = 1'
-      };
-    }
-    if(name === 'spirale'){
-      const theta = 4*Math.PI*t;
-      const r = A * theta / (4*Math.PI);
-      const c = Math.cos(theta), s = Math.sin(theta);
-      const drdt = A * 4*Math.PI / (4*Math.PI);
-      return {
-        x: r*c, y: r*s,
-        vx: drdt*c - r*s*4*Math.PI, vy: drdt*s + r*c*4*Math.PI,
-        ax: -2*drdt*s*4*Math.PI - r*c*(4*Math.PI)**2,
-        ay:  2*drdt*c*4*Math.PI - r*s*(4*Math.PI)**2,
-        eqn: 'r = A·θ'
-      };
-    }
-    if(name === 'cycloide'){
-      const tau = 2*Math.PI*t;
-      return {
-        x: A*(tau - Math.sin(tau)),
-        y: A*(1 - Math.cos(tau)),
-        vx: A*(1 - Math.cos(tau))*2*Math.PI,
-        vy: A*Math.sin(tau)*2*Math.PI,
-        ax: A*Math.sin(tau)*(2*Math.PI)**2,
-        ay: A*Math.cos(tau)*(2*Math.PI)**2,
-        eqn: 'x=A(τ-sinτ), y=A(1-cosτ)'
-      };
-    }
-    if(name === 'parabole'){
-      // Tir parabolique : vitesse initiale v0 vers haut/droite, g vertical
-      const v0 = A * 5;
-      const angle = Math.PI/3;
-      const g = 9.81 * B;
-      const tt = t * 2*v0*Math.sin(angle)/g * 1.05;
-      return {
-        x: v0*Math.cos(angle)*tt,
-        y: v0*Math.sin(angle)*tt - 0.5*g*tt*tt,
-        vx: v0*Math.cos(angle), vy: v0*Math.sin(angle) - g*tt,
-        ax: 0, ay: -g,
-        eqn: 'y = x·tan(θ) - g·x²/(2v₀²cos²θ)'
-      };
-    }
-    if(name === 'lissajous'){
-      const theta = 2*Math.PI*t;
-      return {
-        x: A*Math.sin(theta), y: B*Math.sin(2*theta),
-        vx: A*2*Math.PI*Math.cos(theta), vy: 2*B*2*Math.PI*Math.cos(2*theta),
-        ax: -A*(2*Math.PI)**2*Math.sin(theta), ay: -4*B*(2*Math.PI)**2*Math.sin(2*theta),
-        eqn: 'Lissajous 1:2'
-      };
-    }
-  }
-
-  function resizeCine(){
-    const r = canvas.getBoundingClientRect();
-    canvas.width = r.width * devicePixelRatio;
-    canvas.height = r.height * devicePixelRatio;
-    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-  }
-
-  function drawCine(){
-    if(!document.getElementById('cine-simu').classList.contains('active')) return;
-    resizeCine();
-    const W = canvas.width/devicePixelRatio, H = canvas.height/devicePixelRatio;
-    const colors = getCanvasColors();
-    const trajName = document.getElementById('cine-traj').value;
-    const t = parseFloat(document.getElementById('cine-t').value) / 100;
-    const A = parseFloat(document.getElementById('cine-a').value);
-    const B = parseFloat(document.getElementById('cine-b').value);
-
-    ctx.clearRect(0,0,W,H);
-
-    // Grille
-    ctx.strokeStyle = colors.grid;
-    for(let x=0;x<W;x+=24){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
-    for(let y=0;y<H;y+=24){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
-
-    // Calculer la trajectoire complète pour estimer l'échelle
-    const N = 200;
-    const pts = [];
-    let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
-    for(let i = 0; i <= N; i++){
-      const p = traj(trajName, i/N, A, B);
-      pts.push(p);
-      xMin = Math.min(xMin, p.x); xMax = Math.max(xMax, p.x);
-      yMin = Math.min(yMin, p.y); yMax = Math.max(yMax, p.y);
-    }
-    // Ajouter marge
-    const dx = xMax - xMin, dy = yMax - yMin;
-    const margin = Math.max(dx, dy) * 0.15;
-    xMin -= margin; xMax += margin; yMin -= margin; yMax += margin;
-    // Maintenir aspect ratio
-    const cx = (xMin + xMax)/2, cy = (yMin + yMax)/2;
-    const xExt = (xMax - xMin)/2, yExt = (yMax - yMin)/2;
-    const ext = Math.max(xExt, yExt);
-    xMin = cx - ext; xMax = cx + ext;
-    yMin = cy - ext; yMax = cy + ext;
-
-    const padL = 50, padR = 30, padT = 30, padB = 45;
-    const xRange = W - padL - padR, yRange = H - padT - padB;
-    const scale = Math.min(xRange, yRange) / (2*ext);
-    const xOf = x => padL + xRange/2 + (x - cx) * scale;
-    const yOf = y => (H - padB) - yRange/2 - (y - cy) * scale;
-
-    // Axes (au centre du repère, sur 0 si visible)
-    ctx.strokeStyle = colors.muted;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    if(xMin <= 0 && xMax >= 0){
-      ctx.moveTo(xOf(0), padT); ctx.lineTo(xOf(0), H - padB);
-    }
-    if(yMin <= 0 && yMax >= 0){
-      ctx.moveTo(padL, yOf(0)); ctx.lineTo(W - padR, yOf(0));
-    }
-    ctx.stroke();
-
-    // Tracer la trajectoire
-    ctx.strokeStyle = __CVchap(ctx.canvas);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    pts.forEach((p, i) => {
-      if(i === 0) ctx.moveTo(xOf(p.x), yOf(p.y));
-      else ctx.lineTo(xOf(p.x), yOf(p.y));
-    });
-    ctx.stroke();
-
-    // Point M(t)
-    const pt = traj(trajName, t, A, B);
-    const px = xOf(pt.x), py = yOf(pt.y);
-    ctx.fillStyle = __CV().green;
-    ctx.beginPath(); ctx.arc(px, py, 7, 0, 2*Math.PI); ctx.fill();
-    ctx.fillStyle = colors.ink;
-    ctx.font = 'bold 12px JetBrains Mono';
-    ctx.fillText('M', px + 9, py - 6);
-
-    // Selon le mode : afficher les vecteurs/repères
-    const vNorm = Math.sqrt(pt.vx**2 + pt.vy**2);
-    const aNorm = Math.sqrt(pt.ax**2 + pt.ay**2);
-    const arrowScale = 0.15 * Math.min(xRange, yRange) / Math.max(vNorm, 1);
-    const accScale = 0.10 * Math.min(xRange, yRange) / Math.max(aNorm, 1);
-
-    if(mode === 'cart'){
-      // Vecteurs vitesse (rouge) et accélération (bleu)
-      drawArrow(px, py, px + pt.vx*arrowScale, py - pt.vy*arrowScale, __CV().accent, '⃗v');
-      drawArrow(px, py, px + pt.ax*accScale, py - pt.ay*accScale, __CV().accent2, '⃗a');
-      // Vecteur position depuis O
-      if(xMin <= 0 && xMax >= 0 && yMin <= 0 && yMax >= 0){
-        ctx.strokeStyle = __CVA('amber',0.6);
-        ctx.setLineDash([5,3]);
-        ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(px, py); ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    } else if(mode === 'polaire'){
-      // Base polaire : e_r et e_theta
-      // e_r = (cos θ, sin θ), e_θ = (-sin θ, cos θ) avec θ = arg(M)
-      const r = Math.sqrt(pt.x**2 + pt.y**2);
-      if(r > 0.01){
-        const cTheta = pt.x / r, sTheta = pt.y / r;
-        const len = 0.18 * Math.min(xRange, yRange);
-        // e_r
-        drawArrow(px, py, px + cTheta*len, py - sTheta*len, __CV().accent, '⃗e_r');
-        // e_θ
-        drawArrow(px, py, px - sTheta*len, py - cTheta*len, __CV().accent2, '⃗e_θ');
-      }
-      // Cercle au rayon r (en pointillés)
-      ctx.strokeStyle = __CVA('amber',0.4);
-      ctx.setLineDash([4,3]);
-      ctx.beginPath(); ctx.arc(xOf(0), yOf(0), r*scale, 0, 2*Math.PI); ctx.stroke();
-      ctx.setLineDash([]);
-      // Vecteur OM
-      ctx.strokeStyle = __CVA('amber',0.7);
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(px, py); ctx.stroke();
-    } else if(mode === 'frenet'){
-      // Base de Frenet : T tangent (sens de v), N normal (perpend, vers concavité)
-      if(vNorm > 1e-6){
-        const tx = pt.vx / vNorm, ty = pt.vy / vNorm;
-        // N : perpendiculaire à T, du même côté que a perpendiculaire à v
-        // a_perp = a - (a·T)T
-        const aDotT = pt.ax*tx + pt.ay*ty;
-        const aPerpx = pt.ax - aDotT*tx, aPerpy = pt.ay - aDotT*ty;
-        const aPerpNorm = Math.sqrt(aPerpx**2 + aPerpy**2);
-        let nx = 0, ny = 0;
-        if(aPerpNorm > 1e-6){
-          nx = aPerpx / aPerpNorm;
-          ny = aPerpy / aPerpNorm;
-        } else {
-          // Rotation de T de +90° par défaut
-          nx = -ty; ny = tx;
-        }
-        const len = 0.18 * Math.min(xRange, yRange);
-        drawArrow(px, py, px + tx*len, py - ty*len, __CV().accent, '⃗T');
-        drawArrow(px, py, px + nx*len, py - ny*len, __CV().accent2, '⃗N');
-        // Afficher aussi le vecteur accélération en décomposition
-        drawArrow(px, py, px + pt.ax*accScale, py - pt.ay*accScale, 'rgba(90,122,58,0.6)', '⃗a');
-      }
-    }
-
-    // Légendes graduations
-    ctx.fillStyle = colors.muted;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('x', W - padR - 10, yOf(0) + 14);
-    ctx.fillText('y', xOf(0) - 14, padT + 12);
-
-    // Badge et info
-    const badge = document.getElementById('cine-regime-display');
-    const trajLabels = {
-      cercle: 'Mouvement circulaire',
-      ellipse: 'Mouvement elliptique',
-      spirale: 'Spirale d\'Archimède',
-      cycloide: 'Cycloïde',
-      parabole: 'Tir parabolique',
-      lissajous: 'Courbe de Lissajous 1:2',
-    };
-    badge.textContent = trajLabels[trajName] + ' · ' + pt.eqn;
-    badge.className = 'regime-badge pseudo';
-
-    document.getElementById('cine-info-pos').textContent =
-      '('+pt.x.toFixed(2)+', '+pt.y.toFixed(2)+')';
-    document.getElementById('cine-info-v').textContent =
-      '('+pt.vx.toFixed(2)+', '+pt.vy.toFixed(2)+')';
-    document.getElementById('cine-info-a').textContent =
-      '('+pt.ax.toFixed(2)+', '+pt.ay.toFixed(2)+')';
-    if(mode === 'frenet'){
-      // |a_t| et |a_n|
-      if(vNorm > 1e-6){
-        const tx = pt.vx/vNorm, ty = pt.vy/vNorm;
-        const aDotT = pt.ax*tx + pt.ay*ty;
-        const aN = Math.sqrt(aNorm**2 - aDotT**2);
-        document.getElementById('cine-info-l4').textContent = 'a_t / a_n';
-        document.getElementById('cine-info-v4').textContent =
-          aDotT.toFixed(2)+' / '+aN.toFixed(2);
-      }
-    } else {
-      document.getElementById('cine-info-l4').textContent = '|v|';
-      document.getElementById('cine-info-v4').textContent = vNorm.toFixed(2);
-    }
-  }
-
-  function drawArrow(x1, y1, x2, y2, color, label){
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-    // Pointe
-    const angle = Math.atan2(y2 - y1, x2 - x1);
-    const len = 8;
-    ctx.beginPath();
-    ctx.moveTo(x2, y2);
-    ctx.lineTo(x2 - len*Math.cos(angle - Math.PI/6), y2 - len*Math.sin(angle - Math.PI/6));
-    ctx.lineTo(x2 - len*Math.cos(angle + Math.PI/6), y2 - len*Math.sin(angle + Math.PI/6));
-    ctx.closePath();
-    ctx.fill();
-    // Label
-    if(label){
-      ctx.fillStyle = color;
-      ctx.font = 'bold 12px JetBrains Mono';
-      const off = 12, tw = ctx.measureText(label).width;
-      const cw = ctx.canvas.width/devicePixelRatio, ch = ctx.canvas.height/devicePixelRatio;
-      const lx = Math.max(2, Math.min(cw - tw - 2, x2 + off*Math.cos(angle)));
-      const ly = Math.max(14, Math.min(ch - 4, y2 + off*Math.sin(angle) + 4));
-      ctx.fillText(label, lx, ly);
-    }
-  }
-
-  window.drawCine = drawCine;
-})();
+/* (Simulateur de la cinématique : chapitres/interactif/cine.js, chargé à la demande) */
 
 /* ============================================== */
 /* ====== TRAIN ÉPICYCLOÏDAL — SIMULATEUR ======= */
