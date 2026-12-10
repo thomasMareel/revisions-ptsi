@@ -2341,7 +2341,8 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #tr-canvas{ --h:560px; }
 #rdm-canvas{ --h:680px; }
 #emag-canvas, #mgs-canvas{ --h:640px; }   /* vue 3D (2/3) + graphe de B (1/3) */   /* poutre, T_y, M_fz, section (ou arbre, section, comparaison) */
-#stat-canvas, #cc-canvas, #cpx-canvas, #cine-canvas{ --h:480px; }
+#cc-canvas, #cpx-canvas, #cine-canvas{ --h:480px; }
+#stat-canvas{ --h:560px; }   /* scène (échelle, plan incliné, coulisseau) puis triangle des forces ou graphe, côte à côte ou superposés */
 #es-canvas{ --h:520px; }
 #es2-canvas{ --h:560px; }
 #suit-canvas{ --h:470px; }
@@ -14424,52 +14425,75 @@ const cstCards = [
 <!-- ============ STATIQUE : SIMULATEUR ============ -->
 <section class="panel" id="stat-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — Équilibre de l'échelle (PFS + frottement)</h2>
-  <p class="lead">Une échelle homogène s'appuie sur un mur lisse (réaction horizontale) et repose sur un sol avec frottement. Fais varier l'angle, le coefficient d'adhérence et la position de l'opérateur : le PFS donne les réactions, et le critère de Coulomb dit si l'échelle <strong>tient</strong> ou <strong>glisse</strong>. Idéal pour voir l'arc-boutement et l'angle critique.</p>
-
-  <div id="stat-regime-display" class="regime-badge">—</div>
-
+  <h2>Simulateur — Équilibre avec frottement : trois forces, cône, arc-boutement</h2>
+  <p class="lead">Trois situations du cours, traitées comme au tableau : le PFS donne la réaction de contact <strong>nécessaire</strong> à l'équilibre, puis on regarde si elle reste dans le cône de frottement. L'échelle est un solide soumis à trois forces (point de concours, triangle des forces) ; le plan incliné montre l'effet de la direction de traction ; le coulisseau montre l'arc-boutement, quand plus aucune force ne suffit.</p>
+  <div class="mode-switch">
+    <button class="active" data-stat-mode="echelle">Échelle : trois forces</button>
+    <button data-stat-mode="plan">Plan incliné : cône de frottement</button>
+    <button data-stat-mode="arc">Coulisseau : arc-boutement</button>
+  </div>
+  <span class="regime-badge" id="stat-badge">L'échelle tient : les trois forces concourent et la réaction du sol reste dans le cône</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>Angle au sol θ</label>
-      <input type="range" id="stat-theta" min="20" max="85" step="1" value="60">
-      <span class="value" id="stat-theta-val">60°</span>
+    <div class="control" id="stat-theta-ctrl">
+      <label for="stat-theta">Angle de l'échelle avec le sol θ</label>
+      <input type="range" id="stat-theta" min="20" max="85" step="1" value="70">
+      <span class="value" id="stat-theta-val">70°</span>
     </div>
-    <div class="control">
-      <label>Coefficient d'adhérence f (sol)</label>
-      <input type="range" id="stat-f" min="0.05" max="0.8" step="0.01" value="0.3">
-      <span class="value" id="stat-f-val">0,30</span>
+    <div class="control" id="stat-s-ctrl">
+      <label for="stat-s">Position de l'opérateur s (0 : pied, 1 : sommet)</label>
+      <input type="range" id="stat-s" min="0" max="1" step="0.01" value="0.7">
+      <span class="value" id="stat-s-val">0,70</span>
     </div>
-    <div class="control">
-      <label>Position opérateur (0 = pied, 1 = sommet)</label>
-      <input type="range" id="stat-s" min="0" max="1" step="0.01" value="0.5">
-      <span class="value" id="stat-s-val">0,50</span>
-    </div>
-    <div class="control">
-      <label>Poids opérateur / poids échelle (Q/P)</label>
+    <div class="control" id="stat-q-ctrl">
+      <label for="stat-q">Poids de l'opérateur / poids de l'échelle, Q/P</label>
       <input type="range" id="stat-q" min="0" max="5" step="0.1" value="2">
       <span class="value" id="stat-q-val">2,0</span>
     </div>
-    <div class="control">
-      <label>Cône d'adhérence</label>
+    <div class="control" id="stat-alpha-ctrl" style="display:none">
+      <label for="stat-alpha">Inclinaison du plan α</label>
+      <input type="range" id="stat-alpha" min="0" max="40" step="1" value="20">
+      <span class="value" id="stat-alpha-val">20°</span>
+    </div>
+    <div class="control" id="stat-F-ctrl" style="display:none">
+      <label for="stat-F">Traction de la corde F (en poids mg)</label>
+      <input type="range" id="stat-F" min="0" max="1.5" step="0.01" value="0.5">
+      <span class="value" id="stat-F-val">0,50 mg</span>
+    </div>
+    <div class="control" id="stat-beta-ctrl" style="display:none">
+      <label for="stat-beta">Angle de la corde au-dessus de la pente β</label>
+      <input type="range" id="stat-beta" min="-30" max="60" step="1" value="15">
+      <span class="value" id="stat-beta-val">15°</span>
+    </div>
+    <div class="control" id="stat-L-ctrl" style="display:none">
+      <label for="stat-L">Longueur de guidage L</label>
+      <input type="range" id="stat-L" min="0.04" max="0.3" step="0.005" value="0.12">
+      <span class="value" id="stat-L-val">120 mm</span>
+    </div>
+    <div class="control" id="stat-d-ctrl" style="display:none">
+      <label for="stat-d">Porte-à-faux d de l'effort F</label>
+      <input type="range" id="stat-d" min="0.02" max="0.4" step="0.005" value="0.15">
+      <span class="value" id="stat-d-val">150 mm</span>
+    </div>
+    <div class="control" id="stat-f-ctrl">
+      <label for="stat-f">Coefficient de frottement f (adhérence et glissement)</label>
+      <input type="range" id="stat-f" min="0.05" max="0.8" step="0.01" value="0.3">
+      <span class="value" id="stat-f-val">0,30 (φ = 16,7°)</span>
+    </div>
+    <div class="control" id="stat-cone-ctrl">
+      <label for="stat-cone">Cônes de frottement</label>
       <input type="checkbox" id="stat-cone" checked style="width:auto;align-self:start">
-      <span class="value" id="stat-cone-val">affiché</span>
+      <span class="value" id="stat-cone-val">affichés</span>
     </div>
   </div>
-
   <canvas id="stat-canvas"></canvas>
-
   <div class="sim-info">
-    <div><span class="lbl">Réaction mur (horizontale) N_mur</span><span id="stat-info-nmur">—</span></div>
-    <div><span class="lbl">Réaction sol — normale N / tangentielle T</span><span id="stat-info-sol">—</span></div>
-    <div><span class="lbl">Critère : T / (f·N)</span><span id="stat-info-ratio">—</span></div>
-    <div><span class="lbl">Angle critique θ_min</span><span id="stat-info-thetac">—</span></div>
+    <div><span class="lbl" id="stat-l1">—</span><span id="stat-i1">—</span></div>
+    <div><span class="lbl" id="stat-l2">—</span><span id="stat-i2">—</span></div>
+    <div><span class="lbl" id="stat-l3">—</span><span id="stat-i3">—</span></div>
+    <div><span class="lbl" id="stat-l4">—</span><span id="stat-i4">—</span></div>
+    <div><span class="lbl" id="stat-l5">—</span><span id="stat-i5">—</span></div>
   </div>
-  <div class="notice" style="margin-top:1rem">
-    <strong>Mise en équations (PFS, poids unitaire P = 1) :</strong> bilan horizontal \(T = N_{\text{mur}}\) ; vertical \(N = P + Q\) ; moment au pied \(N_{\text{mur}}\,L\sin\theta = P\tfrac{L}{2}\cos\theta + Q\,s\,L\cos\theta\), d'où
-    $$N_{\text{mur}} = \frac{P/2 + Q\,s}{\tan\theta},\qquad \text{équilibre si } \;T \le f\,N \;\Leftrightarrow\; \tan\theta \ge \frac{P/2+Q\,s}{f\,(P+Q)}.$$
-    <span id="stat-info-detail"></span>
-  </div>
+  <p class="notice">Modèles du cours, avec le même coefficient pour l'adhérence et le glissement (\(f_0 = f\), \(\varphi = \arctan f\)). Échelle contre un mur lisse (§9, §10, exercice 04) : \(N_B = (P/2 + Q\,s)/\tan\theta\), \(N = P + Q\), \(T = N_B\) ; elle tient si \(T \leq f N\), soit \(\tan\theta \geq (P/2 + Q\,s)/\big(f\,(P + Q)\big)\). Plan incliné (§10) : \(N = mg\cos\alpha - F\sin\beta\), \(T = mg\sin\alpha - F\cos\beta\), adhérence si \(|T| \leq f N\) ; seuil de montée \(F = mg\sin(\alpha + \varphi)/\cos(\beta - \varphi)\), minimal pour \(\beta = \varphi\). Coulisseau (§11) : \(F\,(1 - 2 f d/L) = Q\), arc-bouté si \(d \geq L/(2f)\).</p>
 </div>
 </section>
 
@@ -25767,12 +25791,12 @@ const liaCards = [
 const liaFlash = makeFlash(liaCards,'lia','lia-flash-content','lia-flash-prog','lia-stats');
 
 const statCards = [
-  {q:"Qu'est-ce qu'une action mécanique et comment la représente-t-on ?", a:"C'est l'ensemble des forces et moments exercés par un ensemble sur un solide. On la représente par un torseur : résultante \\(\\vec{R}\\) (en N) et moment résultant \\(\\vec{M}_A\\) (en N·m) au point A."},
+  {q:"Qu'est-ce qu'une action mécanique et comment la représente-t-on ?", a:"Toute cause capable de maintenir un solide au repos, de créer ou de modifier son mouvement, ou de le déformer. On la modélise par un torseur : résultante \\(\\vec R\\) (en N) et moment \\(\\vec M(A)\\) (en N·m) en un point \\(A\\)."},
   {q:"Comment calcule-t-on le moment d'une force \\(\\vec{F}\\) appliquée en B par rapport au point A ?", a:"\\(\\vec{M}_A(\\vec{F}) = \\overrightarrow{AB} \\wedge \\vec{F}\\). Son module vaut \\(d \\cdot \\|\\vec{F}\\|\\) où d est le bras de levier (distance perpendiculaire entre A et la ligne d'action de F)."},
   {q:"Comment transporte-t-on le moment d'un torseur de A vers B ?", a:"\\(\\vec{M}_B = \\vec{M}_A + \\overrightarrow{BA} \\wedge \\vec{R}\\) — mnémo « BABAR » : B – A – BA – R, R = Résultante. La résultante \\(\\vec{R}\\) ne change pas lors d'un changement de point de réduction ; même structure que le champ des vitesses en cinématique."},
   {q:"Énoncer le principe fondamental de la statique (PFS).", a:"Si un ensemble matériel \\(E\\) est en équilibre par rapport à un référentiel galiléen, alors le torseur des actions mécaniques extérieures à \\(E\\) est nul : \\(\\sum \\vec R_{\\text{ext}} = \\vec 0\\) et \\(\\sum \\vec M(P)_{\\text{ext}} = \\vec 0\\), les moments étant tous écrits au même point \\(P\\), quelconque. La réciproque est fausse : un arbre qui tourne à vitesse constante a un torseur extérieur nul."},
-  {q:"Combien d'équations scalaires le PFS fournit-il en 2D et en 3D ?", a:"En 2D (problème plan) : 3 équations (∑F_x = 0, ∑F_y = 0, ∑M_A = 0). En 3D : 6 équations (3 résultante + 3 moment)."},
-  {q:"Énoncer le principe des actions mutuelles.", a:"L'action de Σ₁ sur S et la réaction de S sur Σ₁ sont opposées : \\(\\{\\mathcal{T}(\\Sigma_1 \\to S)\\} = -\\{\\mathcal{T}(S \\to \\Sigma_1)\\}\\). Conséquence directe de la 3e loi de Newton."},
+  {q:"Combien d'équations scalaires le PFS fournit-il en 2D et en 3D ?", a:"En problème plan : 3 équations, \\(\\sum X = 0\\), \\(\\sum Y = 0\\) et \\(\\sum M_z(A) = 0\\). Dans l'espace : 6 équations, 3 de résultante et 3 de moment, tous les moments étant écrits au même point."},
+  {q:"Énoncer le principe des actions réciproques.", a:"L'action de Σ₁ sur S et la réaction de S sur Σ₁ sont opposées : \\(\\{\\mathcal{T}(\\Sigma_1 \\to S)\\} = -\\{\\mathcal{T}(S \\to \\Sigma_1)\\}\\). Conséquence directe de la 3e loi de Newton."},
   {q:"Quelle est la règle pour choisir le point de moment dans le PFS ?", a:"On choisit le point de concours du plus grand nombre d'inconnues : leurs moments sont alors nuls, ce qui simplifie directement les équations. En particulier, si deux forces inconnues passent par A, prendre les moments en A."},
   {q:"Quelles sont les inconnues d'une liaison pivot parfaite d'axe z en A (en 2D) ?", a:"2 inconnues : les composantes X et Y de la réaction. Le moment en A est nul pour un pivot parfait : \\(\\{\\mathcal{T}\\}_A = \\{X\\vec{x}+Y\\vec{y}, \\vec{0}\\}_A\\)."},
   {q:"Quelles sont les inconnues d'un encastrement (en 2D) ?", a:"3 inconnues : X, Y (composantes de la réaction en force) et M_z (moment de l'encastrement). C'est la liaison la plus contraignante en 2D."},
@@ -25781,8 +25805,8 @@ const statCards = [
   {q:"Quel est le critère d'équilibre pour un solide soumis à exactement deux forces ?", a:"Les deux forces ont la même droite d'action (celle qui joint leurs points d'application), la même intensité et des sens opposés : \\(\\vec{F}_1 = -\\vec{F}_2\\). C'est le cas d'une bielle (deux articulations, masse négligée)."},
   {q:"Énoncer la propriété d'un solide en équilibre soumis à trois forces coplanaires non parallèles.", a:"Les trois forces sont concourantes (leurs lignes d'action se coupent en un même point I) et le triangle des forces est fermé : \\(\\vec{F}_1 + \\vec{F}_2 + \\vec{F}_3 = \\vec{0}\\)."},
   {q:"Qu'est-ce que le polygone des forces ?", a:"Si un solide est en équilibre sous n forces, le polygone formé en traçant les vecteurs bout à bout est fermé. Permet de déterminer graphiquement des forces inconnues en direction ou module."},
-  {q:"Énoncer la loi de Coulomb pour le frottement statique.", a:"\\(|T| \\leq f_s \\cdot N\\) où T est la réaction tangentielle, N la réaction normale et f_s le coefficient de frottement statique. Au seuil de glissement : \\(|T| = f_s \\cdot N\\)."},
-  {q:"Qu'est-ce que l'angle de frottement φ ?", a:"\\(\\varphi = \\arctan f\\) (ou \\(\\arctan f_s\\) pour l'adhérence). En adhérence, la réaction de contact reste dans le cône d'axe la normale et de demi-angle \\(\\varphi\\) ; au seuil du glissement, elle est sur le cône. Si l'équilibre exigeait une réaction hors du cône, il serait impossible : le solide glisse."},
+  {q:"Énoncer la loi de Coulomb pour le frottement statique.", a:"En adhérence : \\(|T| \\leq f_0\\,N\\), où \\(T\\) est l'effort tangentiel, \\(N\\) l'effort normal et \\(f_0\\) le coefficient d'adhérence ; au seuil du glissement, \\(|T| = f_0\\,N\\). Dès que le solide glisse : \\(|T| = f\\,N\\), avec \\(f\\) le coefficient de frottement (un peu plus petit que \\(f_0\\))."},
+  {q:"Qu'est-ce que l'angle de frottement φ ?", a:"\\(\\varphi = \\arctan f\\) (\\(\\varphi_0 = \\arctan f_0\\) pour l'adhérence). En adhérence, la réaction de contact reste dans le cône d'axe la normale et de demi-angle \\(\\varphi\\) ; au seuil du glissement, elle est sur le cône. Si l'équilibre exigeait une réaction hors du cône, il serait impossible : le solide glisse."},
   {q:"La réaction normale d'une surface sur un solide peut-elle être négative ?", a:"Non. La réaction normale est toujours ≥ 0 (la surface pousse le solide, elle ne peut pas le tirer). Si le calcul donne N < 0, le solide décolle de la surface → hypothèse de contact fausse."},
   {q:"Où s'applique le poids d'un solide ?", a:"Au centre de masse G (centre de gravité en champ uniforme). La résultante vaut \\(\\vec{P} = m\\vec{g}\\) et son point d'application est G."},
   {q:"Comment calcule-t-on le moment du poids par rapport à un pivot d'axe z en O ?", a:"\\(M_z(\\vec{P}) = -mg \\cdot x_G\\) où x_G est l'abscisse du centre de masse G par rapport à O. Si G est à droite du pivot, le poids tend à faire tourner dans le sens horaire."},
@@ -25792,17 +25816,17 @@ const statCards = [
   {q:"Comment recenser les actions extérieures sur un solide isolé ?", a:"1) Actions à distance : poids en G, forces magnétiques… 2) Actions de contact : réactions de toutes les liaisons (pivot, glissière, encastrement…) + surfaces d'appui. Attention : les forces internes entre parties du solide ne comptent pas."},
   {q:"Quelle est la différence entre un mécanisme isostatique et un mécanisme hyperstatique ?", a:"Isostatique (h = 0) : le PFS détermine toutes les inconnues de liaison, et le mécanisme se monte sans condition géométrique particulière. Hyperstatique (h > 0) : h inconnues restent indéterminées par la seule statique (il faut tenir compte des déformations), et h conditions géométriques (parallélisme, coaxialité, cotes) doivent être respectées pour le monter sans forcer. C'est le modèle du mécanisme qui est iso- ou hyperstatique, pas une liaison isolée."},
   {q:"Comment vérifie-t-on qu'un système plan est isostatique ?", a:"On compte les inconnues de liaison \\(I_s\\) et les équations du PFS \\(E_s\\) (3 par solide mobile isolé en 2D), on détermine la mobilité \\(m\\) en observant le mécanisme, puis \\(h = m + I_s - E_s\\) : isostatique si \\(h = 0\\). Pour une structure immobile (\\(m = 0\\)), \\(h = I_s - E_s\\)."},
-  {q:"Adhérence vs frottement (lois de Coulomb) ?", a:"Adhérence (pas de glissement) : |T| ≤ f·N, T inconnue déterminée par l'équilibre puis vérifiée. Glissement : |T| = f·N, T opposé à la vitesse de glissement."},
-  {q:"Que représente le cône de frottement (d'adhérence) ?", a:"Cône d'axe la normale et de demi-angle φ = arctan(f). Il y a adhérence tant que la réaction de contact reste dans le cône ; au seuil de glissement elle est sur le cône."},
+  {q:"Adhérence vs frottement (lois de Coulomb) ?", a:"Adhérence (pas de glissement) : \\(|T| \\leq f_0\\,N\\), \\(T\\) est une inconnue, donnée par l'équilibre. Glissement : \\(|T| = f\\,N\\), \\(\\vec T\\) opposé à la vitesse de glissement. Démarche : supposer l'adhérence, résoudre, puis vérifier l'inégalité ; si elle est fausse, reprendre le calcul en glissement."},
+  {q:"Que représente le cône de frottement (d'adhérence) ?", a:"Cône d'axe la normale au contact et de demi-angle \\(\\varphi = \\arctan f\\). En adhérence, la réaction reste dans le cône ; au seuil du glissement, elle est sur son bord. Usage graphique : au seuil, la direction de la réaction est connue (bord du cône), ce qui ferme le triangle des forces avec une inconnue de moins."},
   {q:"Qu'est-ce que l'arc-boutement ?", a:"Blocage par adhérence d'un solide quelle que soit l'intensité de l'effort moteur (système auto-bloquant), dû à la géométrie. On cherche la condition géométrique (avec f) de blocage en écrivant le PFS au seuil |T|=fN."},
-  {q:"Exemples d'arc-boutement ?", a:"Tiroir tiré près d'un bord qui se coince, échelle, serre-joint, excentrique de bridage. Recherché (serrage auto-bloquant) ou subi (grippage)."},
+  {q:"Exemples d'arc-boutement ?", a:"Recherché (blocage auto-serrant) : serre-joint, coin de calage, excentrique de bridage, bras coulissant de perceuse bloqué sur sa colonne. Subi (coincement) : tiroir tiré par une poignée excentrée, coulisseau au guidage trop court."},
   {q:"Degré de mobilité m d'un mécanisme ?", a:"Nombre de mouvements indépendants possibles (paramètres de mouvement libres). Un mécanisme peut être à la fois mobile (m≥1) et hyperstatique (h≥1)."},
   {q:"Quelles sont les trois densités d'effort du modèle local, et leurs unités ?", a:"Volumique \\( \\vec f_V \\) en N/m³ (pesanteur : \\( \\vec f_V = \\rho\\vec g \\)), surfacique \\( \\vec f_S \\) en N/m², c'est-à-dire en Pa (pression de contact ou d'un fluide), linéique \\( \\vec f_\\ell \\) en N/m (charge répartie sur une poutre). Effort élémentaire : \\( \\vec f_V\\,\\mathrm dV \\), \\( \\vec f_S\\,\\mathrm dS \\) ou \\( \\vec f_\\ell\\,\\mathrm d\\ell \\)."},
 {q:"Comment passe-t-on du modèle local d'une action à son torseur global ?", a:"En sommant les efforts élémentaires et leurs moments : \\( \\vec R = \\int \\mathrm d\\vec F \\) et \\( \\vec M(P) = \\int \\overrightarrow{PM}\\wedge\\mathrm d\\vec F \\). Pour des efforts parallèles, la résultante vaut l'aire du diagramme de charge et passe par son centre.", cat:'form'},
 {q:"Résultante d'une charge répartie uniforme \\( q \\), puis triangulaire de 0 à \\( q_0 \\), sur une longueur \\( \\ell \\) ?", a:"Uniforme : \\( R = q\\,\\ell \\), au milieu. Triangulaire : \\( R = q_0\\,\\ell/2 \\), aux deux tiers de la longueur depuis l'extrémité non chargée.", cat:'form'},
 {q:"Résultante d'une pression uniforme \\( p \\) sur une surface plane, puis sur un demi-cylindre de diamètre \\( D \\) et de longueur \\( L \\) ?", a:"Surface plane d'aire \\( S \\) : \\( R = p\\,S \\), normale, au centre de surface. Demi-cylindre : \\( R = p\\,D\\,L \\) (\\( p \\) fois l'aire projetée), selon l'axe de symétrie et passant par l'axe du cylindre. D'où la pression diamétrale d'un palier, \\( p = F/(DL) \\).", cat:'form'},
 {q:"Qu'est-ce qu'un glisseur ? Comment le reconnaître ?", a:"Un torseur de résultante non nulle dont le moment est nul en au moins un point, donc sur toute une droite parallèle à \\( \\vec R \\) (son axe) : c'est le modèle d'une force. Critère : \\( \\vec R \\neq \\vec 0 \\) et automoment \\( \\vec R\\cdot\\vec M(P) = 0 \\). En problème plan, toute action de résultante non nulle est un glisseur."},
-{q:"Qu'est-ce qu'un torseur couple ?", a:"Un torseur de résultante nulle, \\( \\{\\vec 0 \;;\; \\vec C\\} \\) : son moment est le même en tout point. Deux forces opposées portées par des droites parallèles distantes de \\( d \\) forment un couple d'intensité \\( C = F\\,d \\). C'est le modèle d'un couple moteur transmis par un arbre."},
+{q:"Qu'est-ce qu'un torseur couple ?", a:"Un torseur de résultante nulle, \\( \\{\\vec 0 \\;;\\; \\vec C\\} \\) : son moment est le même en tout point. Deux forces opposées portées par des droites parallèles distantes de \\( d \\) forment un couple d'intensité \\( C = F\\,d \\). C'est le modèle d'un couple moteur transmis par un arbre."},
 {q:"Règle du tiers central pour un appui plan ?", a:"Pression supposée linéaire sous une semelle de longueur \\( a \\) : tout l'appui reste comprimé si et seulement si la résultante normale passe dans le tiers central, \\( |e| \\leq a/6 \\). Alors \\( p_{\\max,\\min} = \\dfrac{N}{ab}\\left(1 \\pm \\dfrac{6e}{a}\\right) \\). Au-delà, une partie décolle ; le solide bascule pour \\( e = a/2 \\).", cat:'form'},
 {q:"Loi du frottement visqueux ?", a:"L'effort résistant est proportionnel à la vitesse relative : \\( \\vec F = -c\\,\\vec V_g \\) en translation (\\( c \\) en N·s/m), \\( C = -f_v\\,\\omega \\) en rotation (\\( f_v \\) en N·m·s/rad). Pas d'adhérence : l'effort s'annule à l'arrêt. Paliers lubrifiés, amortisseurs.", cat:'form'},
 {q:"Qu'est-ce que la résistance au roulement ?", a:"La déformation du contact décale l'action normale de la distance \\( \\delta \\) vers l'avant : un moment \\( \\delta N \\) s'oppose au roulement. Pour une roue de rayon \\( R \\) tirée par son axe, \\( F \\approx \\delta N/R \\). Ordres de grandeur de \\( \\delta \\) : 0,01 mm (bille de roulement), 0,5 mm (roue de wagon sur rail), quelques mm (pneu).", cat:'form'},
@@ -25811,7 +25835,8 @@ const statCards = [
 {q:"Angle limite d'adhérence d'un solide posé sur un plan incliné ?", a:"Poids et réaction du plan sont opposés : la réaction est verticale, inclinée de \\( \\alpha \\) sur la normale. Le solide tient tant que \\( \\tan\\alpha \\leq f_0 \\), soit \\( \\alpha \\leq \\varphi_0 = \\arctan f_0 \\), quelle que soit sa masse.", cat:'form'},
 {q:"Couple de frottement d'une garniture annulaire (rayons \\( r \\) et \\( R \\)) pressée par l'effort \\( F_a \\) ?", a:"Avec une pression uniforme : \\( C = f\\,F_a\\,\\dfrac{2}{3}\\,\\dfrac{R^3 - r^3}{R^2 - r^2} \\), presque \\( f F_a \\) fois le rayon moyen ; à multiplier par le nombre de faces frottantes (frein à disque, embrayage).", cat:'form'},
 {q:"Que donne le modèle plan pour deux liaisons symétriques par rapport au plan d'étude (deux roulements, deux charnières) ?", a:"Une seule liaison plane, dont l'effort calculé est la somme des deux. Si la géométrie et le chargement sont symétriques, chacune en porte la moitié ; sinon, il faut l'étude dans l'espace. Le modèle plan ignore aussi les conditions géométriques hors du plan : \\( h_{\\text{plan}} \\leq h \\)."},
-{q:"Condition d'arc-boutement d'un coulisseau de longueur de guidage \\( L \\), poussé parallèlement à son guidage à la distance \\( d \\) de l'axe ?", a:"Il touche son guide en deux points ; au seuil, \\( F\\,(1 - 2fd/L) = Q \\) (\\( Q \\) : effort résistant selon l'axe). Il est arc-bouté, aucune force ne le fait avancer, si \\( L \\leq 2 f d \\). Guidage : viser \\( L \\) nettement plus grand que \\( 2fd \\) ; serre-joint : \\( L \\leq 2fd \\) voulu.", cat:'form'}
+{q:"Condition d'arc-boutement d'un coulisseau de longueur de guidage \\( L \\), poussé parallèlement à son guidage à la distance \\( d \\) de l'axe ?", a:"Il touche son guide en deux points ; au seuil, \\( F\\,(1 - 2fd/L) = Q \\) (\\( Q \\) : effort résistant selon l'axe). Il est arc-bouté, aucune force ne le fait avancer, si \\( L \\leq 2 f d \\). Guidage : viser \\( L \\) nettement plus grand que \\( 2fd \\) ; serre-joint : \\( L \\leq 2fd \\) voulu.", cat:'form'},
+{q:"Dans un mécanisme à plusieurs solides, comment choisir et justifier les isolements ?", a:"Chaque système isolé doit avoir l'action cherchée sur sa frontière et pas plus d'inconnues extérieures que d'équations (3 en plan). Ordre : d'abord les solides soumis à deux glisseurs (bielles, vérins : direction connue), puis le solide qui porte l'action donnée ; les résultats passent d'un isolement à l'autre par les actions réciproques. En plan, tout le mécanisme fournit \\(3(n-1)\\) équations."}
 ];
 
 const statFlash = makeFlash(statCards,'stat','stat-flash-content','stat-flash-prog','stat-stats');
@@ -29908,140 +29933,6 @@ const ppmFlash = makeFlash(ppmCards,'ppm','ppm-flash-content','ppm-flash-prog','
     if($('tr-anim').checked) startLoop(); else stopLoop();
   }
   window.drawTrain = drawTrain;
-})();
-
-/* ============================================== */
-/* ====== STATIQUE — ÉCHELLE (PFS + frottement) = */
-/* ============================================== */
-(function(){
-  const canvas = document.getElementById('stat-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const dpr = window.devicePixelRatio || 1;
-  const $ = id => document.getElementById(id);
-
-  function fmt(x,n){ if(!isFinite(x)) return '∞'; return (Math.round(x*10**n)/10**n).toString().replace('.',','); }
-
-  function arrow(x1,y1,x2,y2,color,label,lblColor){
-    ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=2.4;
-    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-    const a=Math.atan2(y2-y1,x2-x1), h=8;
-    ctx.beginPath(); ctx.moveTo(x2,y2);
-    ctx.lineTo(x2-h*Math.cos(a-0.4), y2-h*Math.sin(a-0.4));
-    ctx.lineTo(x2-h*Math.cos(a+0.4), y2-h*Math.sin(a+0.4));
-    ctx.closePath(); ctx.fill();
-    if(label){ ctx.fillStyle=lblColor||color; ctx.font='700 12px JetBrains Mono, monospace';
-      ctx.fillText(label, x2 + 6*Math.cos(a) + (Math.cos(a)<0?-26:2), y2 + 6*Math.sin(a) + (Math.sin(a)>0?14:-4)); }
-  }
-
-  function render(){
-    const panel=$('stat-simu'); if(panel && !panel.classList.contains('active')) return;
-    const r=canvas.getBoundingClientRect();
-    canvas.width=r.width*dpr; canvas.height=r.height*dpr;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    const W=r.width, H=r.height, C=getCanvasColors();
-
-    const theta = (+$('stat-theta').value)*Math.PI/180;
-    const f = +$('stat-f').value;
-    const s = +$('stat-s').value;
-    const Q = +$('stat-q').value;
-    const P = 1;
-    const showCone = $('stat-cone').checked;
-
-    // --- statique (PFS) ---
-    const Nmur = (P/2 + Q*s)/Math.tan(theta);   // = T
-    const T = Nmur;
-    const N = P + Q;
-    const ratio = T/(f*N);
-    const stable = ratio <= 1;
-    const thetaMin = Math.atan((P/2 + Q*s)/(f*(P+Q)));
-
-    ctx.clearRect(0,0,W,H);
-
-    // --- géométrie ---
-    const yFloor=H-44, xWall=64;
-    const Lpx = Math.min((yFloor-40)/Math.sin(theta), (W-xWall-130)/Math.cos(theta));
-    const Ax=xWall+Lpx*Math.cos(theta), Ay=yFloor;     // pied
-    const Bx=xWall, By=yFloor-Lpx*Math.sin(theta);     // sommet (sur le mur)
-    const Gx=(Ax+Bx)/2, Gy=(Ay+By)/2;                  // centre (poids échelle)
-    const Qx=Ax+(Bx-Ax)*s, Qy=Ay+(By-Ay)*s;            // position opérateur
-
-    // sol + mur (hachurés)
-    ctx.strokeStyle=C.ink; ctx.lineWidth=2.2;
-    ctx.beginPath(); ctx.moveTo(20,yFloor); ctx.lineTo(W-16,yFloor); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(xWall,yFloor); ctx.lineTo(xWall,28); ctx.stroke();
-    ctx.strokeStyle=C.muted; ctx.lineWidth=1;
-    for(let x=30;x<W-20;x+=16){ ctx.beginPath(); ctx.moveTo(x,yFloor); ctx.lineTo(x-9,yFloor+9); ctx.stroke(); }
-    for(let y=34;y<yFloor;y+=16){ ctx.beginPath(); ctx.moveTo(xWall,y); ctx.lineTo(xWall-9,y-9); ctx.stroke(); }
-    ctx.fillStyle=C.muted; ctx.font='12px JetBrains Mono, monospace'; ctx.textAlign='left';
-    ctx.save(); ctx.translate(xWall-14, (28+yFloor)/2); ctx.rotate(-Math.PI/2); ctx.textAlign='center';
-    ctx.fillText('mur lisse', 0, 0); ctx.restore();
-    ctx.fillText('sol (adhérence f)', 30, yFloor+22);
-
-    // échelle (barreaux)
-    ctx.strokeStyle=__CVchap(ctx.canvas); ctx.lineWidth=5; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(Ax,Ay); ctx.lineTo(Bx,By); ctx.stroke();
-    ctx.lineCap='butt';
-    // opérateur (point)
-    ctx.fillStyle=C.accent; ctx.beginPath(); ctx.arc(Qx,Qy,6,0,2*Math.PI); ctx.fill();
-
-    // angle θ
-    ctx.strokeStyle=C.muted; ctx.lineWidth=1.2;
-    ctx.beginPath(); ctx.arc(Ax,Ay,26,Math.PI,Math.PI+ (Math.PI/2 - (Math.PI/2-theta)) ,true); ctx.stroke();
-    ctx.fillStyle=C.ink; ctx.font='12px JetBrains Mono, monospace';
-    ctx.fillText('θ='+Math.round(theta*180/Math.PI)+'°', Ax-58, Ay-6);
-
-    // --- forces ---
-    const Fmax=Math.max(P,Q,N,Nmur,Math.abs(T),0.001);
-    const k = 52/Fmax;
-    const L = v => Math.max(12, Math.min(78, v*k));
-    // poids échelle P (vers le bas, en G)
-    arrow(Gx,Gy,Gx,Gy+L(P),C.amber,'P', C.amber);
-    // poids opérateur Q
-    if(Q>0.01) arrow(Qx,Qy,Qx,Qy+L(Q),C.accent,'Q='+fmt(Q,1), C.accent);
-    // réaction mur (horizontale, +x) en B
-    arrow(Bx,By,Bx+L(Nmur),By,C.green,'N_mur', C.green);
-    // réaction sol : N (haut) + T (vers le mur, -x) en A
-    arrow(Ax,Ay,Ax,Ay-L(N),C.accent2,'N', C.accent2);
-    if(T>0.01) arrow(Ax,Ay,Ax-L(T),Ay,C.accent2,'T', C.accent2);
-
-    // --- cône d'adhérence en A ---
-    if(showCone){
-      const phi=Math.atan(f), cl=Math.min(120,Lpx*0.7);
-      ctx.strokeStyle=stable?C.green:C.accent; ctx.setLineDash([5,4]); ctx.lineWidth=1.4;
-      ctx.beginPath(); ctx.moveTo(Ax,Ay); ctx.lineTo(Ax-cl*Math.sin(phi),Ay-cl*Math.cos(phi)); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(Ax,Ay); ctx.lineTo(Ax+cl*Math.sin(phi),Ay-cl*Math.cos(phi)); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle=C.muted; ctx.font='12px JetBrains Mono, monospace';
-      ctx.fillText('cône φ=arctan f', Ax+6, Ay-cl*Math.cos(phi)-2);
-      // résultante sol R = (−T, −N) ; angle/vertical = atan(T/N)
-      const Rm=Math.sqrt(T*T+N*N);
-      arrow(Ax,Ay,Ax - L(N)*(T/Rm)*0.0 - (T/Rm)*Math.min(95,Rm*k), Ay - (N/Rm)*Math.min(95,Rm*k),
-            stable?C.green:C.accent, 'R', stable?C.green:C.accent);
-    }
-
-    // --- badge + info ---
-    const badge=$('stat-regime-display');
-    badge.textContent = stable
-      ? 'ÉQUILIBRE — l\'échelle tient (T ≤ f·N), réaction dans le cône'
-      : 'GLISSEMENT — l\'échelle glisse (T > f·N), il faut redresser';
-    badge.className='regime-badge '+(stable?'pseudo':'aperiodique');
-    $('stat-info-nmur').textContent = fmt(Nmur,3)+'  (× P)';
-    $('stat-info-sol').textContent  = 'N = '+fmt(N,2)+'  ·  T = '+fmt(T,3)+'  (× P)';
-    $('stat-info-ratio').textContent= fmt(ratio,3)+(stable?'  ≤ 1 ✓':'  > 1 ✗');
-    $('stat-info-thetac').textContent = fmt(thetaMin*180/Math.PI,1)+'°'+(theta>=thetaMin?'  (θ au-dessus → stable)':'  (θ en-dessous → glisse)');
-    $('stat-info-detail').innerHTML = 'Avec ces réglages : θ = '+Math.round(theta*180/Math.PI)+'°, f = '+fmt(f,2)+
-      ', opérateur à s = '+fmt(s,2)+', Q/P = '+fmt(Q,1)+'. '+
-      (stable ? 'On peut descendre jusqu\'à θ_min = '+fmt(thetaMin*180/Math.PI,1)+'° avant glissement.'
-              : 'Il faut un angle ≥ '+fmt(thetaMin*180/Math.PI,1)+'° (ou plus d\'adhérence) pour l\'équilibre.');
-  }
-
-  const SLID={ 'stat-theta':v=>Math.round(v)+'°', 'stat-f':v=>fmt(+v,2), 'stat-s':v=>fmt(+v,2), 'stat-q':v=>fmt(+v,1) };
-  Object.keys(SLID).forEach(id=>{ const el=$(id); el.addEventListener('input',()=>{ $(id+'-val').textContent=SLID[id](el.value); render(); }); });
-  $('stat-cone').addEventListener('change',()=>{ $('stat-cone-val').textContent=$('stat-cone').checked?'affiché':'masqué'; render(); });
-
-  function drawStat(){ render(); }
-  window.drawStat = drawStat;
 })();
 
 /* ============================================== */
