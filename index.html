@@ -2417,6 +2417,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #og-canvas{ --h:480px; }
 #sig-canvas{ --h:500px; }
 #po-canvas{ --h:520px; }
+#rlc-canvas{ --h:600px; }   /* deux graphes en fonction du temps ; portrait de phase et énergie ; trois graphes en fréquence */
 #rsx-canvas{ --h:540px; }
 #cvs-canvas{ --h:620px; }   /* schéma (1/3) + tension, courants, bande des interrupteurs passants */
 #msol-canvas{ --h:500px; }
@@ -4587,48 +4588,51 @@ window.__rendreFocus = function(op, repli){
 <!-- ============ RLC : SIMULATEUR ============ -->
 <section class="panel" id="rlc-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur RLC</h2>
-  <p class="lead">Manipule \(R\), \(L\), \(C\) et observe les régimes. Le badge de couleur t'indique le régime en cours.</p>
-  
+  <h2>Simulateur — Circuit RLC série</h2>
+  <p class="lead">Les situations du cours sur un même circuit : décharge d'un condensateur (régime libre, §3), réponse à un échelon de tension (§4), portrait de phase et énergie (§11), résonances en intensité et en tension (§6). Avec \(R=0\), c'est le circuit LC du §1 ; avec les valeurs par défaut de \(L\) et \(C\), le régime critique est atteint vers \(R=141\ \Omega\).</p>
   <div class="mode-switch">
-    <button class="active" data-mode="libre">Régime libre</button>
-    <button data-mode="echelon">Réponse à un échelon</button>
-    <button data-mode="forced">Régime forcé (Bode)</button>
+    <button class="active" data-rlc-mode="libre">Régime libre</button>
+    <button data-rlc-mode="echelon">Réponse à un échelon</button>
+    <button data-rlc-mode="phase">Portrait de phase</button>
+    <button data-rlc-mode="force">Régime forcé</button>
   </div>
-  
-  <div id="regime-display" class="regime-badge">—</div>
-  
+  <span class="regime-badge pseudo" id="rlc-badge">Pseudo-périodique : Q = 3,54 &gt; 1/2 (régime critique pour R = 141 Ω)</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>R (Ω)</label>
-      <input type="range" id="R" min="0.5" max="200" step="0.5" value="20">
-      <span class="value" id="R-val">20 Ω</span>
+    <div class="control" id="rlc-R-ctrl">
+      <label for="rlc-R">Résistance totale R</label>
+      <input type="range" id="rlc-R" min="0" max="500" step="1" value="20">
+      <span class="value" id="rlc-R-val">20 Ω</span>
     </div>
-    <div class="control">
-      <label>L (mH)</label>
-      <input type="range" id="L" min="1" max="200" step="1" value="50">
-      <span class="value" id="L-val">50 mH</span>
+    <div class="control" id="rlc-L-ctrl">
+      <label for="rlc-L">Inductance L</label>
+      <input type="range" id="rlc-L" min="1" max="200" step="1" value="50">
+      <span class="value" id="rlc-L-val">50 mH</span>
     </div>
-    <div class="control">
-      <label>C (µF)</label>
-      <input type="range" id="C" min="0.1" max="100" step="0.1" value="10">
-      <span class="value" id="C-val">10 µF</span>
+    <div class="control" id="rlc-C-ctrl">
+      <label for="rlc-C">Capacité C</label>
+      <input type="range" id="rlc-C" min="0.1" max="100" step="0.1" value="10">
+      <span class="value" id="rlc-C-val">10,0 µF</span>
     </div>
-    <div class="control" id="freq-ctrl" style="display:none">
-      <label>f excitation (Hz)</label>
-      <input type="range" id="F" min="10" max="2000" step="5" value="225">
-      <span class="value" id="F-val">225 Hz</span>
+    <div class="control" id="rlc-x-ctrl" style="display:none">
+      <label for="rlc-x">Fréquence du générateur</label>
+      <input type="range" id="rlc-x" min="-120" max="120" step="1" value="0">
+      <span class="value" id="rlc-x-val">1,00 f₀</span>
+    </div>
+    <div class="control" id="rlc-anim-ctrl">
+      <label for="rlc-anim">Animation</label>
+      <input type="checkbox" id="rlc-anim" checked style="width:auto;align-self:start">
+      <span class="value" id="rlc-anim-val">oui</span>
     </div>
   </div>
-  
-  <canvas id="sim-canvas"></canvas>
-  
+  <canvas id="rlc-canvas"></canvas>
   <div class="sim-info">
-    <div><span class="lbl">Pulsation propre <span class="g">ω₀</span></span><span id="info-w0">—</span></div>
-    <div><span class="lbl">Fréquence propre <span class="g">f₀</span></span><span id="info-f0">—</span></div>
-    <div><span class="lbl">Facteur de qualité <span class="g">Q</span></span><span id="info-Q">—</span></div>
-    <div><span class="lbl" id="info-tau-lbl">Constante de temps <span class="g">τ</span></span><span id="info-tau">—</span></div>
+    <div><span class="lbl" id="rlc-l1">—</span><span id="rlc-i1">—</span></div>
+    <div><span class="lbl" id="rlc-l2">—</span><span id="rlc-i2">—</span></div>
+    <div><span class="lbl" id="rlc-l3">—</span><span id="rlc-i3">—</span></div>
+    <div><span class="lbl" id="rlc-l4">—</span><span id="rlc-i4">—</span></div>
+    <div><span class="lbl" id="rlc-l5">—</span><span id="rlc-i5">—</span></div>
   </div>
+  <p class="notice">Modèle du cours : \(\ddot u_C+\dfrac{\omega_0}{Q}\,\dot u_C+\omega_0^2\,u_C=\omega_0^2\,e(t)\), résolu exactement (§3, §4) ; \(R\) est la résistance totale du circuit (bobine et générateur compris). Régime libre : condensateur chargé sous \(U_0=5\ \text{V}\), courant initial nul ; échelon \(E=5\ \text{V}\), circuit au repos ; régime forcé : \(e=E_m\cos\omega t\) avec \(E_m=2\ \text{V}\), fréquence en échelle logarithmique, bande passante grisée. Portrait de phase en coordonnées réduites \(u_C/U_0\) et \(i/I_0\), avec \(I_0=U_0\sqrt{C/L}\) : le carré de la distance à l'origine est l'énergie rapportée à l'énergie initiale.</p>
 </div>
 </section>
 
@@ -20490,48 +20494,13 @@ function toggleSol(btn){
   if(window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([sol]).then(()=>{ if(ouverte && window.__apresRendu) window.__apresRendu(sol); }).catch(()=>{});
 }
 
-/* ============================================== */
-/* ============== RLC SIMULATEUR ================ */
-/* ============================================== */
-const canvas = document.getElementById('sim-canvas');
-const ctx = canvas.getContext('2d');
-let mode = 'libre';
-
-document.querySelectorAll('#chap-rlc .mode-switch button').forEach(b=>{
-  b.addEventListener('click',()=>{
-    document.querySelectorAll('#chap-rlc .mode-switch button').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active');
-    mode = b.dataset.mode;
-    document.getElementById('freq-ctrl').style.display = mode==='forced'?'flex':'none';
-    drawSim();
-  });
-});
-
-['R','L','C','F'].forEach(id=>{
-  const el = document.getElementById(id);
-  el.addEventListener('input',()=>{
-    const units = {R:' Ω',L:' mH',C:' µF',F:' Hz'};
-    document.getElementById(id+'-val').textContent = el.value + units[id];
-    drawSim();
-  });
-});
-
+/* Simulateur du circuit RLC série (drawSim) : chapitres/interactif/rlc.js, chargé à la première
+   ouverture de son onglet (amorce posée par « SCHÉMAS INTERACTIFS ET SIMULATEURS À LA DEMANDE »). */
 function resizeCanvas(c){
   const r = c.getBoundingClientRect();
   c.width = r.width * devicePixelRatio;
   c.height = r.height * devicePixelRatio;
   c.getContext('2d').setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-}
-
-function getParams(){
-  const R = parseFloat(document.getElementById('R').value);
-  const L = parseFloat(document.getElementById('L').value) * 1e-3;
-  const C = parseFloat(document.getElementById('C').value) * 1e-6;
-  const F = parseFloat(document.getElementById('F').value);
-  const w0 = 1/Math.sqrt(L*C);
-  const Q = (1/R)*Math.sqrt(L/C);
-  const tau = 2*L/R;
-  return {R,L,C,F,w0,Q,tau};
 }
 
 /* ── Couleurs canvas dynamiques (suit le thème clair/sombre) ── */
@@ -20813,263 +20782,6 @@ window.__TTS = (function(){
   return { ok, speak, stop, detectLang, lecture, cleanForSpeech: (t, l) => cleanForSpeech(t, l) };
 })();
 
-function drawSim(){
-  if(!document.getElementById('rlc-simu').classList.contains('active')) return;
-  resizeCanvas(canvas);
-  const {R,L,C,F,w0,Q,tau} = getParams();
-  const W = canvas.width/devicePixelRatio, H = canvas.height/devicePixelRatio;
-  
-  ctx.clearRect(0,0,W,H);
-  ctx.strokeStyle = getCanvasColors().grid;
-  ctx.lineWidth = 1;
-  for(let x=0;x<W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
-  for(let y=0;y<H;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
-  
-  ctx.strokeStyle = getCanvasColors().ink;
-  ctx.lineWidth = 1.5;
-  const padL = 50, padR = 20, padT = 25, padB = 35;
-  const y0 = H/2;
-  ctx.beginPath();
-  ctx.moveTo(padL,padT);ctx.lineTo(padL,H-padB);
-  ctx.moveTo(padL,y0);ctx.lineTo(W-padR,y0);
-  ctx.stroke();
-  
-  let regime, regimeClass;
-  const nb = window.__nb || ((x, d) => x.toFixed(d));
-  if(Q < 0.5){regime = 'Apériodique · Q = '+nb(Q,2)+' < 0,5';regimeClass='aperiodique'}
-  else if(Math.abs(Q-0.5) < 0.02){regime = 'Critique · Q ≈ 0,5';regimeClass='critique'}
-  else{regime = 'Pseudo-périodique · Q = '+nb(Q,2);regimeClass='pseudo'}
-
-  const lblTau = document.getElementById('info-tau-lbl');
-  if(mode==='libre' || mode==='echelon'){
-    if(mode==='libre') drawLibre(W,H,padL,padR,padT,padB,y0,{R,L,C,w0,Q,tau});
-    else drawEchelon(W,H,padL,padR,padT,padB,y0,{R,L,C,w0,Q,tau});
-    if(lblTau && lblTau.__m !== 't'){ lblTau.__m = 't'; lblTau.innerHTML = 'Constante de temps <span class="g">τ</span>'; }
-    document.getElementById('info-tau').textContent = nb(tau*1000, 1)+' ms';
-  } else {
-    drawForced(W,H,padL,padR,padT,padB,y0,{R,L,C,F,w0,Q,tau});
-    regime = 'Régime forcé · f₀ = '+nb(w0/(2*Math.PI), 0)+' Hz';
-    regimeClass = 'pseudo';
-    if(lblTau && lblTau.__m !== 'b'){ lblTau.__m = 'b'; lblTau.innerHTML = 'Bande passante <span class="g">Δω</span>'; }
-    document.getElementById('info-tau').textContent = nb(w0/Q, 0)+' rad/s';
-  }
-  
-  const badge = document.getElementById('regime-display');
-  badge.textContent = regime;
-  badge.className = 'regime-badge ' + regimeClass;
-  
-  document.getElementById('info-w0').textContent = nb(w0, 0)+' rad/s';
-  document.getElementById('info-f0').textContent = nb(w0/(2*Math.PI), 0)+' Hz';
-  document.getElementById('info-Q').textContent = nb(Q, 2);
-}
-
-function drawLibre(W,H,padL,padR,padT,padB,y0,p){
-  const xMax = W - padR, xRange = xMax - padL;
-  const tMax = 8/p.w0 * Math.max(1, p.Q*0.5);
-  const yScale = (H/2 - padT) * 0.8;
-  const w0 = p.w0, Q = p.Q;
-  let uFn;
-  
-  if(Q > 0.5 + 1e-3){
-    const wp = w0 * Math.sqrt(1 - 1/(4*Q*Q));
-    const alpha = w0/(2*Q);
-    uFn = t => Math.exp(-alpha*t) * (Math.cos(wp*t) + (alpha/wp)*Math.sin(wp*t));
-  } else if(Q < 0.5 - 1e-3){
-    const delta = w0*Math.sqrt(1/(4*Q*Q) - 1);
-    const alpha = w0/(2*Q);
-    const r1 = -alpha + delta, r2 = -alpha - delta;
-    const A = -r2/(r1-r2), B = r1/(r1-r2);
-    uFn = t => A*Math.exp(r1*t) + B*Math.exp(r2*t);
-  } else {
-    uFn = t => (1 + w0*t)*Math.exp(-w0*t);
-  }
-  
-  ctx.fillStyle = getCanvasColors().ink;   // grandeurs en serif italique (SPEC §5.5)
-  __grandeur(ctx, 'u_C / U_0', padL+6, padT-9);
-  __grandeur(ctx, 't', W-padR-10, y0+18);
-  ctx.fillStyle = getCanvasColors().muted;
-  ctx.font = '12px JetBrains Mono';
-  
-  ctx.strokeStyle = __CVchap(ctx.canvas);   // courbe principale : encre du chapitre
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  const N = 600;
-  for(let i=0;i<=N;i++){
-    const t = (i/N)*tMax;
-    const u = uFn(t);
-    const x = padL + (i/N)*xRange;
-    const y = y0 - u*yScale;
-    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-  }
-  ctx.stroke();
-  
-  if(Q > 0.5 + 1e-3){
-    ctx.strokeStyle = __hexAlpha(getCanvasColors().muted, 0.75);
-    ctx.setLineDash([4,4]);
-    ctx.lineWidth = 1;
-    const alpha = w0/(2*Q);
-    const wp = w0 * Math.sqrt(1 - 1/(4*Q*Q));
-    const ampMax = Math.sqrt(1 + (alpha/wp)*(alpha/wp));
-    for(const sign of [1,-1]){
-      ctx.beginPath();
-      for(let i=0;i<=N;i++){
-        const t = (i/N)*tMax;
-        const env = sign*ampMax*Math.exp(-alpha*t);
-        const x = padL + (i/N)*xRange;
-        const y = y0 - env*yScale;
-        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-      }
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-  }
-  
-  ctx.fillStyle = getCanvasColors().ink;
-  ctx.font = '12px JetBrains Mono';
-  ctx.fillText('1',padL-15,y0-yScale+4);
-  ctx.beginPath();
-  ctx.moveTo(padL-3,y0-yScale);ctx.lineTo(padL+3,y0-yScale);
-  ctx.stroke();
-}
-
-function drawEchelon(W,H,padL,padR,padT,padB,y0,p){
-  // Réponse à un échelon E=1 : u_C(0)=0, du_C/dt(0)=0, asymptote E=1
-  const xMax = W - padR, xRange = xMax - padL;
-  const tMax = 8/p.w0 * Math.max(1, p.Q*0.5);
-  // axis : 0 en bas, E en haut (asymptote)
-  const yBase = H - padB;
-  const yTop = padT + 20;
-  const yScale = (yBase - yTop) / 1.3; // 1.3 pour laisser de la marge si dépassement
-  const w0 = p.w0, Q = p.Q;
-  let uFn;
-  
-  if(Q > 0.5 + 1e-3){
-    const wp = w0 * Math.sqrt(1 - 1/(4*Q*Q));
-    const alpha = w0/(2*Q);
-    // u_C(t) = E [1 - e^{-αt}(cos(ωt) + (α/ω) sin(ωt))]
-    uFn = t => 1 - Math.exp(-alpha*t) * (Math.cos(wp*t) + (alpha/wp)*Math.sin(wp*t));
-  } else if(Q < 0.5 - 1e-3){
-    const delta = w0*Math.sqrt(1/(4*Q*Q) - 1);
-    const alpha = w0/(2*Q);
-    const r1 = -alpha + delta, r2 = -alpha - delta;
-    // Solution homog. : A e^{r1 t} + B e^{r2 t} avec sol. particulière 1
-    // CI : 1 + A + B = 0  →  A + B = -1
-    //      r1 A + r2 B = 0  →  B = -r1 A / r2
-    // A (1 - r1/r2) = -1  →  A = -r2/(r2 - r1)... attention signes :
-    // A = -r2/(r1 - r2), B = r1/(r1 - r2)  (mêmes coefs que régime libre, MAIS appliqués à -1)
-    const A = r2/(r1-r2);   // tel que A+B = -1 et r1 A + r2 B = 0
-    const B = -r1/(r1-r2);
-    uFn = t => 1 + A*Math.exp(r1*t) + B*Math.exp(r2*t);
-  } else {
-    // critique : u_C(t) = E [1 - (1+ω₀t) e^{-ω₀t}]
-    uFn = t => 1 - (1 + w0*t)*Math.exp(-w0*t);
-  }
-  
-  ctx.fillStyle = getCanvasColors().ink;   // grandeurs en serif italique (SPEC §5.5)
-  __grandeur(ctx, 'u_C / E', padL+6, padT-9);
-  __grandeur(ctx, 't', W-padR-10, yBase+18);
-  ctx.fillStyle = getCanvasColors().muted;
-  ctx.font = '12px JetBrains Mono';
-  
-  // Ligne asymptote E
-  const yE = yBase - 1*yScale;
-  ctx.strokeStyle = __CVA('accent2',0.4);
-  ctx.setLineDash([3,3]);
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(padL,yE);ctx.lineTo(W-padR,yE);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = __CV().accent2;
-  ctx.fillText('E', padL-15, yE+4);
-  
-  // Ligne 0 (référence axe horizontal déjà à y0 mais ici on veut le 0 en bas)
-  ctx.strokeStyle = getCanvasColors().ink;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(padL, yBase);ctx.lineTo(W-padR, yBase);
-  ctx.stroke();
-  ctx.fillStyle = getCanvasColors().ink;
-  ctx.fillText('0', padL-15, yBase+4);
-  
-  // Courbe u_C(t)
-  ctx.strokeStyle = __CVchap(ctx.canvas);
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  const N = 600;
-  for(let i=0;i<=N;i++){
-    const t = (i/N)*tMax;
-    const u = uFn(t);
-    const px = padL + (i/N)*xRange;
-    const py = yBase - u*yScale;
-    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
-  }
-  ctx.stroke();
-  
-  // Label régime + indications
-  ctx.fillStyle = getCanvasColors().muted;
-  ctx.font = '12px JetBrains Mono';
-  ctx.fillText(tMax.toFixed(3).replace(/0+$/,'')+' s', W-padR-50, yBase+30);
-}
-
-function drawForced(W,H,padL,padR,padT,padB,y0,p){
-  const xMax = W - padR, xRange = xMax - padL;
-  const fmin = 1, fmax = 5*p.w0/(2*Math.PI);
-  const N = 400;
-  
-  const amps = [];
-  let ampMax = 0;
-  for(let i=0;i<=N;i++){
-    const f = fmin * Math.pow(fmax/fmin, i/N);
-    const w = 2*Math.PI*f;
-    const denom = Math.sqrt(Math.pow(p.w0*p.w0 - w*w,2) + Math.pow(p.w0*w/p.Q,2));
-    const A = p.w0*p.w0 / denom;
-    amps.push({f,w,A});
-    if(A > ampMax) ampMax = A;
-  }
-  const norm = Math.max(ampMax, 1.2);
-  
-  ctx.strokeStyle = __CVchap(ctx.canvas);
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  amps.forEach((pt,i)=>{
-    const x = padL + (i/N)*xRange;
-    const y = (H-padB) - (pt.A/norm)*(H-padB-padT);
-    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-  });
-  ctx.stroke();
-  
-  const idxF0 = Math.round(Math.log(p.w0/(2*Math.PI)/fmin)/Math.log(fmax/fmin)*N);
-  if(idxF0 >= 0 && idxF0 <= N){
-    const x = padL + (idxF0/N)*xRange;
-    ctx.strokeStyle = __CV().accent;
-    ctx.setLineDash([3,3]);
-    ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,H-padB);ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().accent;
-    __grandeur(ctx, 'f_0', x+5, H-padB-8);   // en bas du repère : la courbe passe en haut à f₀
-  }
-  
-  const idxF = Math.round(Math.log(p.F/fmin)/Math.log(fmax/fmin)*N);
-  if(idxF >= 0 && idxF <= N){
-    const x = padL + (idxF/N)*xRange;
-    const A = amps[idxF].A;
-    const y = (H-padB) - (A/norm)*(H-padB-padT);
-    ctx.fillStyle = __CV().green;
-    ctx.beginPath();ctx.arc(x,y,5,0,2*Math.PI);ctx.fill();
-    ctx.fillStyle = getCanvasColors().ink;
-    ctx.font = '12px JetBrains Mono';
-    const tH = `|H| = ${A.toFixed(2)}`, wH = ctx.measureText(tH).width;
-    __texteDetoure(ctx, tH, (x+8+wH > W-padR) ? x-8-wH : x+8, y-6);
-  }
-  
-  ctx.fillStyle = getCanvasColors().ink;   // grandeur en serif italique ; échelle en mono
-  __grandeur(ctx, '|u_C / e|', padL+5, padT+12);
-  ctx.fillStyle = getCanvasColors().muted;
-  ctx.font = '12px JetBrains Mono';
-  ctx.fillText('log(f)',W-padR-50,H-padB+22);
-}
-
 window.addEventListener('resize',()=>{drawSim();if(typeof drawOpt==='function')drawOpt();if(typeof drawOsc==='function')drawOsc();if(typeof drawSer==='function')drawSer();if(typeof drawLin==='function')drawLin();if(typeof drawOxred==='function')drawOxred();if(typeof drawConiques==='function')drawConiques();if(typeof drawCourbesParam==='function')drawCourbesParam();if(typeof drawTrain==='function')drawTrain();if(typeof drawStat==='function')drawStat();if(typeof drawSys2==='function')drawSys2();if(typeof drawPend==='function')drawPend();if(typeof drawSys1==='function')drawSys1();if(typeof drawWave==='function')drawWave();if(typeof drawOrbit==='function')drawOrbit();if(typeof drawYoung==='function')drawYoung();if(typeof drawEstat==='function')drawEstat();if(typeof drawCycle==='function')drawCycle();if(typeof drawCplx==='function')drawCplx();if(typeof drawSuite==='function')drawSuite();if(typeof drawRdm==='function')drawRdm();if(typeof drawEmagB==='function')drawEmagB();if(typeof drawMgsB==='function')drawMgsB()});
 
 /* ============================================== */
@@ -21078,12 +20790,12 @@ window.addEventListener('resize',()=>{drawSim();if(typeof drawOpt==='function')d
 const rlcCards = [
   {q:"Quelle est l'expression de la pulsation propre ω₀ d'un circuit RLC série ?", a:"ω₀ = 1/√(LC)", cat:'form'},
   {q:"Quelle est l'expression de la période propre T₀ ?", a:"T₀ = 2π√(LC)", cat:'form'},
-  {q:"Comment exprimer le facteur de qualité Q (trois formes équivalentes) ?", a:"Q = (1/R)·√(L/C) = L·ω₀/R = 1/(R·C·ω₀)", cat:'form'},
-  {q:"Quelle est la forme canonique de l'équation différentielle d'un RLC série en u_C ?", a:"ü_C + (ω₀/Q)·u̇_C + ω₀²·u_C = ω₀²·e(t)", cat:'form'},
+  {q:"Comment exprimer le facteur de qualité Q (trois formes équivalentes) ?", a:"\\( Q = \\dfrac1R\\sqrt{\\dfrac LC} = \\dfrac{L\\omega_0}{R} = \\dfrac{1}{RC\\omega_0} \\)", cat:'form'},
+  {q:"Quelle est la forme canonique de l'équation différentielle d'un RLC série en u_C ?", a:"\\( \\ddot u_C + \\dfrac{\\omega_0}{Q}\\,\\dot u_C + \\omega_0^2\\,u_C = \\omega_0^2\\,e(t) \\)", cat:'form'},
   {q:"À quelle condition sur Q obtient-on un régime pseudo-périodique ?", a:"Quand Q > 1/2 : le système oscille en s'amortissant."},
   {q:"À quelle condition sur Q obtient-on un régime critique ?", a:"Quand Q = 1/2 : retour le plus rapide sans oscillation."},
   {q:"À quelle condition sur Q obtient-on un régime apériodique ?", a:"Quand \\( Q \\lt 1/2 \\), c'est-à-dire \\( R \\gt R_c = 2\\sqrt{L/C} \\) : retour sans oscillation (au plus un passage par la valeur finale), plus lent qu'au régime critique."},
-  {q:"Quelle est l'expression de la pseudo-pulsation ω en régime pseudo-périodique ?", a:"\\( \\omega_p = \\omega_0\\sqrt{1 - \\dfrac{1}{4Q^2}} \\), toujours inférieure à \\( \\omega_0 \\). On la note \\( \\omega_p \\) pour ne pas la confondre avec la pulsation \\( \\omega \\) imposée par un générateur.", cat:'form'},
+  {q:"Quelle est l'expression de la pseudo-pulsation \\( \\omega_p \\) en régime pseudo-périodique ?", a:"\\( \\omega_p = \\omega_0\\sqrt{1 - \\dfrac{1}{4Q^2}} \\), toujours inférieure à \\( \\omega_0 \\). On la note \\( \\omega_p \\) pour ne pas la confondre avec la pulsation \\( \\omega \\) imposée par un générateur.", cat:'form'},
   {q:"Quelle est la constante de temps τ de l'enveloppe en régime pseudo-périodique ?", a:"τ = 2Q/ω₀ = 2L/R", cat:'form'},
   {q:"Quelle grandeur est continue dans une bobine au moment d'une commutation ?", a:"Le courant qui la traverse : i_L(0⁺) = i_L(0⁻)."},
   {q:"Quelle grandeur est continue dans un condensateur au moment d'une commutation ?", a:"La tension à ses bornes : u_C(0⁺) = u_C(0⁻)."},
@@ -21091,21 +20803,21 @@ const rlcCards = [
   {q:"Quelle est l'impédance complexe d'un condensateur en régime sinusoïdal forcé ?", a:"Z_C = 1/(jCω) = −j/(Cω)", cat:'form'},
   {q:"Quelle est l'impédance complexe totale d'un RLC série ?", a:"Z = R + j(Lω − 1/(Cω))", cat:'form'},
   {q:"À quelle pulsation observe-t-on la résonance en intensité ?", a:"À ω_r = ω₀, quelle que soit la valeur de Q."},
-  {q:"Que vaut l'amplitude maximale du courant à la résonance en intensité ?", a:"I_m,max = E_m / R (à ce moment Z = R, purement réelle).", cat:'form'},
+  {q:"Que vaut l'amplitude maximale du courant à la résonance en intensité ?", a:"\\( I_{m,\\max} = E_m/R \\) : en \\( \\omega_0 \\), l'impédance \\( \\underline Z = R \\) est réelle et minimale, et le courant est en phase avec \\( e \\).", cat:'form'},
   {q:"À quelle condition sur Q observe-t-on une résonance en tension u_C ?", a:"À condition que Q > 1/√2 ≈ 0,707."},
   {q:"Quelle est l'expression de la bande passante à −3 dB pour la résonance en intensité ?", a:"Δω = ω₀/Q. Plus Q est grand, plus la résonance est aiguë.", cat:'form'},
   {q:"Quelle amplification observe-t-on à la résonance en tension pour un Q élevé ?", a:"\\( U_C(\\omega_0) = Q\\,E_m \\) exactement, pour tout \\( Q \\). Pour \\( Q \\gg 1 \\), le maximum de \\( U_C \\), atteint presque en \\( \\omega_0 \\), vaut environ \\( Q\\,E_m \\) : surtension d'un facteur \\( Q \\).", cat:'form'},
   {q:"Comment interpréter physiquement le facteur de qualité Q en termes d'énergie ?", a:"\\( Q = 2\\pi\\,\\dfrac{\\text{énergie stockée}}{\\text{énergie dissipée en une période}} \\) : exact en régime forcé à \\( \\omega_0 \\), approché en régime libre si \\( Q \\gg 1 \\) (l'énergie perd alors la fraction \\( 2\\pi/Q \\) par pseudo-période)."},
-  {q:"Quelle est l'expression de l'énergie totale stockée à un instant t dans un RLC ?", a:"E(t) = ½·L·i² + ½·C·u_C²", cat:'form'},
+  {q:"Quelle est l'expression de l'énergie totale stockée à un instant t dans un RLC ?", a:"\\( \\mathcal E = \\tfrac12Li^2 + \\tfrac12Cu_C^2 \\) : énergie magnétique de la bobine plus énergie électrique du condensateur (la résistance n'en stocke pas).", cat:'form'},
   {q:"Vers quelle valeur tend u_C dans la réponse à un échelon de tension E ?", a:"u_C(∞) = E. Le condensateur est totalement chargé."},
   {q:"Vers quelle valeur tend i dans la réponse à un échelon de tension E ?", a:"i(∞) = 0. Plus aucun courant ne circule."},
   {q:"Quelle méthode utiliser pour résoudre une réponse à un échelon ?", a:"1) Trouver la solution particulière (régime permanent). 2) Écrire la solution homogène selon Q. 3) Sommer. 4) Appliquer les conditions initiales via les continuités."},
-  {q:"Combien de temps caractéristique τ faut-il pour considérer le régime permanent atteint ?", a:"Environ 5τ : l'écart à la valeur finale est inférieur à 1 %."},
-  {q:"Quelle énergie est dissipée pendant la charge d'un condensateur initialement vide par un échelon E ?", a:"½·C·E² — exactement la moitié de l'énergie fournie, indépendamment de R et L.", cat:'form'},
+  {q:"Combien de temps caractéristique τ faut-il pour considérer le régime permanent atteint ?", a:"Si \\( Q \\) est de l'ordre de 1 ou plus, l'enveloppe \\( e^{-t/\\tau} \\) (\\( \\tau = 2Q/\\omega_0 \\)) passe sous 5 % en \\( 3\\tau \\) et sous 1 % en \\( 5\\tau \\), soit environ \\( Q \\) pseudo-périodes. Si \\( Q \\ll 1 \\), \\( \\tau \\) n'est plus la bonne échelle : la racine lente \\( r_1 \\approx -Q\\omega_0 \\) impose environ \\( 3/(Q\\omega_0) \\). Le plus rapide : près du régime critique, quelques \\( 1/\\omega_0 \\)."},
+  {q:"Quelle énergie est dissipée pendant la charge d'un condensateur initialement vide par un échelon E ?", a:"\\( \\tfrac12CE^2 \\) : exactement la moitié de l'énergie \\( CE^2 \\) fournie par le générateur, quelles que soient \\( R \\) et \\( L \\).", cat:'form'},
   {q:"Résistance critique d'un circuit RLC série ?", a:"\\( R_c = 2\\sqrt{L/C} \\), qui donne \\( Q = 1/2 \\). Le circuit oscille si \\( R \\lt R_c \\), revient sans osciller si \\( R \\geq R_c \\). Exemple : \\( L = 50\\ \\text{mH} \\), \\( C = 10\\ \\mu\\text{F} \\) : \\( R_c \\approx 141\\ \\Omega \\).", cat:'form'},
 {q:"Condensateur chargé sous \\( U_0 \\), courant nul, relié à \\( t = 0 \\) à une bobine et une résistance : conditions initiales ?", a:"Continuités : \\( u_C(0^+) = U_0 \\) et \\( i(0^+) = 0 \\), donc \\( \\dot u_C(0^+) = i(0^+)/C = 0 \\) (tangente horizontale). La loi des mailles à \\( 0^+ \\) donne \\( \\mathrm{d}i/\\mathrm{d}t(0^+) = -U_0/L \\)."},
 {q:"Courant dans un RLC série au repos soumis à un échelon \\( E \\) (régime pseudo-périodique) ?", a:"\\( i = \\dfrac{E}{L\\omega_p}\\,e^{-t/\\tau}\\sin(\\omega_pt) \\), avec \\( \\tau = 2L/R \\) : il part de 0 (bobine), s'annule à chaque extremum de \\( u_C \\) et tend vers 0.", cat:'form'},
-{q:"Premier dépassement de la réponse indicielle d'un RLC (\\( Q \\gt 1/2 \\)) ?", a:"\\( u_{C,\\max} = E(1 + D) \\) à \\( t = T_p/2 \\), avec \\( D = e^{-T_p/(2\\tau)} = \\exp\\left(-\\pi/\\sqrt{4Q^2 - 1}\\right) \\approx e^{-\\pi/(2Q)} \\) si \\( Q \\gg 1 \\). Pour \\( Q = 3{,}5 \\) : \\( D \\approx 0{,}64 \\).", cat:'form'},
+{q:"Premier dépassement de la réponse indicielle d'un RLC (\\( Q \\gt 1/2 \\)) ?", a:"\\( u_{C,\\max} = E(1 + D) \\) à \\( t = T_p/2 \\), avec \\( D = e^{-T_p/(2\\tau)} \\), soit \\( D = \\exp\\left(-\\pi/\\sqrt{4Q^2 - 1}\\right) \\), et \\( D \\approx e^{-\\pi/(2Q)} \\) si \\( Q \\gg 1 \\). Pour \\( Q = 3{,}5 \\) : \\( D \\approx 0{,}64 \\).", cat:'form'},
 {q:"Impédance du RLC série en fonction de \\( x = \\omega/\\omega_0 \\) ?", a:"\\( \\underline Z = R\\left[1 + jQ\\left(x - \\dfrac1x\\right)\\right] \\) : capacitive (\\( \\arg\\underline Z \\lt 0 \\)) pour \\( \\omega \\lt \\omega_0 \\), inductive pour \\( \\omega \\gt \\omega_0 \\), égale à \\( R \\) (réelle, minimale) en \\( \\omega_0 \\).", cat:'form'},
 {q:"Phase du courant par rapport à \\( e \\) en \\( \\omega_0 \\) et aux bornes de la bande passante ?", a:"Nulle en \\( \\omega_0 \\) (courant en phase avec \\( e \\)) ; \\( +45^\\circ \\) en \\( \\omega_1 \\), \\( -45^\\circ \\) en \\( \\omega_2 \\), avec \\( \\omega_2 - \\omega_1 = \\omega_0/Q \\) et \\( \\omega_1\\omega_2 = \\omega_0^2 \\)."},
 {q:"Pourquoi la résonance en intensité existe-t-elle toujours, et celle de \\( u_C \\) seulement si \\( Q \\gt 1/\\sqrt2 \\) ?", a:"\\( I_m = E_m/|\\underline Z| \\) est maximale quand \\( |\\underline Z| \\) est minimal, en \\( \\omega_0 \\), pour tout \\( Q \\). \\( U_C = I_m/(C\\omega) \\) contient en plus le facteur \\( 1/\\omega \\), qui décale le maximum avant \\( \\omega_0 \\) et le fait disparaître si l'amortissement est fort."},
@@ -21116,7 +20828,11 @@ const rlcCards = [
 {q:"Repérer expérimentalement la pulsation propre d'un RLC série en régime forcé ?", a:"C'est la fréquence où \\( u_R \\) (image du courant) est en phase avec \\( e \\) : la figure de Lissajous devient un segment ; l'amplitude de \\( u_R \\) y est maximale et \\( u_C \\) est en quadrature retard sur \\( e \\)."},
 {q:"Système différentiel à donner à odeint pour simuler un RLC série ?", a:"État \\( Y = [u_C, i] \\) : \\( \\dfrac{\\mathrm{d}u_C}{\\mathrm{d}t} = \\dfrac iC \\) et \\( \\dfrac{\\mathrm{d}i}{\\mathrm{d}t} = \\dfrac{e(t) - Ri - u_C}{L} \\) ; fonction F(Y, t) dans cet ordre. Avec Euler, un pas très petit devant \\( T_0 \\) et \\( \\tau \\)."},
 {q:"Analogues mécaniques de la résonance en intensité et de la résonance de \\( u_C \\) ?", a:"Résonance en intensité \\( \\leftrightarrow \\) résonance en vitesse (toujours en \\( \\omega_0 \\), \\( \\Delta\\omega = \\omega_0/Q \\)) ; résonance de \\( u_C = q/C \\) \\( \\leftrightarrow \\) résonance en élongation (seulement si \\( Q \\gt 1/\\sqrt2 \\))."},
-{q:"Ordres de grandeur pour un circuit RLC ?", a:"\\( L \\) : mH à 1 H ; \\( C \\) : nF à mF ; \\( f_0 \\) : quelques Hz à quelques centaines de kHz ; \\( Q \\) : 0,1 à quelques dizaines en TP, environ 100 pour un circuit d'accord de radio.", cat:'val'}
+{q:"Ordres de grandeur pour un circuit RLC ?", a:"\\( L \\) : mH à 1 H ; \\( C \\) : nF à mF ; \\( f_0 \\) : quelques Hz à quelques centaines de kHz ; \\( Q \\) : 0,1 à quelques dizaines en TP, environ 100 pour un circuit d'accord de radio.", cat:'val'},
+{q:"Circuit LC avec \\( u_C(0) = U_0 \\) et \\( i(0) = I_0 \\) : amplitude et phase des oscillations ?", a:"\\( u_C = U_m\\cos(\\omega_0t + \\varphi) \\) avec \\( U_m = \\sqrt{U_0^2 + \\dfrac LC\\,I_0^2} \\) (conservation de l'énergie), \\( \\cos\\varphi = U_0/U_m \\) et \\( \\sin\\varphi = -I_0/(C\\omega_0U_m) \\). La période \\( T_0 = 2\\pi\\sqrt{LC} \\) ne dépend pas des conditions initiales : isochronisme.", cat:'form'},
+{q:"Portrait de phase \\( (u_C, i) \\) d'un circuit LC, puis d'un RLC en régime libre ?", a:"LC : ellipse (cercle en coordonnées réduites \\( u_C/U_0 \\), \\( i/I_0 \\)), parcourue dans le sens horaire à énergie constante. RLC pseudo-périodique : spirale vers l'origine, la distance à l'origine étant multipliée par \\( e^{-T_p/\\tau} \\) à chaque tour. Critique ou apériodique : arrivée à l'origine sans en faire le tour."},
+{q:"Facteur de qualité d'un circuit où \\( R \\) alimente une bobine et un condensateur en parallèle ?", a:"Loi des nœuds, puis élimination de \\( i_L \\) : \\( \\ddot u + \\dfrac{1}{RC}\\,\\dot u + \\dfrac{u}{LC} = 0 \\), donc \\( \\omega_0 = 1/\\sqrt{LC} \\) et \\( Q = R\\sqrt{C/L} \\), qui croît avec \\( R \\) : l'inverse du RLC série. L'expression de \\( Q \\) dépend de l'association.", cat:'form'},
+{q:"Analogie électromécanique : quels sont les équivalents de \\( L \\), \\( R \\), \\( C \\), \\( q \\), \\( i \\) et \\( e \\) ?", a:"\\( L \\leftrightarrow m \\) (inertie), \\( R \\leftrightarrow \\alpha \\) (frottement visqueux), \\( 1/C \\leftrightarrow k \\) (raideur), \\( q \\leftrightarrow x \\), \\( i \\leftrightarrow v \\), \\( e(t) \\leftrightarrow F(t) \\) : \\( L\\ddot q + R\\dot q + q/C = e \\) répond à \\( m\\ddot x + \\alpha\\dot x + kx = F \\)."}
 ];
 
 const ogCards = [
