@@ -155,6 +155,16 @@ Lot mis en pause le 2026-12-09 après la phase d'analyse (demande de l'utilisate
 - **`sequentiel`** : front descendant, variables dans un chronogramme, §9 « Analyser un algorithme de commande » (code exécuté) ; méthodes 7 → 9, exercices 7 → 10, cartes 25 → 42 ; **nouveau simulateur** `drawSeq` (portail, distributeur, lave-linge, mémoire et fronts).
 - **Huit fiches** `data-annee="1"` (deux pages, trois pour `bode`).
 
+### Lot SI-3 : mécanique (v156)
+
+- **`cine`** : 6 → 10 § (§1 à §6 gardés) : changement de base, dérivation dans une base mobile, BABAR, équiprojectivité et composition des mouvements démontrés ; §7 accélération, §8 loi entrée-sortie géométrique (fermetures, bielle-manivelle), §9 loi cinématique, §10 contact entre solides (glissement, roues de friction, came) ; 13 figures nouvelles et un schéma interactif `cine-bielle` ; exercices 04, 06, 07 corrigés ; méthodes 5 → 10, exercices 7 → 12, cartes 27 → 45 ; simulateur refait dans `chapitres/interactif/cine.js` (bielle-manivelle avec BABAR et CIR, excentrique à galet, coulisse à retour rapide).
+- **`liaisons`** : solutions technologiques → modèle (§2), maquette numérique (§7), deux approches des associations (§9) ; exemple « bague longue » corrigé (L/D pile à la frontière) ; cartes 30 → 44 ; **nouveau simulateur** `drawLia` (onze liaisons en 3D avec leurs torseurs, sept associations et leur rang, pompe du cours : m, h, lignes « 0 = 0 ») ; fiche de 3 pages.
+- **`statique`** : §13 « Choisir les isolements » (presse à genouillère), résolution graphique avec le cône (§10) ; point K de la figure de l'arc-boutement, cartes 29 et 36 corrigés ; exercice « Bride de serrage » ; cartes 45 → 46 ; simulateur refait dans `chapitres/interactif/statique.js` (échelle, caisse sur plan incliné, coulisseau et arc-boutement, cône et triangle des forces).
+- **`transm`** : 9 → 12 § (§10 fonction « transmettre » dans la chaîne de puissance, §11 action d'une dent, §12 satellites doubles, différentiel, couples d'un épicycloïdal) ; entraxe, Willis linéaire, condition de montage, tensions de courroie, rendement inverse ; deux figures corrigées ; méthodes 6 → 10, cartes 38 → 45 ; simulateur refait dans `chapitres/interactif/transm.js` (train simple, épicycloïdal à six montages, poulies-courroie, vis-écrou et réversibilité).
+- **`dynsolide`** : exigible PTSI délimité (rotation autour d'un axe fixe, pendule pesant, mesure d'un moment d'inertie), reste marqué « vu en 2ᵉ année » ; §8 complété (pivot réel, premier ordre), §12 « Mesurer les caractéristiques d'inertie » ; exercice « roue de vélo » ; cartes 41 → 45 ; simulateur refait dans `chapitres/interactif/dynsolide.js` (mouvement imposé, pendule composé, rouler ou glisser ; l'ancien pendule, en double avec `mvtsolide`, retiré).
+- **`energsi`** : §11 « Démarrage : durée, énergie et rapport de réduction », §12 « Chaîne de puissance : flux et bilan d'énergie » ; quatre réponses de cartes réécrites ; treuil en exercice ★★ ; cartes 39 → 45 ; **nouveau simulateur** `drawEnsi` (inertie et couple ramenés, démarrage avec bilan d'énergie, durée selon le rapport de réduction).
+- **Six fiches** `data-annee="1"` (deux pages, trois pour `liaisons`).
+
 ## Comptes rendus et consignes
 
 Comptes rendus versionnés (un fichier par chapitre, `<prefix>-revue.md` en général) :
