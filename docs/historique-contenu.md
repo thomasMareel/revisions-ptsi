@@ -141,6 +141,20 @@ Le site de la Banque PT n'est pas joignable depuis le conteneur : les détails i
 - **Six fiches** `data-annee="1"` (en-tête « PTSI · 1ʳᵉ année ») : 2 pages, 3 pour `capteurs` et `reseaux`.
 - Outil `tools/apercu-chapitre.js` (chaque onglet composé en entier, cartes en liste, contrôles et captures) ; il signale aussi, depuis ce lot, les formules en ligne trop larges qui défilent.
 
+### Lot SI-2 : automatique (v155)
+
+Lot mis en pause le 2026-12-09 après la phase d'analyse (demande de l'utilisateur), repris le même jour.
+
+- **`slci`** : signaux périodiques (§2), hypothèses du modèle et tableau des constituants usuels (§6), réponse à une entrée périodique (§7) ; carte 17 corrigée (la stabilité dépend des pôles de la fonction de transfert) ; exercices de décomposition en éléments simples fusionnés (hors programme) ; cartes 52 → 56 ; simulateur refait dans `chapitres/interactif/slci.js` (pôles et réponse indicielle, lecture de S(p), entrées composées, méthode d'Euler ; les anciens modes 1er ordre et Bode, en double avec `sys1`, `sys2`, `bode`, sont retirés).
+- **`schblocs`** : §9 « Chaîne de retour non unitaire et capteur lent » ; permutation et fusion de sommateurs, schéma interactif « réduction pas à pas » (`sb-reduction`) ; « boucle ouverte » a deux sens ; cartes 42 → 45 ; pas de simulateur (le schéma interactif en tient lieu).
+- **`sys1`** : théorèmes de la valeur initiale et finale, retard et écart de traînage, dérivateur, « reconnaître un modèle sur un diagramme de Bode » ; cartes 44 → 45 ; simulateur refait dans `chapitres/interactif/sys1.js` (six cas, dont boucle fermée avec saturation et identification de relevés bruités).
+- **`sys2`** : stabilité d'un 2e ordre (§1), identification sur un relevé fréquentiel (§4) ; exercice en double remplacé, renvoi de la méthode 4 corrigé, cartes mal rendues réécrites en `\( … \)` ; cartes 44 → 45 (un doublon retiré) ; simulateur refait dans `chapitres/interactif/sys2.js` (cinq modes, dont abaque du temps de réponse et identification).
+- **`bode`** : §10 « Entrées périodiques », §11 « Temps et fréquence », précision d'un relevé (§9) ; trois valeurs corrigées (§3 ex. 2 : −111,5°, exercices 5 et 8) ; cartes 32 → 42 ; **nouveau simulateur** `drawBode` (fonction de transfert par briques, onze modèles, Bode réel et asymptotique, réponse à une sinusoïde, identification d'un relevé bruité) ; fiche de 3 pages.
+- **`stabilite`** : §9 « Calcul numérique et mesure » (marges et pôles en Python, relevé confronté au modèle) ; solutions du Concours réparées (trois formules à la classe cassée, 8 % au lieu de 9 %) ; cartes 2 à 25 réécrites au même rang ; cartes 41 → 45 ; **nouveau simulateur** `drawStab` (sept FTBO, pôles et réponse indicielle, Bode avec marges, marges selon K et gain limite).
+- **`precision`** : critères du cahier des charges, gain et son unité, écart de perturbation selon la place des intégrateurs, bande passante ; notations anciennes (K₀, K_v, ε₀) harmonisées, cartes du correcteur PI marquées « vu en 2ᵉ année » ; cartes 40 → 45 ; **nouveau simulateur** `drawPrec` (réponse temporelle et écart comparé au théorème de la valeur finale, compromis selon K, tableau des écarts classes 0-1-2 × échelon-rampe-parabole).
+- **`sequentiel`** : front descendant, variables dans un chronogramme, §9 « Analyser un algorithme de commande » (code exécuté) ; méthodes 7 → 9, exercices 7 → 10, cartes 25 → 42 ; **nouveau simulateur** `drawSeq` (portail, distributeur, lave-linge, mémoire et fronts).
+- **Huit fiches** `data-annee="1"` (deux pages, trois pour `bode`).
+
 ## Comptes rendus et consignes
 
 Comptes rendus versionnés (un fichier par chapitre, `<prefix>-revue.md` en général) :

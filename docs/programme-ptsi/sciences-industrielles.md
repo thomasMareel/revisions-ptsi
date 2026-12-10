@@ -308,3 +308,290 @@ composants), « Correction des SLCI » (`correcteurs`, 2ᵉ année : boucles imb
   \((u, i)\) avec droite de charge ; l'ancien (série sur R-L, Euler, échelle dilatée) est retiré
   d'`index.html`.
 - Fiche : `fiches/src/hacheurs.html`, `data-annee="1"`, 2 pages.
+
+## Lot SI-2 : automatique (2026-12-09)
+
+### Inventaire programme ↔ chapitre `slci` (SLCI : modélisation et transformée de Laplace)
+
+Programme officiel de SI PTSI-PT 2021, lignes S1 et S2 qui concernent la modélisation des SLCI (compétences B2, B3,
+C2, D1), avec les capacités S3-S4 qui touchent au chapitre (signalées). Base : commit 7a4c5a5 (bloc « AU PROGRAMME »,
+§1 à §8, 10 méthodes, 12 exercices, 52 cartes, simulateur `drawSlci` dans `index.html`). Les capacités traitées dans
+un chapitre voisin y sont renvoyées.
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+| Capacité exigible (texte du programme, abrégé) | Sem. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| **B2** Établir un modèle de connaissance par des fonctions de transfert · SLCI, **causalité** | S1 | §1 | ✅ | Encadré « hypothèses d'un modèle SLCI » ajouté au §6 (ce que chaque hypothèse permet, comment la vérifier). |
+| **B2** · modélisation par **équations différentielles** | S1 | §1, §6 | ✅ | — |
+| **B2** · **transformées de Laplace** (énoncés, propriétés strictement nécessaires ; valeur initiale, finale, retard sans démonstration) | S1 | §2 | ✅ | — |
+| **B2** · **fonction de transfert**, **forme canonique**, **gain, ordre, classe, pôles et zéros** | S1 | §3 | ✅ | — |
+| **B2** Modéliser le signal d'entrée · impulsion, échelon, rampe | S1 | §2 | ✅ | — |
+| **B2** Modéliser le signal d'entrée · **signaux périodiques** | S1 | §2 (une phrase), §7 | 🔶 | Nouvelle sous-partie du §2 « Les signaux périodiques » : sinusoïde (amplitude, pulsation, phase, transformée), signal périodique = valeur moyenne + fondamental + harmoniques, créneau (coefficients \(2E_0/(k\pi)\)), figure du créneau et de son fondamental ; exemple du §7 « créneau périodique à travers un premier ordre » (superposition : la moyenne passe, le fondamental est atténué) ; méthode 8 étendue ; nouvel exercice 08 (chauffage par tout ou rien) ; carte. |
+| **B2** Établir un modèle de comportement · premier, deuxième ordre, dérivateur, intégrateur, gain et retard ; allures des réponses | S2 | §5 | ✅ | Paramètres caractéristiques et identification : renvoi `sys1`, `sys2`, `bode`. |
+| **B2** Modéliser par schéma-blocs | S1 | renvoi | ✅ (`schblocs`) | — |
+| **B2** Associer un modèle aux composants des chaînes fonctionnelles · paramètres d'un modèle, grandeurs flux et effort | **S3** | §6 | 🔶 (colonne « Exemples » du §5 seulement) | Nouvelle sous-partie du §6 « Le modèle de chaque constituant » : tableau capteur, variateur, réducteur, poulies-courroie, pignon-crémaillère, vis-écrou, vitesse → position \(1/p\), moteur à courant continu (renvoi `mcc`), charge inertielle, réservoir, enceinte, convoyeur ; exemple d'un tapis roulant ; renvoi `schblocs` §5 pour la boucle ; carte. |
+| **B3** Vérifier la cohérence d'un modèle (confrontation calcul, simulation, mesure) | S2 | §8 | ✅ | Renvois `sys1` §8, `sys2` §8. |
+| **C2** Déterminer la réponse temporelle · expressions (ordre 1 et 2, échelon), allures (impulsion, échelon, rampe, sinus en régime permanent) ; résolution des équations différentielles et Laplace inverse **hors programme** | S1 | §4 (pour aller plus loin), §5, §7 ; `sys1`, `sys2` | ✅ | Décomposition en éléments simples gardée, signalée hors programme ; les deux exercices de décomposition réunis en un seul (exercice 09). |
+| **C2** Déterminer les performances · position des pôles dans le plan complexe ; théorème de la valeur finale | S2 | §4, §7 | ✅ | Simulateur refait : mode « Pôles et réponse indicielle » (plan complexe ↔ allure, instable, oscillation entretenue) et mode « Lire S(p) » (valeurs initiale et finale, pente à l'origine). Suite : `stabilite`, `precision`. |
+| **C2** Déterminer la réponse fréquentielle (régime sinusoïdal permanent) | S2 | §7 | ✅ | Suite : `bode`. |
+| **D1** Identifier les grandeurs physiques d'effort et de flux | S2 | §6 | ✅ | — |
+| Simulation numérique (Euler, lien avec l'informatique) | S1 | §8 | ✅ | Mode « Méthode d'Euler » du simulateur (pas, stabilité numérique \(|1 + h\lambda|\)). |
+| Linéarisation autour d'un point de fonctionnement | **S3** | §1, méthode 5, exercice 10 | ✅ signalé hors programme | — |
+| Non-linéarités (saturation, seuil, hystérésis) comme limites de validité, retard pur | **S4** | §1 | ✅ signalé hors programme | — |
+| Pôles dominants et réduction de l'ordre | **S3** | §4 | ✅ signalé hors programme | — |
+
+###### Corrections et retouches
+
+- Exercices remis en ordre de difficulté croissante ; exercices « décomposition en éléments simples » (pôles réels,
+  pôles complexes) réunis en un seul exercice hors programme à deux parties ; nouvel exercice 08 (entrée périodique).
+- Cartes : réponses mêlant texte et formules (rendu irrégulier : « δ(t) = 1 », « ε∞ », « M_φ », « ω_π », « K_p »)
+  réécrites entièrement en \( … \), même rang ; carte 17 corrigée (la stabilité d'un SLCI porte sur les pôles de **sa**
+  fonction de transfert ; la FTBF n'intervient que pour un système asservi).
+- Trois formules ou tableaux qui défilaient sur ordinateur (§5, §6, méthodes) remis en forme.
+- Au téléphone : 29 formules longues coupées (`aligned`, formules en ligne scindées au signe =) ; restent à défiler
+  les deux grands tableaux (§5, §6), une figure et la forme canonique du §3.
+
+### Inventaire programme ↔ chapitre `schblocs` (préfixe `sb`)
+
+Programme SI PTSI-PT (2021) ; « état » = avant la régénération (base `7a4c5a5`).
+
+| Capacité (programme) | Savoirs associés | § | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| A3 · Identifier et décrire les chaînes fonctionnelles du système (S1) | acquérir, traiter, communiquer ; alimenter, moduler, convertir, transmettre, agir | §5 | traité (exemple de l'axe de robot) | encadré « schéma-blocs organique » ajouté ; cartes 10 et 11 (question 10 reformulée) |
+| A3 · Identifier et décrire les liens entre les chaînes fonctionnelles (S1) | systèmes asservis et séquentiels | §6, §7 | traité | inchangé (thermostat, exercice four à thermostat) |
+| A3 · Identifier la structure d'un système asservi (S1) | grandeurs d'entrée et de sortie | §1 | partiel (entrées non nommées comme telles) | encadré §1 : grandeurs d'entrée (consigne, perturbations) et de sortie |
+| idem | capteur, chaîne directe, chaîne de retour, commande, comparateur, consigne, correcteur, perturbation | §1, §4 | traité | notice §4 « boucle ouverte a deux sens » (commande en BO ≠ FTBO, qui comprend le capteur) |
+| idem | poursuite et régulation | §1 | traité | carte 27 : « poursuite » dans la réponse |
+| B2 · Modéliser un système par schéma-blocs (S1) | schéma-blocs organique d'un système | §5 | traité (figure de l'axe) | définition explicite, distinction avec le schéma tiré des équations |
+| idem | élaboration de schéma-blocs | §2 | traité | équations du MCC mises en `aligned` ; phrase sur l'orientation, la causalité et les sommateurs à plus de deux entrées |
+| idem | manipulation et réduction de schéma-blocs | §3 | traité, sans permutation de sommateurs ni figure des équivalences | permutation et fusion de sommateurs, glissement d'un prélèvement, interdiction de traverser un sommateur ; figure SVG des équivalences ; **schéma interactif « réduction pas à pas »** (4 étapes, `chapitres/interactif/schblocs.js`) ; méthode 2 complétée ; carte 44 |
+| idem | fonctions de transfert de la chaîne directe et de la chaîne de retour ; boucle ouverte et boucle fermée | §4, **§9** | traité pour un retour unitaire ou de gain constant ; retour dynamique absent | nouveau §9 : retour quelconque ramené à un retour unitaire, \(H_{BF} = (K_a/B)\,H_{BO}/(1+H_{BO})\), exemple chiffré du bain et de sa sonde lente (calculs scipy), chronogramme ; méthode 5 complétée ; exercice 03 Q5 (capteur lent) ; cartes 43 et 45 |
+| B2 · Linéarisation d'un modèle (S3) | — | renvoi | renvoyé à `slci` | renvoi conservé dans le bloc programme |
+| C1 · Théorème de superposition | consigne + perturbation | §4 | traité | phrase du bloc programme renvoyant au §4 |
+| C2 · Précision, effet d'une perturbation | — | §4, renvoi | traité (effet statique) et renvoyé à `precision` | renvoi `precision` §6 pour le retour non unitaire (notice du §9) |
+| Stabilité | — | renvoi | renvoyé à `stabilite` | renvoi depuis l'exemple du §9 (gain doublé) |
+| Hors programme | règle de Mason ; équation d'état | bloc programme ; carte 23 | signalés | inchangés |
+
+#### Contenus du chapitre (avant → après)
+
+- Cours : §1 à §8 gardés (numéros et titres inchangés : la vidéo `video/slci/ch2` suit §1 à §4) + §9 nouveau.
+- Méthodes : 10 → 10 (méthodes 2 et 5 enrichies, pièges complétés).
+- Exercices : 11 + concours → 11 + concours, remis en difficulté croissante et renumérotés ; Q5 ajoutée à « Retour non unitaire » (EXO 03).
+- Cartes : 42 → 45 (7 retouches sur place d'une seule face, 3 ajouts en fin de paquet).
+- Simulateur : aucun (non prévu) ; un schéma interactif dans le cours.
+
+### Inventaire programme ↔ chapitre « Systèmes du 1er ordre » (`sys1`, préfixe `s1`)
+
+Programme officiel de SI PTSI-PT 2021 (`si.txt` : B2 l. 485-530, B3 l. 760-780, C1 l. 785-800, C2 l. 855-910,
+D2/D3 l. 1075-1130). Chapitre du lot SI-2 (automatique), révisé le 2026-12-09 sur la base `7a4c5a5`.
+Chapitres voisins (renvois, pas de doublon) : `slci` (Laplace, théorèmes), `bode` (tracé général),
+`precision` (performances d'un asservissement), `stabilite`, `schblocs`, `sys2`.
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+###### 1ʳᵉ année : SI (S1, S2)
+
+| Capacité exigible (texte du programme, abrégé) | Réf. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| Établir un modèle de connaissance par des fonctions de transfert : forme canonique, gain, ordre, classe, pôles | B2, S1 | §1 | 🔶 (ordre et classe non dits) | §1 : « ordre 1, classe 0, sans zéro », pôle \(-1/\tau\) réel négatif ⇒ stable |
+| Modéliser le signal d'entrée (échelon, rampe, impulsion, sinusoïde) | B2, S1 | §2, §3, §4 | ✅ | — |
+| Déterminer la réponse temporelle (échelon : expression ; impulsion, rampe : allures) — résolution d'EDO et transformées inverses non exigibles | C2, S1 | §2, §3 | ✅ | §2 : valeur finale et pente à l'origine par les théorèmes de la valeur finale et initiale (sans revenir au temps) ; méthode 2 et carte 45 |
+| Déterminer la réponse fréquentielle (Bode réel et asymptotique du premier ordre) | C2, S2 | §4 | ✅ | Renvoi au chapitre `bode` (tracé général), pas de doublon |
+| Établir un modèle de comportement à partir d'une réponse temporelle ou fréquentielle | B2, S2 | §5, §7 | 🔶 (dérivateur absent ; identification sur Bode des modèles voisins absente) | §7 : dérivateur pur et filtré \(\dfrac{K\tau p}{1+\tau p}\) (tableau, exemple u_R d'un RC) ; nouveau h3 « Reconnaître un modèle sur un diagramme de Bode » (signatures gain/phase de 7 modèles ; phase d'un premier ordre retardé, exemple chiffré) ; méthode 8 élargie ; exercice 03 Q4 (dérivateur filtré) |
+| Choisir les entrées à imposer, les sorties et les réglages de l'essai | D2, S2 | §5 | ✅ | Bloc « Programme officiel » complété (réglages de l'essai) |
+| Vérifier la cohérence du modèle (résultats analytiques ou numériques ↔ expérimentaux) | B3, S2 | §8 | ✅ | Programme Euler du §8 réexécuté (valeurs inchangées) ; mode « Identifier » du simulateur (écart quadratique chiffré) |
+| Critères de performances : temps de réponse à 5 %, temps de montée, bande passante | C1, S2 | §2, §4 | ✅ | — |
+| Retard de traînage (terme du programme) et écart de traînage | C1, S2 | §3 | 🔶 (terme non nommé) | §3 : « retard de traînage τ » (décalage horizontal) et « écart de traînage aτ » (vertical) nommés ; écart par la valeur finale \(\varepsilon(p) = \dfrac{a\tau}{p(1+\tau p)}\) ; exercice 02 Q4 (rampe, K ≠ 1) |
+| Écart statique d'un premier ordre bouclé ; théorème de la valeur finale | C2, S2 | §6 | 🔶 (TVF non utilisé) | §6 : écart statique retrouvé par la valeur finale dans la démonstration ; renvoi `precision` pour le cas général |
+| Stabilité (position des pôles) | C2, S2 | §1 | ✅ | Renvoi `stabilite` |
+
+###### Vu en avance : 2ᵉ année (S3, S4), signalé sur place
+
+| Notion | Réf. | Où | Ce qui a été fait |
+|---|---|---|---|
+| Linéarisation autour d'un point de fonctionnement (réservoir) | B2, S3 | Pour aller plus loin, carte 44 | Gardé, signalé « Hors programme en PTSI (vu en 2ᵉ année) » |
+| Filtres numériques passe-bas du premier ordre | S3 | Pour aller plus loin (nouveau h3) | \(y_{k+1} = y_k + \dfrac{h}{\tau_f}(x_k - y_k)\) = Euler sur \(\tau_f y' + y = x\) ; exemple : \(\tau_f = 20\) s retarde les 63 % de l'étuve d'environ 21 s |
+| Non-linéarités (saturation), limites de validité d'un modèle | S4 | §6 (remarque), §8, simulateur | Saturation de la commande montrée dans le simulateur (mode « Boucle fermée »), dite non linéaire et vue en 2ᵉ année |
+
+###### Méthodes, exercices, cartes, simulateur, fiche (état final)
+
+- Méthodes : 10 (2 enrichie : valeur finale et pente par les théorèmes ; 8 élargie : dérivateur, lecture d'un Bode, exemple éclair).
+- Exercices : 12 dont le Concours PT, remis en difficulté croissante (01-02 ★, 03-10 ★★, 11 ★★★, Concours) ; ajouts : 03 Q4 (tension aux bornes de R : dérivateur filtré, passe-haut), 02 Q4 (rampe avec K = 2 : l'écart diverge) ; ancien 06 passé de ★★★ à ★★☆. Toutes les valeurs recalculées (Python), programme Euler et Python du Concours exécutés.
+- Cartes : 44 → 45 (carte 45 : valeur finale et pente à l'origine sans revenir au temps). Retouches au même rang (réponses de 14 cartes, questions de 2, question et réponse de 3 cartes entourées de voisines reconnues) : formules en `\( … \)`, unités, « 99 % à 5τ » exact (99,3 %), capacité thermique massique, gain K avec unité ; aucune carte remise à zéro attendue.
+- Simulateur : refait dans `chapitres/interactif/sys1.js` (`window.drawSys1`), l'ancienne IIFE d'`index.html` retirée (badge de classe `.pseudo` du 2ᵉ ordre, couleurs `withA` en hexadécimal, `dpr` lu une fois, une seule entrée). Six cas : échelon (équilibre de départ, retard pur, tangente, 63 %, 10-90 %, bande ± 5 %, piège « 63 % de la valeur finale »), rampe (retard et écart de traînage, K ≠ 1, graphe de l'écart), impulsion (impulsion réelle de durée t₁ comparée à A·h(t)), sinusoïde (depuis le repos, Sₘ, Δt, point courant sur le Bode gain et phase), boucle fermée (correcteur proportionnel, saturation de la commande, comparaison au modèle linéaire et à la commande sans retour, commande u(t)), identifier (4 relevés bruités à graine fixe : étuve du §5, moteur du §5, sonde du §3, échangeur retardé ; curseurs K, τ, T ; lecture guidée ; écart modèle − relevé en % de la variation, verdict). Hauteur de toile 480 px (`#s1-canvas`, ligne séparée de `#int-canvas`).
+- Fiche : `fiches/src/sys1.html` (`data-annee="1"`), 2 pages.
+
+### Inventaire — « Systèmes du 2e ordre » (sys2, préfixe s2), lot SI-2
+
+Programme PTSI de sciences industrielles (compétences B2, B3, C1, C2, D2 ; semestres S1 et S2),
+confronté ligne à ligne au chapitre de la base 7a4c5a5.
+État avant régénération : ✅ traité correctement · 🔶 traité en partie · ❌ absent · ⚠️ erreur ou défaut.
+
+| Capacité (programme) | § | État | Fait |
+|---|---|---|---|
+| Modèle de connaissance par fonction de transfert : forme canonique, K, ω₀, ξ (B2, S1) | §1 | ✅ | Formule coupée en deux lignes (téléphone) ; rien d'autre. |
+| Pôles dans le plan complexe selon ξ, module ω₀, cos α = ξ (B2, S1 ; C1, S2) | §1 | ✅ | Libellés « ξ = 0,2 » et « ξ = 0,7 » de la figure déplacés (ils chevauchaient l'axe et un trait). |
+| Régime apériodique : deux constantes de temps τ₁, τ₂ (B2, S1) | §1 | 🔶 | Formules de τ₁, τ₂ et H = K/((1 + τ₁p)(1 + τ₂p)) mises dans un encadré `.formula` (trois lignes), exemple chiffré. |
+| Stabilité : définition, position des pôles, ξ > 0 ; règle des signes des coefficients (C1, S2) | §1 | 🔶 | Encadré « Stabilité » ajouté (définition EB/SB, pôles à partie réelle négative, a₂, a₁, a₀ de même signe, ξ = 0 limite) + exemple « stable ou non ? » en 3 cas. |
+| Réponse indicielle selon ξ : pseudo-périodique, critique, apériodique (C2, S1) | §2 | ✅ | Formules coupées en `aligned` ; étiquettes de la figure des réponses réduites. |
+| Dépassements D₁, D_k, instants des extremums, pseudo-période (C1, C2, S2) | §2 | ✅ | Démonstration repliable : formules coupées (téléphone). |
+| Temps de réponse à 5 % (abaque), temps de montée (C1, S2) | §2 | ✅ | Notation de l'abaque et de la figure des grandeurs harmonisée en \(t_{r5\%}\) (était « t₅% ») ; tables vérifiées numériquement. |
+| Réponse fréquentielle : Bode réel et asymptotique, résonance ω_r, Q_r, bande passante ω_BP (C2, S2) | §3 | ✅ | Gain et phase sur deux lignes ; unités « dB » attachées aux valeurs. Le tracé général reste dans `bode` (pas de doublon). |
+| Identification sur une réponse indicielle (B2, S2) | §4, M3, exo 07 | ✅ | — |
+| Identification sur un relevé fréquentiel (B2, S2) | §4, M4, exo 02 | 🔶 | §4 : encadré « Sur un relevé fréquentiel » (formule ξ² = (1 − √(1 − 1/Q_r²))/2), figure d'un relevé mesuré + modèle, exemple chiffré complet (actionneur : K = 2, ω₀ = 9 rad/s, ξ = 0,26, contrôles). Méthode 4 enrichie (sens inverse + exemple). |
+| Choisir les entrées à imposer et les sorties à mesurer (D2, S2) | §4 | ✅ | Essai fréquentiel décrit (faible amplitude, régime permanent, pulsations en échelle log resserrées au pic). |
+| Réponses à une impulsion, une rampe (traînage 2ξ/ω₀), une sinusoïde (C2, S1) | §6, M8, exo 09 | ✅ | Démonstration du traînage coupée (téléphone). |
+| Traduction d'un cahier des charges en ξ, ω₀ ; réglage d'un gain (C1, C2, S2) | §5, §7, M5, M7, exos 04, 10, 12 (Concours PT) | ✅ | — |
+| Validation : simulation par la méthode d'Euler, confrontation à l'expérience (B3, S2) | §8, M10, carte 41 | ✅ | — |
+| Pôles dominants, réduction de l'ordre | §5, fin | ✅ (2ᵉ année, S3) | Laissé signalé « 2ᵉ année » ; détail dans `correcteurs`. |
+
+#### Autres constats
+
+- ⚠️ Exo 02 « Identification sur une réponse indicielle » doublait l'exo 07 (même D₁ = 30 %, même ξ = 0,358) :
+  remplacé par « Identification sur un relevé fréquentiel » (servovalve + vérin, tableau de 10 pulsations, Q1-Q5,
+  chaque valeur recalculée).
+- ⚠️ Carte « Temps de réponse réduit minimal d'un deuxième ordre ? » (26ᵉ) : doublon exact de la carte 14 → retirée.
+- ⚠️ Méthode 4 renvoyait au §3 pour les cassures ω₀(ξ ± √(ξ² − 1)) : elles sont au §1 (corrigé).
+- ⚠️ Cartes en Unicode mal rendues par MathJax : « ωp », « Tp », « ωr » lus comme des produits (cartes 5, 6, 9, 17),
+  « −40dB/décade » en italique mathématique (7), « 1ers » en formule (24) : réécrites en `\( … \)` (états conservés,
+  migration simulée 45/45).
+- Simulateur : l'ancien (dans `index.html`) n'avait ni graduation du temps, ni Tp/t_m, et son encart des pôles
+  masquait la courbe → refondu dans `chapitres/interactif/sys2.js` (5 modes).
+- Tous les résultats numériques du cours, des méthodes et des exercices ont été recalculés (scripts `calc/`).
+
+### Inventaire programme ↔ chapitre `bode` (Réponse fréquentielle et diagrammes de Bode)
+
+Programme officiel PTSI-PT 2021, sciences industrielles, lignes S1 et S2 qui concernent la réponse
+fréquentielle ; les capacités traitées ailleurs sont renvoyées (pas de doublon). Base : commit 7a4c5a5
+(9 § + « Pour aller plus loin », 10 méthodes, 11 exercices dont 1 « Concours PT », 32 cartes, pas de simulateur).
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+| Capacité exigible (texte du programme, abrégé) | Sem. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| **B2** Modéliser le signal d'entrée · signaux canoniques : impulsion, échelon, rampe, **signaux périodiques** | S1 | §1, §10 | 🔶 (sinusoïde seule ; signal périodique quelconque absent) | **Nouveau §10** « Entrées périodiques : superposer les sinusoïdes » : linéarité, composante continue autour du point de fonctionnement, harmoniques (décomposition fournie, renvoi au chapitre de physique « Filtrage linéaire »), ondulation de vitesse d'un moteur sous hacheur, non-linéarité = fréquences nouvelles ; méthode, exercice, cartes. |
+| **C2** Déterminer la réponse temporelle · allures des solutions d'ordre 1 et 2 pour une entrée **sinus (en régime permanent)** | S1 | §1 (+ `sys2` §6) | ✅ | §1 : cas d'une FTBO de classe 1 (réponse de \(K/p\) à une sinusoïde : sinusoïde du Bode + constante) ; renvoi au 2ᵉ ordre ; mode « Réponse à une sinusoïde » du simulateur (transitoire exact puis régime permanent). |
+| **C2** Déterminer la réponse fréquentielle · **allures des diagrammes réel et asymptotique de Bode** | S2 | §2 à §7 | ✅ | §2 : gain négatif ; §3 : esquisse à main levée de la phase réelle d'un 1ᵉʳ ordre (droite de 0,1/τ à 10/τ, écart ≤ 5,7°) ; erreur de phase corrigée (exemple 2) ; simulateur (Bode réel et asymptotique, briques séparées, lecture au curseur). |
+| **C2 ⇆ I** Réponse fréquentielle calculée par un programme | S2 | §4 | ✅ | Code Python revérifié (sorties exactes). |
+| **B2** Établir un modèle de comportement à partir d'une réponse temporelle **ou fréquentielle** · 1ᵉʳ ordre, 2ᵉ ordre, dérivateur, intégrateur, gain, retard ; paramètres caractéristiques ; allures des réponses indicielle et fréquentielle ; diagramme de Bode | S2 | §2, §5, §6, §7, §11 | 🔶 (lecture fréquentielle traitée ; lien entre réponse indicielle et réponse fréquentielle jamais fait) | **Nouveau §11** « Temps et fréquence : deux lectures d'un même modèle » : tableau modèle ↔ réponse indicielle ↔ Bode, correspondances (palier, classe, pente finale et départ de la réponse indicielle, résonance et dépassement, bande passante et temps de réponse, retard), exemple ; méthode ; exercice ; mode « Identifier un relevé » du simulateur. |
+| **C2** Rapidité : **bande passante** | S2 | §5, §8 | ✅ | Formule du 2ᵉ ordre : renvoi à `sys2` §3 ; lien bande passante ↔ temps de réponse au §11. |
+| **C1** Proposer une démarche d'évaluation des performances (rapidité, bande passante) | S2 | §8 (+ `precision` §4) | ✅ | — |
+| **D2** Choisir les entrées à imposer et les sorties pour identifier un modèle de comportement ; choisir les réglages en fonction de l'objectif | S2 | §9 | ✅ | — |
+| **D3** Identifier les erreurs de mesure (résolution, échantillonnage…) | S2 | §9 | ❌ (pour un relevé fréquentiel) | Complément au §9 « Précision d'un relevé » : erreur de phase \(360°\,f\,\delta t\), \(360°/N\) avec \(N\) points par période, exemple chiffré ; carte. Le reste des erreurs de mesure est dans `capteurs`. |
+| **B3** Vérifier la cohérence d'un modèle en confrontant résultats analytiques et expérimentaux | S2 | §9 | ✅ | Exercice 8 : écarts de phase corrigés. |
+| Marges de stabilité lues sur le Bode | S2 | renvoi | ✅ (`stabilite` §4) | — |
+| Correcteur à avance de phase ; lieux de Black-Nichols et de Nyquist | S4 / hors programme | Pour aller plus loin | ✅ signalés hors programme | — |
+
+###### Corrections et retouches
+
+- §3, exemple 2 : phase en 10 rad/s \(-111{,}5°\) (écrite \(-112°\)), marge de phase 68,5° ; libellé de la figure corrigé.
+- Exercice 5 : légende de la figure (\(\omega_{c0} \approx 30{,}2\)) alignée sur le texte (30,1 rad/s).
+- Exercice 8, Q3 : écart de phase à 1 Hz 3,4° (et non 3,5°) ; retards trouvés aux quatre points entre 9,6 et 10,1 ms.
+- Affichage au téléphone : formules longues (§1 intégrateur, §3 exemple 2, §4 module, §6, §7, §9, §10) coupées sur deux lignes (`aligned`).
+
+###### Bilan
+
+- Méthodes : 10 → 10 (étiquettes d'étapes partout ; méthodes 1, 5, 8, 9 enrichies : sortie en régime permanent, segment oblique, lien avec la réponse indicielle, précision d'un relevé ; pièges complétés).
+- Exercices : 11 → 12 (nouvel exercice 11 « L'inertie thermique d'un bâtiment », Concours PT toujours en dernier).
+- Cartes : 32 → 42 (ajoutées en fin de paquet, aucune déplacée ni retouchée).
+- Simulateur : nouveau `drawBode` (`chapitres/interactif/bode.js`) : trois modes (Bode réel et asymptotique avec lecture au curseur ; réponse à une sinusoïde depuis le repos, amplitude et phase lues sur la courbe ; identification d'un relevé bruité).
+- Fiche : `fiches/src/bode.html`, `data-annee="1"`, 3 pages (la dernière remplie).
+
+### Inventaire programme ↔ chapitre `stabilite` (Stabilité des systèmes asservis)
+
+Programme officiel PTSI-PT 2021, sciences industrielles de l'ingénieur, lignes S1 et S2 qui concernent la
+stabilité d'un système asservi. Les capacités traitées ailleurs sont renvoyées (pas de doublon).
+Base : commit 7a4c5a5 (8 § + « Pour aller plus loin », 9 méthodes, 11 exercices dont un Concours PT,
+41 cartes, pas de simulateur).
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+| Capacité exigible (texte du programme, abrégé) | Sem. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| **C2** Déterminer les performances d'un système asservi · stabilité : **définition** | S2 | §1 | 🔶 (cas d'un pôle nul de la FTBF et indépendance vis-à-vis de l'entrée non dits) | §1 complété : pôle simple en 0 de la FTBF (limite de stabilité : la réponse à un échelon est une rampe), la stabilité est une propriété de la boucle (consigne et perturbation : même dénominateur \(1 + H_{BO}\)), exemple chiffré ; cartes 42, 43. |
+| **C2** Stabilité : **position des pôles dans le plan complexe** | S2 | §1, §2, §6 | ✅ | Valeurs revérifiées (pôles, gains limites) ; simulateur (plan complexe, trajet des pôles au passage du gain limite). |
+| **C2** Stabilité : **amortissement** (lien pôles, amortissement, dépassement ; marge de phase et amortissement) | S2 | §4, §6 | ✅ | Tableau \(M_\varphi \leftrightarrow \xi \leftrightarrow D_1\) revérifié ; simulateur (ξ des pôles dominants, dépassement mesuré, règle \(\xi \approx M_\varphi/100\) confrontée). |
+| **C2** Stabilité : **marges de stabilité** (lecture sur le Bode de la FTBO, critère du revers, influence du gain et d'un retard) | S2 | §3, §4, §5, §7, §8 | ✅ | Calculs revérifiés numériquement (§3 à §8) ; simulateur (Bode de la FTBO, \(\omega_{c0}\), \(M_\varphi\), \(\omega_\pi\), \(M_G\) ; balayage du gain). |
+| **C2** Déterminer la réponse fréquentielle · diagrammes de Bode | S2 | renvoi | ✅ (`bode`) | — |
+| **C2** Performances : rapidité, précision | S2 | renvoi | ✅ (`precision`) | — |
+| **C1** Proposer une démarche permettant d'évaluer les performances · critères du cahier des charges : **stabilité (marges, amortissement, dépassement relatif)** | S2 | §4, §6, §8 | ✅ | Méthode 9 ; exercice Concours ; fiche. |
+| **B3** Vérifier la cohérence du modèle en confrontant résultats analytiques et/ou numériques aux résultats expérimentaux · critères de performances | S2 | — | ❌ (rien sur la confrontation modèle–mesure ni sur le calcul numérique des marges) | **Nouveau §9** « Calcul numérique et mesure » : marges et pôles calculés en Python (dichotomie, `numpy.roots`, code exécuté), relevé de Bode expérimental confronté au modèle (retard non modélisé identifié, dépassement expliqué, gain corrigé) ; méthode 10 ; exercice 09 « Valider un modèle par la mesure » ; cartes 44, 45 ; simulateur (retard réglable). |
+| **B2** Modèle de comportement, retard pur | S2 | §5, §7 | ✅ | — |
+| **C1** Proposer une démarche de réglage d'un correcteur (P, PI, avance de phase) | **S3** | §8 (gain seul), exos 10-11 | ✅ signalé 2ᵉ année | Exercices « avance de phase » et « PI » rangés en fin, titres « (vu en 2ᵉ année) ». |
+| Pôles dominants et réduction de l'ordre | **S3** | §6 (renvoi) | ✅ signalé 2ᵉ année | — |
+| Critères de Routh et de Nyquist, lieux de Black-Nichols et de Nyquist (exclus par le commentaire du programme) ; lieu des racines | — | Pour aller plus loin, §2 (encadré), exo 4 Q4 | ✅ signalés hors programme | Le trajet des pôles du simulateur est présenté comme une visualisation, sa construction signalée hors programme. |
+
+###### Corrections et retouches
+
+- Concours PT, solutions C1 et D2 : trois `<div class=\"formula\">` (guillemets échappés dans le HTML : la
+  classe valait `\"formula\"`, formules non encadrées) → `<div class="formula">`.
+- Concours PT, C3 : dépassement « environ 9 % » → « environ 8 % » (8,3 % sur la réponse exacte).
+- Cartes 2 à 25 : écrites en Unicode (« Mφ », « HBO(jωc0) », « Klim », « −gain lu ») et mal rendues par la
+  mise en forme automatique (italique mathématique, indices perdus) : réécrites en `\( … \)`, même rang.
+  Carte 4 : « MG ≥ 6 dB » → « 6 à 10 dB » (comme au §4).
+- Exercices 1 à 6 (ancien style : flèches « → », coches, fractions en ligne) : rédaction reprise ; exercices
+  remis en ordre de difficulté croissante, ceux qui touchent aux correcteurs (2ᵉ année) en dernier.
+
+###### Valeurs revérifiées (script Python)
+
+§3 (\(\omega_{c0}\) = 0,77 et 1,91 rad/s, phases −112° et −187°) ; §4 (\(\omega_{c0}\) = 2,49 rad/s,
+\(M_\varphi\) = 31,7°, \(\omega_\pi\) = 6,32 rad/s, \(M_G\) = 14,8 dB, dépassement 39 %) ; §6 (tableau
+30/45/60/70° → ξ = 0,27/0,42/0,61/0,80, \(D_1\) = 42/23/9/1,4 % ; pôles −2 ± 3j : 12,3 %, 1,47 s) ; §8
+(K = 22 : 16,8 rad/s, 45,2°, 20 dB, pôles −8,8 ± 18,9j ; retard 10 ms : 35,6°, K = 16 → 45,0°, 13 dB) ;
+méthodes 1 à 9 ; exercices 2 à 10 ; Concours (B2 47,4°, 20,8 dB ; C2 pôles −4,4 ± 9,5j et −101, 23 % ;
+D2 6,05 rad/s, 45,0°, 14,8 rad/s, 11,6 dB).
+
+###### Simulateur `drawStab` (nouveau)
+
+`chapitres/interactif/stabilite.js` + onglet `stab-simu` d'`index.html` (+ `#stab-canvas{ --h:560px; }`).
+FTBO au choix parmi les cas types du §7 (préréglées sur les exemples du cours), gain K (log), τ₁, τ₂ (ou τa),
+τ₃, retard T. Vues : pôles de la FTBF (plan complexe à échelle égale, pôles hors cadre fléchés, ±jωπ,
+droites ξ = 0,7, trajet des pôles en option signalé hors programme) + réponse indicielle (D%, t5%) ; Bode de
+la FTBO (ωc0, Mφ, ωπ, MG) ; marges en fonction de K (K_lim, K pour Mφ = 45°). Calculs vérifiés hors
+navigateur (`calc/test-calc.js`) : critère du revers et pôles d'accord dans 22 cas (avec et sans retard),
+K_lim = 22 / 8 / 7,11 (retard 0,1 s), Mφ = 31,7° / 17,5°, dépassements 39,4 % et 63,1 % (= §4 et §9),
+30,2 % (exercice 9).
+
+### Inventaire programme ↔ chapitre `precision` (Performances : précision et rapidité)
+
+Programme officiel PTSI-PT 2021, sciences industrielles, lignes S1 et S2 qui concernent les performances d'un
+système asservi. Base : commit 7a4c5a5 (8 § + « Pour aller plus loin », 9 méthodes, 12 exercices, 40 cartes,
+pas de simulateur). Capacités traitées ailleurs : stabilité, pôles et marges (`stabilite`) ; réponses du 1er
+et du 2e ordre, abaque du temps de réponse (`sys1`, `sys2`) ; schéma-blocs, FTBO, FTBF (`schblocs`) ;
+transformée de Laplace et théorèmes (`slci`) ; Bode de la boucle fermée (`bode` §8) ; correcteurs (2ᵉ année,
+`correcteurs`).
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+| Capacité exigible (texte du programme, abrégé) | Sem. | § du cours | État avant | Ce qui a été fait |
+|---|---|---|---|---|
+| **C1** Proposer une démarche permettant d'évaluer les performances · critères du cahier des charges : stabilité (marges, amortissement, dépassement relatif), précision (écart/erreur statique, erreur de traînage), rapidité (t5 %, bande passante, temps de montée, retard de traînage) | S2 | §1, §8 | 🔶 (critères définis un à un, jamais rassemblés) | Tableau des critères du cahier des charges au §1 (grandeur, définition, où la lire, chapitre qui la traite) ; carte. |
+| **C2** Rapidité : temps de réponse à 5 % ; temps de montée | S2 | §1, §4 | ✅ | Carte « temps de réponse à 5 % » ; simulateur (t5 % mesuré sur la courbe). |
+| **C2** Rapidité : bande passante | S2 | §4 | 🔶 (citée, jamais définie dans le chapitre) | Définition de la bande passante à −3 dB de la boucle fermée au §4, exemples 1er et 2e ordre, lien avec ωc0 ; carte. |
+| **C2** Précision : théorème de la valeur finale | S2 | §2 | ✅ | Carte retouchée (énoncé général, condition d'existence). |
+| **C2** Précision : écart/erreur statique vis-à-vis de la consigne ; lien avec la classe de la FTBO | S2 | §2 | ✅ | Définition du gain K = lim p^α H_BO(p) et de son unité ; notations harmonisées dans les exercices 1-2 et les cartes (K, εs, εv au lieu de K₀, Kv, ε₀). |
+| **C2** Précision : écart/erreur statique vis-à-vis d'une **perturbation** | S2 | §3 | 🔶 (seulement sur des exemples) | Au §3 : écart ε(p) avec consigne et perturbation, règle générale selon la position des intégrateurs (aucun : K₂D₀/(1 + K) ; en aval seulement : D₀/K₁ ; en amont : 0) ; méthode 4 complétée ; carte ; simulateur (perturbation avant ou après l'intégrateur). |
+| **C2** Erreur de traînage vis-à-vis de la consigne ; **C1** retard de traînage | S2 | §2, §7 | ✅ | Exercice 2 complété (retard de traînage) ; simulateur (rampe, retard de traînage). |
+| **C2** Stabilité d'un système asservi (définition, amortissement, pôles, marges) | S2 | renvoi | ✅ (traité dans `stabilite`) | Renvois ; Mφ affichée par le simulateur. |
+| **A3** Structure d'un système asservi : perturbation ; poursuite et régulation | S1 | §3 | ✅ (définitions dans `schblocs`) | — |
+| **B3** Vérifier la cohérence du modèle en confrontant résultats analytiques/numériques et expérimentaux · critères de performances | S2 | §8 | 🔶 (un exemple, aucune méthode ni exercice) | Méthode 10 « Confronter le modèle à un essai » ; nouvel exercice 3 (relevé d'un essai comparé au modèle du 2e ordre) ; carte. |
+| Correcteurs P, PI, avance de phase (S3/S4, 2ᵉ année) ; PD, PID, Ziegler-Nichols (hors programme) | — | §5, Pour aller plus loin | ✅ (signalés) | Cartes PI préfixées « Hors programme en PTSI (vu en 2ᵉ année) » ; exercice 3 (PI, copie de l'exemple du §5 et de l'exercice 10) retiré ; exercices PI et Ziegler-Nichols regroupés en fin de liste. |
+
+### Inventaire programme ↔ chapitre `sequentiel` (préfixe `seq`)
+
+Source : programme SI PTSI. Légende : ✅ traité, 🔶 partiel avant la
+régénération (complété), ➜ renvoi vers un chapitre voisin.
+
+| Capacité (bloc, semestre) | § | État avant | Ce qui a été fait |
+|---|---|---|---|
+| A3 S1 Identifier et décrire les liens entre les chaînes fonctionnelles : systèmes asservis et séquentiels (l. 268) | §2 | ✅ | Gardé (tableau asservi / séquentiel, ascenseur) ; renvoi ➜ `ingsys` §9 |
+| A3 S1 Analyser un algorithme : définition et appel d'une fonction, variables (type et portée), boucles et tests (l. 300-306) | §6, §9 | 🔶 (effleuré au §6) | **Nouveau §9** : types `bool`/`int`/`float`/`str` et flottants (`0.1 + 0.2`, centimes entiers), fonction, appel, portée (`UnboundLocalError` et correction), boucles et tests, spécification, table de trace (`compter_fronts`), rebonds et filtre ; méthode 8 ; exercice 7 ; 6 cartes |
+| A3 S2 Interpréter l'évolution temporelle d'un système séquentiel : diagramme d'états ; état, transition, événement, condition de garde, activité, action ; chronogramme des états et des variables (l. 343-356) | §3, §4, §7 | 🔶 (variables absentes des chronogrammes) | §3 : cadre `stm [bloc] nom` ; §7 : « Variables dans un chronogramme » (figure du distributeur, crédit en escalier, seuil de garde) et exemple de lecture ; exercices 3, 9 ; simulateur (4 cas) ; cartes |
+| B2 S2 Décrire le comportement d'un système séquentiel : diagramme d'états (l. 683-688) | §5 | ✅ | Gardé ; méthodes 1 à 7 enrichies d'un exemple éclair ; exercices 3 (portillon), 9 (passage à niveau, régions et compteur) |
+| E2 S4 Spécifications d'algorithmes (l. 1212-1222) | §5, §9 | 🔶 | Spécification (docstring : rôle, entrées, sortie) au §9, exercice 7 |
+| F2 S4 Modifier un programme (système séquentiel, structures algorithmiques) (l. 1312-1316) | §6, §9 | ✅ | Gardé ; exercice 7 (corriger un programme fautif), exercice 6 (barrière) |
+| Logique combinatoire (hors programme, outil de lecture des conditions) | §1, §2 | ✅ | Gardée en rappel ; front descendant ajouté (§2) ; méthode 9 (condition, De Morgan, gardes complémentaires) |
+| Codage de l'information, carte programmable, échantillonnage | — | ➜ | Renvoi `capteurs` §5 et §10, chapitres d'informatique (pas de doublon) |
+
+Hors programme : GRAFCET, réseaux de Petri, Moore / Mealy (« POUR ALLER PLUS LOIN », inchangé).

@@ -91,7 +91,9 @@ But : **tout le programme**, au niveau d'un concours PT, juste, clair, bien illu
   `chapitres/interactif/premierordre.js`, et le balisage de leur onglet dans `index.html`). Règles :
   couleurs du thème seulement (`__CV()`, `__CVA`, `__CVchap(canvas)`, variables CSS), libellés ≥ 12 px,
   `__grandeur`, `window.__nb`, téléphone (gabarit étroit) ; un simulateur **pédagogique** : quelques
-  réglages qui changent un résultat du cours, valeurs affichées, lecture guidée. Si, après réflexion, un
+  réglages qui changent un résultat du cours, valeurs affichées, lecture guidée ; **au moins 3 cas**
+  (boutons `data-<prefix>-mode`, exigés par la suite `interactions` pour tout simulateur de
+  `chapitres/interactif/`), chacun peignant la toile, badge renseigné, au plus une mesure vide. Si, après réflexion, un
   simulateur n'apporte rien à ce chapitre, dis-le dans ton rapport (l'onglet sera retiré).
 - Chapitre qui a déjà un simulateur : le vérifier (justesse, lisibilité, téléphone) ; le corriger ou
   l'enrichir si utile (s'il est dans `index.html`, une refonte va dans `chapitres/interactif/<id>.js`).

@@ -1,0 +1,138 @@
+<article data-mat="si" data-annee="1" data-titre="Systèmes séquentiels : diagrammes d'états et programmation" data-domaine="Automatique" data-resume="Décrire et interpréter un comportement séquentiel : logique combinatoire utile, mémoire et fronts, diagramme d'états SysML (état, transition, événement, garde, action, activité), états composites et régions concurrentes, temporisations, chronogrammes avec variables, traduction en Python et analyse d'un algorithme de commande.">
+
+<div class="essentiel">
+  <div class="titre-e">Lire un diagramme d'états (stm)</div>
+  <div class="duo" style="gap:4mm">
+    <table class="tab">
+      <thead><tr><th style="width:30%">Élément</th><th>Sens</th></tr></thead>
+      <tbody>
+        <tr><td class="nom">État</td><td>situation durable ; un seul actif (hors régions concurrentes)</td></tr>
+        <tr><td class="nom">Transition</td><td><code>événement [garde] / effet</code>, parties facultatives, franchissement instantané</td></tr>
+        <tr><td class="nom">Événement</td><td>signal (appui), <code>when(c)</code> (\(c\) devient vraie), <code>after(Δt)</code> (depuis l'entrée dans l'état source)</td></tr>
+        <tr><td class="nom">Garde [g]</td><td>évaluée à l'instant de l'événement ; gardes d'un même événement exclusives</td></tr>
+        <tr><td class="nom">Comportements</td><td><code>entry</code>, <code>exit</code> : actions instantanées ; <code>do</code> : activité, interrompue à la sortie</td></tr>
+      </tbody>
+    </table>
+    <table class="tab">
+      <thead><tr><th style="width:30%">Transition</th><th>Particularité</th></tr></thead>
+      <tbody>
+        <tr><td class="nom">D'achèvement</td><td>sans événement : franchie à la fin de l'activité <code>do</code> (aussitôt s'il n'y en a pas)</td></tr>
+        <tr><td class="nom">Réflexive</td><td>quitte puis réactive l'état : <code>exit</code>, <code>entry</code>, temporisations relancées</td></tr>
+        <tr><td class="nom">Interne</td><td>dans le compartiment : effet sans sortie, temporisations conservées</td></tr>
+        <tr><td class="nom">Du contour</td><td>quitte un composite quel que soit le sous-état actif (défaut, fuite)</td></tr>
+        <tr><td class="nom">Perdu</td><td>événement sans transition dans l'état actif : rien ne le mémorise</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" style="margin:1.2mm 0 0">Ordre de franchissement : interruption de <code>do</code> et <code>exit</code> de la source, <strong>effet</strong>, <code>entry</code> de la cible, démarrage de son <code>do</code>. Cadre d'un sujet : <code>stm [Bloc] Nom</code> ; la syntaxe SysML se lit ou se complète, elle n'est pas exigible.</p>
+</div>
+
+<div class="corps">
+
+<section class="bloc"><h2><span class="n">§1</span>Logique combinatoire utile</h2>
+  <ul class="pts">
+    <li>ET \(a\cdot b\) (<code>and</code>), OU <strong>inclusif</strong> \(a + b\) (<code>or</code>), NON \(\overline a\) (<code>not</code>) ; OU exclusif \(a \oplus b = a\,\overline b + \overline a\,b\) (<code>a != b</code>).</li>
+    <li>Sortie combinatoire : fonction des seules entrées du moment ; une table de vérité à \(n\) entrées a \(2^n\) lignes.</li>
+  </ul>
+  <div class="f"><span class="nom">Lois de De Morgan <small>complément d'une condition</small></span>
+  $$\overline{a\cdot b} = \overline{a} + \overline{b}\qquad \overline{a + b} = \overline{a}\cdot\overline{b}$$</div>
+</section>
+
+<section class="bloc"><h2><span class="n">§2</span>Mémoire et fronts</h2>
+  <ul class="pts">
+    <li>Système <strong>séquentiel</strong> : mêmes entrées, sorties différentes selon l'histoire ; l'<strong>état</strong> résume ce qu'il faut retenir. Cycle \(k\) du calculateur : lire, calculer, écrire.</li>
+    <li><strong>Condition</strong> : vraie pendant une durée. <strong>Événement</strong> : instantané, souvent le front d'une entrée.</li>
+  </ul>
+  <div class="f"><span class="nom">Marche-arrêt à arrêt prioritaire <small>auto-maintien par \(M_k\)</small></span>
+  $$M_{k+1} = \overline{a_k}\cdot\left(m_k + M_k\right)$$
+  <p>\(M_{k+1} = m_k + \overline{a_k}\,M_k\) donnerait la priorité à la marche : refusé (sécurité).</p></div>
+  <div class="f"><span class="nom">Fronts en temps discret <small>valeur du cycle précédent</small></span>
+  $$\uparrow b_k = b_k\cdot\overline{b_{k-1}}\qquad \downarrow b_k = \overline{b_k}\cdot b_{k-1}$$
+  <p>Télérupteur : \(L_{k+1} = L_k \oplus \uparrow b_k\) bascule une fois par appui ; sur le niveau \(b_k\), il basculerait à chaque cycle.</p></div>
+</section>
+
+<section class="bloc"><h2><span class="n">§3</span>Composites, régions, temporisations</h2>
+  <ul class="pts">
+    <li><strong>Composite</strong> : entrer par le contour active le sous-état initial ; l'état final intérieur déclenche la transition d'achèvement du composite.</li>
+    <li><strong>Régions concurrentes</strong> (trait pointillé) : un sous-état actif dans chacune ; configuration active = liste, par exemple (Cycle, Lavage, Tourne, Veille).</li>
+    <li>Régions de \(n_1, n_2, \dots\) sous-états : \(n_1 + n_2 + \cdots\) états dessinés contre \(n_1\,n_2\cdots\) à plat.</li>
+    <li><code>after(Δt)</code> repart à chaque entrée (réflexive comprise) ; <code>when(T ≥ T₂)</code> et <code>when(T ≤ T₁)</code> : deux seuils, hystérésis.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§4</span>Modéliser</h2>
+  <div class="methode"><span class="lab">Écrire un diagramme</span>
+    <ol class="etapes">
+      <li>Entrées, sorties, variables ; distinguer événements et conditions.</li>
+      <li>États durables et état initial ; une activité <code>do</code> par sortie maintenue.</li>
+      <li>Pour chaque état, chaque événement : transition, ignoré exprès ou perdu ?</li>
+      <li>Gardes complémentaires (\([c \geq 120]\) et \([c \lt 120]\)) ; sécurité depuis le contour.</li>
+    </ol>
+  </div>
+  <ul class="pts">
+    <li>Variable modifiée par un effet : <code>pièce(v) / c ← c + v</code> en transition interne garde la temporisation.</li>
+    <li>Temporisation de <strong>surveillance</strong> : <code>after(Δt)</code> vers Défaut si l'événement attendu ne vient pas ; <strong>sécurité positive</strong> : toute panne mène à un état sûr.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§5</span>Du diagramme au programme</h2>
+<pre class="code">def evolution(etat, t_entree, t,
+              tel, fo, ff, obs):
+    suivant = etat
+    if etat == FERME:
+        if tel:            # front
+            suivant = OUVERTURE
+    elif etat == FERMETURE:
+        if obs:            # sécurité d'abord
+            suivant = OUVERTURE
+        elif ff:
+            suivant = FERME
+    # ... une branche par état
+    if suivant != etat:
+        t_entree = t       # tempo. relancée
+    return suivant, t_entree</pre>
+  <ul class="pts">
+    <li>Boucle <code>while True</code> : lire, <code>evolution</code>, écrire les sorties (activités = fonctions de l'état).</li>
+    <li>Temporisation : <code>t - t_entree &gt;= DT</code>, jamais <code>==</code> ni <code>time.sleep</code>. <code>entry</code>, <code>exit</code>, effets : dans le bloc qui change l'état (une seule fois).</li>
+    <li>Ordre des tests = priorité ; deux événements au même cycle : traiter d'abord celui qui ne doit pas être perdu.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§6</span>Chronogrammes et vérification</h2>
+  <ul class="pts">
+    <li>Créneaux pour les variables logiques, impulsions pour les événements, <strong>escalier</strong> pour une variable numérique (change aux franchissements seulement), seuil de garde en pointillés, bande de l'état actif.</li>
+    <li>Activité <code>do</code> : créneau sur tout le séjour ; action ponctuelle : impulsion ou marche d'escalier.</li>
+    <li>Propriétés : <strong>déterminisme</strong>, <strong>complétude</strong>, <strong>vivacité</strong>, <strong>sûreté</strong> ; un jeu de scénarios franchit chaque transition au moins une fois (<code>assert</code>).</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n">§7</span>Analyser un algorithme</h2>
+  <table class="tab compacte">
+    <thead><tr><th>Type</th><th>Usage en commande</th></tr></thead>
+    <tbody>
+      <tr><td class="nom"><code>bool</code></td><td>entrée ou sortie tout ou rien</td></tr>
+      <tr><td class="nom"><code>int</code></td><td>compteur, crédit en centimes (exact)</td></tr>
+      <tr><td class="nom"><code>float</code></td><td>date, volume : valeur approchée, jamais d'égalité</td></tr>
+      <tr><td class="nom"><code>str</code></td><td>nom de l'état</td></tr>
+    </tbody>
+  </table>
+  <ul class="pts">
+    <li>Variable affectée dans une fonction : <strong>locale</strong> dans toute la fonction ; affecter une globale déclenche <code>UnboundLocalError</code>. Passer la valeur en argument et la renvoyer.</li>
+    <li><strong>Spécification</strong> : ce que fait la fonction, entrées (type, unité), valeur renvoyée. <strong>Table de trace</strong> : une ligne par tour, une colonne par variable.</li>
+    <li>Boucle non bornée (<code>while True</code>, cycle) ; bornée (<code>for</code> sur un enregistrement). Rebonds d'un contact : filtrer, puis compter les fronts.</li>
+  </ul>
+</section>
+
+<section class="bloc"><h2><span class="n alerte">!</span>Pièges classiques</h2>
+  <div class="piege"><ul>
+    <li>OU lu comme exclusif ; complément d'une condition sans De Morgan.</li>
+    <li>Réagir au niveau au lieu du front : une action répétée à chaque cycle de l'appui.</li>
+    <li>Garde prise pour un événement ; gardes non exclusives ; événement perdu non vu.</li>
+    <li>Réflexive au lieu d'interne : temporisation relancée, régions réinitialisées.</li>
+    <li><code>exit</code> qui s'exécute aussi sur la sortie par défaut (déverrouiller la porte pendant une fuite).</li>
+    <li>Test d'égalité sur un flottant ; <code>time.sleep</code> qui bloque la lecture des entrées.</li>
+  </ul></div>
+</section>
+
+</div>
+</article>

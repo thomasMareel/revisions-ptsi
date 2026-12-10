@@ -20,8 +20,9 @@ module.exports = {
   nom: 'interactions',
   description: "quiz, recherche, Bilan, Aujourd'hui, sauvegarde, navigation, #hash",
   // garde-fou contre un blocage (pas une vérification) : 7 min 30 s en v148 ; le test des schémas parcourt
-  // toutes les figures interactives (148 en v149) et s'allonge avec elles
-  delaiMax: () => 14 * 60000,
+  // toutes les figures interactives (148 en v149) et chaque cas de chaque simulateur à la demande : 13 min
+  // en v155 sur une machine chargée, dépassé (14 min) par une seconde passe ; porté à 20 min
+  delaiMax: () => 20 * 60000,
 
   async executer(ctx, res) {
     const { page, journal } = await ctx.nouvellePage();
