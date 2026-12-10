@@ -2439,7 +2439,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #itf-canvas{ --h:560px; }   /* montage (45 %) + graphe en fonction du temps */   /* trajectoire seule (échelle automatique, barre d'échelle) */
 #oec-canvas{ --h:600px; }   /* champs (56 %) + graphe d'énergie, de δ(f), de spectre ou de dispersion */
 #dif-canvas{ --h:560px; }   /* écran d'observation + profil d'éclairement (+ schéma du montage) */
-#dyn-canvas{ --h:300px; }   /* pendule + barres + portrait de phase : ≈ 210 px de dessin (largeur limitée) */
+#dyn-canvas{ --h:600px; }   /* scène (à gauche, ou en haut au téléphone) + deux graphes */
 /* Simulateurs où l'on glisse un objet au doigt : pas de défilement/zoom tactile sur la toile */
 #cpx-canvas, #es-canvas, #es2-canvas, #dyn-canvas, #emag-canvas, #mgs-canvas, #oev-canvas{ touch-action:none; cursor:grab; }
 
@@ -14642,45 +14642,79 @@ const cstCards = [
 <!-- ============ DYNSOLIDE : SIMULATEUR ============ -->
 <section class="panel" id="dyn-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — Pendule pesant</h2>
-  <p class="lead">Un solide pivote autour d'un axe horizontal sous l'effet de son poids : \(J\ddot\theta = -mgd\sin\theta\). Lance-le à une amplitude donnée et observe l'oscillation, les échanges énergie cinétique ↔ potentielle, le portrait de phase, et surtout le <strong>non-isochronisme</strong> : la période dépend de l'amplitude (contrairement à l'oscillateur harmonique).</p>
-
-  <div id="dyn-regime-display" class="regime-badge">—</div>
-
+  <h2>Simulateur — Dynamique d'un solide en rotation</h2>
+  <p class="lead">Trois situations du cours. <strong>Mouvement imposé</strong> : la barrière levante de l'exercice de concours s'ouvre de 90° selon une loi en trapèze ; le moteur doit fournir \(C = J_O\,\dot\omega + K\cos\theta\) et le pivot, l'accélération de \(G\) (§8, §9). <strong>Mouvement libre</strong> : une barre suspendue à la distance \(a\) de son centre oscille comme un pendule pesant ; période, non-isochronisme et action du pivot (§8, §12). <strong>Rouler ou glisser</strong> : un cylindre, un anneau ou une sphère descend un plan incliné (§10, vu en 2ᵉ année).</p>
+  <div class="mode-switch">
+    <button class="active" data-dyn-mode="impose">Mouvement imposé</button>
+    <button data-dyn-mode="libre">Mouvement libre</button>
+    <button data-dyn-mode="rouler">Rouler ou glisser</button>
+  </div>
+  <span class="regime-badge" id="dyn-badge">Accélération : l'inertie réclame la plus grande part du couple moteur</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>Amplitude initiale θ₀</label>
-      <input type="range" id="dyn-a0" min="5" max="170" step="1" value="40">
-      <span class="value" id="dyn-a0-val">40°</span>
+    <div class="control" id="dyn-mc-ctrl">
+      <label for="dyn-mc">Masse du contrepoids (à 0,35 m de l'axe)</label>
+      <input type="range" id="dyn-mc" min="0" max="20" step="0.5" value="12">
+      <span class="value" id="dyn-mc-val">12,0 kg</span>
     </div>
-    <div class="control">
-      <label>Pulsation propre ω₀ = √(mgd/J)</label>
-      <input type="range" id="dyn-w0" min="1" max="6" step="0.1" value="3">
-      <span class="value" id="dyn-w0-val">3,0 rad/s</span>
+    <div class="control" id="dyn-T-ctrl">
+      <label for="dyn-T">Durée d'ouverture T (de 0 à 90°)</label>
+      <input type="range" id="dyn-T" min="0.8" max="4" step="0.1" value="1.5">
+      <span class="value" id="dyn-T-val">1,5 s</span>
     </div>
-    <div class="control">
-      <label>Amortissement (frottement visqueux)</label>
-      <input type="range" id="dyn-lam" min="0" max="0.4" step="0.005" value="0">
-      <span class="value" id="dyn-lam-val">0 (aucun)</span>
+    <div class="control" id="dyn-ta-ctrl">
+      <label for="dyn-ta">Durée d'accélération t<sub>a</sub> (= durée de décélération)</label>
+      <input type="range" id="dyn-ta" min="0.1" max="2" step="0.05" value="0.5">
+      <span class="value" id="dyn-ta-val">0,50 s</span>
     </div>
-    <div class="control">
-      <label>Lancer / Pause</label>
-      <input type="checkbox" id="dyn-run" checked style="width:auto;align-self:start">
-      <span class="value" id="dyn-run-val">en cours</span>
+    <div class="control" id="dyn-a-ctrl" style="display:none">
+      <label for="dyn-a">Distance a de l'axe au centre G de la barre</label>
+      <input type="range" id="dyn-a" min="0.02" max="0.5" step="0.01" value="0.5">
+      <span class="value" id="dyn-a-val">0,50 m</span>
+    </div>
+    <div class="control" id="dyn-th0-ctrl" style="display:none">
+      <label for="dyn-th0">Amplitude initiale θ₀</label>
+      <input type="range" id="dyn-th0" min="5" max="170" step="1" value="30">
+      <span class="value" id="dyn-th0-val">30°</span>
+    </div>
+    <div class="control" id="dyn-fv-ctrl" style="display:none">
+      <label for="dyn-fv">Frottement visqueux dans le pivot f<sub>v</sub></label>
+      <input type="range" id="dyn-fv" min="0" max="0.05" step="0.001" value="0">
+      <span class="value" id="dyn-fv-val">0 (pivot parfait)</span>
+    </div>
+    <div class="control" id="dyn-forme-ctrl" style="display:none">
+      <label for="dyn-forme">Solide qui descend la pente</label>
+      <select id="dyn-forme">
+        <option value="0.5" selected>Cylindre plein</option>
+        <option value="1">Anneau (tube mince)</option>
+        <option value="0.4">Sphère pleine</option>
+      </select>
+      <span class="value" id="dyn-forme-val">J(G) = 0,5 mR²</span>
+    </div>
+    <div class="control" id="dyn-alpha-ctrl" style="display:none">
+      <label for="dyn-alpha">Inclinaison α du plan</label>
+      <input type="range" id="dyn-alpha" min="5" max="60" step="1" value="30">
+      <span class="value" id="dyn-alpha-val">30°</span>
+    </div>
+    <div class="control" id="dyn-f-ctrl" style="display:none">
+      <label for="dyn-f">Coefficient de frottement f (adhérence et glissement)</label>
+      <input type="range" id="dyn-f" min="0" max="1" step="0.01" value="0.3">
+      <span class="value" id="dyn-f-val">0,30</span>
+    </div>
+    <div class="control" id="dyn-anim-ctrl">
+      <label for="dyn-anim">Animation</label>
+      <input type="checkbox" id="dyn-anim" checked style="width:auto;align-self:start">
+      <span class="value" id="dyn-anim-val">oui</span>
     </div>
   </div>
-
   <canvas id="dyn-canvas"></canvas>
-
   <div class="sim-info">
-    <div><span class="lbl">Période exacte T (intégrale elliptique)</span><span id="dyn-info-T">—</span></div>
-    <div><span class="lbl">Période petits angles T₀ = 2π/ω₀</span><span id="dyn-info-T0">—</span></div>
-    <div><span class="lbl">Non-isochronisme T / T₀</span><span id="dyn-info-ratio">—</span></div>
-    <div><span class="lbl">Énergie mécanique (normalisée)</span><span id="dyn-info-em">—</span></div>
+    <div><span class="lbl" id="dyn-l1">—</span><span id="dyn-i1">—</span></div>
+    <div><span class="lbl" id="dyn-l2">—</span><span id="dyn-i2">—</span></div>
+    <div><span class="lbl" id="dyn-l3">—</span><span id="dyn-i3">—</span></div>
+    <div><span class="lbl" id="dyn-l4">—</span><span id="dyn-i4">—</span></div>
+    <div><span class="lbl" id="dyn-l5">—</span><span id="dyn-i5">—</span></div>
   </div>
-  <div class="notice" style="margin-top:1rem">
-    <strong>Non-isochronisme.</strong> Aux petits angles \(\sin\theta\approx\theta\) → oscillateur harmonique de période \(T_0 = 2\pi\sqrt{J/(mgd)}\), indépendante de l'amplitude. Aux grandes amplitudes, la période réelle vaut \(T = T_0\cdot\dfrac{2}{\pi}K\!\big(\sin\tfrac{\theta_0}{2}\big)\) (intégrale elliptique complète) : elle <strong>croît avec l'amplitude</strong>. <span id="dyn-info-detail"></span>
-  </div>
+  <p class="notice">Modèles : solides indéformables, \(g = 9{,}81\ \text{m/s}^2\). Barrière : lisse de 5 kg et 4 m (tige mince), contrepoids de \(0{,}20\times0{,}12\ \text{m}\) à 0,35 m de l'axe, pivot parfait ; les réglages de départ (12 kg, ouverture en 1,5 s, \(t_a = 0{,}5\ \text{s}\)) sont ceux de l'exercice « Concours PT ». Pendule : barre homogène de 1 m et 0,5 kg, \(J_O = mL^2/12 + m\,a^2\) ; la période exacte vient de l'intégrale elliptique ; la période des petites oscillations est la plus courte pour \(a = L/\sqrt{12} \approx 0{,}29\ \text{m}\), ce qui sert à choisir l'axe d'une mesure (§12). Rouler ou glisser : hors programme en PTSI (vu en 2ᵉ année), même coefficient \(f\) pour l'adhérence et le glissement, \(J_G = k\,mR^2\).</p>
 </div>
 </section>
 
@@ -21991,47 +22025,51 @@ const lorCards = [
 const lorFlash = makeFlash(lorCards, 'lor', 'lor-flash-content', 'lor-flash-prog', 'lor-stats');
 
 const dynCards = [
-  {q:"Définition du moment d'inertie J_Δ d'un solide.", a:"J_Δ = ∫ r² dm, où r est la distance du point courant à l'axe Δ. Unité : kg·m²."},
+  {q:"Définition du moment d'inertie J_Δ d'un solide.", a:"\\(J_\\Delta = \\int_S r^2\\,\\mathrm dm\\), où \\(r\\) est la distance du point courant à l'axe \\(\\Delta\\). Unité : \\(\\text{kg·m}^2\\). Il traduit la répartition des masses : plus la matière est loin de l'axe, plus il est grand."},
   {q:"Moment d'inertie J_G d'un disque plein (axe central).", a:"J_G = mR²/2", cat:'form'},
   {q:"Moment d'inertie J_G d'un anneau ou cylindre creux (axe central).", a:"J_G = mR²", cat:'form'},
   {q:"Moment d'inertie J_G d'une sphère pleine (axe diamétral).", a:"J_G = 2mR²/5", cat:'form'},
   {q:"Moment d'inertie J_G d'une barre mince (axe ⊥ au centre).", a:"J_G = mL²/12", cat:'form'},
-  {q:"Moment d'inertie J_O d'une barre mince pivotant à une extrémité.", a:"J_O = mL²/3 (via Huygens : J_G + m(L/2)²)", cat:'form'},
-  {q:"Énoncer le théorème de Huygens.", a:"J_Δ = J_G + md², où d est la distance entre Δ et l'axe parallèle passant par G."},
-  {q:"Énergie cinétique d'un solide en rotation pure autour d'un axe fixe Δ.", a:"E_c = (1/2) J_Δ ω²", cat:'form'},
-  {q:"Énergie cinétique d'un solide en translation pure.", a:"E_c = (1/2) m v_G²", cat:'form'},
-  {q:"Énergie cinétique générale d'un solide en mouvement plan.", a:"E_c = (1/2)mv_G² + (1/2)J_G ω²", cat:'form'},
-  {q:"Pour un disque plein en RSG (v_G = Rω), exprimer E_c.", a:"E_c = (3/4)mv_G²", cat:'form'},
+  {q:"Moment d'inertie J_O d'une barre mince pivotant à une extrémité.", a:"\\(J_O = \\dfrac{mL^2}{3}\\) (par le théorème de Huygens, vu en 2ᵉ année : \\(J_G + m\\,(L/2)^2\\)).", cat:'form'},
+  {q:"Énoncer le théorème de Huygens.", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\(J_\\Delta = J_G + m\\,d^2\\), où \\(d\\) est la distance entre \\(\\Delta\\) et l'axe parallèle passant par \\(G\\)."},
+  {q:"Énergie cinétique d'un solide en rotation pure autour d'un axe fixe Δ.", a:"\\(E_c = \\tfrac12\\,J_\\Delta\\,\\omega^2\\)", cat:'form'},
+  {q:"Énergie cinétique d'un solide en translation pure.", a:"\\(E_c = \\tfrac12\\,m\\,v_G^2\\)", cat:'form'},
+  {q:"Énergie cinétique générale d'un solide en mouvement plan.", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\(E_c = \\tfrac12\\,m\\,v_G^2 + \\tfrac12\\,J_G\\,\\omega^2\\)", cat:'form'},
+  {q:"Pour un disque plein en RSG (v_G = Rω), exprimer E_c.", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\(E_c = \\tfrac12\\,m\\,v_G^2 + \\tfrac12\\cdot\\tfrac12 mR^2\\,\\dfrac{v_G^2}{R^2} = \\tfrac34\\,m\\,v_G^2\\)", cat:'form'},
   {q:"Relation cinématique RSG entre v_G et ω.", a:"Le point de contact \\(I\\) a une vitesse nulle par rapport au sol fixe : \\(\\vec V(I, S/\\text{sol}) = \\vec 0\\). Pour une roue de rayon \\(R\\), cela donne \\(|v_G| = R\\,|\\omega|\\) ; le signe dépend des orientations choisies et s'obtient en écrivant \\(\\vec V(G) + \\overrightarrow{IG}\\wedge\\vec\\Omega = \\vec 0\\) (RSG = roulement sans glissement)."},
-  {q:"Équation du mouvement en rotation autour d'un axe fixe Δ.", a:"J_Δ · θ̈ = ΣM_Δ(F_i) (somme des moments par rapport à Δ)"},
+  {q:"Équation du mouvement en rotation autour d'un axe fixe Δ.", a:"\\(J_\\Delta\\,\\ddot\\theta = \\sum_i M_\\Delta(\\vec F_i)\\) : théorème scalaire du moment cinétique, dans un référentiel galiléen (somme des moments des actions extérieures par rapport à \\(\\Delta\\) ; un pivot parfait n'y contribue pas)."},
   {q:"Énoncer le TEC pour un solide.", a:"Pour un solide dans un référentiel galiléen (sa puissance intérieure est nulle) : \\(E_{c2} - E_{c1} = W_{ext}\\), ou \\(\\mathrm dE_c/\\mathrm dt = \\mathcal P_{ext}\\). C'est une conséquence du principe fondamental, qui ne fournit qu'une équation scalaire ; il est développé dans « Énergétique des systèmes »."},
-  {q:"La réaction de contact RSG travaille-t-elle ?", a:"Non : le point de contact est instantanément immobile, donc v = 0, donc P = F·v = 0."},
+  {q:"La réaction de contact RSG travaille-t-elle ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : non : le point de contact \\(I\\) est instantanément immobile (\\(\\vec V(I) = \\vec 0\\)), donc la puissance de l'action de contact, \\(\\vec F\\cdot\\vec V(I)\\), est nulle (résistance au roulement négligée)."},
   {q:"Équation d'un pendule physique (angle θ, pivot O, OG = a).", a:"J_O θ̈ = −mga sinθ", cat:'form'},
   {q:"Pulsation propre d'un pendule physique.", a:"ω₀ = √(mga/J_O)", cat:'form'},
   {q:"Pulsation propre d'un pendule simple (masse ponctuelle, longueur L).", a:"ω₀ = √(g/L)", cat:'form'},
-  {q:"Pulsation propre d'une barre uniforme pivotant en O.", a:"ω₀ = √(3g/2L)", cat:'form'},
-  {q:"Accélération d'un disque plein en RSG sur plan incliné d'angle α.", a:"a_G = (2/3)g sinα", cat:'form'},
-  {q:"Accélération d'un anneau (J_G = mR²) en RSG sur plan incliné.", a:"a_G = (1/2)g sinα", cat:'form'},
-  {q:"Accélération générale en RSG : formule.", a:"a_G = g sinα / (1 + J_G/(mR²))", cat:'form'},
-  {q:"Interprétation : pourquoi un disque RSG descend-il moins vite qu'en glissement pur ?", a:"Une fraction de l'énergie potentielle se transforme en énergie cinétique de ROTATION, laissant moins de translation."},
+  {q:"Pulsation propre d'une barre uniforme pivotant en O.", a:"\\(\\omega_0 = \\sqrt{\\dfrac{3g}{2L}}\\) (\\(J_O = mL^2/3\\), \\(a = L/2\\))", cat:'form'},
+  {q:"Accélération d'un disque plein en RSG sur plan incliné d'angle α.", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\(a_G = \\tfrac23\\,g\\sin\\alpha\\)", cat:'form'},
+  {q:"Accélération d'un anneau (J_G = mR²) en RSG sur plan incliné.", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\(a_G = \\tfrac12\\,g\\sin\\alpha\\)", cat:'form'},
+  {q:"Accélération générale en RSG : formule.", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\(a_G = \\dfrac{g\\sin\\alpha}{1 + J_G/(mR^2)}\\)", cat:'form'},
+  {q:"Interprétation : pourquoi un disque RSG descend-il moins vite qu'en glissement pur ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : une partie de l'énergie potentielle perdue devient énergie cinétique de rotation ; il en reste moins pour la translation. Le contact ne dissipe rien : il ne travaille pas."},
   {q:"Comment calculer le moment d'une force par rapport à un axe dans le plan ?", a:"\\(M_\\Delta = \\pm F\\,d\\), où \\(d\\) est le bras de levier : la distance de l'axe à la droite d'action de \\(\\vec F\\) (force dans un plan perpendiculaire à l'axe) ; signe \\(+\\) si la force fait tourner dans le sens positif choisi. En général : \\(M_\\Delta = (\\overrightarrow{OP}\\wedge\\vec F)\\cdot\\vec u\\)."},
   {q:"Quelles forces ont un moment nul par rapport à un axe ?", a:"Forces parallèles à l'axe, ou dont la droite d'action passe par l'axe."},
-  {q:"Comment appliquer le théorème de Huygens pour une barre pivotant en O ?", a:"J_O = J_G + m·d² = mL²/12 + m(L/2)² = mL²/12 + mL²/4 = mL²/3", cat:'form'},
+  {q:"Comment appliquer le théorème de Huygens pour une barre pivotant en O ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\(J_O = J_G + m\\,d^2\\) avec \\(d = L/2\\), soit \\(J_O = \\dfrac{mL^2}{12} + \\dfrac{mL^2}{4}\\), d'où \\(J_O = \\dfrac{mL^2}{3}\\)", cat:'form'},
   {q:"Exprimer la puissance d'un couple C sur un solide en rotation à vitesse ω.", a:"\\(P = C\\,\\omega\\) (C en N·m, \\(\\omega\\) en rad/s). Lien avec la dynamique : en multipliant \\(J_\\Delta\\dot\\omega = C\\) par \\(\\omega\\), on obtient \\(\\dfrac{\\mathrm d}{\\mathrm dt}\\left(\\tfrac12 J_\\Delta\\omega^2\\right) = C\\omega\\), le théorème de l'énergie cinétique (« Énergétique des systèmes »).", cat:'form'},
   {q:"Conservation de l'énergie mécanique : condition.", a:"Toutes les actions qui travaillent dérivent d'une énergie potentielle (poids, ressorts) : liaisons parfaites, ni moteur, ni frein, ni frottement. Exemple : pendule pesant sans frottement, \\(\\tfrac12 J_O\\dot\\theta^2 - mga\\cos\\theta\\) constante (intégrale première du principe fondamental)."},
   {q:"Définition du centre d'inertie \\( G \\) d'un solide ; comment le trouver pour un solide composé ?", a:"\\( G \\) est le point tel que \\( \\int_S \\overrightarrow{GM}\\,\\mathrm dm = \\vec 0 \\), soit \\( \\overrightarrow{OG} = \\frac1m\\int_S \\overrightarrow{OM}\\,\\mathrm dm \\). Pour un solide composé : barycentre des centres \\( G_i \\) affectés des masses \\( m_i \\) ; un trou compte comme une masse négative. \\( G \\) appartient à tout plan ou axe de symétrie matérielle.", cat:'form'},
 {q:"Qu'est-ce que le rayon de giration \\( k \\) d'un solide autour d'un axe ?", a:"La distance \\( k \\) telle que \\( J_\\Delta = m\\,k^2 \\) : celle où il faudrait concentrer toute la masse pour avoir la même inertie. Disque plein : \\( k = R/\\sqrt2 \\approx 0{,}71\\,R \\) ; jante ou anneau : \\( k \\approx R \\).", cat:'form'},
 {q:"Ordres de grandeur de moments d'inertie : rotor de servomoteur, volant moteur de voiture, roue de voiture ?", a:"Rotor de servomoteur : \\( 10^{-5} \\) à \\( 10^{-3}\\ \\text{kg·m}^2 \\) ; volant moteur : \\( 0{,}1 \\) à \\( 0{,}2\\ \\text{kg·m}^2 \\) ; roue de voiture : environ \\( 1\\ \\text{kg·m}^2 \\).", cat:'val'},
-{q:"Que représentent les termes \\( A \\), \\( B \\), \\( C \\) et \\( D \\), \\( E \\), \\( F \\) de la matrice d'inertie \\( [I(O,S)] \\) ?", a:"\\( A \\), \\( B \\), \\( C \\) : moments d'inertie par rapport aux axes \\( (O,\\vec x) \\), \\( (O,\\vec y) \\), \\( (O,\\vec z) \\), toujours positifs. \\( D \\), \\( E \\), \\( F \\) : produits d'inertie (\\( D = \\int yz\\,\\mathrm dm \\)…), de signe quelconque, placés avec un signe moins hors de la diagonale. La matrice dépend du point et de la base."},
-{q:"Quels produits d'inertie un plan de symétrie matérielle annule-t-il ? Et un axe de révolution ?", a:"Un plan de symétrie passant par \\( O \\) annule les deux produits qui contiennent la coordonnée normale au plan (plan \\( (O,\\vec x,\\vec y) \\) : \\( D = E = 0 \\)) ; l'axe normal est principal. Axe de révolution \\( (O,\\vec z) \\) : matrice diagonale avec \\( A = B \\)."},
-{q:"Comment obtenir le moment d'inertie autour d'un axe \\( (O,\\vec u) \\) à partir de la matrice d'inertie en \\( O \\) ?", a:"\\( J_\\Delta = \\{u\\}^{T}\\,[I(O,S)]\\,\\{u\\} \\), avec \\( \\vec u \\) unitaire exprimé dans la base de la matrice. Exemple : matrice diagonale, \\( \\vec u \\) dans le plan \\( (\\vec x,\\vec z) \\) à l'angle \\( \\alpha \\) de \\( \\vec z \\) : \\( J = A\\sin^2\\alpha + C\\cos^2\\alpha \\).", cat:'form'},
-{q:"Torseur cinétique d'un solide en mouvement plan (rotation \\( \\omega \\) autour de \\( \\vec z \\), normal à un plan de symétrie) ?", a:"Résultante \\( \\vec p = m\\,\\vec V(G) \\) ; moment en \\( G \\) : \\( \\vec\\sigma(G) = J_G\\,\\omega\\,\\vec z \\). En un point \\( O \\) de l'axe fixe d'une rotation : \\( \\vec\\sigma(O) = J_\\Delta\\,\\omega\\,\\vec z \\). Ailleurs : \\( \\vec\\sigma(A) = \\vec\\sigma(G) + \\overrightarrow{AG}\\wedge m\\vec V(G) \\).", cat:'form'},
-{q:"Quand le moment dynamique est-il la dérivée du moment cinétique ?", a:"\\( \\vec\\delta(A) = \\dfrac{\\mathrm d\\vec\\sigma(A)}{\\mathrm dt}\\Big|_{\\mathcal R} \\) si \\( A = G \\) ou si \\( A \\) est fixe dans \\( \\mathcal R \\). Rotation autour de l'axe fixe \\( (O,\\vec z) \\) : \\( \\vec\\delta(O)\\cdot\\vec z = J_\\Delta\\,\\dot\\omega \\) ; translation : \\( \\vec\\delta(G) = \\vec 0 \\).", cat:'form'},
+{q:"Que représentent les termes \\( A \\), \\( B \\), \\( C \\) et \\( D \\), \\( E \\), \\( F \\) de la matrice d'inertie \\( [I(O,S)] \\) ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\( A \\), \\( B \\), \\( C \\) : moments d'inertie par rapport aux axes \\( (O,\\vec x) \\), \\( (O,\\vec y) \\), \\( (O,\\vec z) \\), toujours positifs. \\( D \\), \\( E \\), \\( F \\) : produits d'inertie (\\( D = \\int yz\\,\\mathrm dm \\)…), de signe quelconque, placés avec un signe moins hors de la diagonale. La matrice dépend du point et de la base."},
+{q:"Quels produits d'inertie un plan de symétrie matérielle annule-t-il ? Et un axe de révolution ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : un plan de symétrie passant par \\( O \\) annule les deux produits qui contiennent la coordonnée normale au plan (plan \\( (O,\\vec x,\\vec y) \\) : \\( D = E = 0 \\)) ; l'axe normal est principal. Axe de révolution \\( (O,\\vec z) \\) : matrice diagonale avec \\( A = B \\)."},
+{q:"Comment obtenir le moment d'inertie autour d'un axe \\( (O,\\vec u) \\) à partir de la matrice d'inertie en \\( O \\) ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\( J_\\Delta = \\{u\\}^{\\top}\\,[I(O,S)]\\,\\{u\\} \\), avec \\( \\vec u \\) unitaire exprimé dans la base de la matrice. Exemple : matrice diagonale, \\( \\vec u \\) dans le plan \\( (\\vec x,\\vec z) \\) à l'angle \\( \\alpha \\) de \\( \\vec z \\) : \\( J = A\\sin^2\\alpha + C\\cos^2\\alpha \\).", cat:'form'},
+{q:"Torseur cinétique d'un solide en mouvement plan (rotation \\( \\omega \\) autour de \\( \\vec z \\), normal à un plan de symétrie) ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : résultante \\( \\vec p = m\\,\\vec V(G) \\) ; moment en \\( G \\) : \\( \\vec\\sigma(G) = J_G\\,\\omega\\,\\vec z \\). En un point \\( O \\) de l'axe fixe d'une rotation : \\( \\vec\\sigma(O) = J_\\Delta\\,\\omega\\,\\vec z \\). Ailleurs : \\( \\vec\\sigma(A) = \\vec\\sigma(G) + \\overrightarrow{AG}\\wedge m\\vec V(G) \\).", cat:'form'},
+{q:"Quand le moment dynamique est-il la dérivée du moment cinétique ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\( \\vec\\delta(A) = \\dfrac{\\mathrm d\\vec\\sigma(A)}{\\mathrm dt}\\Big|_{\\mathcal R} \\) si \\( A = G \\) ou si \\( A \\) est fixe dans \\( \\mathcal R \\). Rotation autour de l'axe fixe \\( (O,\\vec z) \\) : \\( \\vec\\delta(O)\\cdot\\vec z = J_\\Delta\\,\\dot\\omega \\) ; translation : \\( \\vec\\delta(G) = \\vec 0 \\).", cat:'form'},
 {q:"Accélération du centre d'inertie \\( G \\) d'un solide en rotation autour d'un axe fixe, avec \\( \\overrightarrow{OG} = a\\,\\vec x_1 \\) ?", a:"\\( \\vec\\Gamma(G) = a\\,\\dot\\omega\\,\\vec y_1 - a\\,\\omega^2\\,\\vec x_1 \\) : une composante tangentielle (nulle à vitesse constante) et une composante normale \\( a\\omega^2 \\) dirigée vers l'axe, que le pivot doit fournir dès que \\( G \\) n'est pas sur l'axe.", cat:'form'},
-{q:"Énoncer le principe fondamental de la dynamique pour un ensemble matériel \\( E \\).", a:"Dans un référentiel galiléen, \\( \\{\\mathcal D(E/\\mathcal R_g)\\} = \\{\\mathcal T(\\bar E\\to E)\\} \\), torseurs écrits au même point : \\( m\\,\\vec\\Gamma(G) = \\vec R(\\bar E\\to E) \\) (résultante) et \\( \\vec\\delta(A) = \\vec M(A, \\bar E\\to E) \\) pour tout point \\( A \\) (moment). 6 équations dans l'espace, 3 en plan ; la statique est le cas \\( \\{\\mathcal D\\} = \\{0\\} \\)."},
+{q:"Énoncer le principe fondamental de la dynamique pour un ensemble matériel \\( E \\).", a:"Hors programme en PTSI (vu en 2ᵉ année) : dans un référentiel galiléen, \\( \\{\\mathcal D(E/\\mathcal R_g)\\} = \\{\\mathcal T(\\bar E\\to E)\\} \\), torseurs écrits au même point : \\( m\\,\\vec\\Gamma(G) = \\vec R(\\bar E\\to E) \\) (résultante) et \\( \\vec\\delta(A) = \\vec M(A, \\bar E\\to E) \\) pour tout point \\( A \\) (moment). 6 équations dans l'espace, 3 en plan ; la statique est le cas \\( \\{\\mathcal D\\} = \\{0\\} \\)."},
 {q:"Loi en trapèze de vitesse symétrique (angle \\( \\theta_t \\) en une durée \\( T \\), accélération pendant \\( t_a \\)) : vitesse de palier et couple moteur ?", a:"\\( \\omega_{max} = \\dfrac{\\theta_t}{T - t_a} \\), \\( \\dot\\omega_a = \\omega_{max}/t_a \\). Couple : \\( J\\dot\\omega_a + C_r \\) en accélération, \\( C_r \\) en palier, \\( -J\\dot\\omega_a + C_r \\) en décélération ; puissance crête en fin d'accélération.", cat:'form'},
 {q:"Effort tournant dû à un balourd : un rotor de masse \\( m \\), dont \\( G \\) est à la distance \\( e \\) de l'axe, tourne à \\( \\omega \\).", a:"Le pivot fournit l'effort \\( m\\,e\\,\\omega^2 \\), dirigé vers l'axe et tournant avec le rotor (vibrations, usure). Exemple : 12 kg, \\( e = 0{,}5\\ \\text{mm} \\), 3 000 tr/min : environ 590 N, cinq fois le poids. On l'annule en ramenant \\( G \\) sur l'axe (équilibrage).", cat:'form'},
-{q:"Comment savoir si une roue roule sans glisser ou glisse ?", a:"On suppose le roulement sans glissement (\\( \\vec V(I) = \\vec 0 \\), relation entre \\( v_G \\) et \\( \\omega \\)), on calcule \\( N \\) et \\( T \\) par le principe fondamental, puis on vérifie \\( |T| \\leq f\\,N \\). Sinon, elle glisse : \\( |T| = fN \\), opposée à la vitesse de glissement. Cylindre plein sur une pente : il roule si \\( \\tan\\alpha \\leq 3f \\)."}
+{q:"Comment savoir si une roue roule sans glisser ou glisse ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : on suppose le roulement sans glissement (\\( \\vec V(I) = \\vec 0 \\), relation entre \\( v_G \\) et \\( \\omega \\)), on calcule \\( N \\) et \\( T \\) par le principe fondamental, puis on vérifie \\( |T| \\leq f\\,N \\). Sinon, elle glisse : \\( |T| = fN \\), opposée à la vitesse de glissement. Cylindre plein sur une pente : il roule si \\( \\tan\\alpha \\leq 3f \\)."},
+{q:"Comment mesurer le moment d'inertie d'une pièce avec un pendule pesant ?", a:"On la suspend par un axe horizontal à la distance \\(a\\) de \\(G\\) et on chronomètre 10 à 20 petites oscillations (amplitude sous 10°) : \\(T_0 = 2\\pi\\sqrt{J_O/(m g a)}\\), d'où \\(J_O = \\dfrac{m g a\\,T_0^2}{4\\pi^2}\\). Puis \\(J_G = J_O - m\\,a^2\\) (théorème de Huygens, vu en 2ᵉ année).", cat:'form'},
+{q:"Comment repérer expérimentalement le centre d'inertie d'une pièce ?", a:"Par suspension : libre de pivoter autour d'un point, la pièce s'immobilise avec \\(G\\) sur la verticale de ce point ; deux suspensions donnent \\(G\\) à l'intersection des deux verticales. Par pesée sur deux appuis \\(A\\) et \\(B\\) distants de \\(L\\) : \\(x_G = \\dfrac{F_B}{F_A + F_B}\\,L\\) depuis \\(A\\)."},
+{q:"Quelles actions une liaison pivot d'axe \\(\\Delta\\) peut-elle exercer sur le solide qu'elle guide ? Cas d'une liaison parfaite.", a:"Une résultante quelconque et un moment ; parfaite, son moment n'a pas de composante sur l'axe \\(\\Delta\\) : elle laisse libre la rotation et ne dissipe aucune puissance. Un pivot réel exerce en plus, sur l'axe, un couple de frottement sec (\\(C_f\\)) ou visqueux (\\(f_v\\,\\omega\\))."},
+{q:"Un axe de moment d'inertie \\(J\\), freiné par un frottement visqueux \\(f_v\\), est entraîné par un couple \\(C_m\\) : fonction de transfert \\(\\Omega(p)/C_m(p)\\) ?", a:"\\(J\\,\\dot\\omega = C_m - f_v\\,\\omega\\) donne \\(\\dfrac{\\Omega(p)}{C_m(p)} = \\dfrac{1/f_v}{1 + \\tau\\,p}\\), avec \\(\\tau = J/f_v\\) : un premier ordre. Lancé à \\(\\omega_0\\) puis laissé libre, l'axe ralentit selon \\(\\omega_0\\,\\mathrm e^{-t/\\tau}\\).", cat:'form'}
 ];
 const dynFlash = makeFlash(dynCards, 'dyn', 'dyn-flash-content', 'dyn-flash-prog', 'dyn-stats');
 
@@ -30044,164 +30082,7 @@ const ppmFlash = makeFlash(ppmCards,'ppm','ppm-flash-content','ppm-flash-prog','
   window.drawStat = drawStat;
 })();
 
-/* ============================================== */
-/* ======= PENDULE PESANT — DYNAMIQUE SOLIDE ==== */
-/* ============================================== */
-(function(){
-  const canvas = document.getElementById('dyn-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const dpr = window.devicePixelRatio || 1;
-  const $ = id => document.getElementById(id);
-  let animId=null, theta=0, omega=0, w0=3, lam=0, trail=[];
-  let pend={ox:0, oy:0, Lr:1}, dragging=false;   // géométrie du pendule + état de glissement
-
-  function fmt(x,n){ if(!isFinite(x)) return '∞'; return (Math.round(x*10**n)/10**n).toString().replace('.',','); }
-
-  // période exacte : T/T0 = (2/π)K(k), k=sin(θ0/2) ; K via moyenne arithmético-géométrique
-  function periodRatio(a0){
-    const k=Math.sin(a0/2); let a=1, b=Math.sqrt(Math.max(1e-9,1-k*k));
-    for(let i=0;i<40;i++){ const an=(a+b)/2, bn=Math.sqrt(a*b); a=an; b=bn; }
-    return 1/a; // = (2/π)K(k)
-  }
-
-  function reset(){
-    theta = (+$('dyn-a0').value)*Math.PI/180;
-    omega = 0; trail=[];
-  }
-
-  function render(){
-    const panel=$('dyn-simu'); if(panel && !panel.classList.contains('active')) return;
-    const r=canvas.getBoundingClientRect();
-    canvas.width=r.width*dpr; canvas.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-    const W=r.width, H=r.height, C=getCanvasColors();
-    const a0=(+$('dyn-a0').value)*Math.PI/180;
-    ctx.clearRect(0,0,W,H);
-
-    // ----- panneau gauche : pendule -----
-    const LW=Math.min(W*0.42, 260);
-    const ox=LW/2, oy=70, Lr=Math.min(LW*0.42, H-150);
-    pend={ox,oy,Lr};   // mémorisé pour le glissement de la masse
-    ctx.strokeStyle=C.muted; ctx.lineWidth=1.4;
-    // support
-    ctx.beginPath(); ctx.moveTo(ox-30,oy); ctx.lineTo(ox+30,oy); ctx.stroke();
-    for(let i=-26;i<=26;i+=10){ ctx.beginPath(); ctx.moveTo(ox+i,oy); ctx.lineTo(ox+i-7,oy-8); ctx.stroke(); }
-    // verticale de référence
-    ctx.strokeStyle=withA(C.ink,0.25); ctx.setLineDash([4,4]);
-    ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox,oy+Lr+24); ctx.stroke(); ctx.setLineDash([]);
-    // tige + balourd
-    const bx=ox+Lr*Math.sin(theta), by=oy+Lr*Math.cos(theta);
-    ctx.strokeStyle=C.ink; ctx.lineWidth=4; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(bx,by); ctx.stroke(); ctx.lineCap='butt';
-    ctx.fillStyle=__CVchap(ctx.canvas); ctx.beginPath(); ctx.arc(bx,by,11,0,2*Math.PI); ctx.fill();
-    ctx.fillStyle=C.ink; ctx.beginPath(); ctx.arc(ox,oy,3.5,0,2*Math.PI); ctx.fill();
-    // arc d'angle
-    ctx.strokeStyle=withA(__CVchap(ctx.canvas),0.6); ctx.lineWidth=1.4;
-    ctx.beginPath(); ctx.arc(ox,oy,26, Math.PI/2, Math.PI/2+theta, theta<0); ctx.stroke();
-    ctx.fillStyle=C.ink; ctx.font='12px JetBrains Mono, monospace'; ctx.textAlign='left';
-    ctx.fillText('θ = '+fmt(theta*180/Math.PI,0)+'°', ox+8, oy+44);
-
-    // ----- énergies (barres) -----
-    // Em normalisée : E = (1/2)(ω/ω0)² + (1-cosθ)  [potentiel (1-cosθ), cinétique]
-    const Ep = (1-Math.cos(theta));
-    const Ec = 0.5*(omega/w0)*(omega/w0);
-    const Emax = (1-Math.cos(a0)) + 1e-6;
-    const ebx=LW+24, eby=oy-20, ebw=26, ebh=Lr+30;
-    const bar=(x,frac,col,label)=>{
-      ctx.strokeStyle=withA(C.ink,0.3); ctx.strokeRect(x,eby,ebw,ebh);
-      const hh=Math.max(0,Math.min(1,frac))*ebh;
-      ctx.fillStyle=col; ctx.fillRect(x,eby+ebh-hh,ebw,hh);
-      ctx.fillStyle=C.muted; ctx.font='12px JetBrains Mono, monospace'; ctx.textAlign='center';
-      ctx.fillText(label,x+ebw/2,eby+ebh+14);
-    };
-    bar(ebx, Ec/Emax, C.accent, 'Ec');
-    bar(ebx+44, Ep/Emax, C.accent2, 'Ep');
-    bar(ebx+88, (Ec+Ep)/Emax, C.green, 'Em');
-
-    // ----- portrait de phase (droite) -----
-    const px=LW+170, py=oy-20, pw=W-px-20, ph=Lr+30;
-    if(pw>60){
-      ctx.fillStyle=withA(C.ink,0.04); ctx.fillRect(px,py,pw,ph);
-      ctx.strokeStyle=withA(C.ink,0.3); ctx.lineWidth=1;
-      ctx.beginPath(); ctx.moveTo(px,py+ph/2); ctx.lineTo(px+pw,py+ph/2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(px+pw/2,py); ctx.lineTo(px+pw/2,py+ph); ctx.stroke();
-      ctx.fillStyle=C.muted; ctx.font='12px JetBrains Mono, monospace'; ctx.textAlign='left';
-      ctx.fillText('θ̇', px+pw/2+3, py+10); ctx.fillText('θ', px+pw-12, py+ph/2-4);
-      const sx=(pw/2)/(a0*1.15), sy=(ph/2)/(w0*a0*1.2);
-      ctx.strokeStyle=__CVchap(ctx.canvas); ctx.lineWidth=1.6; ctx.beginPath();
-      trail.forEach((q,i)=>{ const x=px+pw/2+q.th*sx, y=py+ph/2-q.om*sy; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); });
-      ctx.stroke();
-      const cx=px+pw/2+theta*sx, cy=py+ph/2-omega*sy;
-      ctx.fillStyle=__CVchap(ctx.canvas); ctx.beginPath(); ctx.arc(cx,cy,3.5,0,2*Math.PI); ctx.fill();
-      ctx.fillStyle=C.muted; ctx.textAlign='center'; ctx.fillText('portrait de phase', px+pw/2, py+ph+14);
-    }
-
-    // ----- infos -----
-    const ratio=periodRatio(a0), T0=2*Math.PI/w0, T=T0*ratio;
-    $('dyn-info-T').textContent = fmt(T,3)+' s';
-    $('dyn-info-T0').textContent = fmt(T0,3)+' s';
-    $('dyn-info-ratio').textContent = fmt(ratio,4)+'  (+'+fmt((ratio-1)*100,1)+' % vs petits angles)';
-    $('dyn-info-em').textContent = fmt(Ec+Ep,3)+'  (Ec='+fmt(Ec,3)+', Ep='+fmt(Ep,3)+')';
-    const badge=$('dyn-regime-display');
-    if(lam>0.001){ badge.textContent='AMORTI — l\'énergie mécanique décroît, amplitude qui diminue'; badge.className='regime-badge critique'; }
-    else { badge.textContent='CONSERVATIF — Em constante, échange permanent Ec ↔ Ep'; badge.className='regime-badge pseudo'; }
-    $('dyn-info-detail').innerHTML = 'Amplitude θ₀ = '+fmt(a0*180/Math.PI,0)+'° → période '+fmt((ratio-1)*100,1)+
-      ' % plus longue qu\'aux petits angles. À 90° l\'écart atteint ~18 %, et il diverge quand θ₀→180°. Glisse la masse pour fixer l\'angle.';
-  }
-
-  function withA(hex,a){ const h=hex.replace('#',''); if(h.length<6)return hex; const n=parseInt(h,16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
-
-  function stepPhysics(){
-    w0=+$('dyn-w0').value; lam=+$('dyn-lam').value;
-    const dt=0.02, sub=3, h=dt/sub;
-    for(let i=0;i<sub;i++){
-      // θ'' = -w0² sinθ - 2 λ w0 θ'   (RK4)
-      const f=(th,om)=>({dth:om, dom:-w0*w0*Math.sin(th)-2*lam*w0*om});
-      const k1=f(theta,omega);
-      const k2=f(theta+h/2*k1.dth, omega+h/2*k1.dom);
-      const k3=f(theta+h/2*k2.dth, omega+h/2*k2.dom);
-      const k4=f(theta+h*k3.dth, omega+h*k3.dom);
-      theta+=h/6*(k1.dth+2*k2.dth+2*k3.dth+k4.dth);
-      omega+=h/6*(k1.dom+2*k2.dom+2*k3.dom+k4.dom);
-    }
-    trail.push({th:theta,om:omega}); if(trail.length>900) trail.shift();
-  }
-
-  function loop(){ if(canvas.offsetParent===null){ animId=null; return; } if($('dyn-run').checked && !dragging) stepPhysics(); render(); animId=requestAnimationFrame(loop); }
-  function start(){ if(animId===null) animId=requestAnimationFrame(loop); }
-  function stop(){ if(animId!==null){ cancelAnimationFrame(animId); animId=null; } }
-
-  $('dyn-a0').addEventListener('input',()=>{ $('dyn-a0-val').textContent=Math.round($('dyn-a0').value)+'°'; reset(); render(); });
-  $('dyn-w0').addEventListener('input',()=>{ $('dyn-w0-val').textContent=fmt(+$('dyn-w0').value,1)+' rad/s'; render(); });
-  $('dyn-lam').addEventListener('input',()=>{ lam=+$('dyn-lam').value; $('dyn-lam-val').textContent=lam<0.001?'0 (aucun)':fmt(lam,3); render(); });
-  $('dyn-run').addEventListener('change',()=>{ $('dyn-run-val').textContent=$('dyn-run').checked?'en cours':'pause'; });
-
-  /* ── Glisser la masse pour fixer l'angle initial (souris + tactile) ── */
-  function pdPos(e){ const r=canvas.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
-  function bobXY(){ return {x:pend.ox+pend.Lr*Math.sin(theta), y:pend.oy+pend.Lr*Math.cos(theta)}; }
-  function nearBob(px,py){ const b=bobXY(); return Math.hypot(px-b.x, py-b.y)<=18; }
-  canvas.addEventListener('pointerdown', e=>{
-    const p=pdPos(e);
-    if(nearBob(p.x,p.y)){ dragging=true; try{canvas.setPointerCapture(e.pointerId);}catch(_){} canvas.style.cursor='grabbing'; e.preventDefault(); }
-  });
-  canvas.addEventListener('pointermove', e=>{
-    const p=pdPos(e);
-    if(!dragging){ canvas.style.cursor = nearBob(p.x,p.y)?'grab':'default'; return; }
-    let th=Math.atan2(p.x-pend.ox, p.y-pend.oy);     // θ mesuré depuis la verticale basse
-    const thMax=170*Math.PI/180, thMin=5*Math.PI/180;
-    const sgn = th<0?-1:1, mag=Math.max(thMin, Math.min(thMax, Math.abs(th)));
-    theta=sgn*mag; omega=0; trail=[];
-    const deg=Math.round(mag*180/Math.PI);
-    $('dyn-a0').value=deg; $('dyn-a0-val').textContent=deg+'°';
-    render(); e.preventDefault();
-  });
-  function pdEnd(e){ if(dragging){ dragging=false; canvas.style.cursor='grab'; try{canvas.releasePointerCapture(e.pointerId);}catch(_){} } }
-  canvas.addEventListener('pointerup', pdEnd);
-  canvas.addEventListener('pointercancel', pdEnd);
-
-  function drawPend(){ if(theta===0 && omega===0) reset(); render(); start(); }
-  window.drawPend = drawPend;
-})();
+/* (Simulateur de dynamique du solide : chapitres/interactif/dynsolide.js, chargé à la demande) */
 
 /* (Simulateur des systèmes du premier ordre : chapitres/interactif/sys1.js, chargé à la demande) */
 
