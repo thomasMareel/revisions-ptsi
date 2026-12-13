@@ -1,0 +1,12 @@
+# Inventaires du programme : physique-chimie (1ʳᵉ année)
+
+Inventaires programme officiel ↔ chapitre de la régénération de la 1ʳᵉ année (`docs/regeneration-1a.md`), un fichier par chapitre : chaque capacité exigible du programme de PTSI (et, pour l'aide-mémoire, les ordres de grandeur du programme de PT), le § du chapitre qui la traite et son état, puis les écarts relevés ; les lots suivants ajoutent leurs fichiers à cette liste.
+
+Lot PC-1 :
+
+- [`regimecontinu.md`](regimecontinu.md) : « Lois de l'électrocinétique — régime continu »
+- [`premierordre.md`](premierordre.md) : « Circuit linéaire du premier ordre »
+- [`rlc.md`](rlc.md) : « Circuit RLC série »
+- [`signaux.md`](signaux.md) : « Signaux périodiques et spectres »
+- [`incertitudes.md`](incertitudes.md) : « Mesures et incertitudes »
+- [`constantes.md`](constantes.md) : « Grandeurs & constantes usuelles »
