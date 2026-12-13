@@ -57,3 +57,6 @@ FE = formation expérimentale.
   puisque la moyenne d'une dérivée est nulle, §3) : reformuler la question en « puissance moyenne » (retouche
   de texte sur place, sans perte de progression) ou ajouter le préfixe.
 - Aucune capacité absente ni à approfondir dans le périmètre du chapitre.
+
+**Corrigé le 2026-12-13 (intégration du lot PC-1)** : questions des cartes 17 et 18 reformulées en
+« puissance moyenne reçue » (réponses inchangées, progression conservée).

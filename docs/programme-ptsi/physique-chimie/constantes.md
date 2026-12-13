@@ -64,3 +64,7 @@ unités et préfixes) est un complément d'aide-mémoire, sans être présenté 
   la force magnétique (par exemple \(evB\) pour un électron à \(10^7\ \text{m·s}^{-1}\) dans 0,1 T, face à
   \(m_eg\)) ; le programme dit « forces électrique ou magnétique ». Une ligne du tableau « Accélérations et
   forces » suffirait (renvoi « Particules chargées — Lorentz », §2).
+
+**Corrigé le 2026-12-13 (intégration du lot PC-1)** : §5, tableau « Amplificateur linéaire intégré
+(2ᵉ année) » (gain différentiel statique, temps de réponse, produit gain × bande, saturation) et capacité
+citée dans le bloc « AU PROGRAMME » ; §4, deux lignes « force magnétique / poids » (électron, proton).

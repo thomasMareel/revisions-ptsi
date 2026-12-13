@@ -61,3 +61,8 @@ FE = formation expérimentale.
   écrite dans le programme 2021, qui demande seulement de modéliser une source par Thévenin et d'évaluer une
   résistance de sortie. C'en est l'extension naturelle (et l'usage des sujets) ; le dire en une ligne, ou la
   garder telle quelle.
+
+**Corrigé le 2026-12-13 (intégration du lot PC-1)** : §10 « Associer des blocs » présente les cinq
+fonctions de base (isolation, amplification, sommation ; filtrage et intégration par renvoi) et la
+composition des blocs ; le bloc « AU PROGRAMME » cite la capacité ; la méthode 8 précise son statut
+(raccourci commode, non exigible en tant que tel).

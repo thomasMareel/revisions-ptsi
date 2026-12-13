@@ -37,3 +37,7 @@ Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent ·
   la résistance « vue des bornes, sources éteintes » (§6, §7, une carte) n'est pas écrite dans le programme ;
   le chapitre établit toujours l'équation par les lois de Kirchhoff avant d'en donner ce raccourci, ce qui
   reste dans l'esprit du programme. Aucun autre écart : toutes les capacités de la partie 1.3 sont couvertes.
+
+**Suite donnée le 2026-12-13** : statut du raccourci précisé dans « Lois de l'électrocinétique — régime
+continu », méthode 8 ; ici, le chapitre établit toujours l'équation par les lois de Kirchhoff d'abord : gardé
+tel quel.

@@ -52,3 +52,7 @@ Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent ·
   traite (« Amplificateur linéaire intégré et rétroaction », §2). Une phrase au §3 de ce chapitre, ou au §6
   d'« Oscillateurs harmoniques » (lot PC-3), suffirait.
 - Aucun autre écart : toute la partie 1.4 (versant électrique) est couverte au niveau attendu.
+
+**Corrigé le 2026-12-13 (intégration du lot PC-1)** : §3, encadré « Stabilité d'un système du deuxième
+ordre » (\(a \gt 0\) et \(b \gt 0\), cas limite de l'oscillateur harmonique, divergence sinon) ; capacité
+ajoutée au bloc « AU PROGRAMME ».
