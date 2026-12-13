@@ -123,6 +123,23 @@
       return [-dvdx, -dvdy, v];
     }
 
+    // texte entouré d'un liseré couleur papier : reste lisible par-dessus les lignes
+    function etiquette(ctx, C, txt, x, y){
+      ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = C.paper;
+      ctx.strokeText(txt, x, y); ctx.fillText(txt, x, y); ctx.restore();
+    }
+    // point neutre (E = 0) de deux charges a et b, sur la droite qui les joint ; null s'il n'existe pas
+    function pointNeutre(a, b){
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if(!(d > 0)) return null;
+      const qa = Math.abs(a.q), qb = Math.abs(b.q);
+      if(a.q * b.q > 0){ const t = Math.sqrt(qa) / (Math.sqrt(qa) + Math.sqrt(qb)); return [a.x + t * dx, a.y + t * dy]; }
+      if(qa === qb) return null;                                   // charges opposées égales : aucun
+      const [s, g] = qa < qb ? [a, b] : [b, a], x = d / (Math.sqrt(Math.max(qa, qb) / Math.min(qa, qb)) - 1);
+      const ux = (s.x - g.x) / d, uy = (s.y - g.y) / d;            // au-delà de la plus petite charge
+      return [s.x + ux * x, s.y + uy * x];
+    }
+
     function dessiner(){
       if(!I.affiche(canvas)) return;
       const T = I.toile(canvas);
@@ -148,7 +165,7 @@
       // équipotentielles à pas constant
       let dV = 0;
       if(P.equi && vref > 0){
-        dV = I.pasRond(vref / (cond ? 5 : 4));
+        dV = I.pasRond(vref / (cond ? 5 : 6));
         const niv = []; for(let v = -vref + 1e-9; v <= vref; v += dV) niv.push(Math.round(v / dV) * dV);
         ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
         I.isolignes(ctx, g, Array.from(new Set(niv)).filter(v => Math.abs(v) < vref * 0.999), GX, GY);
@@ -163,7 +180,7 @@
           if(pts.length < 2) return;
           ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))); ctx.stroke();
           const m = Math.floor(pts.length / 2);
-          if(m > 0 && m < pts.length - 1){ const a = pts[m], b = pts[m + 1]; I.fleche(ctx, X(a[0]), Y(a[1]), X(a[0] + (b[0] - a[0]) * 3), Y(a[1] + (b[1] - a[1]) * 3), T.chap, 1.5, 8); }
+          if(m > 0 && m < pts.length - 1){ const a = pts[m], b = pts[m + 1], ux = X(b[0]) - X(a[0]), uy = Y(b[1]) - Y(a[1]), n = Math.hypot(ux, uy); if(n > 0) I.fleche(ctx, X(a[0]), Y(a[1]), X(a[0]) + 12 * ux / n, Y(a[1]) + 12 * uy / n, T.chap, 1.5, 10); }   // tête de 10 px, quel que soit le pas
         };
         if(cond){
           // depuis l'armature +, sur ses deux faces ; les lignes partent vers les bas potentiels
@@ -198,7 +215,7 @@
         [[cond.xi(cond.ip), C.accent, '+'], [cond.xi(cond.im), C.accent2, '−']].forEach(([x, c, sg]) => {
           ctx.fillStyle = c; ctx.fillRect(X(x) - 3, Y(P.L / 2), 6, Y(-P.L / 2) - Y(P.L / 2));
           ctx.font = '600 14px "Source Sans 3", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-          ctx.fillText(sg + 'U/2', X(x), Y(P.L / 2) - 4);
+          etiquette(ctx, C, sg + 'U/2', X(x), Y(P.L / 2) - 4);
         });
       } else ch.forEach((c, i) => {
         ctx.fillStyle = c.q > 0 ? C.accent : C.accent2;
@@ -206,8 +223,15 @@
         ctx.fillStyle = C.paper; ctx.font = '700 15px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(c.q > 0 ? '+' : '−', X(c.x), Y(c.y) + 1);
         ctx.fillStyle = C.ink; ctx.font = '13px "Source Sans 3", system-ui, sans-serif'; ctx.textBaseline = 'top';
-        ctx.fillText('q' + '₁₂₃'[pos.findIndex(p => p[0] === c.x && p[1] === c.y)], X(c.x), Y(c.y) + 14);
+        etiquette(ctx, C, 'q' + '₁₂₃'[pos.findIndex(p => p[0] === c.x && p[1] === c.y)], X(c.x), Y(c.y) + 14);
       });
+      // point neutre N des deux charges (modes « Dipôle » et « Deux charges »)
+      const N = (mode === 'two' || mode === 'dipole') && ch.length === 2 ? pointNeutre(ch[0], ch[1]) : null;
+      if(N && Math.abs(N[0]) < Xm && Math.abs(N[1]) < Ym){
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(N[0]), Y(N[1]), 6, 0, TAU); ctx.stroke();
+        ctx.fillStyle = C.ink; ctx.font = '600 13px "Source Sans 3", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        etiquette(ctx, C, 'N (E = 0)', X(N[0]) + 8, Y(N[1]) - 6);
+      }
       // sonde M : champ total (et contributions de chaque charge)
       const [ex, ey, vM] = valeur(sonde[0], sonde[1]), eM = Math.hypot(ex, ey);
       const lg = e => Math.min(90, 18 + 16 * Math.log10(1 + e / 300));
@@ -221,21 +245,22 @@
       vec(ex, ey, C.ink, 2.6);
       ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(X(sonde[0]), Y(sonde[1]), 4, 0, TAU); ctx.fill();
       ctx.font = 'italic 14px "Source Serif 4", Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-      ctx.fillText('M', X(sonde[0]) + 6, Y(sonde[1]) - 6);
+      etiquette(ctx, C, 'M', X(sonde[0]) + 6, Y(sonde[1]) - 6);
       // échelle
       ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(12, H - 14); ctx.lineTo(12 + 2 * ech, H - 14); ctx.stroke();
       ctx.fillStyle = C.muted; ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-      ctx.fillText('2 cm', 12, H - 18);
-      ctx.textAlign = 'right'; ctx.fillText(cond ? 'glisse la sonde M' : 'glisse les charges et la sonde M', W - 10, H - 8);
+      etiquette(ctx, C, '2 cm', 12, H - 18);
+      ctx.textAlign = 'right'; etiquette(ctx, C, cond ? 'glisse la sonde M' : 'glisse les charges et la sonde M', W - 10, H - 8);
       // mesures
       const lignes = [['Champ en M : ‖E(M)‖', I.sci(eM, 2) + ' V/m'], ['Potentiel en M : V(M)', I.sci(vM, 2) + ' V'], ['Pas des équipotentielles', P.equi && dV ? I.sci(dV, 1) + ' V' : '—']];
       let badge = '';
-      if(mode === 'single'){ const r = Math.hypot(sonde[0] - pos[0][0], sonde[1] - pos[0][1]); lignes.push(['Distance r = OM', nb(r, 2) + ' cm'], ['kq/r² (formule du cours)', I.sci(K * Math.abs(P.q1) * 1e-9 / Math.pow(r * 0.01, 2), 2) + ' V/m']); badge = 'Lignes radiales, équipotentielles circulaires'; }
-      if(mode === 'dipole'){ const d = Math.hypot(pos[1][0] - pos[0][0], pos[1][1] - pos[0][1]); lignes.push(['Distance entre les charges', nb(d, 2) + ' cm'], ['Moment p = |q|·d (si q₂ = −q₁)', P.q2 === -P.q1 ? I.sci(Math.abs(P.q1) * 1e-9 * d * 0.01, 2) + ' C·m' : '— (charges inégales)']); badge = P.q2 === -P.q1 ? 'Dipôle : plan médiateur à V = 0' : 'Charges de signes opposés, inégales'; }
-      if(mode === 'two'){ const q1 = Math.abs(P.q1), q2 = Math.abs(P.q2), d = Math.hypot(pos[1][0] - pos[0][0], pos[1][1] - pos[0][1]), xn = d * Math.sqrt(q1) / (Math.sqrt(q1) + Math.sqrt(q2)); lignes.push(['Point neutre (E = 0) : distance à q₁', P.q1 * P.q2 > 0 ? nb(xn, 2) + ' cm' : '— (signes opposés)'], ['Distance entre les charges', nb(d, 2) + ' cm']); badge = P.q1 * P.q2 > 0 ? 'Même signe : un point neutre entre les charges' : 'Signes opposés'; }
+      const nTxt = ch.length < 2 ? '— (une charge est nulle)' : N ? nb(Math.hypot(N[0] - ch[0].x, N[1] - ch[0].y), 2) + ' cm' : '— (aucun : charges opposées égales)';
+      if(mode === 'single'){ const r = Math.hypot(sonde[0] - pos[0][0], sonde[1] - pos[0][1]); lignes.push(['Distance r de q₁ à M', nb(r, 2) + ' cm'], ['|q₁|/(4πε₀r²) (formule du §1)', I.sci(K * Math.abs(P.q1) * 1e-9 / Math.pow(r * 0.01, 2), 2) + ' V/m']); badge = 'Lignes radiales, équipotentielles circulaires'; }
+      if(mode === 'dipole'){ const d = Math.hypot(pos[1][0] - pos[0][0], pos[1][1] - pos[0][1]); lignes.push(['Distance entre les charges', nb(d, 2) + ' cm'], P.q2 === -P.q1 ? ['Moment dipolaire p = |q|·d', I.sci(Math.abs(P.q1) * 1e-9 * d * 0.01, 2) + ' C·m'] : ['Point neutre N (E = 0) : distance à q₁', nTxt]); badge = P.q2 === -P.q1 ? 'Dipôle : plan médiateur à V = 0' : (P.q1 * P.q2 < 0 ? 'Charges opposées inégales : N du côté de la plus petite' : 'Charges de même signe : N entre les deux'); }
+      if(mode === 'two'){ const d = Math.hypot(pos[1][0] - pos[0][0], pos[1][1] - pos[0][1]); lignes.push(['Point neutre N (E = 0) : distance à q₁', nTxt], ['Distance entre les charges', nb(d, 2) + ' cm']); badge = ch.length < 2 ? 'Une seule charge non nulle' : P.q1 * P.q2 > 0 ? 'Même signe : point neutre N entre les charges' : P.q1 === -P.q2 ? 'Charges opposées égales : pas de point neutre' : 'Signes opposés : N au-delà de la plus petite charge'; }
       if(mode === 'trois'){ lignes.push(['Charge totale', nbS(P.q1 + P.q2 + P.q3, 1) + ' nC'], ['Loin des charges', P.q1 + P.q2 + P.q3 ? 'comme une charge seule' : 'champ plus faible (somme nulle)']); badge = 'Superposition de trois charges'; }
-      if(cond){ const ec = condoEV(cond, 0, 0), eU = P.U / (P.e * 0.01); lignes.splice(2, 1, ['Champ au centre (calcul)', I.sci(Math.hypot(ec[0], ec[1]), 3) + ' V/m'], ['U/e (champ uniforme idéal)', I.sci(eU, 3) + ' V/m'], ['Capacité par mètre de profondeur ε₀L/e', I.sci(I.EPS0 * P.L / P.e, 2) + ' F/m']); badge = P.L / P.e >= 3 ? 'Champ quasi uniforme entre les armatures ; effets de bord' : 'Armatures courtes : effets de bord importants'; }
-      for(let i = 1; i <= 5; i++){ const l = lignes[i - 1] || ['', '']; $('l' + i).textContent = l[0]; $('i' + i).textContent = l[1]; $('l' + i).parentNode.style.display = l[0] ? '' : 'none'; }
+      if(cond){ const ec = condoEV(cond, 0, 0), eU = P.U / (P.e * 0.01); lignes.splice(2, 1, ['Champ au centre (calcul)', I.sci(Math.hypot(ec[0], ec[1]), 3) + ' V/m'], ['U/e (champ uniforme idéal)', I.sci(eU, 3) + ' V/m'], ['Capacité par mètre de profondeur ε₀L/e', I.sci(I.EPS0 * P.L / P.e, 2) + ' F/m']); lignes.push(['Électron parti de l\'armature − : vitesse à l\'armature +', I.sci(Math.sqrt(2 * 1.602e-19 * P.U / 9.109e-31), 2) + ' m/s']); badge = P.L / P.e >= 3 ? 'Champ quasi uniforme entre les armatures ; effets de bord' : 'Armatures courtes : effets de bord importants'; }
+      for(let i = 1; i <= 6; i++){ const l = lignes[i - 1] || ['', '']; $('l' + i).textContent = l[0]; $('i' + i).textContent = l[1]; $('l' + i).parentNode.style.display = l[0] ? '' : 'none'; }
       $('badge').textContent = badge;
     }
     window.drawEstat = dessiner;
