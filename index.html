@@ -6847,12 +6847,13 @@ window.__rendreFocus = function(op, repli){
 <section class="panel" id="ind-simu">
 <div class="sim-wrapper">
   <h2>Simulateur — Induction électromagnétique</h2>
-  <p class="lead">Les montages du cours, animés et réglables : la tige sur des rails de Laplace (freinée, tirée comme un générateur, ou mise en mouvement comme un moteur), la spire tournante de l'alternateur, un aimant qui va et vient devant un anneau (loi de Lenz), l'établissement puis la rupture du courant dans une bobine, et le transformateur. Les grandeurs mesurées sont celles des formules du cours.</p>
+  <p class="lead">Les montages du cours, animés et réglables : la tige sur des rails de Laplace (freinée, tirée comme un générateur, ou mise en mouvement comme un moteur), la spire tournante de l'alternateur, un aimant qui va et vient devant un anneau (loi de Lenz), l'établissement puis l'extinction du courant dans une bobine, deux circuits couplés en régime sinusoïdal (recharge sans fil) et le transformateur. Les grandeurs mesurées sont celles des formules du cours.</p>
   <div class="mode-switch">
     <button class="active" data-ind-mode="rails">Rails de Laplace</button>
     <button data-ind-mode="alt">Alternateur</button>
     <button data-ind-mode="lenz">Loi de Lenz</button>
     <button data-ind-mode="rl">Auto-induction</button>
+    <button data-ind-mode="couples">Circuits couplés</button>
     <button data-ind-mode="transfo">Transformateur</button>
   </div>
   <span class="regime-badge" id="ind-badge">Freinage : v = v₀ e^(−t/τ), la force de Laplace s'oppose au mouvement</span>
@@ -6940,6 +6941,23 @@ window.__rendreFocus = function(op, repli){
       <input type="range" id="ind-L" min="1" max="1000" step="1" value="100">
       <span class="value" id="ind-L-val">100 mH</span>
     </div>
+    <div class="control" id="ind-acc-ctrl" style="display:none">
+      <label for="ind-acc">Condensateurs d'accord</label>
+      <select id="ind-acc">
+        <option value="sans" selected>Sans condensateur</option>
+        <option value="avec">Avec C, accordés sur 100 kHz</option>
+      </select>
+    </div>
+    <div class="control" id="ind-Mu-ctrl" style="display:none">
+      <label for="ind-Mu">Inductance mutuelle M</label>
+      <input type="range" id="ind-Mu" min="0.5" max="16" step="0.5" value="8">
+      <span class="value" id="ind-Mu-val">8,0 µH</span>
+    </div>
+    <div class="control" id="ind-fq-ctrl" style="display:none">
+      <label for="ind-fq">Fréquence du générateur f</label>
+      <input type="range" id="ind-fq" min="40" max="200" step="5" value="100">
+      <span class="value" id="ind-fq-val">100 kHz</span>
+    </div>
     <div class="control" id="ind-N1-ctrl" style="display:none">
       <label for="ind-N1">Spires au primaire N₁</label>
       <input type="range" id="ind-N1" min="50" max="2000" step="10" value="1000">
@@ -6969,7 +6987,7 @@ window.__rendreFocus = function(op, repli){
     <div><span class="lbl" id="ind-l4">—</span><span id="ind-i4">—</span></div>
     <div><span class="lbl" id="ind-l5">—</span><span id="ind-i5">—</span></div>
   </div>
-  <p class="notice">Rails (§8) : \(m\,\mathrm dv/\mathrm dt = i\ell B + F\), \(i = (E - B\ell v)/R\), constante de temps \(\tau = mR/(B\ell)^2\), sans frottement, inductance du circuit négligée. Alternateur (§9) : \(e = NBS\omega\sin\omega t\), animation ralentie. Lenz (§3) : aimant assimilé à un dipôle sur l'axe de l'anneau, flux \(\Phi = \mu_0\mathcal M a^2/\big(2(a^2+z^2)^{3/2}\big)\) (expression fournie), auto-induction de l'anneau négligée. Bobine (§4) : \(i = (E/R)(1 - e^{-t/\tau})\), \(\tau = L/R\), puis décharge dans \(R\). Transformateur parfait (§7) : \(u_2 = (N_2/N_1)\,u_1\), \(i_1 = (N_2/N_1)\,i_2\).</p>
+  <p class="notice">Rails (§8) : \(m\,\mathrm dv/\mathrm dt = i\ell B + F\), \(i = (E - B\ell v)/R\), constante de temps \(\tau = mR/(B\ell)^2\), sans frottement, inductance du circuit négligée. Alternateur (§9) : \(e = NBS\omega\sin\omega t\), animation ralentie. Lenz (§3) : aimant assimilé à un dipôle sur l'axe de l'anneau, flux \(\Phi = \mu_0\mathcal M a^2/\big(2(a^2+z^2)^{3/2}\big)\) (expression fournie), auto-induction de l'anneau négligée. Bobine (§4) : \(i = (E/R)(1 - e^{-t/\tau})\), \(\tau = L/R\), puis décharge dans \(R\) (inverseur en position 2). Circuits couplés (§6) : \(L_1 = L_2 = 20\ \mu\text{H}\), \(R_1 = 0{,}20\ \Omega\), \(\underline U_g = \underline Z_1\underline I_1 + jM\omega\,\underline I_2\) et \(0 = jM\omega\,\underline I_1 + \underline Z_2\underline I_2\), avec \(\underline Z_k = R_k + j\big(L\omega - 1/(C\omega)\big)\) (condensateurs de \(127\ \text{nF}\)) ou \(R_k + jL\omega\) (sans). Transformateur parfait (§7) : \(u_2 = (N_2/N_1)\,u_1\), \(i_1 = (N_2/N_1)\,i_2\).</p>
 </div>
 </section>
 <section class="panel" id="ind-flash">
@@ -22765,28 +22783,28 @@ const evFlash = makeFlash(evCards,'ev','ev-flash-content','ev-flash-prog','ev-st
 
 const indCards = [
   {q:"Formule du flux magnétique d'un champ uniforme à travers une spire plane.", a:"Φ = B·S·cos θ, où θ est l'angle entre B et la normale à la surface. Unité : weber (Wb)."},
-  {q:"Énoncer la loi de Faraday.", a:"e = −dΦ/dt. La FEM induite est l'opposé de la dérivée temporelle du flux."},
+  {q:"Énoncer la loi de Faraday.", a:"\\( e = -\\dfrac{\\mathrm d\\Phi}{\\mathrm dt} \\) : la f.é.m. induite est l'opposé de la dérivée du flux. Elle est algébrique, comptée dans le sens d'orientation du circuit, celui qui fixe la normale (règle de la main droite) et donc le signe du flux."},
   {q:"Énoncer la loi de modération de Lenz.", a:"Le courant induit s'oppose à la cause qui lui a donné naissance (à la variation de flux)."},
   {q:"Deux mécanismes peuvent faire varier le flux — lesquels ?", a:"(1) Variation temporelle de B (circuit fixe dans champ variable). (2) Mouvement du circuit dans un champ constant."},
-  {q:"Définition de l'inductance propre L.", a:"L est tel que le flux propre Φ_p = L·i. La FEM auto-induite est e_p = −L·di/dt."},
-  {q:"Tension aux bornes d'une inductance (convention récepteur).", a:"u_L = L·di/dt", cat:'form'},
-  {q:"Formule de l'inductance d'un solénoïde (n spires/m, longueur l, section S).", a:"L = μ₀n²V = μ₀n²lS, avec μ₀ = 4π×10⁻⁷ H/m."},
-  {q:"Énergie stockée dans une inductance L parcourue par un courant i.", a:"E_mag = (1/2)Li²", cat:'form'},
-  {q:"Le courant dans une inductance peut-il sauter instantanément ?", a:"Non. Une variation instantanée de courant nécessiterait une puissance infinie. Le courant est toujours continu."},
+  {q:"Définition de l'inductance propre L.", a:"\\( L \\) est tel que le flux propre vaut \\( \\Phi_p = L\\,i \\) (en henrys, \\( L > 0 \\)). La f.é.m. auto-induite est \\( e_p = -L\\,\\dfrac{\\mathrm di}{\\mathrm dt} \\)."},
+  {q:"Tension aux bornes d'une inductance (convention récepteur).", a:"\\( u_L = L\\,\\dfrac{\\mathrm di}{\\mathrm dt} \\)", cat:'form'},
+  {q:"Formule de l'inductance d'une bobine longue de N spires, de longueur ℓ et de section S.", a:"\\( L = \\dfrac{\\mu_0N^2S}{\\ell} = \\mu_0n^2\\ell S \\) pour une bobine longue de \\( N = n\\ell \\) spires, avec \\( \\mu_0 = 4\\pi\\times10^{-7}\\ \\text{H·m}^{-1} \\). Elle croît comme \\( N^2 \\) : le champ est proportionnel à \\( N \\) et traverse \\( N \\) spires.", cat:'form'},
+  {q:"Énergie stockée dans une inductance L parcourue par un courant i.", a:"\\( U_m = \\tfrac12 L\\,i^2 \\) (énergie magnétique)", cat:'form'},
+  {q:"Le courant dans une inductance peut-il sauter instantanément ?", a:"Non : le courant dans une bobine est toujours continu. Un saut de \\( i \\) donnerait une tension \\( L\\,\\mathrm di/\\mathrm dt \\) infinie, et une énergie \\( \\tfrac12Li^2 \\) discontinue, donc une puissance infinie. Couper brutalement le courant crée une forte surtension (étincelle)."},
   {q:"Constante de temps d'un circuit RL.", a:"τ = L/R", cat:'form'},
-  {q:"Expression de i(t) dans un circuit RL alimenté par E (i(0)=0).", a:"i(t) = (E/R)(1 − e^{−t/τ})", cat:'form'},
-  {q:"Que vaut u_L juste après la fermeture d'un circuit RL sous tension E (i=0 initial) ?", a:"u_L(0⁺) = E (toute la tension est sur L car i=0 → Ri=0)."},
-  {q:"Définition du coefficient d'induction mutuelle M.", a:"Flux de 1 à travers 2 = M·i₁. FEM mutuelle : e₂₁ = −M·di₁/dt."},
-  {q:"Inégalité de couplage entre deux bobines.", a:"M² ≤ L₁L₂. Coefficient de couplage k = M/√(L₁L₂) ∈ [0,1]."},
+  {q:"Expression de i(t) dans un circuit RL soumis à un échelon de tension E, le courant étant nul au départ.", a:"\\( i(t) = \\dfrac{E}{R}\\big(1 - e^{-t/\\tau}\\big) \\), avec \\( \\tau = L/R \\)", cat:'form'},
+  {q:"Que vaut u_L juste après la fermeture d'un circuit RL soumis à un échelon de tension E, le courant étant nul au départ ?", a:"u_L(0⁺) = E (toute la tension est sur L car i=0 → Ri=0)."},
+  {q:"Définition du coefficient d'induction mutuelle M.", a:"Le flux, à travers le circuit 2, du champ créé par le courant \\( i_1 \\) du circuit 1 vaut \\( M\\,i_1 \\) ; réciproquement, le flux à travers 1 du champ de \\( i_2 \\) vaut \\( M\\,i_2 \\), avec le même \\( M \\) (en henrys, de signe fixé par les orientations). F.é.m. induite dans 2 par \\( i_1 \\) : \\( -M\\,\\mathrm di_1/\\mathrm dt \\)."},
+  {q:"Inégalité de couplage entre deux bobines.", a:"\\( M^2 \\le L_1L_2 \\), soit \\( |M| \\le \\sqrt{L_1L_2} \\) (l'énergie magnétique est positive pour tous les courants). Égalité en influence totale (couplage parfait). Coefficient de couplage \\( k = |M|/\\sqrt{L_1L_2} \\), compris entre 0 et 1."},
   {q:"Relations du transformateur idéal de rapport m = N₂/N₁.", a:"u₂/u₁ = m, i₁/i₂ = m (conservation puissance : P₁=P₂).", cat:'form'},
-  {q:"FEM de Lorentz d'une tige de longueur l à vitesse v dans un champ B.", a:"En valeur absolue \\( |e| = B\\ell v \\) (tige perpendiculaire à \\( \\vec B \\) et à \\( \\vec v \\)). Son signe dépend de l'orientation du circuit : pour des rails orientés de sorte que \\( \\Phi = B\\ell x \\), la loi de Faraday donne \\( e = -B\\ell v \\). En PTSI, on raisonne toujours par le flux (le champ électromoteur est hors programme)."},
-  {q:"Force de Laplace sur une tige de longueur l parcourue par i dans un champ B.", a:"\\( \\vec F = i\\,\\vec\\ell\\wedge\\vec B \\), le vecteur \\( \\vec\\ell \\) étant orienté dans le sens du courant (sens d'orientation du circuit) ; norme \\( F = i\\ell B \\) si la tige est perpendiculaire à \\( \\vec B \\). La force est perpendiculaire à la tige et au champ, son sens est celui du produit vectoriel (règle de la main droite)."},
-  {q:"Équation du mouvement d'une tige sur rails de Laplace (résistance R, pas d'inductance).", a:"m·dv/dt = −(B²l²/R)·v (freinage). Constante de temps : τ = mR/(B²l²)."},
-  {q:"Vitesse limite d'une tige horizontale tombant le long de deux rails verticaux (champ B horizontal, perpendiculaire au circuit).", a:"v_lim = mgR/(B²l²) (équilibre poids = force de freinage magnétique)."},
+  {q:"F.é.m. induite dans une tige de longueur ℓ qui glisse à la vitesse v sur des rails de Laplace, dans un champ B perpendiculaire.", a:"En valeur absolue \\( |e| = B\\ell v \\) (tige perpendiculaire à \\( \\vec B \\) et à \\( \\vec v \\)). Son signe dépend de l'orientation du circuit : pour des rails orientés de sorte que \\( \\Phi = B\\ell x \\), la loi de Faraday donne \\( e = -B\\ell v \\). En PTSI, on raisonne toujours par le flux (le champ électromoteur est hors programme)."},
+  {q:"Force de Laplace sur une tige de longueur ℓ parcourue par i dans un champ B.", a:"\\( \\vec F = i\\,\\vec\\ell\\wedge\\vec B \\), le vecteur \\( \\vec\\ell \\) étant orienté dans le sens du courant (sens d'orientation du circuit) ; norme \\( F = i\\ell B \\) si la tige est perpendiculaire à \\( \\vec B \\). La force est perpendiculaire à la tige et au champ, son sens est celui du produit vectoriel (règle de la main droite)."},
+  {q:"Équation du mouvement d'une tige sur rails de Laplace (résistance R, pas d'inductance).", a:"\\( m\\,\\dfrac{\\mathrm dv}{\\mathrm dt} = -\\dfrac{B^2\\ell^2}{R}\\,v \\) : la force de Laplace freine la tige (loi de Lenz), \\( v = v_0\\,e^{-t/\\tau} \\) avec \\( \\tau = \\dfrac{mR}{B^2\\ell^2} \\)."},
+  {q:"Vitesse limite d'une tige horizontale tombant le long de deux rails verticaux (champ B horizontal, perpendiculaire au circuit).", a:"\\( v_{lim} = \\dfrac{mgR}{B^2\\ell^2} \\) (équilibre : poids = force de freinage magnétique)."},
   {q:"Principe d'un alternateur.", a:"Une bobine de \\( N \\) spires d'aire \\( S \\) tourne à vitesse angulaire \\( \\omega \\) dans un champ uniforme \\( \\vec B \\) orthogonal à l'axe de rotation : \\( \\Phi = NBS\\cos\\omega t \\), d'où \\( e = NBS\\,\\omega\\sin\\omega t \\). La puissance électrique débitée est prélevée sur le moteur d'entraînement, qui doit vaincre le couple de Laplace résistant."},
   {q:"Quelle est l'amplitude de la FEM d'un alternateur (N spires, aire S, pulsation ω, champ B) ?", a:"e₀ = NBS·ω", cat:'form'},
-  {q:"Bilan énergétique d'un circuit RL en charge : où va l'énergie fournie par la source ?", a:"Une partie est stockée dans L (½LI² au total, avec I = E/R) ; le reste est dissipé par effet Joule dans R. En régime établi, toute la puissance fournie E·I est dissipée : l'énergie fournie et l'énergie dissipée croissent sans limite. (Le partage « moitié stockée, moitié dissipée » est celui de la charge d'un condensateur.)"},
-  {q:"Puissance instantanée absorbée par une inductance idéale.", a:"p = u_L·i = L·i·di/dt = d(Li²/2)/dt. Nulle en régime continu permanent."},
+  {q:"Bilan énergétique d'un circuit RL en charge : où va l'énergie fournie par la source ?", a:"Une partie est stockée dans la bobine (\\( \\tfrac12LI^2 \\) au total, avec \\( I = E/R \\)) ; le reste est dissipé par effet Joule dans \\( R \\). En régime établi, toute la puissance fournie \\( E\\,I \\) est dissipée : l'énergie fournie et l'énergie dissipée croissent sans limite. (Le partage « moitié stockée, moitié dissipée » est celui de la charge d'un condensateur.)"},
+  {q:"Puissance instantanée absorbée par une inductance idéale.", a:"\\( p = u_L\\,i = L\\,i\\,\\dfrac{\\mathrm di}{\\mathrm dt} = \\dfrac{\\mathrm d}{\\mathrm dt}\\Big(\\tfrac12Li^2\\Big) \\) : c'est la dérivée de l'énergie magnétique. Nulle en régime continu permanent."},
   {q:"Comment prévoir qualitativement le sens du courant induit ?", a:"Utiliser Lenz : le courant induit s'oppose à la variation de flux. Si Φ augmente, le courant crée un champ opposé à B."},
   {q:"Quelle est la puissance dissipée dans un transformateur idéal ?", a:"Nulle. P₁ = P₂ (conservation de la puissance, pas de pertes Joule ni magnétiques)."},
   {q:"Comment orienter la normale d'un circuit pour calculer le flux ?", a:"On choisit un sens de parcours du circuit ; la normale \\( \\vec n \\) s'en déduit par la règle de la main droite (doigts dans le sens du circuit, pouce selon \\( \\vec n \\)). Changer d'orientation change les signes de \\( \\Phi \\), \\( e \\) et \\( i \\), pas le courant réel."},
@@ -22802,7 +22820,13 @@ const indCards = [
 {q:"Pourquoi la f.é.m. d'une spire tournante est-elle maximale quand son plan est parallèle au champ ?", a:"Le flux \\( \\Phi = NBS\\cos\\omega t \\) est alors nul, mais il varie le plus vite : \\( e = NBS\\,\\omega\\sin\\omega t \\) est maximale. Quand le flux est maximal (plan perpendiculaire à \\( \\vec B \\)), sa dérivée est nulle."},
 {q:"Équations du moteur à courant continu (constante \\( \\Phi_0 \\), résistance \\( R \\), tension d'alimentation \\( u \\)) ?", a:"\\( E = \\Phi_0\\,\\omega \\) (force contre-électromotrice), \\( \\Gamma = \\Phi_0\\,i \\), \\( u = Ri + \\Phi_0\\,\\omega \\) et \\( J\\,\\dfrac{\\mathrm d\\omega}{\\mathrm dt} = \\Phi_0\\,i - \\Gamma_r \\). En sciences industrielles, \\( \\Phi_0 \\) est notée \\( K \\).", cat:'form'},
 {q:"Origine des courants de Foucault ?", a:"Dans un conducteur massif dont le flux varie (mouvement dans un champ, ou champ variable), chaque contour fermé tracé dans le métal est le siège d'une f.é.m. : des courants induits circulent en boucles dans la masse. D'après la loi de Lenz, ils freinent le mouvement ; ils chauffent le métal par effet Joule."},
-{q:"Citer des utilisations et un inconvénient des courants de Foucault.", a:"Utilisations : ralentisseurs des poids lourds, freinage des trains et des attractions, plaques et fours à induction, détecteurs de métaux. Inconvénient : pertes dans le fer des transformateurs et des moteurs, réduites par des tôles minces isolées (feuilletage)."}
+{q:"Citer des utilisations et un inconvénient des courants de Foucault.", a:"Utilisations : ralentisseurs des poids lourds, freinage des trains et des attractions, plaques et fours à induction, détecteurs de métaux. Inconvénient : pertes dans le fer des transformateurs et des moteurs, réduites par des tôles minces isolées (feuilletage)."},
+{q:"Flux propre et flux extérieur : quelle différence ?", a:"Le flux propre \\( \\Phi_p = L\\,i \\) est le flux, à travers le circuit, du champ créé par son propre courant ; le flux extérieur \\( \\Phi_{\\text{ext}} \\) vient des autres sources (aimants, autres circuits). Flux total : \\( \\Phi = L\\,i + \\Phi_{\\text{ext}} \\). Dans le schéma équivalent, le premier terme devient une bobine, le second un générateur."},
+{q:"On approche le pôle nord d'un aimant d'un anneau conducteur, le long de son axe. Que se passe-t-il ?", a:"Le flux à travers l'anneau augmente : le courant induit crée un champ opposé, l'anneau présente une face nord à l'aimant et il est repoussé (loi de Lenz). Si l'on éloigne l'aimant, le courant change de sens et l'anneau est attiré. Aimant immobile : flux constant, aucun courant."},
+{q:"Transformateur idéal : d'où vient la loi des tensions ? Fonctionne-t-il en continu ?", a:"Le circuit magnétique canalise le champ : chaque spire est traversée par le même flux \\( \\varphi \\). La loi de Faraday donne \\( u_1 = N_1\\,\\mathrm d\\varphi/\\mathrm dt \\) et \\( u_2 = N_2\\,\\mathrm d\\varphi/\\mathrm dt \\), d'où \\( u_2/u_1 = N_2/N_1 \\). En continu, le flux ne varie pas : aucune tension au secondaire."},
+{q:"Spire tournante (N spires, aire S, vitesse ω) fermée sur une résistance R : couple de Laplace et valeur moyenne ?", a:"\\( \\Gamma = -\\dfrac{(NBS)^2\\omega}{R}\\sin^2\\omega t \\), toujours résistant (loi de Lenz), de moyenne \\( -\\dfrac{(NBS)^2\\omega}{2R} \\). Le moteur d'entraînement fournit en moyenne \\( e_0^2/(2R) \\), puissance dissipée dans \\( R \\) : \\( \\Gamma\\omega + e\\,i = 0 \\).", cat:'form'},
+{q:"Moteur à entrefer plan : d'où vient la constante \\( \\Phi_0 \\) d'une tige radiale, allant de \\( r_1 \\) à \\( r_2 \\), qui tourne dans un champ axial \\( B \\) ?", a:"La tige balaie un secteur : \\( \\Phi = \\Phi_0\\,\\theta + \\text{cste} \\) avec \\( \\Phi_0 = \\dfrac{B(r_2^2 - r_1^2)}{2} \\), d'où une f.é.m. de valeur \\( \\Phi_0\\,\\omega \\). Parcourue par \\( i \\), la tige subit des forces de Laplace orthoradiales de moment \\( \\Gamma = \\Phi_0\\,i \\) : la même constante, comme l'impose \\( P_L + e\\,i = 0 \\).", cat:'form'},
+{q:"Comment mettre en évidence les courants de Foucault ?", a:"Une plaque d'aluminium qui oscille entre les pôles d'un aimant s'arrête en quelques oscillations ; découpée en peigne, elle oscille presque librement, car les fentes coupent les boucles de courant. Un aimant lâché dans un tube de cuivre tombe lentement, alors qu'il chute librement dans un tube en plastique."}
 ];
 const indFlash = makeFlash(indCards,'ind','ind-flash-content','ind-flash-prog','ind-stats');
 
