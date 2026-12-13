@@ -13,7 +13,7 @@ Choix de l'utilisateur (2026-12-08) :
   cartes préservée ;
 - ordre : **SI, puis physique-chimie, puis maths, puis informatique** (14 chapitres, à la fin) ;
 - **tout enchaîner**, publication lot par lot ;
-- référence : le **programme officiel PTSI 2021** (texte dans `/home/user/pdf-pt/prog/`, hors dépôt) et les
+- référence : le **programme officiel PTSI 2021** (texte dans `/home/user/pdf-pt/prog/`, hors dépôt, refait par `bash tools/regen/programmes.sh` : PDF de l'UPSTI convertis par `pdftotext -layout`) et les
   cours actuels ; rédaction originale.
 
 ## Méthode
@@ -36,6 +36,18 @@ régénère manifeste, index de recherche et fiches (`node tools/chapitres.js`, 
 relit, lance `validate.py`, `check_js.py`, les suites concernées (batterie complète avant publication),
 monte `CACHE_VERSION` et publie.
 
+Outils (`tools/regen/`, versionnés depuis le 2026-12-13 : le conteneur avait changé et le bloc-notes, où
+ils vivaient, avait été perdu avec les travaux non livrés du moment) :
+- `preparer_lot.py id[:drawFn] …` : onglets « Fiche » et « Simulateur » d'un lot dans `index.html` ;
+- `livrer.sh <base> "message"` : livraison d'un rédacteur (données générées remises à l'état de base, commit) ;
+- `migration.js <ancien index> <nouvel index> <prefix>…` : rejoue `flashLoadState` et dit si une
+  progression de carte est perdue (à lancer sur chaque paquet à l'intégration) ;
+- `programmes.sh` : programmes officiels en texte dans `/home/user/pdf-pt/prog/` ;
+- `fonts.conf` : polices des tests sans Latin Modern.
+
+Depuis le lot PC-2, chaque rédacteur versionne lui-même son inventaire (`docs/programme-ptsi/<matière>/<id>.md`)
+et son compte rendu (`docs/regeneration-1a/comptes-rendus/<id>.md`) dans sa livraison.
+
 ## Lots
 
 | Lot | Chapitres | Nouveaux simulateurs |
@@ -44,7 +56,11 @@ monte `CACHE_VERSION` et publie.
 | SI-2 | `slci`, `schblocs`, `sys1`, `sys2`, `bode`, `stabilite`, `precision`, `sequentiel` | `bode`, `stabilite`, `precision`, `sequentiel` |
 | SI-3 | `cine`, `liaisons`, `statique`, `transm`, `dynsolide`, `energsi` | `liaisons` (3D, mobilités), `energsi` (inertie équivalente, démarrage) |
 | SI-4 | `cotation`, `moulage`, `deform`, `usinage`, `assemblage`, `addfab`, `trtherm`, `trsurf`, `cnd` | `usinage` (conditions de coupe), `addfab` (effet d'escalier) |
-| PC-… | physique-chimie (38 chapitres) | à décider par lot |
+| PC-1 | `regimecontinu`, `premierordre`, `rlc`, `signaux`, `filtres`, `incertitudes`, `constantes` | `regimecontinu` (circuits en régime continu) ; les autres simulateurs existants sont revus |
+| PC-2 | `ondes`, `optgeo`, `optique`, `optiqued`, `estat`, `emag`, `induction`, `lorentz` | simulateurs existants revus |
+| PC-3 | `cinept`, `mecpt`, `energie`, `oscill`, `mcinc`, `chcentral`, `mvtsolide` | simulateurs existants revus |
+| PC-4 | `thermo1`, `thermo2`, `thermo3`, `machines`, `changement`, `fluides`, `fluiddyn` (aperçus : statique et dynamique des fluides sont au programme de PT) | simulateurs existants revus |
+| PC-5 | `atome`, `molecules`, `cristallin`, `equilchim`, `cinetique`, `acidobase`, `precipitation`, `oxred`, `eph` | `equilchim` (évolution vers l'équilibre) ; les autres revus |
 | MA-… | maths (22 chapitres) | à décider par lot |
 | IN-… | informatique (14 chapitres) | — |
 
@@ -56,3 +72,4 @@ monte `CACHE_VERSION` et publie.
 | SI-2 | publié (8 chapitres, 4 nouveaux simulateurs, 3 refaits, 8 fiches ; pause d'une journée après l'analyse) | v155 |
 | SI-3 | publié (6 chapitres, 2 nouveaux simulateurs, 4 refaits, 6 fiches) | v156 |
 | SI-4 | publié (9 chapitres, 2 nouveaux simulateurs, 1 complété, 4 schémas interactifs, 9 fiches) | v157 |
+| PC-1 et PC-2 | publiés ensemble (15 chapitres ; 1 nouveau simulateur, 5 refaits ou réécrits, 6 complétés d'un cas ; 15 fiches ; travail de `filtres` et de PC-2 refait après le changement de conteneur du 2026-12-13 ; écarts des inventaires de PC-1 corrigés à l'intégration) | v158 |

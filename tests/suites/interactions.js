@@ -173,12 +173,19 @@ module.exports = {
       if (d.haut < 0 || d.haut > 300) pb.push('clic sur le sommaire du rail : la section est à ' + d.haut + ' px du haut');
       if (!d.on) pb.push('clic sur le sommaire du rail : la ligne n\'est pas marquée active');
       // Clavier : → sur l'onglet actif active l'onglet suivant
-      await page.evaluate(() => { scrollPageTop(); document.querySelector('#chap-rlc .tab.active').focus(); });
+      // (onglet attendu : celui qui suit l'onglet actif dans la barre — l'onglet Fiche s'est intercalé après Cours)
+      const attendu = await page.evaluate(() => {
+        scrollPageTop();
+        const onglets = [...document.querySelectorAll('#chap-rlc .tab')], actif = document.querySelector('#chap-rlc .tab.active');
+        actif.focus();
+        const suivant = onglets[onglets.indexOf(actif) + 1];
+        return suivant ? suivant.getAttribute('data-panel') : null;
+      });
       await page.keyboard.press('ArrowRight');
       await pause(300);
       const k = await page.evaluate(() => ({ p: (document.querySelector('#chap-rlc .panel.active') || {}).id,
         f: document.activeElement && document.activeElement.getAttribute('data-panel') }));
-      if (k.p !== 'rlc-meth' || k.f !== 'rlc-meth') pb.push('→ sur les onglets : panneau ' + k.p + ', focus ' + k.f + ' (rlc-meth attendu)');
+      if (!attendu || k.p !== attendu || k.f !== attendu) pb.push('→ sur les onglets : panneau ' + k.p + ', focus ' + k.f + ' (' + attendu + ' attendu)');
       // Onglet Exercices : liste des exercices dans le rail ; Simulateur : pas de rail
       await naviguer(page, 'rlc', 'exos');
       await pause(300);

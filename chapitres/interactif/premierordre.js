@@ -2,8 +2,9 @@
    Schémas interactifs du cours (§3 : charge d'un condensateur, tangente à l'origine, 63 % et 5τ ;
    §8 : bilan d'énergie de la charge) et simulateur « Régimes transitoires du premier ordre » : charge et
    décharge d'un RC, établissement et rupture du courant dans une bobine (résistance en parallèle,
-   surtension), réponse d'un RC à un signal créneau, circuit à deux mailles (générateur de Thévenin
-   équivalent). Socle : chapitres/interactif/commun.js. */
+   surtension), réponse d'un RC à un signal créneau (niveaux U_max et U_min du régime périodique, §10),
+   circuit à deux mailles (générateur de Thévenin équivalent), méthode d'Euler comparée à la solution
+   exacte (échelon ou entrée sinusoïdale, stabilité h < 2τ, §9). Socle : chapitres/interactif/commun.js. */
 (function(){
   'use strict';
   const I = window.__interactif;
@@ -78,15 +79,26 @@
     if(!canvas) return;
     let mode = 'rc', t = 0;
     const P = {};
-    const CTRL = { rc: ['E', 'R', 'C', 'dech', 'anim'], rl: ['E', 'L', 'Rp', 'anim'], creneau: ['R', 'C', 'f', 'anim'], mailles: ['E', 'R', 'R2', 'C', 'anim'] };
-    const TOUS = ['E', 'R', 'C', 'L', 'Rp', 'f', 'R2', 'dech', 'anim'];
+    const CTRL = { rc: ['E', 'R', 'C', 'dech', 'anim'], rl: ['E', 'L', 'Rp', 'anim'], creneau: ['R', 'C', 'f', 'anim'], mailles: ['E', 'R', 'R2', 'C', 'anim'], euler: ['E', 'h', 'sin', 'anim'] };
+    const TOUS = ['E', 'R', 'C', 'L', 'Rp', 'f', 'R2', 'h', 'sin', 'dech', 'anim'];
+    const ecrire = (id, txt) => { const e = $(id); if(e) e.textContent = txt; };
     function lire(){
       TOUS.forEach(k => { const e = $(k); if(e) P[k] = e.type === 'checkbox' ? e.checked : +e.value; });
-      $('E-val').textContent = nb(P.E, 1) + ' V'; $('R-val').textContent = nb(P.R, 1) + ' kΩ'; $('C-val').textContent = nb(P.C, 1) + ' µF'; $('L-val').textContent = nb(P.L, 2) + ' H';
-      $('Rp-val').textContent = nb(P.Rp, 0) + ' Ω'; $('f-val').textContent = nb(P.f, 1) + ' Hz'; $('R2-val').textContent = nb(P.R2, 1) + ' kΩ'; $('dech-val').textContent = P.dech ? 'décharge' : 'charge'; $('anim-val').textContent = P.anim ? 'oui' : 'non';
+      ecrire('E-val', nb(P.E, 1) + ' V'); ecrire('R-val', nb(P.R, 1) + ' kΩ'); ecrire('C-val', nb(P.C, 1) + ' µF'); ecrire('L-val', nb(P.L, 2) + ' H');
+      ecrire('Rp-val', nb(P.Rp, 0) + ' Ω'); ecrire('f-val', nb(P.f, 1) + ' Hz'); ecrire('R2-val', nb(P.R2, 1) + ' kΩ'); ecrire('h-val', nb(P.h, 2) + ' τ');
+      ecrire('sin-val', P.sin ? 'sinusoïde' : 'échelon'); ecrire('dech-val', P.dech ? 'décharge' : 'charge'); ecrire('anim-val', P.anim ? 'oui' : 'non');
     }
     function info(l){ for(let i = 1; i <= 5; i++){ const x = l[i - 1] || ['', '']; $('l' + i).textContent = x[0]; $('i' + i).textContent = x[1]; $('l' + i).parentNode.style.display = x[0] ? '' : 'none'; } }
     function badge(txt, cls){ const b = $('badge'); b.textContent = txt; b.className = 'regime-badge' + (cls ? ' ' + cls : ''); }
+    // graduations « rondes » : pas de 1, 2, 2,5 ou 5 × 10ⁿ ; k intervalles (au plus n) couvrent vmax
+    function echelle(vmax, n){
+      const brut = Math.max(vmax, 1e-12) / n, e = Math.pow(10, Math.floor(Math.log10(brut))), m = brut / e;
+      const k0 = m <= 1 + 1e-9 ? 1 : m <= 2 + 1e-9 ? 2 : m <= 2.5 + 1e-9 ? 2.5 : m <= 5 + 1e-9 ? 5 : 10, p = k0 * e;
+      const dec = Math.max(0, -Math.floor(Math.log10(p) + 1e-9)) + (k0 === 2.5 && p < 10 ? 1 : 0);
+      return { p, k: Math.max(1, Math.ceil(vmax / p - 1e-9)), f: v => moins(nb(Math.abs(v) < p * 1e-6 ? 0 : v, dec)) };
+    }
+    // axe des temps (tm en secondes) gradué en millisecondes rondes
+    function axeT(tm, compact){ const s = echelle(1000 * tm, compact ? 4 : 6); return { xmax: s.k * s.p / 1000, nx: s.k, fmtX: v => s.f(1000 * v), titreX: 't (ms)' }; }
     function legende(ctx, C, x, y, items){
       ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       items.forEach(([lib, c, tiret]) => { const tw = ctx.measureText(lib).width; ctx.fillStyle = C.paper; ctx.globalAlpha = 0.85; ctx.fillRect(x - 4, y - 8, tw + 34, 16); ctx.globalAlpha = 1;
@@ -94,6 +106,24 @@
     }
     function courbe(ctx, G, fn, a, b, c, lw, tiret, n){ ctx.strokeStyle = c; ctx.lineWidth = lw || 2.4; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); n = n || 400; for(let i = 0; i <= n; i++){ const x = a + (b - a) * i / n, y = fn(x); i ? ctx.lineTo(G.X(x), G.Y(y)) : ctx.moveTo(G.X(x), G.Y(y)); } ctx.stroke(); ctx.setLineDash([]); }
     function curseur(ctx, C, G, g, x){ ctx.strokeStyle = C.muted; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(G.X(x), g.y); ctx.lineTo(G.X(x), g.y + g.h); ctx.stroke(); ctx.setLineDash([]); }
+    // niveau horizontal en tirets, étiquette à droite sur un pavé de la couleur de la toile (au-dessus, ou dessous)
+    function niveau(ctx, C, G, g, y, lib, dessous){
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(g.x, G.Y(y)); ctx.lineTo(g.x + g.l, G.Y(y)); ctx.stroke(); ctx.setLineDash([]);
+      if(!lib) return;
+      const x = g.x + g.l - 4, yb = dessous ? G.Y(y) + 17 : G.Y(y) - 4;
+      ctx.font = 'italic 500 14px "Source Serif 4", Georgia, serif'; const w = ctx.measureText(lib.replace(/_/g, '')).width;
+      ctx.fillStyle = C.paper; ctx.globalAlpha = 0.85; ctx.fillRect(x - w - 3, yb - 14, w + 6, 19); ctx.globalAlpha = 1;
+      ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+      if(typeof __grandeur === 'function') __grandeur(ctx, lib, x, yb - 2, 14); else ctx.fillText(lib.replace(/_/g, ''), x, yb - 2);
+    }
+    // créneau : au moins 4 périodes, et jusqu'à 5τ (régime périodique établi) dans la limite de 40 périodes
+    const fenetreCreneau = (Tp, tau) => Math.max(4 * Tp, Math.min(5 * tau, 40 * Tp));
+    // point repère (x, y) avec ses projections en tirets et une étiquette sous l'axe
+    function repere(ctx, C, G, g, x, y, lib, c){
+      ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(G.X(x), g.y + g.h); ctx.lineTo(G.X(x), G.Y(y)); ctx.lineTo(g.x, G.Y(y)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(G.X(x), G.Y(y), 4, 0, TAU); ctx.fill();
+      ctx.font = 'italic 14px "Source Serif 4", Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(lib, G.X(x) + 5, g.y + g.h - 3);
+    }
 
     function dessiner(){
       if(!I.affiche(canvas)) return;
@@ -104,12 +134,15 @@
       const g1 = { x: gx, y: 30, l: gl, h: (H - 120) * 0.58 }, g2 = { x: gx, y: g1.y + g1.h + 50, l: gl, h: (H - 120) * 0.42 };
 
       if(mode === 'rc'){
-        const E = P.E, R = P.R * 1e3, Cf = P.C * 1e-6, tau = R * Cf, tm = 6 * tau, tc = P.anim ? t % (tm * 1.1) : 1.5 * tau;
+        const E = P.E, R = P.R * 1e3, Cf = P.C * 1e-6, tau = R * Cf, ax = axeT(6 * tau, compact), tm = ax.xmax, tc = P.anim ? t % (tm * 1.1) : 1.5 * tau;
         const u = s => P.dech ? E * Math.exp(-s / tau) : E * (1 - Math.exp(-s / tau)), i = s => (P.dech ? -1 : 1) * E / R * Math.exp(-s / tau);
-        const G1 = I.graphe(T, g1, { xmin: 0, xmax: tm, ymin: 0, ymax: 1.1 * E, nx: 6, ny: 4, fmtX: v => nb(1000 * v, 0) + ' ms', fmtY: v => nb(v, 1), titreY: 'tension aux bornes de C (V)', titreX: 't' });
+        const sy = echelle(1.05 * E, 4);
+        const G1 = I.graphe(T, g1, { xmin: 0, xmax: tm, ymin: 0, ymax: sy.k * sy.p, nx: ax.nx, ny: sy.k, fmtX: ax.fmtX, fmtY: sy.f, titreY: 'tension aux bornes de C (V)', titreX: ax.titreX });
         courbe(ctx, G1, u, 0, tm, T.chap); courbe(ctx, G1, s => P.dech ? E * (1 - s / tau) : E * s / tau, 0, tau, C.accent, 1.2, true);
+        repere(ctx, C, G1, g1, tau, u(tau), 'τ', C.accent);
         curseur(ctx, C, G1, g1, Math.min(tc, tm));
-        const imax = E / R, G2 = I.graphe(T, g2, { xmin: 0, xmax: tm, ymin: P.dech ? -1.1 * imax * 1000 : 0, ymax: P.dech ? 0 : 1.1 * imax * 1000, nx: 6, ny: 2, fmtX: v => nb(1000 * v, 0) + ' ms', fmtY: v => moins(nb(v, 2)), titreY: 'i (mA)', titreX: 't' });
+        const imax = 1000 * E / R, si = echelle(1.05 * imax, 3), ilim = si.k * si.p;
+        const G2 = I.graphe(T, g2, { xmin: 0, xmax: tm, ymin: P.dech ? -ilim : 0, ymax: P.dech ? 0 : ilim, nx: ax.nx, ny: si.k, fmtX: ax.fmtX, fmtY: si.f, titreY: 'courant i (mA)', titreX: ax.titreX });
         courbe(ctx, G2, s => 1000 * i(s), 0, tm, C.accent2); curseur(ctx, C, G2, g2, Math.min(tc, tm));
         const s = Math.min(tc, tm), We = P.dech ? 0 : Cf * E * E * (1 - Math.exp(-s / tau)), Ws = Cf * u(s) ** 2 / 2;
         badge(P.dech ? 'Décharge : la tension décroît exponentiellement, le courant change de sens' : 'Charge : la tension est continue, le courant saute à E/R puis décroît');
@@ -118,55 +151,93 @@
       }
 
       if(mode === 'rl'){
-        // bobine idéale L (résistance interne r = 10 Ω) ; fermeture à t = 0, ouverture à t₁ = 5τ ; R' en parallèle
-        const E = P.E, L = P.L, r = 10, Rp = P.Rp, tau = L / r, tau2 = L / (r + Rp), I0 = E / r, t1 = 5 * tau, tm = t1 + 6 * tau2 + 0.6 * tau, tc = P.anim ? t % (tm * 1.1) : 0.5 * tau;
-        const iL = s => s < t1 ? I0 * (1 - Math.exp(-s / tau)) : I0 * (1 - Math.exp(-t1 / tau)) * Math.exp(-(s - t1) / tau2);
-        const uR = s => s < t1 ? 0 : -Rp * iL(s);
-        const G1 = I.graphe(T, g1, { xmin: 0, xmax: tm, ymin: 0, ymax: 1.15 * I0 * 1000, nx: 5, ny: 3, fmtX: v => nb(1000 * v, 0) + ' ms', fmtY: v => nb(v, 0), titreY: 'courant dans la bobine (mA)', titreX: 't' });
+        // bobine réelle (L, r = 10 Ω), R' en parallèle sur la bobine ; fermeture de K à t = 0, ouverture à t₁ = 5τ.
+        // K fermé : la source impose E aux bornes de R' ; K ouvert : i_L se referme par R', tension −R' i_L.
+        const E = P.E, L = P.L, r = 10, Rp = P.Rp, tau = L / r, tau2 = L / (r + Rp), I0 = E / r, t1 = 5 * tau, I1 = I0 * (1 - Math.exp(-5));
+        const ax = axeT(t1 + 6 * tau2 + 0.6 * tau, compact), tm = ax.xmax, tc = P.anim ? t % (tm * 1.1) : 0.5 * tau;
+        const iL = s => s < t1 ? I0 * (1 - Math.exp(-s / tau)) : I1 * Math.exp(-(s - t1) / tau2);
+        const uR = s => s < t1 ? E : -Rp * iL(s), umin = -Rp * I1;
+        const si = echelle(1.08 * 1000 * I0, 3);
+        const G1 = I.graphe(T, g1, { xmin: 0, xmax: tm, ymin: 0, ymax: si.k * si.p, nx: ax.nx, ny: si.k, fmtX: ax.fmtX, fmtY: si.f, titreY: 'courant dans la bobine (mA)', titreX: ax.titreX });
         courbe(ctx, G1, s => 1000 * iL(s), 0, tm, T.chap, 2.4, false, 800); curseur(ctx, C, G1, g1, Math.min(tc, tm));
         ctx.strokeStyle = C.muted; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(G1.X(t1), g1.y); ctx.lineTo(G1.X(t1), g1.y + g1.h); ctx.stroke(); ctx.setLineDash([]);
-        ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('ouverture de K', G1.X(t1) + 4, g1.y + 4);
-        const umin = -Rp * I0, G2 = I.graphe(T, g2, { xmin: 0, xmax: tm, ymin: 1.1 * umin, ymax: Math.max(E, 1), nx: 5, ny: 2, fmtX: v => nb(1000 * v, 0) + ' ms', fmtY: v => moins(nb(v, 0)), titreY: 'tension aux bornes de R\' (V)', titreX: 't' });
+        ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('ouverture de K', G1.X(t1) - 4, g1.y + 4);
+        const su = echelle(1.05 * Math.max(-umin, E), 3), kmin = Math.max(1, Math.ceil(-1.05 * umin / su.p - 1e-9)), kmax = Math.max(1, Math.ceil(1.05 * E / su.p - 1e-9));
+        const G2 = I.graphe(T, g2, { xmin: 0, xmax: tm, ymin: -kmin * su.p, ymax: kmax * su.p, nx: ax.nx, ny: kmin + kmax, fmtX: ax.fmtX, fmtY: su.f, titreY: 'tension aux bornes de R\' (V)', titreX: ax.titreX });
         courbe(ctx, G2, uR, 0, tm, C.accent, 2.2, false, 800); curseur(ctx, C, G2, g2, Math.min(tc, tm));
         const s = Math.min(tc, tm);
-        badge(Rp > 50 * r ? 'Rupture du courant : la bobine impose la continuité de i, d\'où une forte tension aux bornes de R\'' : 'Le courant dans la bobine est continu : il s\'établit en τ = L/r, s\'éteint en τ\' = L/(r + R\')', Rp > 50 * r ? 'critique' : '');
-        info([['Établissement : τ = L/r (r = 10 Ω)', nb(1000 * tau, 1) + ' ms'], ['Rupture : τ\' = L/(r + R\')', nb(1000 * tau2, 2) + ' ms'], ['Courant établi E/r', nb(1000 * I0, 0) + ' mA'], ['Tension aux bornes de R\' à l\'ouverture', moins(nb(umin, 0)) + ' V (source : ' + nb(E, 0) + ' V)'], ['Courant maintenant', nb(1000 * iL(s), 1) + ' mA']]);
+        const surtension = Rp >= 20 * r;     // −R'i_L atteint au moins 20 E
+        badge(surtension ? 'Rupture du courant : le courant de la bobine, continu, passe par R\', dont la tension saute de E à une forte valeur négative' : 'Le courant dans la bobine est continu : il s\'établit en τ = L/r et s\'éteint en τ\' = L/(r + R\')', surtension ? 'critique' : '');
+        info([['Établissement : τ = L/r (r = 10 Ω)', nb(1000 * tau, 1) + ' ms'], ['Extinction : τ\' = L/(r + R\')', nb(1000 * tau2, 2) + ' ms'], ['Courant établi E/r', nb(1000 * I0, 0) + ' mA'], ['Tension aux bornes de R\' avant / après l\'ouverture', nb(E, 1) + ' V / ' + moins(nb(umin, 0)) + ' V'], ['Courant dans la bobine maintenant', nb(1000 * iL(s), 1) + ' mA']]);
         dessiner.etat = { mode, tau, tau2, umin };
       }
 
       if(mode === 'creneau'){
-        // créneau 0/E (E = 5 V) de fréquence f appliqué à un RC ; régime permanent atteint après quelques τ
-        const E = 5, tau = P.R * 1e3 * P.C * 1e-6, Tp = 1 / P.f, tm = Math.max(4 * Tp, Math.min(8 * tau, 12 * Tp)), n = 3000, h = tm / n;
+        // créneau 0/E (E = 5 V) de période T appliqué à un RC : exponentielles raccordées (§10), calcul exact pas à pas
+        const E = 5, tau = P.R * 1e3 * P.C * 1e-6, Tp = 1 / P.f, a = Math.exp(-Tp / (2 * tau)), Umax = E / (1 + a), Umin = a * E / (1 + a);
+        const ax = axeT(fenetreCreneau(Tp, tau), compact), tm = ax.xmax, n = 3000, h = tm / n;
         const e = s => ((s % Tp) < Tp / 2) ? E : 0; const us = [[0, 0]]; let u = 0;
-        for(let k = 1; k <= n; k++){ const s = k * h, a = Math.exp(-h / tau); u = e(s - h / 2) + (u - e(s - h / 2)) * a; us.push([s, u]); }
-        const tc = P.anim ? t % (tm * 1.05) : tm;
-        const G1 = I.graphe(T, { x: gx, y: 30, l: gl, h: H - 80 }, { xmin: 0, xmax: tm, ymin: -0.3, ymax: 1.15 * E, nx: 6, ny: 4, fmtX: v => nb(1000 * v, 1) + ' ms', fmtY: v => nb(v, 1), titreY: 'tensions (V)', titreX: 't' });
+        for(let k = 1; k <= n; k++){ const s = k * h, b = Math.exp(-h / tau); u = e(s - h / 2) + (u - e(s - h / 2)) * b; us.push([s, u]); }
+        const tc = P.anim ? t % (tm * 1.05) : tm, g = { x: gx, y: 30, l: gl, h: H - 80 };
+        const G1 = I.graphe(T, g, { xmin: 0, xmax: tm, ymin: 0, ymax: 6, nx: ax.nx, ny: 3, fmtX: ax.fmtX, fmtY: v => nb(v, 0), titreY: 'tensions (V)', titreX: ax.titreX });
         courbe(ctx, G1, e, 0, tm, C.green, 1.2, false, 2000);
+        if(Tp / 2 < 4 * tau){ niveau(ctx, C, G1, g, Umax, 'U_m_a_x'); niveau(ctx, C, G1, g, Umin, 'U_m_i_n', true); }
         ctx.strokeStyle = T.chap; ctx.lineWidth = 2.4; ctx.beginPath(); us.forEach((q, k) => { if(q[0] > tc) return; k ? ctx.lineTo(G1.X(q[0]), G1.Y(q[1])) : ctx.moveTo(G1.X(q[0]), G1.Y(q[1])); }); ctx.stroke();
-        legende(ctx, C, gx + gl - 210, 46, [['créneau d\'entrée e(t)', C.green], ['tension aux bornes de C', T.chap]]);
-        const rapport = tau / Tp, ond = E * Math.tanh(Tp / (4 * tau));     // ondulation crête à crête en régime permanent
-        badge(rapport < 0.05 ? 'τ ≪ T : la tension suit le créneau (régimes transitoires complets)' : rapport > 2 ? 'τ ≫ T : le condensateur filtre, la tension reste proche de la moyenne E/2' : 'τ comparable à T : charges et décharges incomplètes');
-        info([['Constante de temps τ', nb(1000 * tau, 2) + ' ms'], ['Période du créneau T', nb(1000 * Tp, 2) + ' ms'], ['Rapport τ/T', nb(rapport, 2)], ['Ondulation en régime permanent', nb(ond, 2) + ' V crête à crête'], ['Valeur moyenne de la tension', nb(E / 2, 2) + ' V']]);
-        dessiner.etat = { mode, rapport };
+        legende(ctx, C, compact ? gx + 8 : gx + gl - 210, 46, [['créneau d\'entrée e(t)', C.green], ['tension aux bornes de C', T.chap]]);
+        const r = Tp / (2 * tau);
+        badge(r >= 5 ? 'Demi-période ≥ 5τ : charges et décharges complètes, on peut y lire τ' : Tp < tau ? 'Période ≪ τ : faible ondulation autour de E/2, le circuit garde la valeur moyenne' : 'Charges incomplètes : régime périodique entre deux niveaux, atteint après quelques τ', r >= 5 ? '' : Tp < tau ? 'aperiodique' : 'pseudo');
+        info([['Constante de temps τ', nb(1000 * tau, 2) + ' ms'], ['Demi-période T/2', nb(500 * Tp, 2) + ' ms = ' + nb(r, r < 0.1 ? 3 : 2) + ' τ'], ['Régime périodique : U_max ; U_min', nb(Umax, 2) + ' V ; ' + nb(Umin, 2) + ' V'], ['Ondulation ΔU = U_max − U_min', nb(Umax - Umin, 2) + ' V'], ['Valeur moyenne ⟨u_C⟩ = ⟨e⟩', nb(E / 2, 2) + ' V']]);
+        dessiner.etat = { mode, rapport: tau / Tp, Umax, Umin };
       }
 
       if(mode === 'mailles'){
         // E – R₁ – (C ∥ R₂) : u → E R₂/(R₁ + R₂), τ = (R₁ ∥ R₂) C ; comparé au circuit sans R₂
-        const E = P.E, R1 = P.R * 1e3, R2 = P.R2 * 1e3, Cf = P.C * 1e-6, Rth = R1 * R2 / (R1 + R2), Eth = E * R2 / (R1 + R2), tau = Rth * Cf, tau0 = R1 * Cf, tm = 5 * tau0, tc = P.anim ? t % (tm * 1.1) : tm;
-        const G1 = I.graphe(T, { x: gx, y: 30, l: compact ? gl : gl * 0.62, h: H - 80 }, { xmin: 0, xmax: tm, ymin: 0, ymax: 1.1 * E, nx: 5, ny: 4, fmtX: v => nb(1000 * v, 0) + ' ms', fmtY: v => nb(v, 1), titreY: 'tension aux bornes de C (V)', titreX: 't' });
+        const E = P.E, R1 = P.R * 1e3, R2 = P.R2 * 1e3, Cf = P.C * 1e-6, Rth = R1 * R2 / (R1 + R2), Eth = E * R2 / (R1 + R2), tau = Rth * Cf, tau0 = R1 * Cf;
+        const ax = axeT(5 * tau0, true), tm = ax.xmax, tc = P.anim ? t % (tm * 1.1) : tm, sy = echelle(1.05 * E, 4);
+        const g = { x: gx, y: 30, l: compact ? gl : gl * 0.62, h: H - 80 };
+        const G1 = I.graphe(T, g, { xmin: 0, xmax: tm, ymin: 0, ymax: sy.k * sy.p, nx: ax.nx, ny: sy.k, fmtX: ax.fmtX, fmtY: sy.f, titreY: 'tension aux bornes de C (V)', titreX: ax.titreX });
         courbe(ctx, G1, s => E * (1 - Math.exp(-s / tau0)), 0, Math.min(tc, tm), C.accent2, 2, true); courbe(ctx, G1, s => Eth * (1 - Math.exp(-s / tau)), 0, Math.min(tc, tm), T.chap, 2.6);
         legende(ctx, C, gx + 8, 46, [['deux mailles (R₂ branchée)', T.chap], ['sans R₂ (charge simple)', C.accent2, true]]);
         if(!compact){
           // schéma équivalent de Thévenin
-          const sx = gx + gl * 0.7, sy = 80; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6; ctx.font = '13px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = C.ink; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-          ctx.strokeRect(sx, sy, 150, 150); ctx.fillStyle = C.paper; ctx.fillRect(sx - 12, sy + 55, 24, 40); ctx.strokeRect(sx - 12, sy + 55, 24, 40); ctx.fillRect(sx + 50, sy - 8, 50, 16); ctx.strokeRect(sx + 50, sy - 8, 50, 16);
-          ctx.fillRect(sx + 140, sy + 70, 20, 10); ctx.beginPath(); ctx.moveTo(sx + 138, sy + 70); ctx.lineTo(sx + 162, sy + 70); ctx.moveTo(sx + 138, sy + 80); ctx.lineTo(sx + 162, sy + 80); ctx.stroke();
-          ctx.fillStyle = C.ink; ctx.fillText('Eth = ' + nb(Eth, 2) + ' V', sx - 10, sy + 112); ctx.fillText('Rth = R₁R₂/(R₁ + R₂)', sx + 4, sy - 22); ctx.fillText('= ' + nb(Rth / 1000, 2) + ' kΩ', sx + 30, sy + 22); ctx.fillText('C', sx + 166, sy + 75);
-          ctx.fillStyle = C.muted; ctx.fillText('générateur équivalent vu par C', sx - 10, sy + 172);
+          const sx = gx + gl * 0.7, sy0 = 80; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6; ctx.font = '13px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = C.ink; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+          ctx.strokeRect(sx, sy0, 150, 150); ctx.fillStyle = C.paper; ctx.fillRect(sx - 12, sy0 + 55, 24, 40); ctx.strokeRect(sx - 12, sy0 + 55, 24, 40); ctx.fillRect(sx + 50, sy0 - 8, 50, 16); ctx.strokeRect(sx + 50, sy0 - 8, 50, 16);
+          ctx.fillRect(sx + 140, sy0 + 70, 20, 10); ctx.beginPath(); ctx.moveTo(sx + 138, sy0 + 70); ctx.lineTo(sx + 162, sy0 + 70); ctx.moveTo(sx + 138, sy0 + 80); ctx.lineTo(sx + 162, sy0 + 80); ctx.stroke();
+          ctx.fillStyle = C.ink; ctx.fillText('Eth = ' + nb(Eth, 2) + ' V', sx + 20, sy0 + 75); ctx.fillText('Rth = R₁R₂/(R₁ + R₂)', sx + 4, sy0 - 22); ctx.fillText('= ' + nb(Rth / 1000, 2) + ' kΩ', sx + 30, sy0 + 22); ctx.fillText('C', sx + 166, sy0 + 75);
+          ctx.fillStyle = C.muted; ctx.fillText('générateur équivalent vu par C', sx - 10, sy0 + 172);
         }
         badge('La résistance en dérivation abaisse la valeur finale et accélère la réponse');
-        info([['Valeur finale E R₂/(R₁ + R₂)', nb(Eth, 2) + ' V'], ['Constante de temps (R₁ ∥ R₂) C', nb(1000 * tau, 1) + ' ms'], ['Sans R₂ : valeur finale ; τ', nb(E, 1) + ' V ; ' + nb(1000 * tau0, 1) + ' ms'], ['Courant final dans R₁ (et R₂)', nb(1000 * E / (R1 + R2), 3) + ' mA'], ['Durée du régime transitoire (5τ)', nb(5000 * tau, 0) + ' ms']]);
+        info([['Valeur finale E R₂/(R₁ + R₂)', nb(Eth, 2) + ' V'], ['Constante de temps (R₁ ∥ R₂) C', nb(1000 * tau, 1) + ' ms'], ['Sans R₂ : valeur finale ; τ', nb(E, 1) + ' V ; ' + nb(1000 * tau0, 1) + ' ms'], ['Courant final dans R₁ (et R₂)', nb(1000 * E / (R1 + R2), 3) + ' mA'], ['Durée du régime transitoire (3τ, à 5 %)', nb(3000 * tau, 0) + ' ms']]);
         dessiner.etat = { mode, tau, Eth };
+      }
+
+      if(mode === 'euler'){
+        // τ du/dt + u = e(t), temps en unités de τ : u_{k+1} = u_k + (h/τ)(e(t_k) − u_k) (§9)
+        const E = P.E, r = P.h, sinus = !!P.sin, sx = echelle(sinus ? 12 : Math.max(8, 8 * r), compact ? 4 : 8), tm = sx.k * sx.p;
+        const e = x => sinus ? E * Math.sin(x) : E;
+        const exact = x => sinus ? E / 2 * (Math.sin(x) - Math.cos(x) + Math.exp(-x)) : E * (1 - Math.exp(-x));     // ωτ = 1
+        const pts = [[0, 0]]; let u = 0;
+        for(let k = 0; (k + 1) * r <= tm + 1e-9; k++){ u = u + r * (e(k * r) - u); pts.push([(k + 1) * r, u]); }
+        let err = 0; pts.forEach(q => { err = Math.max(err, Math.abs(q[1] - exact(q[0]))); });
+        const tc = P.anim ? t % (tm * 1.15) : tm, g = { x: gx, y: 30, l: gl, h: H - 80 };
+        // échelon : u reste entre 0 et 2E tant que h ≤ 2τ (facteur 1 − h/τ entre −1 et 1)
+        const bas = sinus ? -2 : (r > 2 + 1e-9 ? -1 : 0);
+        const G = I.graphe(T, g, { xmin: 0, xmax: tm, ymin: bas * E, ymax: 2 * E, nx: sx.k, ny: 2 - bas, fmtX: sx.f, fmtY:v => moins(nb(v, Number.isInteger(v) ? 0 : 1)), titreY: 'tension aux bornes de C (V)', titreX: 't / τ' });
+        ctx.save(); ctx.beginPath(); ctx.rect(g.x, g.y, g.l, g.h); ctx.clip();
+        if(sinus) courbe(ctx, G, e, 0, tm, C.green, 1.2, false, 600); else niveau(ctx, C, G, g, E, '');
+        courbe(ctx, G, exact, 0, tm, T.chap, 2.4, false, 600);
+        const vis = pts.filter(q => q[0] <= tc + 1e-9);
+        ctx.strokeStyle = C.accent; ctx.lineWidth = 1.6; ctx.beginPath(); vis.forEach((q, k) => k ? ctx.lineTo(G.X(q[0]), G.Y(q[1])) : ctx.moveTo(G.X(q[0]), G.Y(q[1]))); ctx.stroke();
+        if(pts.length <= 120){ ctx.fillStyle = C.accent; vis.forEach(q => { ctx.beginPath(); ctx.arc(G.X(q[0]), G.Y(q[1]), 3.2, 0, TAU); ctx.fill(); }); }
+        ctx.restore();
+        legende(ctx, C, compact ? gx + gl - 176 : gx + gl - 230, 46, [['solution exacte', T.chap], ['méthode d\'Euler, pas h', C.accent]].concat(sinus ? [['entrée e(t) = E sin(t/τ)', C.green]] : []));
+        const diverge = r > 2 + 1e-9, f = 1 - r;
+        badge(diverge ? 'h > 2τ : le facteur 1 − h/τ dépasse 1 en valeur absolue, la solution numérique diverge' : r > 1 + 1e-9 ? '1 < h/τ ≤ 2 : oscillations purement numériques autour de la vraie solution' : r <= 0.1 + 1e-9 ? 'h ≤ τ/10 : la solution numérique suit la solution exacte ; l\'erreur est proportionnelle à h' : 'Chaque pas suit la pente du début du pas : erreur visible, proportionnelle à h', diverge ? 'critique' : r > 1 + 1e-9 ? 'pseudo' : '');
+        let comp;
+        if(sinus){ const der = pts.filter(q => q[0] >= tm - TAU); const amp = der.reduce((m, q) => Math.max(m, Math.abs(q[1])), 0); comp = ['Amplitude finale : Euler / exacte E/√2', (diverge ? 'divergence' : nb(amp, 2) + ' V') + ' / ' + nb(E / Math.SQRT2, 2) + ' V']; }
+        else { const k = Math.max(1, Math.round(1 / r)), q = pts[Math.min(k, pts.length - 1)]; comp = ['À t = ' + nb(q[0], 2) + ' τ : Euler / exacte', moins(nb(q[1], 2)) + ' V / ' + nb(exact(q[0]), 2) + ' V']; }
+        info([['Pas de calcul h', nb(r, 2) + ' τ (' + (pts.length - 1) + ' pas)'], ['Facteur 1 − h/τ (régime libre)', moins(nb(f, 2))], ['Écart maximal à la solution exacte', diverge && err > 10 * E ? 'divergence' : nb(err, 2) + ' V (' + nb(100 * err / E, 1) + ' % de E)'], comp, ['Condition de stabilité', 'h < 2τ']]);
+        dessiner.etat = { mode, r, err, diverge };
       }
     }
     window.drawPo = dessiner;
@@ -179,8 +250,11 @@
     }));
     document.querySelectorAll('#po-simu .sim-controls input').forEach(inp => inp.addEventListener(inp.type === 'checkbox' ? 'change' : 'input', () => { t = 0; dessiner(); if(P.anim) I.relancer(); }));
     if(I.moinsDAnimations()) $('anim').checked = false;
-    // temps simulé : une animation de quelques secondes quelle que soit la constante de temps
-    I.animer({ joue: () => P.anim && I.affiche(canvas), avance: dt => { const R = P.R * 1e3, Cf = P.C * 1e-6, ech = mode === 'rl' ? P.L / 10 : mode === 'creneau' ? Math.max(4 / P.f, Math.min(8 * R * Cf, 12 / P.f)) / 6 : R * Cf; t += dt * ech * (mode === 'creneau' ? 1 : 1.2); dessiner(); } });
+    // temps simulé : une animation de quelques secondes quelle que soit la constante de temps (mode Euler : en unités de τ)
+    I.animer({ joue: () => P.anim && I.affiche(canvas), avance: dt => {
+      const R = P.R * 1e3, Cf = P.C * 1e-6;
+      const ech = mode === 'rl' ? P.L / 10 : mode === 'creneau' ? fenetreCreneau(1 / P.f, R * Cf) / 6 : mode === 'euler' ? 1.5 * Math.max(1, P.h) : R * Cf;
+      t += dt * ech * (mode === 'creneau' || mode === 'euler' ? 1 : 1.2); dessiner(); } });
     lire();
   })();
 })();

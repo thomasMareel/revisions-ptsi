@@ -144,6 +144,7 @@ Le module `CONTENU` (`grep -n '===== CONTENU : enrichissements'`, `<script>` apr
 - DOM inchangé et uniforme des 29 simulateurs canvas : `.sim-wrapper > h2, .lead, .mode-switch?, .regime-badge?, .sim-controls, canvas, .sim-info, .notice?`.
 - Une **grille à zones nommées** (titre, lead, badge, mode, scene, reglages, info, note) place la courbe à gauche et les réglages à droite **sans toucher au HTML** ; au téléphone, la courbe d'abord (collante), puis les réglages.
 - Hauteur de toile par `--h` (`#tr-canvas{ --h:560px; }`…, région SIMU).
+- **Cibles au doigt** (`@media (pointer:coarse)`, région SIMU, 2026-12-13) : curseurs et menus de 44 px, leur libellé n'est pas une cible (`pointer-events:none`) ; case à cocher avec `<label for>` (balisage des simulateurs et réglages des schémas) : le libellé couvre toute la ligne sur 44 px de haut, la case n'est que le témoin (`pointer-events:none`, le toucher passe au libellé, qui la coche ; clavier inchangé). Une case sans `<label for>` garde sa taille : toujours écrire le `for`.
 - Le module CONTENU pose `--p` sur chaque `input[type=range]` (piste remplie) et ajoute un bouton « Valeurs par défaut » (valeurs d'origine du HTML).
 - Badges de régime `.regime-badge.pseudo/.critique/.aperiodique` écrits en variables (plus d'overrides sombres).
 - Courbe principale à l'encre du chapitre : **`__CVchap(canvas)`** (`--chap-vif`, repli `accent`) ; étiquette détourée lisible sur un tracé : `__texteDetoure(ctx, txt, x, y)` ; libellés des canvas **≥ 12 px** (`ctx.font`) ; **grandeurs** en serif italique avec indice : `__grandeur(ctx, 'u_C / U_0', x, y[, taille])` (lettres en italique, chiffres et signes en romain, `_X` en indice — **un seul caractère** : écrire `'M_f_z'`, `'R_p_e'` pour un indice de plusieurs lettres ; graduations et unités restent en JetBrains Mono 12 px ; appliqué au simulateur RLC, à étendre aux autres au fil de l'eau).
@@ -190,15 +191,15 @@ Chantier du 2026-11-29 (plan, lots, suivi : `docs/schemas-simulateurs.md`). Pilo
 - **Flashcards** : **par défaut** en **caractères Unicode** (ex. `ω₀`, `√(LC)`, `e^(iθ)`, `ω_k`, `≤`, `∫`, `z̄`, `ü`).
 - À l'affichage, `makeFlash` applique `flashPretty()` qui **repère les fragments mathématiques, les convertit en LaTeX (`flashConvertMath()` : `^(…)`, `_(…)`, `√(…)`, `{…}`, `cos`, `z̄`, `ü`, `²`/`ₙ`…) et les enrobe dans `\( … \)`** ; MathJax (appelé dans `show()`) les rend **dans la police du cours**.
 - Le texte français reste hors maths.
-- Une carte écrite directement en `\( … \)` est **admise** et laissée intacte (1 287 cartes : decks cst, cine, stat, slci, bode, 459 cartes des 26 decks de PT spé, 39 du deck `thc`, les cartes ajoutées en novembre 2026 aux decks d'automatique et à ceux de 2ᵉ année (relecture du 2026-11-14), les decks des chapitres créés en novembre 2026) ; dès qu'un champ contient `\(`, `flashPretty` le laisse **entier** à MathJax : y écrire alors toutes les formules en `\( … \)` — dans la chaîne JS, doubler l'antislash (`\\(`).
+- Une carte écrite directement en `\( … \)` est **admise** et laissée intacte (3 214 cartes en décembre 2026 : decks cst, cine, stat, slci, bode, 459 cartes des 26 decks de PT spé, 39 du deck `thc`, les cartes ajoutées en novembre 2026 aux decks d'automatique et à ceux de 2ᵉ année (relecture du 2026-11-14), les decks des chapitres créés en novembre 2026, les cartes de la régénération de la 1ʳᵉ année) ; dès qu'un champ contient `\(`, `flashPretty` le laisse **entier** à MathJax : y écrire alors toutes les formules en `\( … \)` — dans la chaîne JS, doubler l'antislash (`\\(`).
 - ⚠️ Séparation maths/texte **heuristique** : une carte mêlant phrase et formule peut demander une réécriture directe en `\( … \)`.
 - Virgule décimale protégée (`0,06` → `0{,}06`, hors listes, couples et intervalles) avant la conversion des « / » en fraction : « (0,06/n) » ne devient plus « 0, 06⁄n » (suite `site`).
 - Une formule seule (ou qui termine la 1ʳᵉ phrase) en tête de réponse passe en bloc dans la fiche (`flashReponseHTML`).
 
 ### État et registre
 
-- 184 decks, 6 303 cartes. `makeFlash` (`grep -n 'function makeFlash'`) gère retournement / notation (à revoir / hésitant / acquis) / progression / Leitner ; il range le deck dans `window.FLASH_REGISTRY[prefix]` et l'instance dans `window.FLASH_INSTANCES[prefix]` (`flip, rate, prev, next, resetProgress, getProgress, reload, isFlipped`).
-- Champ facultatif **`cat:'form'|'val'`** (1 822 cartes) : badge « Formule » / « Grandeur » de la fiche et filtre « Formules / Grandeurs usuelles » du quiz.
+- 184 decks, 6 695 cartes. `makeFlash` (`grep -n 'function makeFlash'`) gère retournement / notation (à revoir / hésitant / acquis) / progression / Leitner ; il range le deck dans `window.FLASH_REGISTRY[prefix]` et l'instance dans `window.FLASH_INSTANCES[prefix]` (`flip, rate, prev, next, resetProgress, getProgress, reload, isFlipped`).
+- Champ facultatif **`cat:'form'|'val'`** (2 034 cartes) : badge « Formule » / « Grandeur » de la fiche et filtre « Formules / Grandeurs usuelles » du quiz.
 
 ### Fiche de révision
 

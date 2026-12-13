@@ -12,23 +12,26 @@ général et suivi : `docs/regeneration-1a.md`. Ces consignes complètent `CLAUD
 - Tout en français. Lis d'abord `CLAUDE.md` (en entier), puis les passages utiles de
   `GABARIT-CHAPITRE.md`, `docs/interface.md` (sections citées plus bas) et `fiches/README.md`.
 - Conteneur : avant toute commande Playwright (outils, tests, fiches) :
-  `export FONTCONFIG_FILE=/tmp/claude-0/-home-user/6f48d12f-3f0e-5709-96fa-34955b53c076/scratchpad/fonts.conf NODE_PATH=/opt/node22/lib/node_modules`.
+  `export FONTCONFIG_FILE="$(git rev-parse --show-toplevel)/tools/regen/fonts.conf" NODE_PATH=/opt/node22/lib/node_modules`.
   Ne lance ni `npm install` ni `npx playwright install`. Une commande longue : en arrière-plan.
-- Ton dossier de sortie (rapport, inventaire, essais) : `…/scratchpad/regen/<id>/` (chemin donné dans ta mission).
+- Ton dossier de sortie (essais, captures, journaux, fiche en aperçu) : `<sortie>`, chemin donné dans ta mission
+  (bloc-notes, perdu si le conteneur change). Le **rapport** et l'**inventaire** vont, eux, **dans le dépôt**
+  (§ 1 et § 8) : ils partent avec ta livraison.
 - `index.html` (≈ 3 Mo) ne se lit **jamais** en entier : ancres `grep -n`, puis `sed -n 'A,Bp'`.
 
 ## 1. Inventaire du programme (avant d'écrire)
 
-- Programme officiel PTSI (2021), en texte : SI `/home/user/pdf-pt/prog/si.txt` (lignes marquées **S1**
+- Programme officiel PTSI (2021), en texte (s'il manque : `bash tools/regen/programmes.sh`) : SI `/home/user/pdf-pt/prog/si.txt` (lignes marquées **S1**
   ou **S2** ; S3/S4 = 2ᵉ année), physique-chimie `/home/user/pdf-pt/prog/ptsi.txt`, maths
   `/home/user/pdf-pt/prog/ptsi_maths.txt`, informatique `/home/user/pdf-pt/prog/info.txt` (1ʳᵉ année).
   Lis la partie du programme qui concerne ton chapitre **et ses commentaires** ; repère aussi les
   capacités qu'un chapitre voisin traite déjà (pas de doublon : on y renvoie).
 - Lis **tout** ton chapitre (`chapitres/<id>.html` : Cours, Méthodes, Exercices ; par morceaux), son
   paquet de cartes (`grep -n 'const <prefix>Cards' index.html`) et son simulateur s'il en a un.
-- Écris `<sortie>/inventaire.md` : un tableau « capacité exigible (texte du programme, abrégé) | § du
+- Écris l'inventaire dans **`docs/programme-ptsi/<matière>/<id>.md`** (`<matière>` : `physique-chimie`,
+  `mathematiques`, `informatique` ; titre `### Inventaire du programme : « <nom> » (<id>)`) : un tableau « capacité exigible (texte du programme, abrégé) | § du
   cours | état (✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté
-  comme exigible) | ce que tu as fait ». Cet inventaire est versionné ensuite dans `docs/programme-ptsi/`.
+  comme exigible) | ce que tu as fait ».
 
 ## 2. Révision approfondie du cours (`chapitres/<id>.html`)
 
@@ -123,8 +126,10 @@ Dans ton worktree :
 
 ## 8. Livraison
 
-`bash /tmp/claude-0/-home-user/6f48d12f-3f0e-5709-96fa-34955b53c076/scratchpad/regen/livrer.sh <base> "régénération 1A : <id>"`
-(`<base>` donné dans ta mission) : il remet les données générées dans leur état de base et commite.
-Puis écris `<sortie>/rapport.md` et rends un **rapport court** (≤ 25 lignes) : ce qui a été ajouté ou
+Écris d'abord ton compte rendu dans **`docs/regeneration-1a/comptes-rendus/<id>.md`** (titre
+`# Rapport — régénération 1A : <id> (<nom>), lot <lot>`, puis le détail), puis livre :
+`bash tools/regen/livrer.sh <base> "régénération 1A : <id>"`
+(`<base>` donné dans ta mission) : il remet les données générées dans leur état de base et commite tout
+(chapitre, cartes, simulateur, fiche, inventaire, compte rendu). Rends enfin un **rapport court** (≤ 25 lignes) : ce qui a été ajouté ou
 corrigé (§ nouveaux, erreurs trouvées), nombre de méthodes / exercices / cartes (avant → après), simulateur
 (fait ou non, pourquoi), fiche (pages), résultats des contrôles, points d'attention (doute, choix notable).

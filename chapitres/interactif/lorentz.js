@@ -1,8 +1,9 @@
 /* ===== Particules chargées : force de Lorentz, 1ʳᵉ année (lorentz, préfixe lor) =====
    Schéma interactif du cours (§1 : F = q v ∧ B en 3D) et simulateur « Trajectoires de particules chargées »
    (animé) : champ magnétique seul (cercle, trois vitesses), déviation entre deux plaques (écran),
-   spectromètre de masse (isotopes du carbone), cyclotron, et hors programme : champs croisés (dérive E/B,
-   filtre de Wien) et hélice (vitesse quelconque, vue 3D). Trajectoires exactes (solutions du cours) ;
+   miroir électrostatique (tir oblique contre un champ retardateur, énergies cinétique, potentielle et
+   mécanique en direct), spectromètre de masse (isotopes du carbone), cyclotron, et hors programme :
+   champs croisés (dérive E/B, filtre de Wien) et hélice (vitesse quelconque, vue 3D). Trajectoires exactes (solutions du cours) ;
    remplace l'ancien simulateur SVG d'index.html. Socle : chapitres/interactif/commun.js. */
 (function(){
   'use strict';
@@ -68,17 +69,21 @@
     const CTRL = {
       B: ['part', 'v0', 'B', 'trois', 'anim'],
       E: ['part', 'v0', 'Ud', 'anim'],
+      miroir: ['part', 'Ec', 'be', 'Ur', 'anim'],
       spectro: ['Ua', 'B', 'anim'],
       cyclo: ['B', 'Uc', 'Rm', 'anim'],
       EB: ['part', 'v0', 'B', 'E', 'anim'],
       helice: ['part', 'v0', 'B', 'al', 'anim']
     };
-    const TOUS = ['part', 'v0', 'B', 'trois', 'Ud', 'Ua', 'Uc', 'Rm', 'E', 'al', 'anim'];
+    const TOUS = ['part', 'v0', 'B', 'trois', 'Ud', 'Ec', 'be', 'Ur', 'Ua', 'Uc', 'Rm', 'E', 'al', 'anim'];
     function lire(){
       TOUS.forEach(k => { const e = $(k); if(e) P[k] = e.type === 'checkbox' ? e.checked : +e.value; });
       $('v0-val').textContent = nb(P.v0, 2) + ' × 10⁶ m/s';
       $('B-val').textContent = nb(P.B, 2) + ' T';
       $('Ud-val').textContent = nb(P.Ud, 0) + ' V';
+      $('Ec-val').textContent = nb(P.Ec, 0) + ' eV';
+      $('be-val').textContent = nb(P.be, 0) + '°';
+      $('Ur-val').textContent = nb(P.Ur, 0) + ' V';
       $('Ua-val').textContent = nb(P.Ua, 1) + ' kV';
       $('Uc-val').textContent = nb(P.Uc, 0) + ' kV';
       $('Rm-val').textContent = nb(P.Rm, 0) + ' cm';
@@ -204,6 +209,78 @@
           ['Durée de traversée L/v₀', duree(L / v0)]]);
       }
 
+      if(mode === 'miroir'){
+        // grille au potentiel 0 en y = 0, plaque en y = d portée au potentiel qui repousse la particule
+        // (−U pour une charge négative, +U pour une positive) : champ uniforme E = U/d, force |q|E vers la grille
+        const d = 0.02, Ec0 = P.Ec * QE, be = P.be * RAD, Ur = P.Ur, E = Ur / d, a = aq * E / m;
+        const v0m = Math.sqrt(2 * Ec0 / m), vx = v0m * Math.cos(be), vy0 = v0m * Math.sin(be);
+        const EcN = Ec0 * Math.sin(be) ** 2, EpPl = aq * Ur, renvoie = EcN < EpPl;    // énergie « normale » et énergie potentielle sur la plaque
+        const ymax = EcN / (aq * E);
+        const tfin = renvoie ? 2 * vy0 / a : (vy0 - Math.sqrt(Math.max(0, vy0 * vy0 - 2 * a * d))) / a, xfin = vx * tfin;
+        const pos = s => [vx * s, vy0 * s - 0.5 * a * s * s];
+        // partie haute : trajectoire ; partie basse : barres d'énergie
+        const Ht = Math.round(H * (compact ? 0.56 : 0.6)), mg = compact ? 18 : 34;
+        const X = Math.max(0.06, 1.12 * xfin), xmin = -0.1 * X, xmax = 1.04 * X, ymin = -0.32 * d, ymaxC = 1.2 * d;
+        const k = Math.min((W - 2 * mg) / (xmax - xmin), (Ht - 40) / (ymaxC - ymin)), kx = k, ky = Math.max(k, 80 / d), dil = ky / kx;
+        const ox = W / 2 - kx * (xmin + xmax) / 2, oy = 22 + (Ht - 22) / 2 + ky * (ymin + ymaxC) / 2;
+        const Xp = x => ox + kx * x, Yp = y => oy - ky * y;
+        // plaque (en haut) et grille (en bas, tirets)
+        ctx.fillStyle = C.muted; ctx.globalAlpha = 0.16; ctx.fillRect(Xp(xmin), Yp(d) - 10, Xp(xmax) - Xp(xmin), 10); ctx.globalAlpha = 1;
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(Xp(xmin), Yp(d)); ctx.lineTo(Xp(xmax), Yp(d)); ctx.stroke();
+        ctx.lineWidth = 1.6; ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.moveTo(Xp(xmin), Yp(0)); ctx.lineTo(Xp(xmax), Yp(0)); ctx.stroke(); ctx.setLineDash([]);
+        note(ctx, C, Xp(xmax) - (compact ? 150 : 210), Yp(d) - 28, 'plaque au potentiel ' + (q < 0 ? '−' : '+') + nb(Ur, 0) + ' V');
+        note(ctx, C, Xp(xfin / 2) + 8, Yp(0) + 6, 'grille, 0 V');
+        // champ E (de la plus haute vers la plus basse tension) et force (vers la grille)
+        const xe = Xp(xmin) + 18, haut = q < 0;
+        I.fleche(ctx, xe, haut ? Yp(0) - 6 : Yp(d) + 6, xe, haut ? Yp(d) + 8 : Yp(0) - 8, C.green, 2, 9);
+        lib(ctx, C, xe + 9, Yp(d / 2), 'E', C.green);
+        // trajectoire : arrivée rectiligne, parabole, puis départ rectiligne (champ nul sous la grille) ou impact
+        const ent = 0.07 * X, pts = [[Xp(-ent * Math.cos(be)), Yp(-ent * Math.sin(be))]];
+        for(let i = 0; i <= 200; i++){ const p = pos(tfin * i / 200); pts.push([Xp(p[0]), Yp(p[1])]); }
+        if(renvoie) pts.push([Xp(xfin + ent * Math.cos(be)), Yp(-ent * Math.sin(be))]);
+        trace(ctx, pts, T.chap, 2.6);
+        if(renvoie){
+          const xa = vx * tfin / 2;
+          ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(Xp(xa), Yp(0)); ctx.lineTo(Xp(xa), Yp(ymax)); ctx.stroke(); ctx.setLineDash([]);
+          // « y_max » à gauche du pointillé (la force est dessinée à droite, au sommet)
+          ctx.font = '500 11px "Source Serif 4", Georgia, serif'; const wm = ctx.measureText('max').width, yl = Yp(ymax * 0.3);
+          ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+          __grandeur(ctx, 'y', Xp(xa) - 9 - wm, yl, 15);
+          ctx.textAlign = 'left'; ctx.font = '500 11px "Source Serif 4", Georgia, serif'; ctx.fillText('max', Xp(xa) - 8 - wm, yl + 4);
+        } else {
+          ctx.strokeStyle = C.accent; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(Xp(xfin) - 7, Yp(d) - 7); ctx.lineTo(Xp(xfin) + 7, Yp(d) + 7); ctx.moveTo(Xp(xfin) - 7, Yp(d) + 7); ctx.lineTo(Xp(xfin) + 7, Yp(d) - 7); ctx.stroke();
+        }
+        point(ctx, Xp(0), Yp(0), C.ink);
+        lib(ctx, C, Xp(0) + 8, Yp(0) + 14, 'O', C.ink);
+        // particule à l'instant affiché (immobile au sommet si l'animation est coupée)
+        const sA = P.anim ? ((t / 3) % 1) * tfin : (renvoie ? tfin / 2 : tfin), pA = pos(sA), vyA = vy0 - a * sA;
+        point(ctx, Xp(pA[0]), Yp(pA[1]), T.chap);
+        vecteurs(ctx, C, Xp(pA[0]), Yp(pA[1]), vx, vyA * dil, 0, -1);
+        note(ctx, C, 10, 6, nom + ' · d = 2 cm' + (dil > 1.05 ? ' · échelle verticale × ' + nb(dil, dil < 10 ? 1 : 0) : ''));
+        // barres d'énergie à l'instant affiché (en eV) : Ec + qV = Ec0
+        const EpA = Math.min(EpPl, Math.max(0, aq * E * pA[1])), EcA = Ec0 - EpA, Emx = Math.max(Ec0, EpPl) * 1.04;
+        const bx0 = compact ? 56 : 128, bx1 = W - (compact ? 74 : 110), lb = bx1 - bx0, y0b = Ht + (compact ? 34 : 40), pasb = Math.max(36, Math.min(64, (H - Ht - 60) / 2.6));
+        ctx.strokeStyle = C.muted; ctx.globalAlpha = 0.4; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, Ht); ctx.lineTo(W, Ht); ctx.stroke(); ctx.globalAlpha = 1;
+        note(ctx, C, 10, Ht + 6, compact ? 'énergies (eV) à l\'instant affiché' : 'énergies à l\'instant affiché : cinétique + potentielle = constante');
+        [['E_c', EcA, T.chap], ['E_p = qV', EpA, C.accent], ['E_m', EcA + EpA, C.green]].forEach(([nm, val, c], i) => {
+          const yb = y0b + i * pasb;
+          ctx.fillStyle = C.muted; ctx.globalAlpha = 0.14; ctx.fillRect(bx0, yb - 9, lb, 18); ctx.globalAlpha = 1;
+          ctx.fillStyle = c; ctx.fillRect(bx0, yb - 9, lb * Math.max(0, val) / Emx, 18);
+          ctx.fillStyle = c; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; __grandeur(ctx, compact && i === 1 ? 'E_p' : nm, bx0 - 8, yb, 15);
+          lib(ctx, C, bx1 + 8, yb, nb(val / QE, 0) + ' eV', C.ink);
+        });
+        // repères : énergie potentielle sur la plaque |q|U, énergie « normale » E_c0 sin²β
+        const xr1 = bx0 + lb * EpPl / Emx, yb1 = y0b + pasb;
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xr1, yb1 - 14); ctx.lineTo(xr1, yb1 + 14); ctx.stroke();
+        note(ctx, C, Math.min(xr1 - 30, bx1 - 70), yb1 + 13, '|q|U (plaque)');
+        dessiner.etat = { mode, renvoie, ymax, xr: renvoie ? xfin : null, impact: renvoie ? null : xfin, tfin };
+        badge(renvoie ? 'Renvoyée vers la grille : |q|U dépasse l\'énergie cinétique « normale », parabole' : 'La particule atteint la plaque : |q|U trop faible', renvoie ? '' : 'critique');
+        info([['Champ E = U/d', I.sci(E, 2) + ' V/m'], ['E_c0 sin²β ; |q|U', nb(EcN / QE, 0) + ' eV ; ' + nb(EpPl / QE, 0) + ' eV'],
+          renvoie ? ['Hauteur maximale y_max = E_c0 sin²β/(|q|E)', lg(ymax)] : ['Hauteur maximale', 'plaque atteinte (d = 2 cm)'],
+          renvoie ? ['Point de retour x_r = 2E_c0 d sin 2β/(|q|U)', lg(xfin)] : ['Impact sur la plaque à x =', lg(xfin)],
+          ['Durée dans le champ (dépend de m)', duree(tfin)]]);
+      }
+
       if(mode === 'spectro'){
         // ions ¹²C⁺, ¹³C⁺, ¹⁴C⁺ accélérés sous U, puis demi-cercles dans B (sortant) ; impacts à 2R de la fente
         const Ua = P.Ua * 1e3, ions = [[12, T.chap], [13, C.accent2], [14, C.green]];
@@ -227,6 +304,7 @@
         });
         note(ctx, C, 10, 8, 'ions carbone accélérés sous U, puis B sortant (⊙) au-dessus de la fente');
         echelle(ctx, C, W, H, F.k);
+        dessiner.etat = { mode, R: R.slice() };
         badge('R = √(2mU/q)/B : les isotopes lourds tournent plus large');
         const v12 = Math.sqrt(2 * QE * Ua / (12 * U));
         info([['Vitesse des ions ¹²C⁺ √(2qU/m)', I.sci(v12, 3) + ' m/s'], ['Rayon pour ¹²C⁺', lg(R[0])], ['Rayon pour ¹⁴C⁺', lg(R[2])],
