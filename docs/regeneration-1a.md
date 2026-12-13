@@ -72,3 +72,4 @@ et son compte rendu (`docs/regeneration-1a/comptes-rendus/<id>.md`) dans sa livr
 | SI-2 | publié (8 chapitres, 4 nouveaux simulateurs, 3 refaits, 8 fiches ; pause d'une journée après l'analyse) | v155 |
 | SI-3 | publié (6 chapitres, 2 nouveaux simulateurs, 4 refaits, 6 fiches) | v156 |
 | SI-4 | publié (9 chapitres, 2 nouveaux simulateurs, 1 complété, 4 schémas interactifs, 9 fiches) | v157 |
+| PC-1 et PC-2 | publiés ensemble (15 chapitres ; 1 nouveau simulateur, 5 refaits ou réécrits, 6 complétés d'un cas ; 15 fiches ; travail de `filtres` et de PC-2 refait après le changement de conteneur du 2026-12-13 ; écarts des inventaires de PC-1 corrigés à l'intégration) | v158 |
