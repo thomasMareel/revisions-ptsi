@@ -2346,7 +2346,8 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #es-canvas{ --h:520px; }
 #es2-canvas{ --h:560px; }
 #suit-canvas{ --h:470px; }
-#opt-canvas, #lin-canvas, #slci-canvas, #flt-canvas{ --h:450px; }
+#opt-canvas, #lin-canvas, #slci-canvas{ --h:450px; }
+#flt-canvas{ --h:600px; }   /* gain et phase (à gauche), spectres et signaux (à droite) ; au téléphone, gain et signaux */
 #hach-canvas{ --h:540px; }   /* u(t), composants passants, i(t), courant de la source ; plan (u, i) à droite */
 #s2-canvas{ --h:520px; }
 #int-canvas{ --h:430px; }
@@ -4781,50 +4782,45 @@ window.__rendreFocus = function(op, repli){
 <!-- ============ FLT : SIMULATEUR ============ -->
 <section class="panel" id="flt-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur Filtres — Diagrammes de Bode interactifs</h2>
-  <p class="lead">Étudie les 5 filtres canoniques du programme. Observe l'effet de \(H_0\), \(\omega_0\), \(Q\) (ou \(\omega_c\) pour le 1<sup>er</sup> ordre) sur le gain et la phase. Détection automatique de résonance.</p>
-
+  <h2>Simulateur — Filtrer un signal périodique</h2>
+  <p class="lead">Les quatre filtres du programme, de gain statique 1, reçoivent un signal périodique de fréquence \(f\) dont le spectre est fourni. Le diagramme de Bode (asymptotes en tirets) porte les raies du signal : l'harmonique de rang \(n\), de fréquence \(nf\), est multiplié par le gain \(G(nf)\) et déphasé de \(\varphi(nf)\), et la sortie est la somme de ces harmoniques transformés. Sur grand écran s'ajoutent le diagramme de phase et les spectres d'entrée et de sortie. Fais glisser la fréquence du signal par rapport à la coupure : le filtre moyenne, intègre, dérive, ou isole un harmonique.</p>
   <div class="mode-switch">
-    <button class="active" data-flt-mode="pb1">Passe-bas 1er</button>
-    <button data-flt-mode="ph1">Passe-haut 1er</button>
-    <button data-flt-mode="pb2">Passe-bas 2nd</button>
-    <button data-flt-mode="ph2">Passe-haut 2nd</button>
-    <button data-flt-mode="pbd">Passe-bande</button>
+    <button class="active" data-flt-mode="pb1">Passe-bas, ordre 1</button>
+    <button data-flt-mode="ph1">Passe-haut, ordre 1</button>
+    <button data-flt-mode="pb2">Passe-bas, ordre 2</button>
+    <button data-flt-mode="pbd">Passe-bande, ordre 2</button>
   </div>
-
-  <div id="flt-regime-display" class="regime-badge">—</div>
-
+  <span class="regime-badge" id="flt-badge">fc voisine de f : les harmoniques sont atténués et déphasés inégalement, la forme est très modifiée</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>H₀ (gain statique)</label>
-      <input type="range" id="flt-H0" min="0.1" max="10" step="0.1" value="1">
-      <span class="value" id="flt-H0-val">1.0</span>
+    <div class="control" id="flt-sig-ctrl">
+      <label for="flt-sig">Signal d'entrée, de fréquence f</label>
+      <select id="flt-sig">
+        <option value="carre" selected>Carré entre −E et E</option>
+        <option value="triangle">Triangle entre −E et E</option>
+        <option value="creneau">Créneau entre 0 et E</option>
+        <option value="bruit">Sinusoïde et parasite de fréquence 20 f</option>
+      </select>
     </div>
-    <div class="control" id="flt-wc-ctrl">
-      <label>ω_c (rad/s)</label>
-      <input type="range" id="flt-wc" min="0.5" max="50" step="0.5" value="10">
-      <span class="value" id="flt-wc-val">10 rad/s</span>
-    </div>
-    <div class="control" id="flt-w0-ctrl" style="display:none">
-      <label>ω₀ (rad/s)</label>
-      <input type="range" id="flt-w0" min="0.5" max="50" step="0.5" value="10">
-      <span class="value" id="flt-w0-val">10 rad/s</span>
+    <div class="control" id="flt-r-ctrl">
+      <label for="flt-r" id="flt-r-lab">Fréquence f du signal, rapportée à fc (échelle logarithmique)</label>
+      <input type="range" id="flt-r" min="-1.5" max="1.5" step="0.01" value="0">
+      <span class="value" id="flt-r-val">f = 1,00 fc</span>
     </div>
     <div class="control" id="flt-Q-ctrl" style="display:none">
-      <label>Q (facteur qualité)</label>
-      <input type="range" id="flt-Q" min="0.1" max="20" step="0.05" value="1">
-      <span class="value" id="flt-Q-val">1.00</span>
+      <label for="flt-Q">Facteur de qualité Q (échelle logarithmique)</label>
+      <input type="range" id="flt-Q" min="-0.7" max="1.3" step="0.01" value="-0.15">
+      <span class="value" id="flt-Q-val">Q = 0,71</span>
     </div>
   </div>
-
   <canvas id="flt-canvas"></canvas>
-
   <div class="sim-info">
-    <div><span class="lbl" id="flt-info-l1">ω cassure</span><span id="flt-info-v1">—</span></div>
-    <div><span class="lbl" id="flt-info-l2">Gain max</span><span id="flt-info-v2">—</span></div>
-    <div><span class="lbl" id="flt-info-l3">Bande passante</span><span id="flt-info-v3">—</span></div>
-    <div><span class="lbl" id="flt-info-l4">Type</span><span id="flt-info-v4">—</span></div>
+    <div><span class="lbl" id="flt-l1">—</span><span id="flt-i1">—</span></div>
+    <div><span class="lbl" id="flt-l2">—</span><span id="flt-i2">—</span></div>
+    <div><span class="lbl" id="flt-l3">—</span><span id="flt-i3">—</span></div>
+    <div><span class="lbl" id="flt-l4">—</span><span id="flt-i4">—</span></div>
+    <div><span class="lbl" id="flt-l5">—</span><span id="flt-i5">—</span></div>
   </div>
+  <p class="notice">Modèles (§3 à §6) : passe-bas \(1/(1 + jx)\) et passe-haut \(jx/(1 + jx)\) du premier ordre, avec \(x = f/f_c\) ; passe-bas \(1/(1 - x^2 + jx/Q)\) et passe-bande \(1/\big(1 + jQ(x - 1/x)\big)\) du deuxième ordre, avec \(x = f/f_0\). Décompositions fournies, en unités de \(E\) : carré \(\frac{4}{\pi}\sum\frac{\sin(n\omega t)}{n}\) et triangle \(\frac{8}{\pi^2}\sum\frac{\cos(n\omega t)}{n^2}\), sommes sur les rangs \(n\) impairs ; créneau \(\frac12 + \frac{2}{\pi}\sum\frac{\sin(n\omega t)}{n}\), rangs impairs ; sinusoïde bruitée \(\cos(\omega t) + 0{,}3\cos(20\,\omega t)\). La sortie est calculée harmonique par harmonique (1 000 harmoniques pour le carré et le créneau), sa valeur efficace par \(S_{\text{eff}}^2 = S_0^2 + \sum S_n^2/2\) (§8, §12).</p>
 </div>
 </section>
 
@@ -21925,43 +21921,43 @@ const fltCards = [
   {q:"Impédance complexe d'une résistance ?", a:"Z_R = R. Réel pur, aucun déphasage entre tension et courant."},
   {q:"Impédance complexe d'une bobine ?", a:"Z_L = jLω. Module Lω, argument +π/2 (la tension est en avance de π/2 sur le courant)."},
   {q:"Impédance complexe d'un condensateur ?", a:"Z_C = 1/(jCω) = −j/(Cω). Module 1/(Cω), argument −π/2 (la tension est en retard de π/2 sur le courant)."},
-  {q:"Définir la fonction de transfert d'un filtre.", a:"H(jω) = s_s/s_e, rapport des grandeurs complexes en sortie et en entrée (en sortie ouverte). Caractérise complètement l'action en régime sinusoïdal forcé."},
-  {q:"Définir le gain et le gain en décibels.", a:"G(ω) = |H(jω)| (gain en amplitude). G_dB(ω) = 20·log10(G(ω))."},
-  {q:"À quoi correspond G_dB = −3 dB ?", a:"G ≈ 1/√2 ≈ 0,707. C'est la définition de la pulsation de coupure : G_dB = G_dB,max − 3."},
+  {q:"Définir la fonction de transfert d'un filtre.", a:"\\( \\underline H(j\\omega) = \\underline U_{sm}/\\underline U_{em} \\) : rapport des amplitudes complexes des tensions de sortie et d'entrée, la sortie étant ouverte. Son module est le gain, son argument le déphasage de la sortie sur l'entrée : elle résume l'action du filtre en régime sinusoïdal forcé."},
+  {q:"Définir le gain et le gain en décibels.", a:"\\(G(\\omega) = |\\underline H(j\\omega)|\\) (gain en amplitude) ; gain en décibels : \\(G_{\\text{dB}}(\\omega) = 20\\log G(\\omega)\\)."},
+  {q:"À quoi correspond G_dB = −3 dB ?", a:"\\( G = 1/\\sqrt2 \\approx 0{,}707 \\) : l'amplitude est divisée par \\( \\sqrt2 \\) et la puissance par 2. Les pulsations de coupure sont celles où \\( G_{\\text{dB}} = G_{\\text{dB},\\max} - 3\\ \\text{dB} \\), c'est-à-dire \\( G = G_{\\max}/\\sqrt2 \\)."},
   {q:"À quoi correspond G_dB = +20 dB ?", a:"G = 10 (amplification d'un facteur 10). G_dB = −20 dB → G = 0,1."},
   {q:"Définir l'ordre d'un filtre.", a:"L'ordre est le degré du polynôme en jω au dénominateur de la fonction de transfert mise sous forme canonique."},
   {q:"Pour étudier un filtre, quel est le réflexe en BF et HF ?", a:"En BF : L se comporte comme un fil (Z_L → 0), C comme un circuit ouvert (Z_C → ∞). En HF : L comme un circuit ouvert, C comme un fil. Permet d'identifier le type sans calcul."},
   {q:"Forme canonique d'un passe-bas du 1er ordre ?", a:"H(jω) = H_0/(1 + jω/ω_c), avec H_0 gain statique et ω_c pulsation de coupure à −3 dB."},
-  {q:"Forme canonique d'un passe-haut du 1er ordre ?", a:"H(jω) = H_0·(jω/ω_c)/(1 + jω/ω_c).", cat:'form'},
+  {q:"Forme canonique d'un passe-haut du 1er ordre ?", a:"\\(\\underline H(j\\omega) = H_0\\,\\dfrac{j\\omega/\\omega_c}{1 + j\\omega/\\omega_c}\\).", cat:'form'},
   {q:"Pour un circuit RC série, où prend-on la sortie pour avoir un passe-bas ? Un passe-haut ?", a:"Aux bornes de C : passe-bas. Aux bornes de R : passe-haut. Dans les deux cas ω_c = 1/(RC)."},
   {q:"Pulsation de coupure d'un circuit RL série, sortie sur L ?", a:"ω_c = R/L. La sortie sur L donne un passe-haut."},
-  {q:"En BF d'un passe-haut 1er ordre, quelle est la pente du gain en dB ?", a:"+20 dB/décade (+6 dB/octave)."},
-  {q:"En HF d'un passe-bas 1er ordre, quelle est la pente du gain en dB ?", a:"−20 dB/décade (−6 dB/octave)."},
+  {q:"En BF d'un passe-haut 1er ordre, quelle est la pente du gain en dB ?", a:"\\(+20\\ \\text{dB}\\) par décade (\\(+6\\ \\text{dB}\\) par octave)."},
+  {q:"En HF d'un passe-bas 1er ordre, quelle est la pente du gain en dB ?", a:"\\(-20\\ \\text{dB}\\) par décade (\\(-6\\ \\text{dB}\\) par octave)."},
   {q:"À la pulsation de coupure d'un passe-bas 1er ordre, que vaut la phase ?", a:"φ(ω_c) = −π/4 = −45°.", cat:'form'},
   {q:"À la pulsation de coupure d'un passe-haut 1er ordre, que vaut la phase ?", a:"φ(ω_c) = +π/4 = +45°.", cat:'form'},
-  {q:"Forme canonique d'un dénominateur d'ordre 2 ?", a:"D(jω) = 1 + jω/(Qω_0) + (jω/ω_0)². ω_0 pulsation propre, Q facteur de qualité."},
-  {q:"Forme canonique d'un passe-bas du second ordre ?", a:"H(jω) = H_0/[1 + jω/(Qω_0) + (jω/ω_0)²].", cat:'form'},
+  {q:"Forme canonique d'un dénominateur d'ordre 2 ?", a:"\\(D(j\\omega) = 1 + \\dfrac{j\\omega}{Q\\omega_0} + \\left(\\dfrac{j\\omega}{\\omega_0}\\right)^2\\), avec \\(\\omega_0\\) la pulsation propre et \\(Q\\) le facteur de qualité."},
+  {q:"Forme canonique d'un passe-bas du second ordre ?", a:"\\(\\underline H(j\\omega) = \\dfrac{H_0}{1 + j\\omega/(Q\\omega_0) + (j\\omega/\\omega_0)^2}\\), soit \\(\\underline H = \\dfrac{H_0}{1 - x^2 + jx/Q}\\) avec \\(x = \\omega/\\omega_0\\).", cat:'form'},
   {q:"À quelle condition un passe-bas du second ordre présente-t-il une résonance ?", a:"Q > 1/√2 ≈ 0,707. Si Q ≤ 1/√2, le gain est monotone décroissant."},
-  {q:"Pulsation de résonance d'un passe-bas du second ordre ?", a:"\\( \\omega_r = \\omega_0\\sqrt{1 - 1/(2Q^2)} \\), qui n'existe que si \\( Q \\gt 1/\\sqrt2 \\) ; \\( \\omega_r \\lt \\omega_0 \\), et \\( \\omega_r \\approx \\omega_0 \\) seulement pour \\( Q \\gg 1 \\). Ce calcul n'est pas exigible ; à retenir : \\( G(\\omega_0) = QH_0 \\) et \\( \\varphi(\\omega_0) = -\\pi/2 \\)."},
-  {q:"En HF d'un passe-bas second ordre, quelle pente ?", a:"−40 dB/décade. Et phase tend vers −π (180° de retard)."},
-  {q:"Forme canonique d'un passe-bande du second ordre ?", a:"H(jω) = H_0/[1 + jQ·(ω/ω_0 − ω_0/ω)]. Maximum à ω = ω_0 où H = H_0."},
+  {q:"Pulsation de résonance d'un passe-bas du second ordre ?", a:"Hors programme en PTSI (pour aller plus loin) : \\( \\omega_r = \\omega_0\\sqrt{1 - 1/(2Q^2)} \\), qui n'existe que si \\( Q \\gt 1/\\sqrt2 \\) ; \\( \\omega_r \\lt \\omega_0 \\), et \\( \\omega_r \\approx \\omega_0 \\) seulement pour \\( Q \\gg 1 \\). À retenir (exigible) : \\( G(\\omega_0) = QH_0 \\) et \\( \\varphi(\\omega_0) = -\\pi/2 \\)."},
+  {q:"En HF d'un passe-bas second ordre, quelle pente ?", a:"\\(-40\\ \\text{dB}\\) par décade ; la phase tend vers \\(-\\pi\\) (\\(180^\\circ\\) de retard)."},
+  {q:"Forme canonique d'un passe-bande du second ordre ?", a:"\\(\\underline H(j\\omega) = \\dfrac{H_0}{1 + jQ(\\omega/\\omega_0 - \\omega_0/\\omega)}\\) ; gain maximal en \\(\\omega = \\omega_0\\), où \\(\\underline H = H_0\\)."},
   {q:"Bande passante à −3 dB d'un passe-bande second ordre ?", a:"Δω = ω_0/Q. Plus Q est grand, plus la bande passante est étroite (filtre sélectif)."},
   {q:"Relation entre les deux pulsations de coupure d'un passe-bande ?", a:"ω_+ · ω_− = ω_0² (moyenne géométrique = ω_0). Et ω_+ − ω_− = ω_0/Q."},
-  {q:"Pour un RLC série, sortie sur R, fonctionnement en quel filtre ?", a:"Passe-bande du 2nd ordre, avec ω_0 = 1/√(LC) et Q = (1/R)·√(L/C)."},
+  {q:"Pour un RLC série, sortie sur R, fonctionnement en quel filtre ?", a:"Passe-bande du deuxième ordre, avec \\(\\omega_0 = 1/\\sqrt{LC}\\) et \\(Q = \\dfrac1R\\sqrt{\\dfrac LC}\\)."},
   {q:"Pour un RLC série, sortie sur C, fonctionnement en quel filtre ?", a:"Passe-bas du 2ᵉ ordre : en basse fréquence, le condensateur est un interrupteur ouvert, aucun courant ne passe et \\( u_s = u_e \\) ; en haute fréquence, il se comporte comme un fil (et la bobine comme un interrupteur ouvert), \\( u_s \\to 0 \\). \\( H_0 = 1 \\), \\( \\omega_0 = 1/\\sqrt{LC} \\), \\( Q = \\frac1R\\sqrt{L/C} \\) ; résonance (surtension) si \\( Q \\gt 1/\\sqrt2 \\)."},
-  {q:"Pour un RLC série, sortie sur L, fonctionnement en quel filtre ?", a:"Passe-haut du 2nd ordre. Asymptote BF en pente +40 dB/déc."},
+  {q:"Pour un RLC série, sortie sur L, fonctionnement en quel filtre ?", a:"Hors programme en PTSI (pour aller plus loin) : passe-haut du deuxième ordre, \\( \\underline H = -x^2/(1 + jx/Q - x^2) \\) avec \\( x = \\omega/\\omega_0 \\) ; asymptote de pente \\( +40\\ \\text{dB} \\) par décade aux basses fréquences, gain \\( Q \\) en \\( \\omega_0 \\)."},
   {q:"Comment calcule-t-on l'effet d'un filtre sur une somme de sinus ?", a:"Pour chaque harmonique k de pulsation ω_k : multiplier l'amplitude par G(ω_k), ajouter φ(ω_k) à la phase. Puis sommer."},
   {q:"À quoi correspond le comportement « intégrateur » d'un filtre ?", a:"Pour un passe-bas du premier ordre, quand toutes les composantes variables du signal ont des fréquences très supérieures à \\( f_c \\) : \\( \\underline H \\approx H_0\\,\\omega_c/(j\\omega) \\), donc la partie variable de la sortie vaut \\( H_0\\,\\omega_c \\) fois une primitive de celle de l'entrée. La composante continue, elle, est transmise avec \\( H_0 \\)."},
-  {q:"À quoi correspond le comportement « dérivateur » d'un filtre ?", a:"À BF d'un passe-haut, H(jω) ≈ H_0·jω/ω_c, donc s_s ∝ ds_e/dt. Le filtre dérive le signal."},
-  {q:"À quoi correspond le comportement « moyenneur » ?", a:"À un passe-bas avec une pulsation de coupure très basse devant le signal. Ne laisse passer que la composante continue (la moyenne)."},
-  {q:"Lorsqu'on cascade deux filtres, peut-on toujours multiplier H₁·H₂ ?", a:"NON. Seulement si l'impédance d'entrée du 2nd est >> impédance de sortie du 1er (pas d'effet de charge). Sinon il faut recalculer globalement."},
-  {q:"Définition d'une décade ? D'une octave ?", a:"Décade : facteur 10 en pulsation/fréquence. Octave : facteur 2. Pente +20 dB/déc ↔ +6 dB/octave."},
-  {q:"Différence entre ω_0 (pulsation propre) et ω_r (pulsation de résonance) ?", a:"ω_0 est intrinsèque au filtre (paramètre de la forme canonique). ω_r est la pulsation où G est maximal. Pour un PB d'ordre 2 : ω_r = ω_0·√(1 − 1/(2Q²)) < ω_0. Pour un passe-bande, ω_r = ω_0."},
+  {q:"À quoi correspond le comportement « dérivateur » d'un filtre ?", a:"Pour un passe-haut du premier ordre, quand toutes les composantes utiles du signal ont des fréquences très inférieures à \\( f_c \\) : \\( \\underline H \\approx H_0\\,j\\omega/\\omega_c \\), donc \\( u_s \\approx (H_0/\\omega_c)\\,\\mathrm{d}u_e/\\mathrm{d}t \\) : le filtre dérive le signal."},
+  {q:"À quoi correspond le comportement « moyenneur » ?", a:"À un passe-bas dont la fréquence de coupure est très inférieure à la fréquence du signal (\\( f_c \\ll f \\)) : tous les harmoniques sont fortement atténués, il reste la composante continue, transmise avec \\( H_0 \\) : \\( u_s \\approx H_0\\langle u_e\\rangle \\), à une petite ondulation près."},
+  {q:"Lorsqu'on cascade deux filtres, peut-on toujours multiplier H₁·H₂ ?", a:"Non : seulement si l'impédance d'entrée du second étage est très grande devant l'impédance de sortie du premier (pas d'effet de charge). Sinon, il faut recalculer le circuit complet, ou intercaler un suiveur."},
+  {q:"Définition d'une décade ? D'une octave ?", a:"Décade : facteur 10 sur la pulsation (ou la fréquence) ; octave : facteur 2. Une pente de \\(+20\\ \\text{dB}\\) par décade vaut \\(+6\\ \\text{dB}\\) par octave."},
+  {q:"Différence entre ω_0 (pulsation propre) et ω_r (pulsation de résonance) ?", a:"\\( \\omega_0 \\) est un paramètre de la forme canonique ; \\( \\omega_r \\) est la pulsation où le gain est maximal. Passe-bande : toujours \\( \\omega_r = \\omega_0 \\). Passe-bas d'ordre 2 : maximum seulement si \\( Q \\gt 1/\\sqrt2 \\), un peu en dessous de \\( \\omega_0 \\) (la formule \\( \\omega_r = \\omega_0\\sqrt{1 - 1/(2Q^2)} \\) est hors programme en PTSI) ; c'est la phase, \\( -\\pi/2 \\) en \\( \\omega_0 \\), qui repère \\( \\omega_0 \\)."},
   {q:"Qu'est-ce que la sélectivité d'un filtre passe-bande ?", a:"Son aptitude à ne transmettre qu'une bande étroite autour de \\( \\omega_0 \\) : la bande passante \\( \\Delta\\omega = \\omega_0/Q \\) est d'autant plus étroite que le facteur de qualité \\( Q \\) est grand. \\( Q \\) mesure l'acuité de la résonance."},
   {q:"Pourquoi met-on la fonction de transfert sous forme canonique ?", a:"Pour identifier directement les paramètres caractéristiques (H_0, ω_0 ou ω_c, Q) et pouvoir tracer le diagramme de Bode asymptotique sans calcul supplémentaire."},
   {q:"Sur un diagramme de Bode, comment lit-on la pulsation de coupure ?", a:"Sur la courbe réelle du gain : là où \\( G_{\\text{dB}} = G_{\\text{dB},\\max} - 3\\ \\text{dB} \\). Pour un filtre du premier ordre seulement, c'est aussi l'abscisse de l'intersection des asymptotes ; pour un deuxième ordre, cette intersection donne \\( \\omega_0 \\), qui n'est pas en général une pulsation de coupure."},
   {q:"Que vaut le déphasage d'un filtre passe-bande à sa pulsation propre ?", a:"φ(ω_0) = 0 (déphasage nul). C'est une des signatures du passe-bande : sortie en phase avec l'entrée à la résonance."},
-  {q:"Comment se présente le gain au-delà de la bande passante d'un PB d'ordre 1 ?", a:"Le gain décroît asymptotiquement comme G ≈ H_0·ω_c/ω, soit une atténuation de 20 dB par décade (facteur 10 atténuation par facteur 10 en fréquence)."},
+  {q:"Comment se présente le gain au-delà de la bande passante d'un PB d'ordre 1 ?", a:"Il décroît comme \\( G \\approx H_0\\,\\omega_c/\\omega \\) : pente de \\( -20\\ \\text{dB} \\) par décade, l'amplitude de sortie est divisée par 10 quand la fréquence est multipliée par 10."},
   {q:"Amplitude complexe associée à x(t) = X_m cos(ωt + φ) ?", a:"\\( \\underline X_m = X_m\\,e^{j\\varphi} \\), avec \\( x(t) = \\mathrm{Re}\\big(\\underline X_m\\,e^{j\\omega t}\\big) \\) : module = amplitude, argument = phase à l'origine. Dériver revient à multiplier par \\( j\\omega \\).", cat:'form'},
 {q:"Impédance équivalente de deux impédances en parallèle ?", a:"\\( \\underline Z = \\dfrac{\\underline Z_1\\underline Z_2}{\\underline Z_1 + \\underline Z_2} \\) (inverse de la somme des admittances). En série : \\( \\underline Z_1 + \\underline Z_2 \\). On n'ajoute jamais les modules.", cat:'form'},
 {q:"Diviseur de tension en régime sinusoïdal : formule et condition ?", a:"\\( \\underline U_2 = \\dfrac{\\underline Z_2}{\\underline Z_1 + \\underline Z_2}\\,\\underline U \\), valable si \\( \\underline Z_1 \\) et \\( \\underline Z_2 \\) sont parcourues par le même courant (rien de branché en dérivation sur \\( \\underline Z_2 \\), sortie ouverte).", cat:'form'},
@@ -21975,7 +21971,8 @@ const fltCards = [
 {q:"Quel ordre faut-il pour atténuer de A décibels de plus une fréquence située une décade au-delà de la coupure ?", a:"Un ordre \\( n \\) donne au mieux \\( 20n\\ \\text{dB} \\) par décade : il faut \\( n \\geq A/20 \\) (par exemple un ordre 2 pour 40 dB en une décade), à vérifier sur l'expression exacte."},
 {q:"Masse suspendue dans un boîtier lié au sol : quand mesure-t-elle le déplacement, quand l'accélération du sol ?", a:"Le déplacement relatif \\( y \\) est un passe-haut d'ordre 2 du déplacement du sol \\( x_s \\). Au-dessus de \\( \\omega_0 \\), \\( y \\approx -x_s \\) (sismomètre, \\( \\omega_0 \\) basse) ; au-dessous, \\( y \\approx -\\ddot x_s/\\omega_0^2 \\) (accéléromètre, \\( \\omega_0 \\) élevée). On choisit \\( Q \\approx 0{,}7 \\)."},
 {q:"Ordre de grandeur du déplacement de la masse d'un accéléromètre de téléphone (fréquence propre \\( 5\\ \\text{kHz} \\)) pour une accélération de \\( 9{,}8\\ \\text{m·s}^{-2} \\) ?", a:"\\( y = a/\\omega_0^2 = 9{,}8/(2\\pi\\times5\\,000)^2 \\approx 10\\ \\text{nm} \\), mesuré par une variation de capacité.", cat:'val'},
-{q:"Comment simuler en Python l'action d'un filtre sur un signal de spectre fourni ?", a:"Pour chaque raie de rang \\( n \\) : amplitude multipliée par \\( |\\underline H(nf)| \\), phase augmentée de \\( \\arg\\underline H(nf) \\) (avec <code>np.abs</code> et <code>np.angle</code>) ; la composante continue est multipliée par \\( H(0) \\). On resynthétise ensuite la somme des sinusoïdes."}
+{q:"Comment simuler en Python l'action d'un filtre sur un signal de spectre fourni ?", a:"Pour chaque raie de rang \\( n \\) : amplitude multipliée par \\( |\\underline H(nf)| \\), phase augmentée de \\( \\arg\\underline H(nf) \\) (avec <code>np.abs</code> et <code>np.angle</code>) ; la composante continue est multipliée par \\( H(0) \\). On resynthétise ensuite la somme des sinusoïdes."},
+{q:"Quel filtrage réalise la suspension d'un véhicule (caisse posée sur un ressort et un amortisseur) ?", a:"Le déplacement de la caisse rapporté à celui de la route est un passe-bas du deuxième ordre (de numérateur \\( 1 + jx/Q \\)) : il suit les ondulations lentes de la route et atténue les vibrations rapides, dès \\( \\omega \\gt \\sqrt2\\,\\omega_0 \\) quel que soit \\( Q \\). On choisit une fréquence propre basse (de l'ordre du hertz) et un amortissement qui évite une résonance marquée."}
 ];
 
 const fltFlash = makeFlash(fltCards, 'flt', 'flt-flash-content', 'flt-flash-prog', 'flt-stats');
@@ -29753,279 +29750,7 @@ const ppmFlash = makeFlash(ppmCards,'ppm','ppm-flash-content','ppm-flash-prog','
 
 /* (Simulateur SLCI : chapitres/interactif/slci.js, chargé à la demande) */
 
-/* ============================================== */
-/* ============== FILTRES SIMULATEUR ============ */
-/* ============================================== */
-(function(){
-  const canvas = document.getElementById('flt-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let mode = 'pb1';
-
-  document.querySelectorAll('[data-flt-mode]').forEach(b => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('[data-flt-mode]').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      mode = b.dataset.fltMode;
-      const ord2 = (mode === 'pb2' || mode === 'ph2' || mode === 'pbd');
-      document.getElementById('flt-wc-ctrl').style.display = ord2 ? 'none' : 'flex';
-      document.getElementById('flt-w0-ctrl').style.display = ord2 ? 'flex' : 'none';
-      document.getElementById('flt-Q-ctrl').style.display = ord2 ? 'flex' : 'none';
-      drawFlt();
-    });
-  });
-
-  const SLIDERS = {
-    'flt-H0': v => Number(v).toFixed(2),
-    'flt-wc': v => Number(v).toFixed(1)+' rad/s',
-    'flt-w0': v => Number(v).toFixed(1)+' rad/s',
-    'flt-Q':  v => Number(v).toFixed(2),
-  };
-  Object.keys(SLIDERS).forEach(id => {
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.addEventListener('input', () => {
-      document.getElementById(id+'-val').textContent = SLIDERS[id](el.value);
-      drawFlt();
-    });
-  });
-
-  function getFltParams(){
-    return {
-      H0: parseFloat(document.getElementById('flt-H0').value),
-      wc: parseFloat(document.getElementById('flt-wc').value),
-      w0: parseFloat(document.getElementById('flt-w0').value),
-      Q:  parseFloat(document.getElementById('flt-Q').value),
-    };
-  }
-
-  function resizeFlt(){
-    const r = canvas.getBoundingClientRect();
-    canvas.width = r.width * devicePixelRatio;
-    canvas.height = r.height * devicePixelRatio;
-    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-  }
-
-  // Calcul du gain G(ω) et phase φ(ω) en degrés
-  function Hcalc(omega, p){
-    let re, im;
-    if(mode === 'pb1'){
-      const x = omega / p.wc;
-      const den = 1 + x*x;
-      re = p.H0 / den;
-      im = -p.H0 * x / den;
-    } else if(mode === 'ph1'){
-      const x = omega / p.wc;
-      const den = 1 + x*x;
-      re = p.H0 * x*x / den;
-      im = p.H0 * x / den;
-    } else if(mode === 'pb2'){
-      const x = omega / p.w0;
-      const rD = 1 - x*x;
-      const iD = x / p.Q;
-      const mod2 = rD*rD + iD*iD;
-      re = p.H0 * rD / mod2;
-      im = -p.H0 * iD / mod2;
-    } else if(mode === 'ph2'){
-      const x = omega / p.w0;
-      const rD = 1 - x*x;
-      const iD = x / p.Q;
-      const numR = -p.H0 * x*x;  // (j x)^2 = -x^2
-      const mod2 = rD*rD + iD*iD;
-      re = numR * rD / mod2;
-      im = -numR * iD / mod2;
-    } else if(mode === 'pbd'){
-      const x = omega / p.w0;
-      const rD = 1;
-      const iD = p.Q * (x - 1/x);
-      const mod2 = rD*rD + iD*iD;
-      re = p.H0 / mod2;
-      im = -p.H0 * iD / mod2;
-    }
-    const G = Math.sqrt(re*re + im*im);
-    const phi = Math.atan2(im, re) * 180 / Math.PI;
-    return { G: G, phi: phi, gdb: 20*Math.log10(Math.max(G, 1e-10)) };
-  }
-
-  function drawFlt(){
-    if(!document.getElementById('flt-simu').classList.contains('active')) return;
-    resizeFlt();
-    const p = getFltParams();
-    const W = canvas.width/devicePixelRatio, Hpx = canvas.height/devicePixelRatio;
-    const colors = getCanvasColors();
-    ctx.clearRect(0,0,W,Hpx);
-
-    // Grille
-    ctx.strokeStyle = colors.grid;
-    for(let x=0;x<W;x+=24){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,Hpx);ctx.stroke(); }
-    for(let y=0;y<Hpx;y+=24){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
-
-    const padL = 55, padR = 25, padT = 25, padB = 40;
-    const xRange = W - padL - padR;
-    const yRange = (Hpx - padT - padB) / 2;
-
-    // Plage de pulsations : 2 décades de part et d'autre de wc/w0
-    const wRef = (mode === 'pb1' || mode === 'ph1') ? p.wc : p.w0;
-    const wMin = 0.01 * wRef, wMax = 100 * wRef;
-    const logWMin = Math.log10(wMin), logWMax = Math.log10(wMax);
-    const xLog = w => padL + ((Math.log10(w) - logWMin)/(logWMax - logWMin)) * xRange;
-
-    // Échelle des gains (auto)
-    const N = 400;
-    let gdbMin = 100, gdbMax = -100;
-    let phiMin = 200, phiMax = -200;
-    const data = [];
-    for(let i = 0; i <= N; i++){
-      const lw = logWMin + (i/N)*(logWMax - logWMin);
-      const w = Math.pow(10, lw);
-      const h = Hcalc(w, p);
-      data.push({w: w, G: h.G, phi: h.phi, gdb: h.gdb});
-      if(h.gdb > gdbMax) gdbMax = h.gdb;
-      if(h.gdb < gdbMin) gdbMin = h.gdb;
-      if(h.phi > phiMax) phiMax = h.phi;
-      if(h.phi < phiMin) phiMin = h.phi;
-    }
-    gdbMin = Math.min(-60, gdbMin - 5);
-    gdbMax = Math.max(10, gdbMax + 5);
-    phiMin = Math.min(-200, phiMin - 10);
-    phiMax = Math.max(20, phiMax + 10);
-
-    const yGain = g => padT + ((gdbMax - g)/(gdbMax - gdbMin)) * yRange;
-    const yPhase = f => (Hpx - padB) - ((f - phiMin)/(phiMax - phiMin)) * yRange;
-
-    // Axes : ligne séparatrice
-    ctx.strokeStyle = colors.muted;
-    ctx.setLineDash([2,3]);
-    ctx.beginPath();
-    ctx.moveTo(padL, padT + yRange); ctx.lineTo(W - padR, padT + yRange);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Bords
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(padL, padT); ctx.lineTo(padL, Hpx - padB);
-    ctx.moveTo(padL, padT + yRange); ctx.lineTo(W - padR, padT + yRange);
-    ctx.moveTo(padL, Hpx - padB); ctx.lineTo(W - padR, Hpx - padB);
-    ctx.stroke();
-
-    ctx.fillStyle = colors.muted;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('Gain (dB)', padL + 4, padT - 8);
-    ctx.textAlign = 'right';
-    __texteDetoure(ctx, 'Phase (°)', W - padR - 4, padT + yRange + 16);
-    ctx.textAlign = 'left';
-    ctx.textAlign = 'right';
-    ctx.fillText('log ω', W - padR, Hpx - padB + 32);
-    ctx.textAlign = 'left';
-
-    // Graduations log
-    for(let lw = Math.ceil(logWMin); lw <= Math.floor(logWMax); lw++){
-      const x = xLog(Math.pow(10, lw));
-      ctx.strokeStyle = colors.muted;
-      ctx.setLineDash([2,2]);
-      ctx.beginPath();
-      ctx.moveTo(x, padT); ctx.lineTo(x, Hpx - padB);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = colors.muted;
-      ctx.fillText('10^'+lw, x - 12, Hpx - padB + 16);
-    }
-
-    // Graduation -3 dB
-    if(gdbMin < -3 && gdbMax > -3){
-      const y3 = yGain(-3);
-      ctx.strokeStyle = __CVA('accent',0.3);
-      ctx.setLineDash([3,3]);
-      ctx.beginPath();
-      ctx.moveTo(padL, y3); ctx.lineTo(W - padR, y3);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // Tracer gain
-    ctx.strokeStyle = __CVchap(ctx.canvas);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    data.forEach((d, i) => {
-      const x = xLog(d.w), y = yGain(d.gdb);
-      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-
-    // Tracer phase
-    ctx.strokeStyle = __CV().accent;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    data.forEach((d, i) => {
-      const x = xLog(d.w), y = yPhase(d.phi);
-      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-
-    // Marqueur pulsation caractéristique
-    const wMark = (mode === 'pb1' || mode === 'ph1') ? p.wc : p.w0;
-    const xMark = xLog(wMark);
-    ctx.strokeStyle = __CVA('green',0.6);
-    ctx.setLineDash([3,3]);
-    ctx.beginPath();
-    ctx.moveTo(xMark, padT); ctx.lineTo(xMark, Hpx - padB);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().green;
-    ctx.font = '12px JetBrains Mono';
-    const wLabel = (mode === 'pb1' || mode === 'ph1') ? 'ω_c' : 'ω_0';
-    ctx.textAlign = 'right';
-    __texteDetoure(ctx, wLabel + ' = ' + wMark.toFixed(1), xMark - 5, Hpx - padB - 7);
-    ctx.textAlign = 'left';
-
-    // Badge et info
-    const labels = { pb1:'Passe-bas 1er ordre', ph1:'Passe-haut 1er ordre',
-                     pb2:'Passe-bas 2nd ordre', ph2:'Passe-haut 2nd ordre',
-                     pbd:'Passe-bande 2nd ordre' };
-    const badge = document.getElementById('flt-regime-display');
-    badge.textContent = labels[mode];
-    badge.className = 'regime-badge pseudo';
-
-    if(mode === 'pb1' || mode === 'ph1'){
-      setInfo('ω_c', p.wc.toFixed(2)+' rad/s',
-              'G(0)', mode === 'pb1' ? p.H0.toFixed(2) : '0',
-              'Pente HF', mode === 'pb1' ? '−20 dB/déc' : '0 dB/déc',
-              'Type', mode === 'pb1' ? 'Passe-bas' : 'Passe-haut');
-    } else if(mode === 'pb2' || mode === 'ph2'){
-      const hasReson = p.Q > 1/Math.sqrt(2);
-      let wr = NaN, Gr = NaN;
-      if(hasReson && mode === 'pb2'){
-        wr = p.w0 * Math.sqrt(1 - 1/(2*p.Q*p.Q));
-        Gr = p.H0 * p.Q / Math.sqrt(1 - 1/(4*p.Q*p.Q));
-      }
-      setInfo('ω_0', p.w0.toFixed(2)+' rad/s',
-              'Q', p.Q.toFixed(2),
-              'Résonance', hasReson ? (mode === 'pb2' ? 'à ω≈'+wr.toFixed(2) : 'symétrique') : 'Aucune',
-              'Pente HF/BF', mode === 'pb2' ? '−40 dB/déc' : '+40 dB/déc en BF');
-    } else {
-      const Bp = p.w0 / p.Q;
-      setInfo('ω_0', p.w0.toFixed(2)+' rad/s',
-              'Q', p.Q.toFixed(2),
-              'Bande passante', Bp.toFixed(2)+' rad/s',
-              'G max', p.H0.toFixed(2)+' (à ω₀)');
-    }
-  }
-
-  function setInfo(l1, v1, l2, v2, l3, v3, l4, v4){
-    document.getElementById('flt-info-l1').textContent = l1;
-    document.getElementById('flt-info-v1').textContent = v1;
-    document.getElementById('flt-info-l2').textContent = l2;
-    document.getElementById('flt-info-v2').textContent = v2;
-    document.getElementById('flt-info-l3').textContent = l3;
-    document.getElementById('flt-info-v3').textContent = v3;
-    document.getElementById('flt-info-l4').textContent = l4;
-    document.getElementById('flt-info-v4').textContent = v4;
-  }
-
-  window.drawFlt = drawFlt;
-})();
+/* (Simulateur des filtres : chapitres/interactif/filtres.js, chargé à la demande) */
 
 
 /* (Simulateur des hacheurs : chapitres/interactif/hacheurs.js, chargé à la demande) */
