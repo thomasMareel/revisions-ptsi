@@ -13,7 +13,7 @@ Choix de l'utilisateur (2026-12-08) :
   cartes préservée ;
 - ordre : **SI, puis physique-chimie, puis maths, puis informatique** (14 chapitres, à la fin) ;
 - **tout enchaîner**, publication lot par lot ;
-- référence : le **programme officiel PTSI 2021** (texte dans `/home/user/pdf-pt/prog/`, hors dépôt) et les
+- référence : le **programme officiel PTSI 2021** (texte dans `/home/user/pdf-pt/prog/`, hors dépôt, refait par `bash tools/regen/programmes.sh` : PDF de l'UPSTI convertis par `pdftotext -layout`) et les
   cours actuels ; rédaction originale.
 
 ## Méthode
@@ -35,6 +35,18 @@ fusionne leurs livraisons (données générées remises à l'état de base par l
 régénère manifeste, index de recherche et fiches (`node tools/chapitres.js`, `node tools/fiches.js --site`),
 relit, lance `validate.py`, `check_js.py`, les suites concernées (batterie complète avant publication),
 monte `CACHE_VERSION` et publie.
+
+Outils (`tools/regen/`, versionnés depuis le 2026-12-13 : le conteneur avait changé et le bloc-notes, où
+ils vivaient, avait été perdu avec les travaux non livrés du moment) :
+- `preparer_lot.py id[:drawFn] …` : onglets « Fiche » et « Simulateur » d'un lot dans `index.html` ;
+- `livrer.sh <base> "message"` : livraison d'un rédacteur (données générées remises à l'état de base, commit) ;
+- `migration.js <ancien index> <nouvel index> <prefix>…` : rejoue `flashLoadState` et dit si une
+  progression de carte est perdue (à lancer sur chaque paquet à l'intégration) ;
+- `programmes.sh` : programmes officiels en texte dans `/home/user/pdf-pt/prog/` ;
+- `fonts.conf` : polices des tests sans Latin Modern.
+
+Depuis le lot PC-2, chaque rédacteur versionne lui-même son inventaire (`docs/programme-ptsi/<matière>/<id>.md`)
+et son compte rendu (`docs/regeneration-1a/comptes-rendus/<id>.md`) dans sa livraison.
 
 ## Lots
 
