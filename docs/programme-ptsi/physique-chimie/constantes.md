@@ -37,7 +37,7 @@ Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent ·
 | Longueurs et énergies des liaisons covalentes | PTSI 4.2.1 | §8 (« Échelle atomique », « Énergies de liaison ») | ✅ |
 | Énergies des interactions de van der Waals et des liaisons hydrogène | PTSI 4.2.2 | §8 | ✅ |
 | Ordre de grandeur énergétique de la liaison métallique ; énergie d'interaction ionique | PTSI 4.3 | §8 (sodium, cuivre, fer ; NaCl, MgO) | ✅ |
-| Enthalpie massique de vaporisation de l'eau | PT 1.3 | §7 (marquée 2ᵉ année) ; carte préfixée | ✅ |
+| Enthalpie massique de vaporisation de l'eau | PT 1.3 (ordre de grandeur) ; la notion est en PTSI 3.3 | §7, sans marque de 2ᵉ année : la grandeur sert dès la 1ʳᵉ année (« Corps pur diphasé et changements d'état ») ; carte sans préfixe (harmonisation du lot PC-4) | ✅ |
 | Régime d'écoulement relié au nombre de Reynolds (seuil) | PT 1.4 | §7 (laminaire en dessous de 2 000 environ, marqué 2ᵉ année) | ✅ |
 | Viscosités dynamiques de gaz et de liquides (air, eau, lubrifiant) | PT 1.5 | §7 (marquées 2ᵉ année) ; carte préfixée | ✅ |
 | Puissances thermique et mécanique pour différentes tailles de dispositifs | PT 1.6 | §9 (« Puissances ») | ✅ |
