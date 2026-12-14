@@ -5788,19 +5788,20 @@ window.__rendreFocus = function(op, repli){
 <section class="panel" id="mp-simu">
 <div class="sim-wrapper">
   <h2>Simulateur — Dynamique du point</h2>
-  <p class="lead">Le principe fondamental de la dynamique à l'œuvre dans quatre situations du cours : la chute avec frottement linéaire ou quadratique et sa vitesse limite, le tir dans l'air comparé au tir dans le vide, la méthode d'Euler et l'influence du pas, le pendule simple aux grandes amplitudes (période et tension du fil).</p>
+  <p class="lead">Le principe fondamental de la dynamique à l'œuvre dans cinq situations du cours : la chute avec frottement linéaire ou quadratique, dont la vitesse limite est un équilibre stable atteint depuis n'importe quelle vitesse initiale, le tir dans l'air comparé au tir dans le vide, la méthode d'Euler et l'influence du pas, le pendule simple aux grandes amplitudes (période, tension du fil ou de la tige), et le test du modèle de frottement par la chute de filtres à café empilés.</p>
   <div class="mode-switch">
     <button class="active" data-mp-mode="chute">Chute avec frottement</button>
     <button data-mp-mode="tir">Tir dans l'air</button>
     <button data-mp-mode="euler">Méthode d'Euler</button>
     <button data-mp-mode="pendule">Pendule simple</button>
+    <button data-mp-mode="filtres">Filtres à café</button>
   </div>
   <span class="regime-badge" id="mp-badge">Vitesse limite : le frottement compense le poids</span>
   <div class="sim-controls">
-    <div class="control" id="mp-m-ctrl">
-      <label for="mp-m" id="mp-m-lab">Masse m</label>
-      <input type="range" id="mp-m" min="0.05" max="5" step="0.05" value="1">
-      <span class="value" id="mp-m-val">1,00 kg</span>
+    <div class="control" id="mp-u0-ctrl">
+      <label for="mp-u0" id="mp-u0-lab">Vitesse initiale, en vitesses limites (positive vers le bas)</label>
+      <input type="range" id="mp-u0" min="-1" max="2" step="0.1" value="0">
+      <span class="value" id="mp-u0-val">0,0 (0 m/s)</span>
     </div>
     <div class="control" id="mp-vl-ctrl">
       <label for="mp-vl" id="mp-vl-lab">Vitesse limite</label>
@@ -5828,9 +5829,14 @@ window.__rendreFocus = function(op, repli){
       <span class="value" id="mp-th0-val">30°</span>
     </div>
     <div class="control" id="mp-L-ctrl" style="display:none">
-      <label for="mp-L" id="mp-L-lab">Longueur ℓ du fil</label>
+      <label for="mp-L" id="mp-L-lab">Longueur ℓ du pendule</label>
       <input type="range" id="mp-L" min="0.2" max="3" step="0.05" value="1">
       <span class="value" id="mp-L-val">1,00 m</span>
+    </div>
+    <div class="control" id="mp-n-ctrl" style="display:none">
+      <label for="mp-n" id="mp-n-lab">Nombre n de filtres empilés</label>
+      <input type="range" id="mp-n" min="1" max="10" step="1" value="3">
+      <span class="value" id="mp-n-val">3</span>
     </div>
     <div class="control" id="mp-anim-ctrl">
       <label for="mp-anim">Animation</label>
@@ -5846,7 +5852,7 @@ window.__rendreFocus = function(op, repli){
     <div><span class="lbl" id="mp-l4">—</span><span id="mp-i4">—</span></div>
     <div><span class="lbl" id="mp-l5">—</span><span id="mp-i5">—</span></div>
   </div>
-  <p class="notice">Modèles du cours : frottement linéaire \(-\alpha\vec v\) (\(v_{\text{lim}} = mg/\alpha\), \(\tau = m/\alpha\)) ou quadratique \(-\beta v\vec v\) (\(v_{\text{lim}} = \sqrt{mg/\beta}\)), à vitesse limite égale (§8-9) ; tir dans l'air intégré par Runge-Kutta ; méthode d'Euler \(v_{k+1} = v_k + h\,(g - v_k/\tau)\), stable pour \(h \lt 2\tau\) (§10) ; pendule \(\ddot\theta + \frac g\ell\sin\theta = 0\), tension \(T = mg\cos\theta + m\ell\dot\theta^2\) (§11).</p>
+  <p class="notice">Modèles du cours : frottement linéaire \(-\alpha\vec v\) ou quadratique \(-\beta\|\vec v\|\vec v\), à vitesse limite égale, avec \(\tau = v_{\text{lim}}/g\) (§8-9) ; la vitesse limite est un équilibre stable, approché sans être dépassé (§12). Tir dans l'air intégré par Runge-Kutta, à l'échelle sur les deux axes. Méthode d'Euler \(v_{k+1} = v_k + h\,(g - v_k/\tau)\) : l'écart à \(v_{\text{lim}}\) est multiplié par \(1 - h/\tau\) à chaque pas, stable pour \(h \lt 2\tau\) (§10). Pendule \(\ddot\theta + \frac g\ell\sin\theta = 0\), tension \(T = mg\cos\theta + m\ell\dot\theta^2\) (§11) ; au-delà de 90°, \(T\) deviendrait négative en haut : seule une tige rigide convient (§12). Filtres à café : mesures du §13 (points), \(v_{\text{lim}} = A\sqrt n\) avec \(A = 1{,}04\ \text{m/s}\).</p>
 </div>
 </section>
 
@@ -22068,20 +22074,20 @@ const fltCards = [
 const fltFlash = makeFlash(fltCards, 'flt', 'flt-flash-content', 'flt-flash-prog', 'flt-stats');
 
 const mpCards = [
-  {q:"Qu'est-ce qu'un référentiel galiléen ?", a:"Un référentiel dans lequel un point matériel isolé est en mouvement rectiligne uniforme. Référentiels usuels supposés galiléens : Copernic, héliocentrique, géocentrique (durée << 1 an), terrestre (local, durée << 1 jour)."},
-  {q:"Énoncer le principe d'inertie (1re loi de Newton).", a:"Dans un référentiel galiléen, tout point matériel isolé ou pseudo-isolé est animé d'un mouvement rectiligne uniforme : Σ F = 0 ⟺ v = constante."},
-  {q:"Énoncer le PFD (2e loi de Newton).", a:"Dans un référentiel galiléen, pour un point matériel de masse m : Σ F_ext = m·a, où a est l'accélération."},
-  {q:"Énoncer la 3e loi de Newton.", a:"Loi des actions réciproques : F_{A→B} = −F_{B→A}. Les deux forces ont même droite d'action, même norme, sens opposés."},
+  {q:"Qu'est-ce qu'un référentiel galiléen ?", a:"Un référentiel dans lequel un point matériel isolé est au repos ou en mouvement rectiligne uniforme. Référentiels usuels supposés galiléens : de Copernic, héliocentrique, géocentrique (durée petite devant un an), terrestre (expérience locale, durée petite devant un jour)."},
+  {q:"Énoncer le principe d'inertie (1re loi de Newton).", a:"Dans un référentiel galiléen, tout point matériel isolé ou pseudo-isolé est au repos ou en mouvement rectiligne uniforme : \\( \\sum\\vec F = \\vec 0 \\iff \\vec v \\) constant."},
+  {q:"Énoncer le PFD (2e loi de Newton).", a:"Dans un référentiel galiléen, pour un point matériel de masse \\( m \\) : \\( m\\,\\vec a = \\sum\\vec F_{\\text{ext}} \\), où \\( \\vec a \\) est l'accélération du point."},
+  {q:"Énoncer la 3e loi de Newton.", a:"Loi des actions réciproques : \\( \\vec F_{A\\to B} = -\\vec F_{B\\to A} \\). Les deux forces ont même droite d'action, même norme et des sens opposés ; elles s'exercent sur deux corps différents."},
   {q:"Qu'est-ce que la quantité de mouvement et comment le PFD s'exprime-t-il en sa fonction ?", a:"\\( \\vec p = m\\,\\vec v \\). Dans un référentiel galiléen, pour un système fermé (masse constante) : \\( \\dfrac{\\mathrm{d}\\vec p}{\\mathrm{d}t} = \\sum\\vec F \\). Pour un système qui gagne ou perd de la matière (fusée), écrire \\( \\mathrm{d}(m\\vec v)/\\mathrm{d}t = \\sum\\vec F \\) avec \\( m(t) \\) est faux en général : on applique la loi à un système fermé."},
-  {q:"Quelle est l'expression du poids ?", a:"P = m·g, avec g champ de pesanteur (≈ 9,81 m·s⁻² au sol, vertical descendant)."},
-  {q:"Quel est le modèle de frottement fluide linéaire ?", a:"f = −α·v, avec α > 0. Force opposée à la vitesse, proportionnelle à elle. Valable pour faibles vitesses ou fluides visqueux."},
-  {q:"Quel est le modèle de frottement fluide quadratique ?", a:"f = −β·||v||·v, avec β > 0. Adapté aux vitesses élevées (écoulement turbulent)."},
-  {q:"Énoncer les lois de Coulomb du frottement solide.", a:"Hors programme en physique-chimie (vu en SI de 1ʳᵉ année) : en glissement, ||T|| = f·||N||, T opposée à la vitesse de glissement. Au repos : ||T|| ≤ f_s·||N||, avec f_s ≥ f (coefficients statique et dynamique)."},
-  {q:"Quelle est la force exercée par un ressort idéal ?", a:"F = −k(ℓ−ℓ₀)·u, où k = raideur, ℓ = longueur instantanée, ℓ₀ = longueur à vide, u = vecteur unitaire dans le sens de l'allongement."},
+  {q:"Quelle est l'expression du poids ?", a:"\\( \\vec P = m\\,\\vec g \\), avec \\( \\vec g \\) le champ de pesanteur, vertical descendant, de norme \\( g \\approx 9{,}81\\ \\text{m·s}^{-2} \\) au sol."},
+  {q:"Quel est le modèle de frottement fluide linéaire ?", a:"\\( \\vec f = -\\alpha\\,\\vec v \\), avec \\( \\alpha > 0 \\) : force opposée à la vitesse, proportionnelle à elle. Valable aux petits nombres de Reynolds, \\( \\mathrm{Re} \\lesssim 1 \\) (objets petits et lents, fluides visqueux) ; pour une sphère, loi de Stokes \\( \\alpha = 6\\pi\\eta R \\)."},
+  {q:"Quel est le modèle de frottement fluide quadratique ?", a:"\\( \\vec f = -\\beta\\,\\|\\vec v\\|\\,\\vec v \\), avec \\( \\beta = \\tfrac12\\rho C_xS > 0 \\) : objets de taille courante dans l'air, \\( 10^3 \\lesssim \\mathrm{Re} \\lesssim 10^5 \\). Sur un axe, on écrit \\( -\\beta\\,v|v| \\), qui reste opposée à la vitesse."},
+  {q:"Énoncer les lois de Coulomb du frottement solide.", a:"Hors programme en physique-chimie (vu en SI de 1ʳᵉ année) : en glissement, \\( \\|\\vec T\\| = f\\,\\|\\vec N\\| \\), \\( \\vec T \\) opposée à la vitesse de glissement. Sans glissement : \\( \\|\\vec T\\| \\leq f_s\\,\\|\\vec N\\| \\), avec \\( f_s \\geq f \\) (coefficients d'adhérence et de glissement)."},
+  {q:"Quelle est la force exercée par un ressort idéal ?", a:"\\( \\vec F = -k\\,(\\ell-\\ell_0)\\,\\vec u \\), avec \\( k \\) la raideur, \\( \\ell \\) la longueur, \\( \\ell_0 \\) la longueur à vide et \\( \\vec u \\) le vecteur unitaire dirigé de l'extrémité fixe vers l'objet. Allongé, le ressort tire l'objet vers son point d'attache ; comprimé, il le repousse."},
   {q:"Pour un point sur une trajectoire courbe, accélération en base de Frenet ?", a:"\\( \\vec a = \\dfrac{\\mathrm{d}v}{\\mathrm{d}t}\\,\\vec T + \\dfrac{v^2}{\\rho}\\,\\vec N \\) : \\( \\vec T \\) tangent, \\( \\vec N \\) normal vers le centre de courbure, \\( \\rho \\) rayon de courbure. La composante normale, toujours positive, change la direction de la vitesse."},
-  {q:"Pour un mouvement circulaire uniforme, que vaut l'accélération ?", a:"a = (v²/R)·N = R·ω²·N (purement centripète, dirigée vers le centre). La composante tangentielle est nulle car v constant."},
-  {q:"Stratégie : quand utiliser PFD plutôt qu'énergie ?", a:"PFD si on cherche x(t) (équation différentielle). Énergie (TEC/TEM) si on cherche v en fonction de x, ou si système conservatif → intégrale première."},
-  {q:"Que vaut l'accélération en base polaire ?", a:"a = (r̈ − r·θ̇²)·e_r + (r·θ̈ + 2·ṙ·θ̇)·e_θ. Premier terme = radial, second = orthoradial. Attention au terme −r·θ̇² et au 2·ṙ·θ̇ (souvent oubliés)."},
+  {q:"Pour un mouvement circulaire uniforme, que vaut l'accélération ?", a:"\\( \\vec a = \\dfrac{v^2}{R}\\,\\vec N = R\\,\\omega^2\\,\\vec N \\) : purement centripète, dirigée vers le centre. La composante tangentielle \\( \\mathrm{d}v/\\mathrm{d}t \\) est nulle car \\( v \\) est constant."},
+  {q:"Stratégie : quand utiliser PFD plutôt qu'énergie ?", a:"PFD si l'on cherche \\( x(t) \\) (équation différentielle) ou une force inconnue (réaction, tension), par projection. Énergie (TEC, TEM) si l'on cherche \\( v \\) en fonction de \\( x \\), ou pour un système conservatif (intégrale première)."},
+  {q:"Que vaut l'accélération en base polaire ?", a:"\\( \\vec a = a_r\\,\\vec e_r + a_\\theta\\,\\vec e_\\theta \\), avec \\( a_r = \\ddot r - r\\dot\\theta^2 \\) (radiale) et \\( a_\\theta = r\\ddot\\theta + 2\\dot r\\dot\\theta \\) (orthoradiale). Ne pas oublier les termes \\( -r\\dot\\theta^2 \\) et \\( 2\\dot r\\dot\\theta \\)."},
   {q:"Conservation de la masse : pour quel système, et pourquoi est-ce important en mécanique ?", a:"La masse d'un système fermé (qui n'échange pas de matière) est constante. Les lois de Newton s'appliquent à un système fermé : pour un système qui gagne ou perd de la matière, on choisit une frontière qui suit toujours la même matière."},
 {q:"Quantité de mouvement d'un système fermé et centre de masse ?", a:"\\( \\vec p = \\sum m_i\\,\\vec v_i = m\\,\\vec v(G) \\), avec \\( m\\,\\overrightarrow{OG} = \\sum m_i\\,\\overrightarrow{OM_i} \\). On l'établit en dérivant la définition de \\( G \\), les masses étant constantes.", cat:'form'},
 {q:"Principe fondamental pour le centre de masse d'un système fermé ?", a:"Dans un référentiel galiléen : \\( m\\,\\vec a(G) = \\sum\\vec F_{\\text{ext}} \\). Les forces intérieures se compensent deux à deux (troisième loi). Si le système est pseudo-isolé, \\( \\vec p \\) se conserve.", cat:'form'},
@@ -22096,7 +22102,21 @@ const mpCards = [
 {q:"Comment choisir entre frottement fluide linéaire et quadratique ?", a:"Par le nombre de Reynolds \\( \\mathrm{Re} = \\rho vD/\\eta \\) : linéaire si \\( \\mathrm{Re} \\lesssim 1 \\) (sphère : Stokes, \\( \\alpha = 6\\pi\\eta R \\)) ; quadratique si \\( 10^3 \\lesssim \\mathrm{Re} \\lesssim 10^5 \\), avec \\( \\beta = \\tfrac12\\rho C_xS \\)."},
 {q:"Ordres de grandeur de vitesses limites de chute dans l'air ?", a:"Gouttelette de brouillard : \\( \\approx 1\\ \\text{cm/s} \\). Goutte de pluie de 2 mm : \\( \\approx 7\\ \\text{m/s} \\). Parachutiste bras écartés : \\( \\approx 55\\ \\text{m/s} \\) (200 km/h). Sous voile ouverte : \\( \\approx 5\\ \\text{m/s} \\).", cat:'val'},
 {q:"Méthode d'Euler pour une chute avec frottement quadratique ?", a:"\\( v_{k+1} = v_k + h\\left(g - \\dfrac{\\beta}{m}\\,v_k|v_k|\\right) \\), avec un pas \\( h \\) petit devant \\( \\tau = v_{\\text{lim}}/g \\). Validation : chute libre au début, vitesse limite à la fin, comparaison au modèle linéaire dont la solution est connue.", cat:'form'},
-{q:"Pendule simple : équation du mouvement et tension du fil ?", a:"Projection sur \\( \\vec e_\\theta \\) : \\( \\ddot\\theta + \\dfrac{g}{\\ell}\\sin\\theta = 0 \\). Projection sur \\( \\vec e_r \\) : \\( T = mg\\cos\\theta + m\\ell\\dot\\theta^2 \\). Petits angles : \\( \\ddot\\theta + \\omega_0^2\\theta = 0 \\), \\( \\omega_0 = \\sqrt{g/\\ell} \\), analogue à l'oscillateur harmonique.", cat:'form'}
+{q:"Pendule simple : équation du mouvement et tension du fil ?", a:"Projection sur \\( \\vec e_\\theta \\) : \\( \\ddot\\theta + \\dfrac{g}{\\ell}\\sin\\theta = 0 \\). Projection sur \\( \\vec e_r \\) : \\( T = mg\\cos\\theta + m\\ell\\dot\\theta^2 \\). Petits angles : \\( \\ddot\\theta + \\omega_0^2\\theta = 0 \\), \\( \\omega_0 = \\sqrt{g/\\ell} \\), analogue à l'oscillateur harmonique.", cat:'form'},
+{q:"Chute libre : à quelles conditions est-ce un bon modèle ?", a:"\\( \\vec a = \\vec g \\) suppose un champ uniforme (déplacement petit devant \\( R_T \\)) et un frottement négligeable. Dans le modèle quadratique, traînée/poids \\( = (v/v_{\\text{lim}})^2 \\) : il faut \\( v \\) petit devant \\( v_{\\text{lim}} \\) (quelques % d'écart si \\( v \\lt 0{,}2\\,v_{\\text{lim}} \\))."},
+{q:"Frottement quadratique sur un axe vertical, pour un objet lancé vers le haut : comment l'écrire ?", a:"\\( f_z = -\\beta\\,v_z|v_z| \\) : son signe est toujours opposé à celui de \\( v_z \\), à la montée comme à la descente. Écrire \\( -\\beta v_z^2 \\) donnerait une force de sens fixe, fausse sur l'une des deux phases."},
+{q:"Machine d'Atwood (poulie et fil idéaux, \\( m_1 > m_2 \\)) : accélération et tension ?", a:"\\( a = \\dfrac{m_1-m_2}{m_1+m_2}\\,g \\) et \\( T = \\dfrac{2m_1m_2}{m_1+m_2}\\,g \\), comprise entre les deux poids. On écrit le principe fondamental pour chaque masse, avec la même tension et des accélérations opposées (fil inextensible).", cat:'form'},
+{q:"Voiture au sommet d'une bosse de rayon de courbure \\( R \\) : condition pour garder le contact ?", a:"Selon la verticale descendante : \\( mg - N = mv^2/R \\). Le contact exige \\( N \\geq 0 \\), soit \\( v \\leq \\sqrt{gR} \\) (50 km/h pour \\( R = 20\\ \\text{m} \\)). Au-delà, la voiture décolle.", cat:'form'},
+{q:"Passager d'un ascenseur d'accélération \\( a \\) vers le haut : réaction du plancher ?", a:"Principe fondamental dans le référentiel terrestre, axe ascendant, \\( N - mg = ma \\) donne \\( N = m(g+a) \\). La balance indique plus que le poids au démarrage vers le haut, moins au freinage, zéro en chute libre.", cat:'form'},
+{q:"Bloc sur un plan incliné d'angle \\( \\alpha \\), sans frottement : réaction et accélération ?", a:"Projection dans la base liée au plan : \\( N = mg\\cos\\alpha \\) (et non \\( mg \\)) et \\( a = g\\sin\\alpha \\) le long de la ligne de plus grande pente, indépendante de la masse.", cat:'form'},
+{q:"Pendule simple : période des petites oscillations et domaine de validité ?", a:"\\( T_0 = 2\\pi\\sqrt{\\ell/g} \\), indépendante de la masse et de l'amplitude (isochronisme), tant que \\( \\sin\\theta \\approx \\theta \\) : à 1 % près jusqu'à 14°. Lâché à 30°, le pendule a une période plus longue de 1,7 %.", cat:'form'},
+{q:"Pendule lâché sans vitesse depuis \\( \\theta_0 \\) : tension du fil au point bas ?", a:"\\( T = mg\\,(3 - 2\\cos\\theta_0) \\), plus grande que le poids : au point bas, le fil fournit aussi l'accélération centripète \\( \\ell\\dot\\theta^2 = 2g\\,(1-\\cos\\theta_0) \\). Aux positions extrêmes, \\( T = mg\\cos\\theta_0 \\).", cat:'form'},
+{q:"Équation \\( \\dot v = F(v) \\) : équilibres et stabilité sans résoudre ?", a:"Équilibres : \\( F(v_e) = 0 \\). Stable si \\( F'(v_e) \\lt 0 \\), l'écart s'amortissant avec la durée typique \\( 1/|F'(v_e)| \\) ; instable si \\( F'(v_e) \\gt 0 \\). L'évolution est monotone. Chute quadratique : \\( F'(v_{\\text{lim}}) = -2/\\tau \\), durée \\( \\tau/2 \\)."},
+{q:"Les deux équilibres du pendule simple sont-ils stables ?", a:"\\( \\theta = 0 \\) : stable (\\( f'(0) = -\\omega_0^2 \\lt 0 \\)), petites oscillations de pulsation \\( \\omega_0 \\). \\( \\theta = \\pi \\) : instable, l'écart croît comme \\( \\mathrm{ch}(\\omega_0t) \\). Ce second équilibre exige une tige rigide : un fil devrait pousser (\\( T = -mg \\))."},
+{q:"Filtres à café empilés : comment départager frottement linéaire et quadratique ?", a:"\\( n \\) filtres emboîtés ont la même forme et une masse \\( n\\,m_1 \\) : \\( v_{\\text{lim}} \\propto n \\) (linéaire) ou \\( \\propto \\sqrt n \\) (quadratique). On trace \\( \\ln v_{\\text{lim}} \\) en fonction de \\( \\ln n \\) : pente 1 ou 1/2, sans connaître \\( \\alpha \\) ni \\( \\beta \\). L'expérience donne 1/2."},
+{q:"Étudier la loi de force d'un ressort avec un microcontrôleur : protocole et exploitation ?", a:"Capteur de force étalonné par des masses marquées, lu et moyenné par le microcontrôleur ; on relève \\( F \\) pour plusieurs longueurs \\( \\ell \\). Régression affine (np.polyfit) : pente \\( k \\), ordonnée \\( -k\\ell_0 \\). Validation par les écarts normalisés \\( (F_i - F_{\\text{modèle}})/u(F) \\) : de l'ordre de 1 à 2, sans tendance."},
+{q:"Méthode d'Euler : comment choisir le pas \\( h \\) ?", a:"Petit devant la plus courte durée typique du problème (\\( \\tau \\), \\( 1/\\omega_0 \\)…) ; l'erreur est proportionnelle au pas. Trop grand, la suite oscille puis diverge : pour \\( \\dot v = (v_{\\text{lim}} - v)/\\tau \\), divergence si \\( h \\gt 2\\tau \\) ; en chute quadratique, dont la durée typique est \\( \\tau/2 \\), dès \\( h \\gt \\tau \\)."},
+{q:"Objet lancé qui tourne sur lui-même ou obus qui éclate en vol : que fait le centre de masse ?", a:"Le principe fondamental appliqué au système entier, sans frottement, donne \\( m\\,\\vec a(G) = m\\vec g \\) : \\( G \\) décrit la même parabole qu'un point lancé avec sa vitesse, quelle que soit la rotation, et même après l'explosion, tant qu'aucun fragment ne touche le sol : les forces de l'explosion sont intérieures et se compensent."}
 ];
 
 const emeCards = [
