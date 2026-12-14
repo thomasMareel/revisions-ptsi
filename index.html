@@ -6371,28 +6371,54 @@ window.__rendreFocus = function(op, repli){
 <section class="panel" id="acb-simu">
 <div class="sim-wrapper">
   <h2>Simulateur — Acides et bases</h2>
-  <p class="lead">Trois expériences du cours, avec des pH calculés exactement : le titrage pH-métrique d'un acide fort ou faible (courbe, dérivée, choix de l'indicateur coloré), le titrage d'un polyacide et la distribution de ses formes, et une solution tampon comparée à l'eau pure.</p>
+  <p class="lead">Les titrages du cours, avec des pH calculés exactement : titrage pH-métrique d'un acide par la soude ou d'une base par l'acide chlorhydrique (courbe, dérivée, indicateur coloré, burette de 25 mL), titrage conductimétrique (segments, intersection, effet de la dilution), titrage successif ou simultané (polyacide, mélange, acide sulfurique) et, pour aller plus loin, une solution tampon comparée à l'eau pure.</p>
   <div class="mode-switch">
     <button class="active" data-acb-mode="titrage">Titrage pH-métrique</button>
-    <button data-acb-mode="polyacide">Polyacide</button>
+    <button data-acb-mode="cond">Conductimétrie</button>
+    <button data-acb-mode="successif">Titrage successif</button>
     <button data-acb-mode="tampon">Solution tampon</button>
   </div>
   <span class="regime-badge" id="acb-badge">phénolphtaléine : zone de virage dans le saut, indicateur adapté</span>
   <div class="sim-controls">
+    <div class="control" id="acb-esp-ctrl">
+      <label for="acb-esp" id="acb-esp-lab">Espèce titrée</label>
+      <select id="acb-esp">
+        <option value="acide" selected>un acide, par la soude</option>
+        <option value="base">une base, par l'acide chlorhydrique</option>
+      </select>
+    </div>
+    <div class="control" id="acb-sys-ctrl" style="display:none">
+      <label for="acb-sys" id="acb-sys-lab">Solution titrée (20,0 mL) par la soude à 0,100 mol/L</label>
+      <select id="acb-sys">
+        <option value="poly" selected>polyacide (trois pKa réglables)</option>
+        <option value="mel">mélange HCl + acide acétique</option>
+        <option value="sulf">acide sulfurique</option>
+      </select>
+    </div>
     <div class="control" id="acb-pka-ctrl">
-      <label for="acb-pka" id="acb-pka-lab">pKa de l'acide (0 : acide fort)</label>
-      <input type="range" id="acb-pka" min="0" max="12" step="0.1" value="4.8">
+      <label for="acb-pka" id="acb-pka-lab">pKa de l'acide titré (0 : acide fort)</label>
+      <input type="range" id="acb-pka" min="0" max="14" step="0.1" value="4.8">
       <span class="value" id="acb-pka-val">4,8</span>
     </div>
     <div class="control" id="acb-ca-ctrl">
-      <label for="acb-ca" id="acb-ca-lab">Concentration de l'acide titré (échelle log)</label>
+      <label for="acb-ca" id="acb-ca-lab">Concentration de l'acide titré, prise d'essai 20,0 mL (échelle log)</label>
       <input type="range" id="acb-ca" min="-3" max="-0.5" step="0.1" value="-1">
       <span class="value" id="acb-ca-val">0,10 mol/L</span>
     </div>
     <div class="control" id="acb-cb-ctrl">
-      <label for="acb-cb" id="acb-cb-lab">Concentration de la soude, ou du tampon (échelle log)</label>
+      <label for="acb-cb" id="acb-cb-lab">Concentration de la soude titrante (échelle log)</label>
       <input type="range" id="acb-cb" min="-3" max="-0.5" step="0.1" value="-1">
       <span class="value" id="acb-cb-val">0,10 mol/L</span>
+    </div>
+    <div class="control" id="acb-eau-ctrl" style="display:none">
+      <label for="acb-eau" id="acb-eau-lab">Eau distillée ajoutée dans le bécher</label>
+      <input type="range" id="acb-eau" min="0" max="200" step="5" value="80">
+      <span class="value" id="acb-eau-val">80 mL</span>
+    </div>
+    <div class="control" id="acb-corr-ctrl" style="display:none">
+      <label for="acb-corr" id="acb-corr-lab">Corriger la dilution : tracer σ (V₀ + V)/V₀</label>
+      <input type="checkbox" id="acb-corr" checked style="width:auto;align-self:start">
+      <span class="value" id="acb-corr-val">oui</span>
     </div>
     <div class="control" id="acb-V-ctrl">
       <label for="acb-V" id="acb-V-lab">Volume de soude versé</label>
@@ -6401,8 +6427,8 @@ window.__rendreFocus = function(op, repli){
     </div>
     <div class="control" id="acb-ind-ctrl">
       <label for="acb-ind" id="acb-ind-lab">Indicateur coloré</label>
-      <input type="range" id="acb-ind" min="0" max="2" step="1" value="2">
-      <span class="value" id="acb-ind-val">phénolphtaléine</span>
+      <input type="range" id="acb-ind" min="0" max="5" step="1" value="4">
+      <span class="value" id="acb-ind-val">phénolphtaléine (8,2 – 10,0)</span>
     </div>
     <div class="control" id="acb-pk1-ctrl" style="display:none">
       <label for="acb-pk1" id="acb-pk1-lab">pKa₁</label>
@@ -6433,7 +6459,7 @@ window.__rendreFocus = function(op, repli){
     <div><span class="lbl" id="acb-l4">—</span><span id="acb-i4">—</span></div>
     <div><span class="lbl" id="acb-l5">—</span><span id="acb-i5">—</span></div>
   </div>
-  <p class="notice">pH calculés exactement : électroneutralité de la solution résolue numériquement (§8 : même démarche qu'en Python), \(K_e = 10^{-14}\). Titrage de 20,0 mL d'acide (§9) : volume équivalent \(V_e = 20\,C_a/C_b\), pH = pKa à la demi-équivalence pour un acide faible ; un indicateur convient si sa zone de virage est dans le saut (§10). Polyacide titré par la soude à 0,10 mol/L : sauts distincts si les pKa diffèrent d'au moins 4. Tampon (§11) : acide et base conjuguée en quantités égales.</p>
+  <p class="notice">pH calculés exactement : électroneutralité de la solution résolue numériquement (§8, même démarche qu'en Python), \(K_e = 10^{-14}\). Titrage pH-métrique d'une prise d'essai de 20,0 mL (§9) : \(V_E = 20{,}0\ \text{mL}\times C/C_t\), à viser entre 10 et 20 mL pour une burette de 25 mL (§12) ; un indicateur convient si sa zone de virage est dans le saut (§10). Conductimétrie (§10) : loi de Kohlrausch, \(\lambda\) du §10 ; corrigée de la dilution ou diluée dans beaucoup d'eau, la conductivité varie par segments de droite. Titrage successif (§9) : polyacide à 0,100 mol/L, mélange à 0,050 mol/L de chaque acide, acide sulfurique à 0,050 mol/L ; un saut par acidité si les pKa sont assez écartés et l'acidité assez forte. Tampon : hors programme (pour aller plus loin), acide et base conjuguée en quantités égales.</p>
 </div>
 </section>
 
@@ -23990,28 +24016,28 @@ const criCards = [
 const criFlash = makeFlash(criCards,'cri','cri-flash-content','cri-flash-prog','cri-stats');
 
 const acbCards = [
-  {q:"Définitions d'un acide et d'une base selon Brønsted ?", a:"Acide = donneur de proton H⁺ ; base = accepteur de H⁺. À un acide AH correspond sa base conjuguée A⁻ (couple AH/A⁻)."},
-  {q:"Autoprotolyse de l'eau et produit ionique Ke ?", a:"2 H₂O ⇌ H₃O⁺ + OH⁻ ; Ke = [H₃O⁺][OH⁻]/c°² = 10⁻¹⁴ à 25 °C (pKe = 14), sans dimension (c° = 1 mol/L)."},
-  {q:"Définition du pH ?", a:"pH = −log([H₃O⁺]/c°), avec c° = 1 mol/L. À 25 °C : neutre pH = 7, acide si pH plus petit que 7, basique si plus grand."},
-  {q:"Expression de la constante d'acidité Ka ?", a:"Ka = [A⁻][H₃O⁺]/([AH]·c°), sans dimension (c° = 1 mol/L) ; pKa = −log Ka.", cat:'form'},
-  {q:"Acide fort vs acide faible ?", a:"Fort : dissociation totale dans l'eau. Faible : dissociation partielle (équilibre). Plus l'acide est fort, plus Ka est grand et pKa petit."},
-  {q:"Relation entre pH et pKa d'un couple ?", a:"pH = pKa + log([A⁻]/[AH]).", cat:'form'},
-  {q:"Diagramme de prédominance d'un couple AH/A⁻ ?", a:"AH prédomine si pH est inférieur au pKa ; A⁻ prédomine si pH est supérieur au pKa ; [AH] = [A⁻] quand pH = pKa."},
-  {q:"pH d'un acide fort de concentration C (25 °C) ?", a:"Hors programme en PTSI (aucune formule de pH n'est exigible) : \\( \\text{pH} = -\\log(C/c^\\circ) \\), par la réaction totale de l'acide sur l'eau ; valable si le pH trouvé est inférieur à 6,5 (sinon l'autoprotolyse de l'eau compte)."},
-  {q:"pH d'une base forte de concentration C (25 °C) ?", a:"Hors programme en PTSI (aucune formule de pH n'est exigible) : \\( \\text{pH} = 14 + \\log(C/c^\\circ) \\), par la réaction totale de la base sur l'eau ; valable si le pH trouvé est supérieur à 7,5.", cat:'form'},
+  {q:"Définitions d'un acide et d'une base selon Brønsted ?", a:"Acide : espèce capable de céder un proton \\( \\mathrm{H^+} \\) ; base : espèce capable d'en capter un. À un acide \\( \\mathrm{AH} \\) correspond sa base conjuguée \\( \\mathrm{A^-} \\) : couple \\( \\mathrm{AH/A^-} \\), demi-équation \\( \\mathrm{AH = A^- + H^+} \\)."},
+  {q:"Autoprotolyse de l'eau et produit ionique \\( K_e \\) ?", a:"\\( \\mathrm{2\\,H_2O = H_3O^+ + HO^-} \\) ; \\( K_e = \\dfrac{[\\mathrm{H_3O^+}]\\,[\\mathrm{HO^-}]}{c^{\\circ 2}} = 10^{-14} \\) à 25 °C, soit \\( \\text{p}K_e = 14 \\) ; \\( K_e \\) est sans dimension, car \\( c^\\circ = 1\\ \\text{mol·L}^{-1} \\).", cat:'form'},
+  {q:"Définition du pH ?", a:"\\( \\text{pH} = -\\log\\left([\\mathrm{H_3O^+}]/c^\\circ\\right) \\), avec \\( c^\\circ = 1\\ \\text{mol·L}^{-1} \\). À 25 °C : neutre si \\( \\text{pH} = 7 \\), acide si \\( \\text{pH} \\lt 7 \\), basique si \\( \\text{pH} \\gt 7 \\).", cat:'form'},
+  {q:"Expression de la constante d'acidité \\( K_a \\) ?", a:"\\( K_a = \\dfrac{[\\mathrm{A^-}]\\,[\\mathrm{H_3O^+}]}{[\\mathrm{AH}]\\,c^\\circ} \\), constante de \\( \\mathrm{AH + H_2O = A^- + H_3O^+} \\), sans dimension ; \\( \\text{p}K_a = -\\log K_a \\).", cat:'form'},
+  {q:"Acide fort vs acide faible ?", a:"Fort : dissociation totale dans l'eau. Faible : dissociation partielle (équilibre). Plus l'acide est fort, plus \\( K_a \\) est grand et \\( \\text{p}K_a \\) petit."},
+  {q:"Relation entre pH et pKa d'un couple ?", a:"\\( \\text{pH} = \\text{p}K_a + \\log\\dfrac{[\\mathrm{A^-}]}{[\\mathrm{AH}]} \\), conséquence directe de l'expression de \\( K_a \\).", cat:'form'},
+  {q:"Diagramme de prédominance d'un couple \\( \\mathrm{AH/A^-} \\) ?", a:"\\( \\mathrm{AH} \\) prédomine si \\( \\text{pH} \\lt \\text{p}K_a \\), \\( \\mathrm{A^-} \\) si \\( \\text{pH} \\gt \\text{p}K_a \\) ; \\( [\\mathrm{AH}] = [\\mathrm{A^-}] \\) en \\( \\text{pH} = \\text{p}K_a \\)."},
+  {q:"pH d'un acide fort de concentration \\( C \\) (à 25 °C) ?", a:"Hors programme en PTSI (aucune formule de pH n'est exigible) : \\( \\text{pH} = -\\log(C/c^\\circ) \\), par la réaction totale de l'acide sur l'eau ; valable si le pH trouvé est inférieur à 6,5 (sinon l'autoprotolyse de l'eau compte)."},
+  {q:"pH d'une base forte de concentration \\( C \\) (à 25 °C) ?", a:"Hors programme en PTSI (aucune formule de pH n'est exigible) : \\( \\text{pH} = 14 + \\log(C/c^\\circ) \\), par la réaction totale de la base sur l'eau ; valable si le pH trouvé est supérieur à 7,5.", cat:'form'},
   {q:"pH approché d'un acide faible de concentration C ?", a:"Hors programme en PTSI (aucune formule de pH n'est exigible) : \\( \\text{pH} \\approx \\tfrac12\\left(\\text{p}K_a - \\log(C/c^\\circ)\\right) \\), issu de la réaction prépondérante AH + H₂O = A⁻ + H₃O⁺ peu avancée ; à vérifier : pH inférieur à \\( \\text{p}K_a - 1 \\) et à 6,5."},
   {q:"Qu'est-ce que l'équivalence d'un titrage ?", a:"Les réactifs ont été introduits dans les proportions stœchiométriques de la réaction support (\\( n_{\\text{acide}} = n_{\\text{base}} \\) seulement pour une réaction mole à mole) ; on la repère par le saut de pH, une rupture de pente en conductimétrie ou le virage d'un indicateur dont la zone de virage est dans le saut."},
-  {q:"pH à l'équivalence : titrage fort/fort vs faible/fort ?", a:"Fort/fort : pH = 7. Faible/fort : pH supérieur à 7 (la base conjuguée est présente)."},
+  {q:"pH à l'équivalence : acide fort titré par une base forte, acide faible titré par une base forte ?", a:"Acide fort : \\( \\text{pH} = 7 \\) à 25 °C (il ne reste que des ions spectateurs, \\( \\mathrm{Na^+} \\) et \\( \\mathrm{Cl^-} \\) par exemple). Acide faible : \\( \\text{pH} \\gt 7 \\), car sa base conjuguée \\( \\mathrm{A^-} \\) est présente à l'équivalence."},
   {q:"Que vaut le pH à la demi-équivalence d'un acide faible titré ?", a:"\\( \\text{pH} \\approx \\text{p}K_a \\) : la moitié de l'acide a été transformée, donc \\( [\\mathrm{AH}] \\approx [\\mathrm{A^-}] \\). Valable si l'acide réagit peu sur l'eau (faux par exemple pour H₃PO₄, de \\( \\text{p}K_a = 2{,}1 \\), trop dissocié)."},
-  {q:"Qu'est-ce qu'une solution tampon ?", a:"Mélange d'un acide faible et de sa base conjuguée en quantités voisines : pH ≈ pKa, peu sensible aux ajouts modérés d'acide/base et à la dilution."},
-  {q:"Pourquoi dit-on que l'eau est ampholyte ?", a:"Elle appartient à deux couples (H₃O⁺/H₂O et H₂O/OH⁻) : elle peut se comporter en acide comme en base."},
-  {q:"Diagramme de distribution : que trace-t-il ?", a:"Le pourcentage de chaque forme du couple en fonction du pH ; les deux courbes se croisent à 50 % en pH = pKa."},
+  {q:"Qu'est-ce qu'une solution tampon ?", a:"Hors programme en PTSI (pour aller plus loin) : mélange d'un acide faible et de sa base conjuguée en quantités voisines ; \\( \\text{pH} \\approx \\text{p}K_a \\), peu sensible aux ajouts modérés d'acide ou de base et à la dilution. Usage en TP : étalonner le pH-mètre."},
+  {q:"Pourquoi dit-on que l'eau est ampholyte ?", a:"Elle appartient à deux couples, \\( \\mathrm{H_3O^+/H_2O} \\) (elle y est la base) et \\( \\mathrm{H_2O/HO^-} \\) (elle y est l'acide) : elle peut se comporter en acide comme en base."},
+  {q:"Diagramme de distribution : que trace-t-il ?", a:"Le pourcentage de chaque forme du couple en fonction du pH ; les deux courbes se croisent à 50 % en \\( \\text{pH} = \\text{p}K_a \\)."},
   {q:"Prédominance vs distribution ?", a:"Prédominance : forme majoritaire (lecture qualitative). Distribution : pourcentages exacts (lecture quantitative)."},
-  {q:"Acides forts usuels à connaître ?", a:"Chlorhydrique HCl, nitrique HNO₃, sulfurique H₂SO₄ (1ʳᵉ acidité)."},
-  {q:"Acides/bases faibles usuels à connaître ?", a:"Acides faibles : acétique CH₃COOH, phosphorique H₃PO₄. Bases faibles : ammoniac NH₃, hydrogénocarbonate HCO₃⁻."},
-  {q:"Statut des calculs de pH au programme PTSI 2021 ?", a:"Aucune formule de pH n'est exigible : on privilégie les diagrammes. Les titrages sont étudiés en TP uniquement."},
+  {q:"Acides forts usuels à connaître ?", a:"Acide chlorhydrique \\( \\mathrm{H_3O^+ + Cl^-} \\), acide nitrique \\( \\mathrm{H_3O^+ + NO_3^-} \\), acide sulfurique \\( \\mathrm{H_2SO_4} \\) (première acidité forte ; \\( \\text{p}K_a(\\mathrm{HSO_4^-/SO_4^{2-}}) = 2{,}0 \\)). Base forte usuelle : la soude \\( \\mathrm{Na^+ + HO^-} \\)."},
+  {q:"Acides et bases faibles usuels à connaître ?", a:"Acide acétique \\( \\mathrm{CH_3COOH} \\) (\\( \\text{p}K_a = 4{,}8 \\)) ; acide phosphorique \\( \\mathrm{H_3PO_4} \\), triacide (2,1 ; 7,2 ; 12,4) ; ammoniac \\( \\mathrm{NH_3} \\), base du couple \\( \\mathrm{NH_4^+/NH_3} \\) de \\( \\text{p}K_a \\) 9,2 ; ion hydrogénocarbonate \\( \\mathrm{HCO_3^-} \\), ampholyte (6,4 et 10,3).", cat:'val'},
+  {q:"Statut des calculs de pH au programme PTSI 2021 ?", a:"Aucune formule de calcul de pH n'est exigible : on raisonne sur les diagrammes et la réaction prépondérante. Les titrages relèvent de la formation expérimentale (TP) : protocole, suivi, exploitation."},
   {q:"Constante d'une équation combinaison linéaire d'autres équations ?", a:"Si \\( (R) = \\sum_i \\lambda_i (R_i) \\), alors \\( K^\\circ = \\prod_i (K^\\circ_i)^{\\lambda_i} \\) : additionner deux équations multiplie les constantes, inverser une équation inverse sa constante.", cat:'form'},
-{q:"Constante de la réaction A₁H + A₂⁻ = A₁⁻ + A₂H ?", a:"\\( K^\\circ = \\dfrac{K_{a1}}{K_{a2}} = 10^{\\,\\text{p}K_{a2} - \\text{p}K_{a1}} \\) : supérieure à 1 si la base A₂⁻ appartient au couple de plus grand \\( \\text{p}K_a \\).", cat:'form'},
+{q:"Constante de la réaction \\( \\mathrm{A_1H + A_2^- = A_1^- + A_2H} \\) ?", a:"\\( K^\\circ = \\dfrac{K_{a1}}{K_{a2}} = 10^{\\,\\text{p}K_{a2} - \\text{p}K_{a1}} \\) : supérieure à 1 si la base A₂⁻ appartient au couple de plus grand \\( \\text{p}K_a \\).", cat:'form'},
 {q:"Quand deux espèces acido-basiques sont-elles incompatibles ?", a:"Quand leurs domaines de prédominance sont disjoints (un acide de \\( \\text{p}K_a \\) plus petit que celui du couple d'une base) : elles réagissent, avec \\( K^\\circ \\gt 1 \\)."},
 {q:"Méthode de la réaction prépondérante : les étapes ?", a:"Inventaire des espèces (après dilution) ; RP = acide le plus fort + base la plus forte ; si \\( K^\\circ \\) est grand, bilan comme si elle était totale et recommencer ; sinon, résoudre \\( Q_r = K^\\circ \\) ; vérifier les hypothèses et la cohérence avec les diagrammes."},
 {q:"À partir de quelle constante une réaction est-elle « quasi totale » ?", a:"Règle d'usage : \\( K^\\circ \\ge 10^3 \\) à \\( 10^4 \\). Pour A + B = C + D en quantités égales, \\( K^\\circ = 10^4 \\) donne 99 % d'avancement, \\( 10^3 \\) seulement 97 % : toujours vérifier a posteriori.", cat:'val'},
@@ -24022,9 +24048,19 @@ const acbCards = [
 {q:"Titrage direct ou indirect ? Successif ou simultané ?", a:"Direct : le réactif titrant réagit sur l'espèce dosée ; indirect (en retour) : on titre l'excès d'un réactif qui a réagi avec elle. Successif : plusieurs espèces réagissent l'une après l'autre (plusieurs sauts) ; simultané : en même temps (un seul saut, leur somme)."},
 {q:"Comment choisir un indicateur coloré de fin de titrage ?", a:"Sa zone de virage (\\( \\text{p}K_{a,\\text{ind}} \\pm 1 \\)) doit être contenue dans le saut de pH et, idéalement, contenir le pH à l'équivalence. Le virage repère un volume voisin de \\( V_E \\), pas l'équivalence elle-même."},
 {q:"Principe d'un suivi conductimétrique de titrage ?", a:"\\( \\sigma = \\sum_i \\lambda_i [\\mathrm{X}_i] \\) (Kohlrausch) : corrigée de la dilution, la conductivité varie linéairement par morceaux ; l'équivalence est à l'intersection des segments. H₃O⁺ (35,0) et HO⁻ (19,9 mS·m²·mol⁻¹) donnent les plus fortes pentes."},
-{q:"pH d'une solution neutre à 37 °C ?", a:"\\( \\text{pH} = \\tfrac12\\text{p}K_e = 6{,}8 \\) (\\( \\text{p}K_e = 13{,}6 \\) à 37 °C) : 7 n'est la neutralité qu'à 25 °C. Le sang (pH 7,4) est légèrement basique.", cat:'val'},
+{q:"\\( \\text{pH} \\) d'une solution neutre à 37 °C ?", a:"\\( \\text{pH} = \\tfrac12\\text{p}K_e = 6{,}8 \\) (\\( \\text{p}K_e = 13{,}6 \\) à 37 °C) : 7 n'est la neutralité qu'à 25 °C. Le sang (pH 7,4) est légèrement basique.", cat:'val'},
 {q:"pKa des deux couples de l'eau ?", a:"\\( \\text{p}K_a(\\mathrm{H_3O^+/H_2O}) = 0 \\) et \\( \\text{p}K_a(\\mathrm{H_2O/HO^-}) = \\text{p}K_e = 14 \\) à 25 °C : un acide faible ou une base faible dans l'eau a un \\( \\text{p}K_a \\) compris entre 0 et 14.", cat:'val'},
-{q:"Ordres de grandeur de pH courants ?", a:"Suc gastrique 1 à 2 ; soda 2,5 ; vinaigre 2,9 ; pluie 5,6 ; sang 7,4 ; eau de mer 8,1 ; ammoniaque ménagère 11 ; eau de Javel 11 à 12.", cat:'val'}
+{q:"Ordres de grandeur de pH courants ?", a:"Suc gastrique 1 à 2 ; soda 2,5 ; vinaigre 2,4 ; pluie 5,6 ; sang 7,4 ; eau de mer 8,1 ; ammoniaque ménagère 11 ; eau de Javel 11 à 12.", cat:'val'},
+  {q:"Que donne le titrage de l'acide sulfurique \\( \\mathrm{H_2SO_4} \\) par la soude ?", a:"Un seul saut : les deux acidités sont titrées ensemble (\\( K^\\circ = 10^{12} \\) pour \\( \\mathrm{HSO_4^- + HO^-} \\)), titrage simultané. \\( \\mathrm{H_2SO_4 + 2\\,HO^- \\to SO_4^{2-} + 2\\,H_2O} \\), d'où \\( C_b V_E = 2\\,n(\\mathrm{H_2SO_4}) \\).", cat:'form'},
+  {q:"Constante de la réaction d'un acide faible \\( \\mathrm{AH} \\) sur les ions \\( \\mathrm{HO^-} \\) ?", a:"\\( \\mathrm{AH + HO^- = A^- + H_2O} \\) : \\( K^\\circ = \\dfrac{K_a}{K_e} = 10^{\\,\\text{p}K_e - \\text{p}K_a} \\). Pour l'acide acétique, \\( 10^{9{,}2} \\) : réaction quasi totale, support d'un titrage.", cat:'form'},
+  {q:"Comment repérer l'équivalence sur une courbe de titrage pH-métrique ?", a:"Au point d'inflexion du saut de pH : maximum de la dérivée \\( \\mathrm{d}\\text{pH}/\\mathrm{d}V \\) (calculée par le logiciel d'acquisition) ou méthode des tangentes parallèles. Un titrage successif donne un \\( V_E \\) par saut."},
+  {q:"Titrer un mélange d'acide chlorhydrique et d'acide acétique par la soude : que voit-on ?", a:"Un titrage successif : \\( \\mathrm{H_3O^+} \\) réagit d'abord (\\( K^\\circ = 10^{14} \\)), puis l'acide acétique (\\( K^\\circ = 10^{9{,}2} \\)). Deux équivalences ; la première est peu marquée en pH, on la repère mieux sur la dérivée ou par conductimétrie."},
+  {q:"Titrage avec une burette de 25 mL : quel volume équivalent \\( V_E \\) viser, et comment ?", a:"Viser \\( V_E \\) entre 10 et 20 mL environ (incertitude relative faible, burette remplie une seule fois) : ajuster la prise d'essai \\( V_0 \\), diluer la solution titrée ou choisir la concentration du titrant. Étalonner le pH-mètre avant la mesure."},
+  {q:"Incertitude-type sur la concentration trouvée par un titrage mole à mole ?", a:"\\( C = \\dfrac{C_b V_E}{V_0} \\) ; les incertitudes-types relatives s'ajoutent en quadrature : \\( \\left(\\dfrac{u(C)}{C}\\right)^2 \\) est la somme des carrés de \\( \\dfrac{u(C_b)}{C_b} \\), de \\( \\dfrac{u(V_E)}{V_E} \\) et de \\( \\dfrac{u(V_0)}{V_0} \\).", cat:'form'},
+  {q:"Pictogramme et mentions de danger d'un acide ou d'une base concentrés ?", a:"Pictogramme corrosion (\\( \\text{SGH05} \\)) ; \\( \\text{H314} \\) : provoque des brûlures de la peau et des lésions oculaires graves ; souvent \\( \\text{H290} \\) : peut être corrosif pour les métaux. Les conseils de prudence (codes \\( \\text{P} \\)) et la fiche de données de sécurité disent comment manipuler et éliminer."},
+  {q:"Comment diluer un acide concentré sans danger ?", a:"Toujours verser l'acide dans l'eau, lentement, avec gants et lunettes (sous la hotte s'il dégage des vapeurs) : la dissolution est très exothermique, et de l'eau versée sur l'acide bouillirait en surface et projetterait de l'acide."},
+  {q:"Courbe conductimétrique du titrage de l'acide chlorhydrique par la soude : allure ?", a:"Avant l'équivalence, \\( \\mathrm{H_3O^+} \\) (35,0) est remplacé par \\( \\mathrm{Na^+} \\) (5,0 mS·m²·mol⁻¹) : \\( \\sigma \\) décroît fortement. Après, on ajoute \\( \\mathrm{Na^+} \\) et \\( \\mathrm{HO^-} \\) (19,9) : \\( \\sigma \\) croît, moins vite. L'équivalence est au point anguleux (minimum)."},
+  {q:"Principe du strippage de l'ammoniac d'un effluent ?", a:"Porter l'effluent à \\( \\text{pH} \\approx 11 \\) avec de la chaux : \\( \\mathrm{NH_4^+} \\) devient \\( \\mathrm{NH_3} \\) (98 %, car \\( \\text{p}K_a = 9{,}2 \\)), qu'un courant d'air entraîne ; un laveur à l'acide sulfurique le capte en sulfate d'ammonium, engrais. Séparation, retraitement, recyclage."}
 ];
 const acbFlash = makeFlash(acbCards,'acb','acb-flash-content','acb-flash-prog','acb-stats');
 
