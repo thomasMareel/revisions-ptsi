@@ -2,8 +2,9 @@
    Schémas interactifs du cours (§5 : diagramme de Raveau, domaines des moteurs et des récepteurs,
    inégalité de Clausius ; §7 : cycle de Carnot d'un gaz parfait dans les diagrammes de Clapeyron et
    entropique). Simulateur « Cycles » (drawCycle) : Carnot, Beau de Rochas, Diesel, Stirling dans
-   les diagrammes de Clapeyron et entropique, réfrigérateur et pompe à chaleur. Remplace l'ancien simulateur
-   d'index.html. Socle : commun.js. */
+   les diagrammes de Clapeyron et entropique, réfrigérateur et pompe à chaleur ; chaque cas s'ouvre sur
+   l'exemple du cours (§7, §8, §9), que le bouton « Valeurs par défaut » restitue. Remplace l'ancien
+   simulateur d'index.html. Socle : commun.js. */
 (function(){
   'use strict';
   const I = window.__interactif;
@@ -38,7 +39,7 @@
       el('circle', { cx: X(qf), cy: Y(qc), r: 7, class: permis ? 'fl-green' : 'fl-accent' });
       let nature = !permis ? 'cycle impossible : il violerait le deuxième principe' : (qc > 0 && qf < 0 && W < 0) ? 'moteur : rendement −W/QC = ' + nb(-W / qc, 3) + ' (Carnot : ' + nb(1 - 1 / r, 3) + ')' : (qf > 0 && qc < 0) ? 'récepteur : efficacité frigorifique QF/W = ' + nb(qf / W, 2) + ' (Carnot : ' + nb(1 / (r - 1), 2) + '), pompe à chaleur −QC/W = ' + nb(-qc / W, 2) : 'cycle possible mais sans intérêt pratique';
       texte(f.svg, 12, 22, N ? (permis ? (W < 0 ? 'moteur' : 'récepteur') : 'impossible') + ' : W = ' + moins(nb(W, 1)) + ' kJ' : nature, { class: 'lab-b' });
-      texte(f.svg, 12, 40, 'W = −(QC + QF) = ' + moins(nb(W, 1)) + ' kJ ; QC/TC + QF/TF = ' + moins(nb((qc / r + qf), 2)) + ' kJ/TF', { class: 'lab-muted' });
+      texte(f.svg, 12, 40, N ? 'TF·(QC/TC + QF/TF) = ' + moins(nb(qc / r + qf, 2)) + ' kJ' : 'W = −(QC + QF) = ' + moins(nb(W, 1)) + ' kJ ; TF·(QC/TC + QF/TF) = ' + moins(nb(qc / r + qf, 2)) + ' kJ, ≤ 0 imposé', { class: 'lab-muted' });
       return {};
     }
   });
@@ -89,19 +90,43 @@
     const P = {};
     const CTRL = { carnot: ['g', 'a', 'TF', 'TC', 'log', 'anim'], otto: ['g', 'a', 'TF', 'TC', 'log', 'anim'], diesel: ['g', 'a', 'TF', 'b', 'log', 'anim'], stirling: ['g', 'a', 'TF', 'TC', 'regen', 'log', 'anim'], frigo: ['tfr', 'tch', 'eff', 'pac'] };
     const TOUS = ['g', 'a', 'TF', 'TC', 'b', 'regen', 'tfr', 'tch', 'eff', 'pac', 'log', 'anim'];
-    const n = 0.04;      // quantité de gaz (mol) : environ 1 L à 300 K sous 1 bar
+    // quantité de gaz (mol), fixée par chaque cas : Carnot 0,1 mol d'air (§7) ; Beau de Rochas et Diesel, air
+    // d'un cylindre de 500 cm³ admis à 1 bar (§8) ; Stirling 0,02 mol d'hélium (§9)
+    let n = 0.1;
+    const CYL = 500e-6, PADM = 1e5;
+    // réglages de l'exemple du cours, posés à chaque changement de cas (et rendus par « Valeurs par défaut »)
+    const PRESETS = {
+      carnot: { g: 1.4, a: 2, TF: 300, TC: 600 },
+      otto: { g: 1.4, a: 10, TF: 300, TC: 2200 },
+      diesel: { g: 1.4, a: 18, TF: 300, b: 2 },
+      stirling: { g: 1.67, a: 2, TF: 300, TC: 900, regen: true },
+      frigo: {}
+    };
+    function preregler(m){
+      const pr = PRESETS[m];
+      Object.keys(pr).forEach(k => { const e = $(k); if(!e) return;
+        if(e.type === 'checkbox'){ e.defaultChecked = pr[k]; e.checked = pr[k]; e.dispatchEvent(new Event('change', { bubbles: true })); }
+        else { e.defaultValue = String(pr[k]); e.value = String(pr[k]); e.dispatchEvent(new Event('input', { bubbles: true })); } });
+    }
+    const LIBS = {
+      a: { carnot: 'Rapport de la détente isotherme V₂/V₁', autre: 'Rapport volumétrique a = Vmax/Vmin' },
+      TF: { otto: 'Température d\'admission T₁', diesel: 'Température d\'admission T₁', autre: 'Température de la source froide TF' },
+      TC: { otto: 'Température en fin de combustion T₃', autre: 'Température de la source chaude TC' }
+    };
     function lire(){
       TOUS.forEach(k => { const e = $(k); if(e) P[k] = e.type === 'checkbox' ? e.checked : +e.value; });
+      if(P.g > 1.665) P.g = 5 / 3;      // 1,67 : gaz monoatomique (hélium), γ = 5/3
       $('g-val').textContent = nb(P.g, 2); $('a-val').textContent = nb(P.a, 1); $('TF-val').textContent = nb(P.TF, 0) + ' K'; $('TC-val').textContent = nb(P.TC, 0) + ' K'; $('b-val').textContent = nb(P.b, 2);
       $('regen-val').textContent = P.regen ? 'oui' : 'non'; $('tfr-val').textContent = moins(nb(P.tfr, 0)) + ' °C'; $('tch-val').textContent = nb(P.tch, 0) + ' °C'; $('eff-val').textContent = nb(100 * P.eff, 0) + ' %';
       $('pac-val').textContent = P.pac ? 'pompe à chaleur' : 'réfrigérateur'; $('anim-val').textContent = P.anim ? 'oui' : 'non'; $('log-val').textContent = P.log ? 'oui' : 'non';
-      $('a-lab').textContent = mode === 'carnot' ? 'Rapport de la détente isotherme V₂/V₁' : 'Rapport volumétrique a = Vmax/Vmin';
+      Object.keys(LIBS).forEach(k => { $(k + '-lab').textContent = LIBS[k][mode] || LIBS[k].autre; });
     }
-    function info(l){ for(let i = 1; i <= 5; i++){ const x = l[i - 1] || ['', '']; $('l' + i).textContent = x[0]; $('i' + i).textContent = x[1]; $('l' + i).parentNode.style.display = x[0] ? '' : 'none'; } }
+    function info(l){ for(let i = 1; i <= 6; i++){ const x = l[i - 1] || ['', '']; $('l' + i).textContent = x[0]; $('i' + i).textContent = x[1]; $('l' + i).parentNode.style.display = x[0] ? '' : 'none'; } }
     function badge(txt, cls){ const b = $('badge'); b.textContent = txt; b.className = 'regime-badge' + (cls ? ' ' + cls : ''); }
     const txt = (ctx, s, x, y, c, al, taille, gras) => { ctx.font = (gras ? '600 ' : '') + (taille || 13) + 'px ' + POL; ctx.fillStyle = c; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); };
     const point = (ctx, x, y, c, r) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r || 5, 0, 2 * Math.PI); ctx.fill(); };
     const J = w => moins(nb(w, 0)) + ' J';
+    const bar = p => nb(p / 1e5, p < 1e6 ? 2 : 1) + ' bar';
 
     // cycle : états [V (m³), T (K)] et transformations ('T' isotherme, 'S' adiabatique réversible, 'V' isochore, 'P' isobare)
     function cycle(etats, types){
@@ -156,46 +181,51 @@
       if(mode === 'carnot'){
         // a : rapport de la détente isotherme V₂/V₁ ; les adiabatiques imposent V₃/V₂ = V₄/V₁ = (TC/TF)^(1/(γ − 1))
         const TC = Math.max(P.TC, TF + 10), rad = Math.pow(TC / TF, 1 / (g - 1));
-        const V1 = 1e-3 * 0.25, V2 = a * V1, V3 = a * rad * V1, V4 = rad * V1;
+        n = 0.1;
+        const V1 = 1e-3, V2 = a * V1, V3 = a * rad * V1, V4 = rad * V1;
         const etats = [[V1, TC], [V2, TC], [V3, TF], [V4, TF]], types = ['T', 'S', 'T', 'S'], cy = cycle(etats, types);
         const seg = diagrammes(T, cy, etats, types.map(x => coul[x]), u);
         const QC = cy.segs[0].Q, QF = cy.segs[2].Q, eta = -cy.W / QC;
         badge('Étape ' + (seg + 1) + ' : ' + NOMS[types[seg]] + (types[seg] === 'T' ? ' à ' + nb(etats[seg][1], 0) + ' K' : '') + ' ; rendement maximal 1 − TF/TC');
-        info([['Travail fourni −W (aire du cycle)', J(-cy.W)], ['Reçu de la source chaude QC', J(QC)], ['Reçu de la source froide QF', J(QF)], ['Rendement −W/QC', nb(eta, 3)], ['Rendement de Carnot 1 − TF/TC', nb(1 - TF / TC, 3)]]);
+        const clausius = QC / TC + QF / TF;
+        info([['Travail fourni −W (aire du cycle)', J(-cy.W)], ['Reçu de la source chaude QC', J(QC)], ['Reçu de la source froide QF', J(QF)], ['Rendement −W/QC', nb(eta, 3)], ['Rendement de Carnot 1 − TF/TC', nb(1 - TF / TC, 3)], ['QC/TC + QF/TF (nul : cycle réversible)', moins(nb(Math.abs(clausius) < 1e-9 ? 0 : clausius, 3)) + ' J/K']]);
         dessiner.etat = { mode, eta };
       }
 
       if(mode === 'otto'){
         // Beau de Rochas : compression adiabatique, combustion isochore jusqu'à TC, détente adiabatique, échappement isochore
-        const V1 = 1e-3, V2 = V1 / a, T2 = TF * Math.pow(a, g - 1), TC = P.TC;
-        if(TC <= T2 + 5){ txt(T.ctx, 'La combustion doit porter le gaz au-delà de la température de fin de compression (' + nb(T2, 0) + ' K).', 20, 60, C.accent, 'left', 14, true); badge('Augmente TC ou diminue le rapport volumétrique', 'critique'); info([['Température après compression', nb(T2, 0) + ' K']]); dessiner.etat = { mode, eta: NaN }; return; }
+        const V1 = CYL * a / (a - 1), V2 = V1 / a, T2 = TF * Math.pow(a, g - 1), TC = P.TC;
+        n = PADM * V1 / (R * TF);
+        if(TC <= T2 + 5){ txt(T.ctx, 'La combustion doit porter le gaz au-delà', 20, 60, C.accent, 'left', 14, true); txt(T.ctx, 'de la température de fin de compression (' + nb(T2, 0) + ' K).', 20, 82, C.accent, 'left', 14, true); badge('Augmente T₃ ou diminue le rapport volumétrique', 'critique'); info([['Température après compression T₂', nb(T2, 0) + ' K']]); dessiner.etat = { mode, eta: NaN }; return; }
         const T4 = TC * Math.pow(1 / a, g - 1), etats = [[V1, TF], [V2, T2], [V2, TC], [V1, T4]], types = ['S', 'V', 'S', 'V'], cy = cycle(etats, types);
         const seg = diagrammes(T, cy, etats, types.map(x => coul[x]), u);
         const QC = cy.segs[1].Q, eta = -cy.W / QC;
-        badge('Étape ' + (seg + 1) + ' : ' + NOMS[types[seg]] + ' ; le rendement ne dépend que du rapport volumétrique et reste sous celui de Carnot');
-        info([['Rendement (fixé par a et γ)', nb(eta, 3)], ['Rendement de Carnot entre TF et TC', nb(1 - TF / TC, 3)], ['Température après compression', nb(T2, 0) + ' K'], ['Reçu pendant la combustion QC', J(QC)], ['Travail fourni −W', J(-cy.W)]]);
+        badge('Étape ' + (seg + 1) + ' : ' + NOMS[types[seg]] + ' ; cycle modèle non ditherme, rendement fixé par a et γ, sous celui de Carnot');
+        info([['Rendement 1 − a^(1−γ)', nb(eta, 3)], ['Carnot entre T₁ et T₃ (borne non atteinte)', nb(1 - TF / TC, 3)], ['Température après compression T₂', nb(T2, 0) + ' K'], ['Pression maximale P₃', bar(n * R * TC / V2)], ['Reçu pendant la combustion QC', J(QC)], ['Travail fourni par cycle −W', J(-cy.W)]]);
         dessiner.etat = { mode, eta };
       }
 
       if(mode === 'diesel'){
         // Diesel : compression adiabatique (rapport a), combustion isobare (rapport d'injection b), détente adiabatique, isochore
-        const b = Math.min(P.b, a * 0.9), V1 = 1e-3, V2 = V1 / a, T2 = TF * Math.pow(a, g - 1), V3 = b * V2, T3 = T2 * b, T4 = T3 * Math.pow(V3 / V1, g - 1);
+        const b = Math.min(P.b, a * 0.9), V1 = CYL * a / (a - 1), V2 = V1 / a, T2 = TF * Math.pow(a, g - 1), V3 = b * V2, T3 = T2 * b, T4 = T3 * Math.pow(V3 / V1, g - 1);
+        n = PADM * V1 / (R * TF);
         const etats = [[V1, TF], [V2, T2], [V3, T3], [V1, T4]], types = ['S', 'P', 'S', 'V'], cy = cycle(etats, types);
         const seg = diagrammes(T, cy, etats, types.map(x => coul[x]), u);
         const QC = cy.segs[1].Q, eta = -cy.W / QC, etaO = 1 - Math.pow(a, 1 - g);
-        badge('Étape ' + (seg + 1) + ' : ' + NOMS[types[seg]] + ' ; l\'autoallumage permet un grand rapport de compression');
-        info([['Rendement −W/QC', nb(eta, 3)], ['Beau de Rochas au même rapport a', nb(etaO, 3)], ['Température en fin de compression', nb(T2, 0) + ' K'], ['Température maximale (fin de combustion)', nb(T3, 0) + ' K'], ['Travail fourni −W', J(-cy.W)]]);
+        badge('Étape ' + (seg + 1) + ' : ' + NOMS[types[seg]] + ' ; cycle modèle non ditherme, l\'autoallumage permet un grand rapport a');
+        info([['Rendement −W/QC', nb(eta, 3)], ['Beau de Rochas au même rapport a', nb(etaO, 3)], ['Fin de compression T₂ (autoallumage)', nb(T2, 0) + ' K'], ['Pression en fin de compression P₂', bar(n * R * T2 / V2)], ['Température maximale T₃', nb(T3, 0) + ' K'], ['Travail fourni par cycle −W', J(-cy.W)]]);
         dessiner.etat = { mode, eta };
       }
 
       if(mode === 'stirling'){
         // Stirling : deux isothermes et deux isochores ; avec régénérateur, la chaleur des isochores est échangée en interne
-        const TC = Math.max(P.TC, TF + 10), V1 = 1e-3 / a, V2 = 1e-3;
+        n = 0.02;
+        const TC = Math.max(P.TC, TF + 10), V1 = 0.5e-3 / a, V2 = 0.5e-3;
         const etats = [[V1, TC], [V2, TC], [V2, TF], [V1, TF]], types = ['T', 'V', 'T', 'V'], cy = cycle(etats, types);
         const seg = diagrammes(T, cy, etats, types.map(x => coul[x]), u);
         const QT = cy.segs[0].Q, QV = cy.segs[3].Q, QC = P.regen ? QT : QT + QV, eta = -cy.W / QC;
         badge(P.regen ? 'Avec régénérateur : seules les isothermes échangent avec les sources, rendement de Carnot' : 'Sans régénérateur : la source chaude fournit aussi le réchauffement isochore, rendement plus faible', P.regen ? '' : 'critique');
-        info([['Rendement −W/QC', nb(eta, 3)], ['Rendement de Carnot 1 − TF/TC', nb(1 - TF / TC, 3)], ['Reçu sur l\'isotherme chaude', J(QT)], ['Échangé sur chaque isochore', J(QV)], ['Travail fourni −W', J(-cy.W)]]);
+        info([['Rendement −W/QC', nb(eta, 3)], ['Rendement de Carnot 1 − TF/TC', nb(1 - TF / TC, 3)], ['Fourni par la source chaude QC', J(QC)], ['Reçu sur l\'isotherme chaude', J(QT)], ['Échangé sur chaque isochore', J(QV) + (P.regen ? ', par le régénérateur' : ', avec les sources')], ['Travail fourni −W', J(-cy.W)]]);
         dessiner.etat = { mode, eta };
       }
 
@@ -223,7 +253,8 @@
           txt(ctx, 'tirets : machine de Carnot', g1.x + g1.l - 4, g1.y + 14, C.muted, 'right', 12);
         }
         badge(!ok ? 'La source chaude doit être plus chaude que la source froide' : P.pac ? 'Pompe à chaleur : on paie W, on récupère |QC| = QF + W, plus que l\'énergie électrique' : 'Réfrigérateur : on extrait QF de l\'intérieur en payant W ; l\'efficacité chute quand l\'écart grandit', ok ? '' : 'critique');
-        info([[P.pac ? 'Efficacité −QC/W' : 'Efficacité QF/W', nb(e, 2)], ['Efficacité de Carnot', nb(eC, 2)], ['Pour 1 kJ électrique : chaleur prise au froid', nb(QF, 2) + ' kJ'], ['Pour 1 kJ électrique : chaleur rejetée au chaud', nb(QC, 2) + ' kJ'], ['Écart de température', nb(tc - tf, 0) + ' K']]);
+        const Sc = ok ? 1000 * (QC / tc - QF / tf) : NaN;      // entropie créée (J/K) pour W = 1 kJ : |QC|/TC − QF/TF
+        info([[P.pac ? 'Efficacité −QC/W' : 'Efficacité QF/W', nb(e, 2)], ['Efficacité de Carnot', nb(eC, 2)], ['Pour 1 kJ électrique : chaleur prise au froid', nb(QF, 2) + ' kJ'], ['Pour 1 kJ électrique : chaleur rejetée au chaud', nb(QC, 2) + ' kJ'], ['Entropie créée pour 1 kJ électrique', ok ? nb(Math.abs(Sc) < 1e-9 ? 0 : Sc, 2) + ' J/K' : '—'], ['Écart de température', nb(tc - tf, 0) + ' K']]);
         dessiner.etat = { mode, e, eC };
       }
     }
@@ -232,6 +263,7 @@
     document.querySelectorAll('#mth-simu [data-mth-mode]').forEach(b => b.addEventListener('click', () => {
       mode = b.dataset.mthMode; t = 0;
       document.querySelectorAll('#mth-simu [data-mth-mode]').forEach(x => x.classList.toggle('active', x === b));
+      preregler(mode);
       TOUS.forEach(c => { const el = $(c + '-ctrl'); if(el) el.style.display = CTRL[mode].includes(c) ? '' : 'none'; });
       dessiner(); if(P.anim) I.relancer();
     }));

@@ -2,8 +2,9 @@
    Schémas interactifs du cours (§4 : répartition des vitesses moléculaires, vitesse quadratique ;
    §8 : isothermes du dioxyde de carbone dans le diagramme de Clapeyron, modèle de Van der Waals avec
    palier construit par la règle des aires égales) et simulateur « Gaz : du microscopique au macroscopique » :
-   gaz de particules sans interaction (pression cinétique mesurée sur les parois), écart au gaz parfait en
-   coordonnées d'Amagat (diazote, modèle de Van der Waals), compressibilité d'un liquide et d'un gaz.
+   gaz de particules sans interaction (pression cinétique mesurée sur les parois), échelle mésoscopique
+   (fluctuations du nombre de particules d'un petit volume, en 1/√N), écart au gaz parfait en coordonnées
+   d'Amagat (diazote, équation d'état ajustée sur les mesures), compressibilité d'un liquide et d'un gaz.
    Socle : chapitres/interactif/commun.js. */
 (function(){
   'use strict';
@@ -13,8 +14,6 @@
   const moins = t => String(t).replace(/-/g, '−');
   // Van der Waals (unités SI, grandeurs molaires) : P = RT/(V − b) − a/V²
   const vdw = (T, V, a, b) => R * T / (V - b) - a / (V * V);
-  // volume molaire de la phase gazeuse sous P (racine la plus grande, Newton depuis le gaz parfait)
-  function Vgaz(T, P, a, b){ let V = R * T / P + b; for(let i = 0; i < 60; i++){ const f = vdw(T, V, a, b) - P, d = -R * T / (V - b) ** 2 + 2 * a / V ** 3; const Vn = V - f / d; V = Vn > b * 1.0001 ? Vn : (V + b) / 2; } return V; }
 
   /* ================= Schémas du cours ================= */
 
@@ -81,17 +80,31 @@
   });
 
   /* ================= Simulateur ================= */
+  // Diazote réel (mode « Écart au gaz parfait ») : équation d'état ajustée, hors programme. Sphères dures
+  // (Carnahan et Starling) et attraction en a/V², a et b variant lentement avec T ; ajustée sur les données
+  // de référence du diazote de 150 à 1 000 K jusqu'à 600 bar (écart sur Z inférieur à 1 %), température de
+  // Boyle 333 K (mesurée : 327 K). Le modèle de Van der Waals donnait −4 % à 300 K sous 100 bar (mesure : +0,5 %).
+  const N2 = { a0: 0.1338, b0: 4.807e-5, n: 0.1578, m: 0.1121 };
+  const abN2 = T => [N2.a0 * Math.pow(T / 300, -N2.n), N2.b0 * Math.pow(T / 300, -N2.m)];
+  function Preel(V, T){ const [a, b] = abN2(T), e = b / (4 * V); return R * T / V * (1 + e + e * e - e * e * e) / Math.pow(1 - e, 3) - a / (V * V); }
+  // volume molaire sous la pression p (P décroît avec V au-dessus de la température critique : dichotomie en ln V)
+  function Vreel(T, p){ const b = abN2(T)[1]; let lo = Math.log(b / 4 * 1.0001), hi = Math.log(R * T / p * 3 + b); for(let i = 0; i < 64; i++){ const mi = (lo + hi) / 2; if(Preel(Math.exp(mi), T) > p) lo = mi; else hi = mi; } return Math.exp((lo + hi) / 2); }
+  const Zreel = (T, p) => p * Vreel(T, p) / (R * T);
+  // température de Boyle du modèle : second coefficient du viriel b(T) − a(T)/(R T) nul
+  const TBOYLE = (() => { let lo = 200, hi = 500; for(let i = 0; i < 50; i++){ const mi = (lo + hi) / 2, [a, b] = abN2(mi); if(b - a / (R * mi) < 0) lo = mi; else hi = mi; } return (lo + hi) / 2; })();
+
   (function(){
     const $ = id => document.getElementById('thermo1-' + id);
     const canvas = $('canvas');
     if(!canvas) return;
-    let mode = 'cinetique', st = null, cle = '';
+    let mode = 'cinetique', st = null, cle = '', ms = null, cleM = '';
     const P = {};
-    const CTRL = { cinetique: ['N', 'T', 'L', 'anim'], amagat: ['T'], compress: ['P'] };
-    const TOUS = ['N', 'T', 'L', 'P', 'anim'];
+    const CTRL = { cinetique: ['N', 'T', 'L', 'anim'], meso: ['a', 'anim'], amagat: ['T'], compress: ['P'] };
+    const TOUS = ['N', 'T', 'L', 'P', 'a', 'anim'];
+    const NMESO = 3000, PAS = 0.05, NHIST = 200;      // mode « Échelle mésoscopique » : particules, intervalle entre deux comptages, comptages gardés
     function lire(){
       TOUS.forEach(k => { const e = $(k); if(e) P[k] = e.type === 'checkbox' ? e.checked : +e.value; });
-      $('N-val').textContent = nb(P.N, 0); $('T-val').textContent = nb(P.T, 0) + ' K'; $('L-val').textContent = nb(100 * P.L, 0) + ' %'; $('P-val').textContent = nb(Math.pow(10, P.P), P.P < 1 ? 1 : 0) + ' bar'; $('anim-val').textContent = P.anim ? 'oui' : 'non';
+      $('N-val').textContent = nb(P.N, 0); $('T-val').textContent = nb(P.T, 0) + ' K'; $('L-val').textContent = nb(100 * P.L, 0) + ' %'; $('P-val').textContent = nb(Math.pow(10, P.P), P.P < 1 ? 1 : 0) + ' bar'; $('a-val').textContent = nb(100 * P.a, 0) + ' % de la boîte'; $('anim-val').textContent = P.anim ? 'oui' : 'non';
     }
     function info(l){ for(let i = 1; i <= 5; i++){ const x = l[i - 1] || ['', '']; $('l' + i).textContent = x[0]; $('i' + i).textContent = x[1]; $('l' + i).parentNode.style.display = x[0] ? '' : 'none'; } }
     function badge(txt, cls){ const b = $('badge'); b.textContent = txt; b.className = 'regime-badge' + (cls ? ' ' + cls : ''); }
@@ -100,20 +113,37 @@
       items.forEach(([lib, c, tiret]) => { const tw = ctx.measureText(lib).width; ctx.fillStyle = C.paper; ctx.globalAlpha = 0.85; ctx.fillRect(x - 4, y - 8, tw + 34, 16); ctx.globalAlpha = 1;
         ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 20, y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = C.ink; ctx.fillText(lib, x + 26, y); y += 16; });
     }
-    // gaz 2D sans interaction (unités réduites : m = 1, k = 1, vitesse quadratique ∝ √T) ; boîte L × 1
+    const moyenne = t => t.reduce((s, v) => s + v, 0) / t.length;
+    const ecartType = t => { const m = moyenne(t); return Math.sqrt(t.reduce((s, v) => s + (v - m) * (v - m), 0) / t.length); };
+    // vitesses tirées au hasard, isotropes (composantes gaussiennes d'écart type s)
+    function tirer(q, s){ const a = Math.random() * TAU, v = s * Math.sqrt(-2 * Math.log(Math.random() + 1e-12)); q.vx = v * Math.cos(a); q.vy = v * Math.sin(a); return q; }
+
+    // --- Pression cinétique : gaz 2D sans interaction (unités réduites : m = 1, k = 1, vitesse quadratique ∝ √T) ; boîte L × 1
     function initGaz(){
-      const N = Math.round(P.N), s = Math.sqrt(P.T / 300) * 0.6; st = { p: [], imp: 0, tps: 0, hist: [] };
-      for(let i = 0; i < N; i++){ const a = Math.random() * TAU, v = s * Math.sqrt(-2 * Math.log(Math.random() + 1e-12)); st.p.push({ x: Math.random() * P.L, y: Math.random(), vx: v * Math.cos(a), vy: v * Math.sin(a) }); }
+      const N = Math.round(P.N), s = Math.sqrt(P.T / 300) * 0.6; st = { p: [], imp: 0, tps: 0, hist: [], L: P.L };
+      for(let i = 0; i < N; i++) st.p.push(tirer({ x: Math.random() * P.L, y: Math.random() }, s));
+      prechauffer();
     }
     function avancer(dt){
-      if(mode !== 'cinetique' || !st) return;
       const L = P.L; let imp = 0;
       st.p.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt;
         if(q.x < 0){ q.x = -q.x; q.vx = -q.vx; imp += 2 * Math.abs(q.vx); } if(q.x > L){ q.x = 2 * L - q.x; q.vx = -q.vx; imp += 2 * Math.abs(q.vx); }
         if(q.y < 0){ q.y = -q.y; q.vy = -q.vy; imp += 2 * Math.abs(q.vy); } if(q.y > 1){ q.y = 2 - q.y; q.vy = -q.vy; imp += 2 * Math.abs(q.vy); } });
       st.imp += imp; st.tps += dt;
-      if(st.tps > 0.5){ const Pmes = st.imp / (st.tps * 2 * (L + 1)); st.hist.push(Pmes); if(st.hist.length > 120) st.hist.shift(); st.imp = 0; st.tps = 0; }
+      // pression mesurée : quantité de mouvement reçue par les parois, par unité de temps et de longueur de paroi (périmètre 2 (L + 1))
+      if(st.tps > 0.5){ st.hist.push(st.imp / (st.tps * 2 * (L + 1))); if(st.hist.length > 120) st.hist.shift(); st.imp = 0; st.tps = 0; }
     }
+    // premières mesures calculées d'emblée : le graphe est rempli même sans animation
+    function prechauffer(){ for(let i = 0; i < 1000; i++) avancer(0.02); }
+
+    // --- Échelle mésoscopique : NMESO particules sans interaction dans une boîte carrée de côté 1 ; on compte celles du carré central de côté a
+    function initMeso(){ ms = { p: [], hist: [], t: 0 }; for(let i = 0; i < NMESO; i++) ms.p.push(tirer({ x: Math.random(), y: Math.random() }, 0.6)); }
+    // déplacement rectiligne et réflexions élastiques sur les parois (repliement de la position)
+    function deplacer(q, dt){ let x = q.x + q.vx * dt, y = q.y + q.vy * dt; const kx = Math.floor(x), ky = Math.floor(y); x -= kx; y -= ky; if(kx & 1){ x = 1 - x; q.vx = -q.vx; } if(ky & 1){ y = 1 - y; q.vy = -q.vy; } q.x = x; q.y = y; }
+    const dedans = q => Math.abs(q.x - 0.5) < P.a / 2 && Math.abs(q.y - 0.5) < P.a / 2;
+    function compter(){ let n = 0; ms.p.forEach(q => { if(dedans(q)) n++; }); ms.hist.push(n); if(ms.hist.length > NHIST) ms.hist.shift(); }
+    function avancerMeso(dt){ ms.p.forEach(q => deplacer(q, dt)); ms.t += dt; if(ms.t >= PAS){ ms.t = 0; compter(); } }
+    function prechaufferMeso(){ ms.hist = []; for(let i = 0; i < NHIST; i++){ ms.p.forEach(q => deplacer(q, PAS)); compter(); } }
 
     function dessiner(){
       if(!I.affiche(canvas)) return;
@@ -121,38 +151,65 @@
       if(!T) return;
       lire();
       const { ctx, W, H, C } = T, compact = W < 640, gx = compact ? 50 : 64;
+      // boîte de particules à gauche (en haut sur un écran étroit), graphe à droite (en bas)
+      const boite = () => { const bh = compact ? H * 0.5 - 40 : H - 80, bwm = compact ? W - 40 : W * 0.5; return { s: Math.min(bh, bwm), bx: 20, by: 40 }; };
+      const cadre = () => compact ? { x: gx, y: H * 0.5 + 30, l: W - gx - 18, h: H * 0.5 - 70 } : { x: W * 0.55 + 50, y: 40, l: W * 0.45 - 66, h: H - 90 };
 
       if(mode === 'cinetique'){
         const k = mode + P.N + P.T;
         if(k !== cle || !st){ cle = k; initGaz(); }
-        // la boîte change de largeur : on ramène les particules dedans
-        st.p.forEach(q => { if(q.x > P.L) q.x = P.L * Math.random(); });
-        const bh = compact ? H * 0.5 - 40 : H - 80, bwm = compact ? W - 40 : W * 0.5, s = Math.min(bh, bwm), bx = 20, by = 40;
+        if(st.L !== P.L){      // la boîte change de largeur : particules ramenées dedans, nouvelle série de mesures
+          st.p.forEach(q => { if(q.x > P.L) q.x = P.L * Math.random(); }); st.L = P.L; st.hist = []; st.imp = 0; st.tps = 0; prechauffer();
+        }
+        const { s, bx, by } = boite();
         ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4; ctx.strokeRect(bx, by, s * P.L, s);
         ctx.fillStyle = T.chap; st.p.forEach(q => { ctx.beginPath(); ctx.arc(bx + q.x * s, by + q.y * s, 3, 0, TAU); ctx.fill(); });
         // théorie (2D) : P × aire = N k T, avec k T = ⟨v²⟩/2 (m = 1)
-        const v2 = st.p.reduce((a, q) => a + q.vx * q.vx + q.vy * q.vy, 0) / st.p.length, Pth = st.p.length * (v2 / 2) / P.L;
-        const g = compact ? { x: gx, y: H * 0.5 + 30, l: W - gx - 18, h: H * 0.5 - 70 } : { x: W * 0.55 + 50, y: 40, l: W * 0.45 - 66, h: H - 90 };
-        const G = I.graphe(T, g, { xmin: 0, xmax: 120, ymin: 0, ymax: Pth * 2, nx: 4, ny: 4, fmtX: null, fmtY: v => nb(v / Pth, 1), titreY: 'pression mesurée / N k T / A', titreX: 'temps' });
-        ctx.strokeStyle = C.green; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(g.x, G.Y(Pth)); ctx.lineTo(g.x + g.l, G.Y(Pth)); ctx.stroke(); ctx.setLineDash([]);
-        ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath(); st.hist.forEach((p, i) => i ? ctx.lineTo(G.X(i), G.Y(p)) : ctx.moveTo(G.X(i), G.Y(p))); ctx.stroke();
-        const moy = st.hist.length ? st.hist.reduce((a, b) => a + b, 0) / st.hist.length : NaN;
-        badge('La pression naît des chocs sur les parois : elle croît avec la densité et l\'agitation (température)');
-        info([['Rapport mesuré / théorique (moyenne)', isFinite(moy) ? nb(moy / Pth, 3) : 'mesure en cours'], ['Vitesse quadratique (unités réduites)', nb(Math.sqrt(v2), 3)], ['Densité N / aire', nb(st.p.length / P.L, 0)], ['Pression théorique (2D) N k T / A', nb(Pth, 2) + ' (unités réduites)'], ['Modèle', 'particules ponctuelles sans interaction (gaz parfait)']]);
-        dessiner.etat = { mode, ratio: moy / Pth };
+        const n = st.p.length, vx2 = st.p.reduce((a, q) => a + q.vx * q.vx, 0) / n, vy2 = st.p.reduce((a, q) => a + q.vy * q.vy, 0) / n, v2 = vx2 + vy2, Pth = n * (v2 / 2) / P.L;
+        const g = cadre();
+        const G = I.graphe(T, g, { xmin: 0, xmax: 120, ymin: 0, ymax: Pth * 2, nx: 4, ny: 4, fmtX: null, fmtY: v => nb(v / Pth, 1), titreY: 'P mesurée / P théorique', titreX: 'temps' });
+        ctx.strokeStyle = C.green; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(g.x, G.Y(Pth)); ctx.lineTo(g.x + g.l, G.Y(Pth)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath(); st.hist.forEach((p, i) => { const y = G.Y(Math.min(2 * Pth, p)); i ? ctx.lineTo(G.X(i), y) : ctx.moveTo(G.X(i), y); }); ctx.stroke();
+        const moy = st.hist.length ? moyenne(st.hist) : NaN, fl = st.hist.length > 2 ? ecartType(st.hist) / moy : NaN;
+        badge(n < 60 ? 'Peu de particules : la pression mesurée fluctue nettement autour de la valeur théorique' : 'La pression naît des chocs sur les parois : elle croît avec la densité et l\'agitation (température)');
+        info([['Pression mesurée / théorique (moyenne)', isFinite(moy) ? nb(moy / Pth, 3) : 'mesure en cours'], ['Fluctuation de la mesure (écart type relatif)', isFinite(fl) ? nb(100 * fl, 1) + ' %' : 'mesure en cours'], ['Isotropie : ⟨vx²⟩ / ⟨vy²⟩ (1 attendu)', nb(vx2 / vy2, 2)], ['Vitesse quadratique (unités réduites)', nb(Math.sqrt(v2), 3)], ['Pression théorique (2D) N k T / A', nb(Pth, 2) + ' (unités réduites)']]);
+        dessiner.etat = { mode, ratio: moy / Pth, fluct: fl };
+      }
+
+      if(mode === 'meso'){
+        if(!ms){ initMeso(); cleM = ''; }
+        if(cleM !== String(P.a)){ cleM = String(P.a); prechaufferMeso(); }
+        const { s, bx, by } = boite(), h = P.a / 2;
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4; ctx.strokeRect(bx, by, s, s);
+        ctx.globalAlpha = 0.55; ctx.fillStyle = T.chap; ms.p.forEach(q => { if(!dedans(q)) ctx.fillRect(bx + q.x * s - 1.2, by + q.y * s - 1.2, 2.4, 2.4); });
+        ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ms.p.forEach(q => { if(dedans(q)) ctx.fillRect(bx + q.x * s - 1.6, by + q.y * s - 1.6, 3.2, 3.2); });
+        ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.strokeRect(bx + (0.5 - h) * s, by + (0.5 - h) * s, P.a * s, P.a * s);
+        ctx.font = '13px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText('3 000 particules ; encadré : volume compté', bx, by - 8);
+        const Nm = NMESO * P.a * P.a, th = 1 / Math.sqrt(Nm), g = cadre();
+        const G = I.graphe(T, g, { xmin: 0, xmax: NHIST, ymin: 0, ymax: 2, nx: 4, ny: 4, fmtX: null, fmtY: v => nb(v, 1), titreY: 'N / ⟨N⟩ dans le carré', titreX: 'temps' });
+        // bande ±1/√⟨N⟩ autour de 1
+        ctx.fillStyle = C.green; ctx.globalAlpha = 0.14; const yh = G.Y(Math.min(2, 1 + th)), yb = G.Y(Math.max(0, 1 - th)); ctx.fillRect(g.x, yh, g.l, yb - yh); ctx.globalAlpha = 1;
+        ctx.strokeStyle = C.green; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(g.x, G.Y(1)); ctx.lineTo(g.x + g.l, G.Y(1)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = C.accent; ctx.lineWidth = 1.8; ctx.beginPath(); ms.hist.forEach((n, i) => { const y = G.Y(Math.min(2, n / Nm)); i ? ctx.lineTo(G.X(i), y) : ctx.moveTo(G.X(i), y); }); ctx.stroke();
+        legende(ctx, C, g.x + 12, g.y + g.h - 12, [['bande 1 ± 1/√⟨N⟩', C.green, true]]);
+        const mes = ms.hist.length > 2 ? ecartType(ms.hist) / moyenne(ms.hist) : NaN, cote = Math.cbrt(Nm / 2.5e25) * 1e9;
+        badge(Nm < 30 ? 'Peu de particules dans le volume compté : leur nombre fluctue fortement, aucune densité locale stable' : 'Plus le volume compté contient de particules, plus les fluctuations relatives sont faibles (≈ 1/√N)');
+        info([['Nombre moyen de particules dans le carré ⟨N⟩', nb(Nm, Nm < 10 ? 1 : 0)], ['Fluctuation relative mesurée (écart type / moyenne)', isFinite(mes) ? nb(100 * mes, 1) + ' %' : 'mesure en cours'], ['Prévision 1/√⟨N⟩', nb(100 * th, 1) + ' %'], ['Cube d\'air (1 bar, 20 °C) contenant ⟨N⟩ molécules', 'côté ' + nb(cote, 1) + ' nm'], ['Cube d\'air de 1 µm de côté', '2,5 × 10⁷ molécules, fluctuation 0,02 %']]);
+        dessiner.etat = { mode, N: Nm, mesure: mes, prevision: th };
       }
 
       if(mode === 'amagat'){
-        // diazote, Van der Waals : a = 0,137 Pa·m⁶/mol², b = 3,87 × 10⁻⁵ m³/mol ; P V_m / (R T) en fonction de P
-        const a = 0.137, b = 3.87e-5, Tb = a / (R * b), g = { x: gx, y: 30, l: W - gx - 18, h: H - 80 };
-        const G = I.graphe(T, g, { xmin: 0, xmax: 600, ymin: 0.6, ymax: 1.6, nx: 6, ny: 5, fmtX: v => nb(v, 0), fmtY: v => nb(v, 1), titreY: 'P V / (n R T)', titreX: 'P (bar)' });
-        const iso = (TT, c, w, tiret) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); for(let i = 1; i <= 200; i++){ const p = 6e7 * i / 200, V = Vgaz(TT, p, a, b), z = p * V / (R * TT); i > 1 ? ctx.lineTo(G.X(p / 1e5), G.Y(z)) : ctx.moveTo(G.X(p / 1e5), G.Y(z)); } ctx.stroke(); ctx.setLineDash([]); };
+        // diazote réel (équation d'état ajustée, voir plus haut) : P V_m / (R T) en fonction de P
+        const g = { x: gx, y: 30, l: W - gx - 18, h: H - 80 };
+        const G = I.graphe(T, g, { xmin: 0, xmax: 600, ymin: 0.4, ymax: 1.9, nx: 6, ny: 5, fmtX: v => nb(v, 0), fmtY: v => nb(v, 1), titreY: 'P V / (n R T)', titreX: 'P (bar)' });
+        const iso = (TT, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for(let i = 1; i <= 150; i++){ const p = 6e7 * i / 150, z = Math.min(1.9, Zreel(TT, p)); i > 1 ? ctx.lineTo(G.X(p / 1e5), G.Y(z)) : ctx.moveTo(G.X(p / 1e5), G.Y(z)); } ctx.stroke(); };
         [200, 300, 500].forEach(TT => iso(TT, C.grid, 1.4)); iso(P.T, T.chap, 2.8);
-        ctx.strokeStyle = C.green; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(g.x, G.Y(1)); ctx.lineTo(g.x + g.l, G.Y(1)); ctx.stroke(); ctx.setLineDash([]);
-        legende(ctx, C, g.x + 12, g.y + 14, [['diazote à ' + nb(P.T, 0) + ' K (Van der Waals)', T.chap], ['gaz parfait', C.green, true], ['200, 300 et 500 K', C.grid]]);
-        const z100 = 1e7 * Vgaz(P.T, 1e7, a, b) / (R * P.T);
-        badge(P.T < Tb ? 'Sous la température de Boyle : les attractions dominent d\'abord, P V baisse' : 'Au-dessus de la température de Boyle : la taille des molécules domine, P V augmente');
-        info([['Écart au gaz parfait sous 100 bar', (z100 >= 1 ? '+' : '−') + nb(Math.abs(100 * (z100 - 1)), 1) + ' %'], ['Sous 1 bar', nb(100 * Math.abs(1e5 * Vgaz(P.T, 1e5, a, b) / (R * P.T) - 1), 2) + ' % (gaz parfait excellent)'], ['Température de Boyle du modèle a/(R b)', nb(Tb, 0) + ' K (mesurée : 327 K)'], ['Covolume b (volume propre des molécules)', '38,7 cm³/mol'], ['Modèle', 'Van der Waals, hors programme']]);
+        ctx.strokeStyle = C.green; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(g.x, G.Y(1)); ctx.lineTo(g.x + g.l, G.Y(1)); ctx.stroke(); ctx.setLineDash([]);
+        legende(ctx, C, g.x + 12, g.y + 14, [['diazote à ' + nb(P.T, 0) + ' K', T.chap], ['gaz parfait', C.green, true], ['200, 300 et 500 K', C.grid]]);
+        const z100 = Zreel(P.T, 1e7), z1 = Zreel(P.T, 1e5), sg = z => (z >= 1 ? '+' : '−') + nb(Math.abs(100 * (z - 1)), Math.abs(z - 1) < 0.001 ? 2 : 1) + ' %';
+        badge(P.T < TBOYLE ? 'Sous la température de Boyle : les attractions dominent d\'abord, P V baisse puis remonte' : 'Au-dessus de la température de Boyle : le volume propre des molécules domine, P V augmente');
+        info([['Écart au gaz parfait sous 1 bar', sg(z1) + ' (gaz parfait excellent)'], ['Écart au gaz parfait sous 100 bar', sg(z100)], ['Écart au gaz parfait sous 400 bar', sg(Zreel(P.T, 4e7))], ['Température de Boyle du modèle', nb(TBOYLE, 0) + ' K (mesurée : 327 K)'], ['Modèle', 'équation d\'état ajustée sur les mesures (hors programme)']]);
         dessiner.etat = { mode, z100 };
       }
 
@@ -176,10 +233,11 @@
       document.querySelectorAll('#thermo1-simu [data-thermo1-mode]').forEach(x => x.classList.toggle('active', x === b));
       TOUS.forEach(c => { const el = $(c + '-ctrl'); if(el) el.style.display = CTRL[mode].includes(c) ? '' : 'none'; });
       dessiner();
+      if(P.anim) I.relancer();
     }));
     document.querySelectorAll('#thermo1-simu .sim-controls input').forEach(inp => inp.addEventListener(inp.type === 'checkbox' ? 'change' : 'input', () => { dessiner(); if(P.anim) I.relancer(); }));
     if(I.moinsDAnimations()) $('anim').checked = false;
-    I.animer({ joue: () => P.anim && mode === 'cinetique' && I.affiche(canvas), avance: dt => { avancer(Math.min(dt, 0.05)); dessiner(); } });
+    I.animer({ joue: () => P.anim && (mode === 'cinetique' || mode === 'meso') && I.affiche(canvas), avance: dt => { const d = Math.min(dt, 0.05); if(mode === 'cinetique' && st) avancer(d); else if(mode === 'meso' && ms) avancerMeso(d); dessiner(); } });
     lire();
   })();
 })();

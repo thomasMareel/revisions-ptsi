@@ -32,3 +32,13 @@ Lot PC-3 :
 - [`mcinc.md`](mcinc.md) : « Moment cinétique »
 - [`chcentral.md`](chcentral.md) : « Mouvement dans un champ central »
 - [`mvtsolide.md`](mvtsolide.md) : « Mouvement d'un solide »
+
+Lot PC-4 :
+
+- [`thermo1.md`](thermo1.md) : « Introduction thermodynamique »
+- [`thermo2.md`](thermo2.md) : « Premier principe : bilans d'énergie »
+- [`thermo3.md`](thermo3.md) : « Deuxième principe : bilans d'entropie »
+- [`machines.md`](machines.md) : « Machines thermiques »
+- [`changement.md`](changement.md) : « Corps pur diphasé et changements d'état »
+- [`fluides.md`](fluides.md) : « Statique des fluides (aperçu) »
+- [`fluiddyn.md`](fluiddyn.md) : « Dynamique des fluides » (aperçu)
