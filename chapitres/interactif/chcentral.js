@@ -2,9 +2,10 @@
    Schémas interactifs du cours (§2 : loi des aires sur une ellipse, positions à intervalles de temps
    égaux ; §4-5 : énergie potentielle effective, bornes du mouvement et orbite associée) et simulateur
    « Orbites dans un champ newtonien » : lancement (vitesse et direction réglables, nature de la conique),
-   énergie potentielle effective synchronisée avec l'orbite, transfert entre deux orbites circulaires
-   (pour aller plus loin), autres lois de force (précession). Unités : GM = 1, r₀ = 1, vitesse circulaire
-   en r₀ égale à 1. Remplace l'ancien simulateur d'index.html (un mode). Socle : commun.js. */
+   énergie potentielle effective synchronisée avec l'orbite, satellites terrestres (valeurs réelles : altitude,
+   période, orbite géostationnaire, dérive par rapport au sol), transfert de Hohmann entre deux orbites
+   circulaires, autres lois de force (précession, hors programme). Unités : GM = 1, r₀ = 1, vitesse circulaire
+   en r₀ égale à 1 (sauf satellites terrestres). Remplace l'ancien simulateur d'index.html (un mode). Socle : commun.js. */
 (function(){
   'use strict';
   const I = window.__interactif;
@@ -87,11 +88,22 @@
     if(!canvas) return;
     let mode = 'lancement', st = null, cle = '';
     const P = {}, RP = 0.32;                                         // rayon de l'astre (unités r₀)
-    const CTRL = { lancement: ['al', 'ang', 'vec', 'anim'], epeff: ['al', 'ang', 'anim'], transfert: ['r2', 'anim'], loi: ['al', 'n', 'anim'] };
-    const TOUS = ['al', 'ang', 'r2', 'n', 'vec', 'anim'];
+    const CTRL = { lancement: ['al', 'ang', 'vec', 'anim'], epeff: ['al', 'ang', 'anim'], satellites: ['h', 'anim'], transfert: ['r2', 'anim'], loi: ['al', 'n', 'anim'] };
+    const TOUS = ['al', 'ang', 'r2', 'n', 'h', 'vec', 'anim'];
+    // satellites terrestres : valeurs réelles (rayon équatorial : orbites dans le plan de l'équateur)
+    const GMT = 3.986e14, RTE = 6378, TSID = 86164, NOTABLES = [420, 817, 20200, 23222, 35786];
+    // curseur logarithmique de 200 à 50 000 km, aimanté sur les altitudes du cours (ISS, Metop, GPS, Galileo, géostationnaire)
+    function altitude(u){
+      const h = 200 * Math.pow(250, u / 1000);
+      for(const n of NOTABLES) if(Math.abs(h / n - 1) < 0.008) return n;
+      return h < 2000 ? Math.round(h / 10) * 10 : Math.round(h / 50) * 50;
+    }
+    const duree = T => T < 3 * 3600 ? nb(T / 60, 1) + ' min' : Math.floor(T / 3600) + ' h ' + String(Math.round((T % 3600) / 60)).padStart(2, '0') + ' min';
     function lire(){
       TOUS.forEach(k => { const e = $(k); if(e) P[k] = e.type === 'checkbox' ? e.checked : +e.value; });
+      P.hkm = altitude(P.h);
       $('al-val').textContent = nb(P.al, 2); $('ang-val').textContent = moins(nb(P.ang, 0)) + '°'; $('r2-val').textContent = nb(P.r2, 1) + ' r₁'; $('n-val').textContent = nb(P.n, 2);
+      $('h-val').textContent = nb(P.hkm, 0) + ' km';
       $('vec-val').textContent = P.vec ? 'affichés' : 'masqués'; $('anim-val').textContent = P.anim ? 'oui' : 'non';
     }
     function info(l){ for(let i = 1; i <= 5; i++){ const x = l[i - 1] || ['', '']; $('l' + i).textContent = x[0]; $('i' + i).textContent = x[1]; $('l' + i).parentNode.style.display = x[0] ? '' : 'none'; } }
@@ -106,15 +118,22 @@
     }
     function etatInitial(){
       if(mode === 'transfert'){ st = { phase: 0, th: 0, t: 0, trace: [] }; return; }
+      if(mode === 'satellites'){ st = { t: 0 }; return; }
       const v = P.al, be = mode === 'loi' ? 0 : P.ang * RAD;
-      st = { x: 1, y: 0, vx: v * Math.sin(be), vy: v * Math.cos(be), t: 0, trace: [[1, 0]], crash: false };
+      st = { x: 1, y: 0, vx: v * Math.sin(be), vy: v * Math.cos(be), t: 0, trace: [[1, 0]], crash: false, attente: 0 };
       // autres lois de force : plusieurs tours calculés d'emblée (la rosette est visible tout de suite)
       if(mode === 'loi') for(let i = 0; i < 1200 && !st.crash; i++) avancer(0.05);
     }
     // intégration (Runge-Kutta 4, pas adapté à r^1,5) pour une force attractive en 1/rⁿ
     function avancer(dt){
       if(mode === 'transfert'){ avancerTransfert(dt); return; }
-      if(st.crash) return;
+      if(mode === 'satellites'){ st.t += dt * 5400; return; }      // ≈ 2 h de mouvement par seconde
+      // trajectoire ouverte sortie du cadre, ou interceptée par l'astre : relance après une courte pause
+      if(st.crash || Math.hypot(st.x, st.y) > 12){
+        st.attente += dt;
+        if(mode !== 'loi' && st.attente > 1.5) etatInitial();
+        return;
+      }
       const n = mode === 'loi' ? P.n : 2;
       const acc = (x, y) => { const r = Math.hypot(x, y), k = 1 / Math.pow(r, n + 1); return [-k * x, -k * y]; };
       let rest = dt;
@@ -129,7 +148,7 @@
       }
       st.trace.push([st.x, st.y]); if(st.trace.length > (mode === 'loi' ? 4000 : 1500)) st.trace.shift();
     }
-    // transfert : orbite basse r₁ = 1 (un demi-tour), demi-ellipse de transfert, orbite haute r₂
+    // transfert : orbite basse r₁ = 1 (un tour), demi-ellipse de transfert, orbite haute r₂
     function avancerTransfert(dt){
       const r2 = P.r2, a = (1 + r2) / 2, e = (r2 - 1) / (r2 + 1);
       st.t += dt;
@@ -148,11 +167,12 @@
       const T = I.toile(canvas);
       if(!T) return;
       lire();
-      const k = mode + '|' + (mode === 'transfert' ? P.r2 : P.al + '|' + P.ang + '|' + P.n);
+      const k = mode + '|' + (mode === 'transfert' ? P.r2 : mode === 'satellites' ? P.hkm : P.al + '|' + P.ang + '|' + P.n);
       if(!st || k !== cle){ cle = k; etatInitial(); }
       const { ctx, W, H, C } = T, compact = W < 640;
       const planete = (cx, cy, s) => { ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(cx, cy, Math.max(6, RP * s), 0, TAU); ctx.fill(); };
       const traceDe = (cx, cy, s, c) => { ctx.strokeStyle = c; ctx.lineWidth = 2.2; ctx.beginPath(); st.trace.forEach((q, i) => i ? ctx.lineTo(cx + s * q[0], cy - s * q[1]) : ctx.moveTo(cx + s * q[0], cy - s * q[1])); ctx.stroke(); };
+      const ecrire = (txt, x, y, al, c, taille) => { ctx.font = (taille || 13) + 'px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = c || C.ink; ctx.textAlign = al || 'left'; ctx.textBaseline = 'top'; ctx.fillText(txt, x, y); };
 
       if(mode === 'lancement' || mode === 'epeff'){
         const K = conique(), vue = mode === 'epeff' && !compact ? { x: 0, y: 0, l: W * 0.5, h: H } : mode === 'epeff' ? { x: 0, y: 0, l: W, h: H * 0.55 } : { x: 0, y: 0, l: W, h: H };
@@ -169,8 +189,14 @@
         planete(ox, oy, s); traceDe(ox, oy, s, T.chap);
         const px = ox + s * st.x, py = oy - s * st.y;
         ctx.fillStyle = st.crash ? C.accent : C.ink; ctx.beginPath(); ctx.arc(px, py, 6, 0, TAU); ctx.fill();
-        if(P.vec && mode === 'lancement' && !st.crash){ I.fleche(ctx, px, py, px + 45 * st.vx, py - 45 * st.vy, C.accent2, 2.4, 9); ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(px, py); ctx.stroke(); }
+        if(P.vec && mode === 'lancement' && !st.crash){
+          ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(px, py); ctx.stroke();
+          const fx = px + 45 * st.vx, fy = py - 45 * st.vy;
+          I.fleche(ctx, px, py, fx, fy, C.accent2, 2.4, 9);
+          ctx.font = 'bold 15px "Source Serif 4", Georgia, serif'; ctx.fillStyle = C.accent2; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('v', fx + 6, fy);
+        }
         ctx.restore();
+        if(mode === 'lancement') ecrire('tirets : conique prévue par Em et C ; cercle gris : orbite circulaire r = r₀', 12, 10, 'left', C.muted, 12);
         const nat = K.e < 0.005 ? 'cercle' : K.e < 0.995 ? 'ellipse' : K.e <= 1.005 ? 'parabole' : 'hyperbole';
         if(mode === 'epeff'){
           const g = compact ? { x: 50, y: H * 0.55 + 20, l: W - 66, h: H * 0.45 - 60 } : { x: W * 0.5 + 50, y: 30, l: W * 0.5 - 66, h: H - 74 };
@@ -183,12 +209,47 @@
           const r = Math.hypot(st.x, st.y); ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(G.X(r), G.Y(K.E), 6, 0, TAU); ctx.fill();
           ctx.strokeStyle = C.amber; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(G.X(r), G.Y(Epe(r))); ctx.lineTo(G.X(r), G.Y(K.E)); ctx.stroke();
           ctx.restore();
-          ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('trait orange : énergie cinétique radiale', g.x + g.l - 6, g.y + 6);
+          ecrire('trait orange : énergie cinétique radiale', g.x + g.l - 6, g.y + 6, 'right', C.muted, 12);
         }
         badge(st.crash ? 'Trajectoire interceptée par l\'astre : le périastre est sous sa surface' : (K.E < -1e-3 ? 'Em < 0 : état lié, trajectoire ' + nat : K.E > 1e-3 ? 'Em > 0 : état de diffusion, hyperbole' : 'Em = 0 : parabole (vitesse de libération)'), st.crash ? 'critique' : '');
-        info([['Nature de la trajectoire', nat], ['Excentricité e', nb(K.e, 3)], ['Énergie mécanique (unités GMm/r₀)', moins(nb(K.E, 3))], ['Distances extrêmes rmin ; rmax', nb(K.rmin, 2) + ' ; ' + (isFinite(K.rmax) ? nb(K.rmax, 2) : 'infini')],
+        info([['Nature de la trajectoire', nat], ['Constante des aires C = r v_θ (unités r₀ v_c)', nb(K.C, 3)], ['Énergie mécanique (unités GMm/r₀)', moins(nb(K.E, 3))], ['Distances extrêmes rmin ; rmax', nb(K.rmin, 2) + ' ; ' + (isFinite(K.rmax) ? nb(K.rmax, 2) : 'infini')],
           ['Demi-grand axe ; période (T₀ = 2π au cercle)', isFinite(K.a) ? nb(K.a, 2) + ' ; ' + nb(K.T / TAU, 2) + ' T₀' : 'orbite ouverte']]);
         dessiner.etat = { mode, e: K.e, E: K.E, crash: st.crash };
+      }
+
+      if(mode === 'satellites'){
+        const h = P.hkm, r = RTE + h, Ts = TAU * Math.sqrt((r * 1e3) ** 3 / GMT), v = Math.sqrt(GMT / (r * 1e3));
+        const rmax = Math.max(r, 1.25 * RTE, h > 15000 ? 42164 * 1.02 : 0), s = (Math.min(W, H - 40) / 2 - 22) / rmax, ox = W / 2, oy = H / 2 + 16;
+        const phT = TAU * st.t / TSID + Math.PI / 2, phS = TAU * st.t / Ts + Math.PI / 2;
+        const geo = Math.abs(Ts / TSID - 1) < 0.003;
+        // orbite géostationnaire de référence (tirets) quand elle est dans le cadre
+        if(!geo && 42164 <= rmax * 1.03){ ctx.strokeStyle = C.muted; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(ox, oy, s * 42164, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ecrire('orbite géostationnaire', ox, oy - s * 42164 - 18, 'center', C.muted, 12); }
+        // Terre (vue du pôle Nord, à l'échelle) : disque, méridien du point suivi
+        ctx.fillStyle = typeof __CVA === 'function' ? __CVA('accent2', 0.16) : C.grid; ctx.beginPath(); ctx.arc(ox, oy, s * RTE, 0, TAU); ctx.fill();
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4; ctx.stroke();
+        const gx = ox + s * RTE * Math.cos(phT), gy = oy - s * RTE * Math.sin(phT);
+        ctx.strokeStyle = C.green; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(gx, gy); ctx.stroke();
+        ctx.fillStyle = C.green; ctx.beginPath(); ctx.arc(gx, gy, 5, 0, TAU); ctx.fill();
+        // orbite et satellite
+        ctx.strokeStyle = T.chap; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(ox, oy, s * r, 0, TAU); ctx.stroke();
+        const sx = ox + s * r * Math.cos(phS), sy = oy - s * r * Math.sin(phS);
+        ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(sx, sy); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(sx, sy, 6, 0, TAU); ctx.fill();
+        // légende sur deux lignes quand la toile est étroite (téléphone) : l'horloge garde sa place à droite
+        if(W < 620){ ecrire('vue depuis le pôle Nord, à l\'échelle', 12, 10, 'left', C.muted, 12); ecrire('vert : un point de l\'équateur', 12, 26, 'left', C.muted, 12); }
+        else ecrire('vue depuis le pôle Nord, à l\'échelle ; vert : un point de l\'équateur', 12, 10, 'left', C.muted, 12);
+        ecrire('t = ' + duree(st.t % (10 * TSID)), W - 12, 10, 'right', C.ink, 13);
+        // dérive du satellite par rapport au sol (degrés par heure, vers l'est si positive)
+        const der = 360 * 3600 * (1 / Ts - 1 / TSID);
+        const sol = geo ? 'immobile au-dessus du même point' : der > 0 ? 'avance de ' + nb(der, 1) + '° par heure vers l\'est' : 'recule de ' + nb(-der, 1) + '° par heure (vers l\'ouest)';
+        badge(geo ? 'Orbite géostationnaire : T = 1 jour sidéral, le satellite reste au-dessus du même point de l\'équateur'
+          : h < 2000 ? 'Orbite basse : station spatiale, observation, imagerie, météorologie et localisation (orbites polaires)'
+          : h < 34000 ? 'Orbite moyenne : navigation par satellites (GPS, Galileo)'
+          : h < 36500 ? 'Presque géostationnaire : il faut exactement 35 786 km d\'altitude (T = 86 164 s)'
+          : 'Au-delà de l\'orbite géostationnaire : la période dépasse le jour sidéral', '');
+        info([['Altitude h ; rayon r = R_T + h', nb(h, 0) + ' km ; ' + nb(r, 0) + ' km'], ['Vitesse v = √(GM_T/r)', nb(v / 1000, 2) + ' km/s'], ['Période T = 2π√(r³/GM_T)', duree(Ts)],
+          ['Énergie mécanique massique −GM_T/(2r)', moins(nb(-GMT / (2 * r * 1e3) / 1e6, 1)) + ' MJ/kg'], ['Mouvement par rapport au sol', sol]]);
+        dessiner.etat = { mode, h, T: Ts, geo };
       }
 
       if(mode === 'transfert'){
@@ -199,11 +260,12 @@
         ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(ox + s * st.x, oy - s * st.y, 6, 0, TAU); ctx.fill();
         // impulsions : en r₁ (θ = 0) et en r₂ (θ = π)
         [[s, 0], [-s * r2, 0]].forEach(([dx]) => { ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox + dx, oy, 9, 0, TAU); ctx.stroke(); });
-        const v1 = 1, vp = Math.sqrt(2 * r2 / (1 + r2)), va = vp / r2, v2 = 1 / Math.sqrt(r2), dv1 = vp - v1, dv2 = v2 - va, Tt = Math.PI * Math.sqrt(a ** 3);
-        ctx.font = '13px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-        ctx.fillText(['orbite basse', 'transfert (demi-ellipse)', 'orbite haute'][st.phase], 14, 14);
-        badge('Pour aller plus loin : transfert entre deux orbites circulaires par deux impulsions tangentielles', '');
-        info([['Rapport des rayons r₂/r₁', nb(r2, 2)], ['Impulsion au départ Δv₁ (en vitesse circulaire basse)', '+' + nb(dv1, 3)], ['Impulsion à l\'arrivée Δv₂', '+' + nb(dv2, 3)], ['Durée du transfert π√(a³/GM)', nb(Tt / TAU, 3) + ' période basse'], ['Troisième loi : T² / a³', nb((TAU * Math.sqrt(a ** 3)) ** 2 / a ** 3, 2) + ' = 4π²/GM']]);
+        const vp = Math.sqrt(2 * r2 / (1 + r2)), va = vp / r2, v2 = 1 / Math.sqrt(r2), dv1 = vp - 1, dv2 = v2 - va, Tt = Math.PI * Math.sqrt(a ** 3);
+        ecrire(['orbite basse r₁', 'transfert : demi-ellipse, a = (r₁ + r₂)/2', 'orbite haute r₂'][st.phase], 14, 14, 'left', C.ink, 13);
+        ecrire('petits cercles : les deux poussées', 14, 32, 'left', C.muted, 12);
+        badge('Transfert de Hohmann : deux poussées dans le sens du mouvement, au périgée puis à l\'apogée (méthode 8)', '');
+        info([['Rapport des rayons r₂/r₁', nb(r2, 2)], ['Vitesses v₁ → v_p, puis v_a → v₂ (unités v₁)', '1 → ' + nb(vp, 3) + ', puis ' + nb(va, 3) + ' → ' + nb(v2, 3)], ['Poussées Δv₁ ; Δv₂ (unités v₁)', '+' + nb(dv1, 3) + ' ; +' + nb(dv2, 3)],
+          ['Durée du transfert π√(a³/GM)', nb(Tt / TAU, 3) + ' période basse'], ['Énergie mécanique −GMm/(2a) (unités GMm/r₁)', moins(nb(-0.5, 3)) + ' → ' + moins(nb(-1 / (1 + r2), 3)) + ' → ' + moins(nb(-0.5 / r2, 3))]]);
         dessiner.etat = { mode, dv1, dv2 };
       }
 
@@ -212,13 +274,16 @@
         ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ox, oy, s, 0, TAU); ctx.stroke();
         planete(ox, oy, s); traceDe(ox, oy, s, T.chap);
         ctx.fillStyle = st.crash ? C.accent : C.ink; ctx.beginPath(); ctx.arc(ox + s * st.x, oy - s * st.y, 6, 0, TAU); ctx.fill();
-        // angle entre deux périastres successifs (minimums de r sur la trace)
-        const rs = st.trace.map(q => Math.hypot(q[0], q[1])), mins = [];
-        for(let i = 1; i < rs.length - 1; i++) if(rs[i] < rs[i - 1] && rs[i] <= rs[i + 1]) mins.push(Math.atan2(st.trace[i][1], st.trace[i][0]));
-        let prec = NaN; if(mins.length > 1){ let d = mins[1] - mins[0]; while(d < 0) d += TAU; prec = d; }
+        // angle balayé entre deux périastres successifs (minimums de r sur la trace) : angle polaire
+        // déroulé le long de la trace (il dépasse 360° quand le périastre avance)
+        const rs = st.trace.map(q => Math.hypot(q[0], q[1])), mins = [], cercle = Math.max(...rs) - Math.min(...rs) < 1e-3;
+        const th = []; let cumul = 0, avant = 0;
+        st.trace.forEach((q, i) => { const a = Math.atan2(q[1], q[0]); if(i){ let d = a - avant; while(d > Math.PI) d -= TAU; while(d < -Math.PI) d += TAU; cumul += d; } avant = a; th.push(cumul); });
+        if(!cercle) for(let i = 1; i < rs.length - 1; i++) if(rs[i] < rs[i - 1] && rs[i] <= rs[i + 1]) mins.push(th[i]);
+        let prec = NaN; if(mins.length > 1) prec = Math.abs(mins[1] - mins[0]);
         const newton = Math.abs(P.n - 2) < 0.01;
-        badge(newton ? 'Force en 1/r² : la trajectoire liée est une ellipse fermée' : 'Force en 1/rⁿ avec n ≠ 2 : l\'orbite ne se referme pas, elle précesse (rosette)', newton ? '' : 'critique');
-        info([['Exposant n de la force (1/rⁿ)', nb(P.n, 2)], ['Vitesse de lancement (orthoradiale)', nb(P.al, 2) + ' vitesse circulaire'], ['Angle entre deux périastres', isFinite(prec) ? nb(prec / RAD, 1) + '°' : '—'], ['Avance du périastre par tour', isFinite(prec) ? moins(nb(prec / RAD - 360, 1)) + '°' : '—'], ['Remarque', 'hors programme : seules 1/r² et r donnent des orbites fermées']]);
+        badge(newton ? 'Force en 1/r² : la trajectoire liée est une ellipse fermée' : 'Force en 1/rⁿ avec n ≠ 2 : l\'orbite ne se referme pas, elle précesse (rosette)', '');
+        info([['Exposant n de la force (1/rⁿ)', nb(P.n, 2)], ['Vitesse de lancement (orthoradiale)', nb(P.al, 2) + ' vitesse circulaire'], ['Angle entre deux périastres', cercle ? 'orbite circulaire' : isFinite(prec) ? nb(prec / RAD, 1) + '°' : '—'], ['Avance du périastre par tour', isFinite(prec) ? (prec / RAD - 360 >= 0.05 ? '+' : '') + moins(nb(prec / RAD - 360, 1)) + '°' : '—'], ['Remarque', 'hors programme : seules 1/r² et r donnent des orbites fermées']]);
         dessiner.etat = { mode, prec };
       }
     }
@@ -226,8 +291,8 @@
 
     document.querySelectorAll('#cc-simu [data-cc-mode]').forEach(b => b.addEventListener('click', () => {
       mode = b.dataset.ccMode; cle = '';
-      // valeurs de départ propres au cas (une orbite liée qui précesse nettement)
-      const D = { loi: { al: 0.8, n: 2.3 }, lancement: { al: 1.2 }, epeff: { al: 1.2 } }[mode] || {};
+      // valeurs de départ propres au cas (une orbite liée qui précesse nettement ; l'orbite géostationnaire)
+      const D = { loi: { al: 0.8, n: 2.3 }, lancement: { al: 1.2 }, epeff: { al: 1.2 }, satellites: { h: 939 } }[mode] || {};
       Object.keys(D).forEach(c => { const e = $(c); if(e && +e.value !== D[c]){ e.value = D[c]; } });
       document.querySelectorAll('#cc-simu [data-cc-mode]').forEach(x => x.classList.toggle('active', x === b));
       TOUS.forEach(c => { const el = $(c + '-ctrl'); if(el) el.style.display = CTRL[mode].includes(c) ? '' : 'none'; });
