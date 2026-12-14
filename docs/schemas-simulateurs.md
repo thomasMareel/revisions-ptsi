@@ -192,6 +192,12 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
   (`mecpt`, simulateur réécrit), « Équilibres et force » (`energie`, avec le schéma `eme-lecture` du §12),
   « Énergie » (`oscill`), « Pendule simple » (`mcinc`, simulateur réécrit), « Satellites terrestres » (`chcentral`) ;
   `mvtsolide` refait (scène et deux graphes). Détail : `docs/historique-contenu.md` › « Lot PC-3 ».
+- Régénération de la 1ʳᵉ année, lot PC-4 (v160) : cas ajoutés « Échelle mésoscopique » (`thermo1`, équation d'état
+  du diazote ajustée sur les données de référence pour l'écart au gaz parfait), transformation « brutale, calorifugée »
+  et découpage en tranches (`thermo2`), « isotherme brutale » et bilans d'entropie en barres (`thermo3`), cas ouverts
+  sur les exemples du cours (`machines`), table de saturation jusqu'au point critique, pression réglable et glaçon
+  à température réglable (`changement`) ; schémas `flu-flottaison` (`fluides`) et `fd-vidange` (`fluiddyn`, lecture
+  de la vidange) refaits. Détail : `docs/historique-contenu.md` › « Lot PC-4 ».
 - Lot « électrocinétique et signaux » (1ʳᵉ année), v143 :
   - `premierordre` : simulateur nouveau (RC, bobine et surtension, créneau, deux mailles) ; schémas
     « charge, tangente, 5τ » (§3) et « bilan d'énergie de la charge » (§8) ;
