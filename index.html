@@ -7408,7 +7408,7 @@ window.__rendreFocus = function(op, repli){
 <section class="panel" id="th2-simu">
 <div class="sim-wrapper">
   <h2>Simulateur — Premier principe</h2>
-  <p class="lead">Le premier principe en quatre situations : une transformation d'un gaz parfait dans le diagramme de Clapeyron (isotherme, isobare, isochore, adiabatique réversible ou brutale), un cycle (ΔU = 0, travail égal à l'opposé de l'aire), un mélange dans un calorimètre, et le chauffage d'une masse d'eau avec pertes thermiques (premier principe en puissance).</p>
+  <p class="lead">Le premier principe en quatre situations : une transformation d'un gaz parfait dans le diagramme de Clapeyron (isotherme, isobare, isochore, adiabatique réversible, ou brutale au contact d'un thermostat ou dans un cylindre calorifugé), avec le calcul du travail par découpage en tranches, un cycle (ΔU = 0, travail égal à l'opposé de l'aire), un mélange dans un calorimètre, et le chauffage d'une masse d'eau avec pertes thermiques (premier principe en puissance).</p>
   <div class="mode-switch">
     <button class="active" data-th2-mode="trans">Transformation</button>
     <button data-th2-mode="cycle">Cycle</button>
@@ -7424,7 +7424,8 @@ window.__rendreFocus = function(op, repli){
         <option value="isobare">isobare</option>
         <option value="isochore">isochore</option>
         <option value="adiab">adiabatique réversible</option>
-        <option value="brutale">brutale, au contact d'un thermostat (P extérieure = P₂)</option>
+        <option value="brutale">brutale, avec un thermostat</option>
+        <option value="adbrut">brutale, calorifugée</option>
       </select>
     </div>
     <div class="control" id="th2-n-ctrl">
@@ -7456,6 +7457,11 @@ window.__rendreFocus = function(op, repli){
       <label for="th2-g" id="th2-g-lab">Rapport γ = Cp/Cv</label>
       <input type="range" id="th2-g" min="1.1" max="1.67" step="0.01" value="1.4">
       <span class="value" id="th2-g-val">1,40</span>
+    </div>
+    <div class="control" id="th2-N-ctrl">
+      <label for="th2-N" id="th2-N-lab">Découpage du travail en tranches</label>
+      <input type="range" id="th2-N" min="0" max="20" step="1" value="0">
+      <span class="value" id="th2-N-val">aucun</span>
     </div>
     <div class="control" id="th2-pa-ctrl" style="display:none">
       <label for="th2-pa" id="th2-pa-lab">Pression de l'isobare 1 → 2</label>
@@ -7513,12 +7519,12 @@ window.__rendreFocus = function(op, repli){
       <span class="value" id="th2-m-val">1,00 kg</span>
     </div>
     <div class="control" id="th2-hS-ctrl" style="display:none">
-      <label for="th2-hS" id="th2-hS-lab">Conductance des pertes hS</label>
+      <label for="th2-hS" id="th2-hS-lab">Conductance des pertes G</label>
       <input type="range" id="th2-hS" min="0" max="30" step="0.5" value="5">
       <span class="value" id="th2-hS-val">5,0 W/K</span>
     </div>
     <div class="control" id="th2-Te-ctrl" style="display:none">
-      <label for="th2-Te" id="th2-Te-lab">Température de l'air</label>
+      <label for="th2-Te" id="th2-Te-lab">Température ambiante T<sub>a</sub></label>
       <input type="range" id="th2-Te" min="-10" max="40" step="1" value="20">
       <span class="value" id="th2-Te-val">20 °C</span>
     </div>
@@ -7531,7 +7537,7 @@ window.__rendreFocus = function(op, repli){
     <div><span class="lbl" id="th2-l4">—</span><span id="th2-i4">—</span></div>
     <div><span class="lbl" id="th2-l5">—</span><span id="th2-i5">—</span></div>
   </div>
-  <p class="notice">Convention : travail et transfert thermique sont comptés reçus par le système. \(\Delta U = W + Q\), \(W = -\int P_{\text{ext}}\,\mathrm dV\) (§3) ; gaz parfait : \(\Delta U = nC_{v,m}\Delta T\), \(\Delta H = nC_{p,m}\Delta T\), \(C_{v,m} = \frac{R}{\gamma - 1}\) (§5). Adiabatique réversible : \(PV^\gamma\) constant (loi de Laplace, §6). Calorimétrie (§8) : évolution monobare d'un système isolé, \(\Delta H = 0\) ; les courbes de température n'ont que l'allure d'une évolution réelle. Puissance (§9) : \(mc\frac{\mathrm dT}{\mathrm dt} = \mathcal P - hS(T - T_{\text{air}})\).</p>
+  <p class="notice">Convention : travail et transfert thermique sont comptés reçus par le système. \(\Delta U = W + Q\), \(W = -\int P_{\text{ext}}\,\mathrm dV\) (§3) ; découpage : sur une tranche de volume, \(P\) presque constante et \(\delta W \approx -P\,\Delta V\). Gaz parfait : \(\Delta U = nC_{V,m}\Delta T\), \(\Delta H = nC_{P,m}\Delta T\), \(C_{V,m} = \frac{R}{\gamma - 1}\) (§5). Adiabatique réversible : \(PV^\gamma\) constant (loi de Laplace, §5). Brutale (§6) : seule compte la pression extérieure, \(W = -P_2(V_2 - V_1)\) ; dans un cylindre calorifugé, \(Q = 0\) et le premier principe donne l'état final. Calorimétrie (§8) : évolution monobare d'un système calorifugé, \(\Delta H = 0\) ; les courbes de température n'ont que l'allure d'une évolution réelle. Puissance (§9) : \(mc\frac{\mathrm dT}{\mathrm dt} = \mathcal P - G\,(T - T_a)\).</p>
 </div>
 </section>
 
@@ -26264,22 +26270,22 @@ const thermo1Flash = makeFlash(thermo1Cards,'thermo1','thermo1-flash-content','t
 
 const th2Cards = [
   {q:"Comment définit-on une transformation isobare ? Et monobare ?", a:"Isobare : la pression du SYSTÈME reste constante. Monobare : la pression EXTÉRIEURE reste constante. Les deux coïncident à l'équilibre mécanique."},
-  {q:"Comment définit-on une transformation adiabatique ?", a:"Une transformation dans laquelle il n'y a aucun échange de chaleur : Q = 0. Peut être due à des parois calorifugées ou à une transformation très rapide."},
+  {q:"Comment définit-on une transformation adiabatique ?", a:"Une transformation sans transfert thermique : Q = 0. Parois calorifugées, ou transformation trop rapide pour que les transferts thermiques aient le temps de se faire."},
   {q:"Comment définit-on une transformation cyclique et quelle en est la conséquence ?", a:"La transformation cyclique revient à l'état initial. Conséquence : ΔU = 0 et ΔH = 0, puisque U et H sont des fonctions d'état."},
   {q:"Quelle est la différence entre une transformation quasi-statique et une transformation réversible ?", a:"Toute transformation réversible est quasi-statique. La réciproque est fausse : une transformation peut être quasi-statique mais irréversible (ex : glissement avec frottements)."},
   {q:"Qu'est-ce qu'un thermostat ?", a:"Un système dont la capacité thermique est infiniment grande devant celle du système étudié : il échange de l'énergie thermique sans que sa température varie."},
   {q:"Quelle est la convention de signe pour W et Q en thermodynamique ?", a:"Convention algébrique du point de vue du système : W > 0 et Q > 0 signifient que l'énergie est REÇUE par le système. W < 0 ou Q < 0 : énergie fournie par le système."},
-  {q:"Quels sont les trois modes de transfert thermique ?", a:"Conduction (diffusion d'agitation sans transport de matière), convection (transport de chaleur par déplacement de matière), rayonnement (onde électromagnétique thermique)."},
-  {q:"Quel est l'énoncé du premier principe pour un système fermé macroscopiquement au repos ?", a:"ΔU = W + Q. La variation d'énergie interne est égale à la somme du travail et de la chaleur échangés avec le milieu extérieur."},
+  {q:"Quels sont les trois modes de transfert thermique ?", a:"Conduction (agitation transmise de proche en proche, sans déplacement de matière), convection (énergie emportée par un mouvement d'ensemble du fluide), rayonnement (ondes électromagnétiques, même dans le vide)."},
+  {q:"Quel est l'énoncé du premier principe pour un système fermé macroscopiquement au repos ?", a:"ΔU = W + Q. La variation d'énergie interne est égale à la somme du travail et du transfert thermique reçus du milieu extérieur."},
   {q:"Sous quelle forme infinitésimale s'écrit le premier principe ?", a:"dU = δW + δQ. La notation d (différentielle exacte) pour dU, et δ (petite quantité inexacte, dépendant du chemin) pour δW et δQ."},
   {q:"Quelle est l'expression du travail élémentaire des forces de pression ?", a:"δW = −P_ext·dV. Le signe moins vient de la convention : si dV > 0 (détente), le système fournit du travail donc W < 0."},
-  {q:"Comment calculer W pour une transformation isotherme quasi-statique d'un gaz parfait ?", a:"W = −nRT₀·ln(V₂/V₁) = −nRT₀·ln(P₁/P₂). On utilise P = nRT₀/V pour intégrer −∫P dV."},
+  {q:"Comment calculer W pour une transformation isotherme quasi-statique d'un gaz parfait ?", a:"\\( W = -nRT_0\\ln\\dfrac{V_2}{V_1} \\), soit aussi \\( -nRT_0\\ln\\dfrac{P_1}{P_2} \\). On intègre \\( -\\int P\\,\\mathrm{d}V \\) avec \\( P = nRT_0/V \\)."},
   {q:"Comment calculer W pour une transformation isochore ?", a:"W = 0, car dV = 0 tout au long de la transformation."},
-  {q:"Comment calculer W pour une transformation adiabatique d'un gaz parfait ?", a:"W = ΔU = C_V·ΔT = [nR/(γ−1)]·(T_f − T_i). On utilise Q = 0 dans ΔU = W + Q."},
+  {q:"Comment calculer W pour une transformation adiabatique d'un gaz parfait ?", a:"\\( Q = 0 \\), donc \\( W = \\Delta U = C_V\\,(T_f - T_i) \\), avec \\( C_V = \\dfrac{nR}{\\gamma - 1} \\). Valable que la transformation soit réversible ou brutale ; seul le calcul de \\( T_f \\) change (Laplace, ou premier principe avec \\( W = -P_{\\text{ext}}\\,\\Delta V \\))."},
   {q:"Comment interpréter le travail W dans le diagramme de Clapeyron (P, V) ?", a:"W = −(aire algébrique sous la courbe). En détente (V croissant) : W < 0, le système fournit du travail. En compression : W > 0, le système reçoit du travail."},
   {q:"Dans un cycle parcouru dans le sens horaire dans le diagramme de Clapeyron, le système est-il moteur ou récepteur ?", a:"Sens horaire → W_cycle < 0 → le gaz fournit du travail → système MOTEUR (moteur thermique). Sens trigonométrique → système RÉCEPTEUR."},
   {q:"Comment se définit l'enthalpie H ?", a:"H = U + PV. C'est une fonction d'état, extensive, exprimée en joules."},
-  {q:"Quel est l'énoncé du 1er principe en transformation monobare (avec équilibre mécanique et sans autre travail) ?", a:"ΔH = Q. La variation d'enthalpie est égale à la chaleur échangée lors d'une transformation monobare."},
+  {q:"Quel est l'énoncé du 1er principe en transformation monobare (avec équilibre mécanique et sans autre travail) ?", a:"ΔH = Q. La variation d'enthalpie est égale au transfert thermique reçu lors d'une transformation monobare."},
   {q:"À quelle condition utilise-t-on ΔU = Q et à quelle condition ΔH = Q ?", a:"\\( \\Delta U = Q \\) pour une transformation ISOCHORE sans autre travail (\\( W = 0 \\)). \\( \\Delta H = Q \\) pour une transformation MONOBARE (pression extérieure constante) avec équilibre mécanique dans l'état initial et dans l'état final, sans autre travail que celui des forces de pression."},
   {q:"Quelle est l'expression de H pour un gaz parfait monoatomique ?", a:"H = U + PV = (3/2)nRT + nRT = (5/2)nRT. On utilise PV = nRT pour le gaz parfait."},
   {q:"Qu'est-ce que la deuxième loi de Joule pour les gaz parfaits ?", a:"H ne dépend que de T pour un gaz parfait (comme U). Donc lors d'une transformation isotherme d'un GP : ΔH = 0 ET ΔU = 0."},
@@ -26288,13 +26294,13 @@ const th2Cards = [
   {q:"Que vaut C_P pour un gaz parfait monoatomique ? Pour un GPD ?", a:"GPM : C_P = (5/2)nR. GPD : C_P = (7/2)nR. (Mayer : C_P = C_V + nR avec C_V = (3/2)nR ou (5/2)nR.)"},
   {q:"Comment définit-on le coefficient γ et quelles sont ses valeurs pour GPM et GPD ?", a:"γ = C_P/C_V. GPM : γ = 5/3 ≈ 1,67. GPD : γ = 7/5 = 1,4.", cat:'form'},
   {q:"Comment exprimer C_V et C_P en fonction de γ, n et R ?", a:"C_V = nR/(γ−1) et C_P = γnR/(γ−1). Ces expressions évitent de mémoriser les valeurs pour chaque type de gaz."},
-  {q:"Énoncer les trois relations de Laplace pour une transformation adiabatique et quasi-statique d'un GP.", a:"TV^(γ−1) = cste₁, PV^γ = cste₂, P^(1−γ)T^γ = cste₃. Ces trois relations sont équivalentes deux à deux (choisir celle adaptée aux données)."},
+  {q:"Énoncer les trois relations de Laplace pour une transformation adiabatique et réversible d'un GP.", a:"\\( PV^\\gamma = \\text{cste} \\), \\( TV^{\\gamma - 1} = \\text{cste} \\) et \\( T^\\gamma P^{1-\\gamma} = \\text{cste} \\) (trois constantes différentes). Elles sont équivalentes : on choisit celle adaptée aux données."},
   {q:"À quelles conditions les relations de Laplace sont-elles valables ?", a:"Gaz parfait de \\( \\gamma \\) constant, transformation adiabatique (\\( Q = 0 \\)) ET réversible (quasi statique, sans frottement). Si une condition manque (compression brutale, gaz qui échange de la chaleur), on n'écrit que le premier principe."},
   {q:"Qu'est-ce que la détente de Joule-Gay-Lussac et quel est son résultat ?", a:"Détente dans le vide d'une enceinte rigide et calorifugée : \\( W = 0 \\), \\( Q = 0 \\), donc \\( \\Delta U = 0 \\) (détente isoénergétique). Pour un gaz parfait, \\( \\Delta T = 0 \\). Pour un gaz réel, la température varie un peu (en général, léger refroidissement)."},
   {q:"Qu'est-ce que la détente de Joule-Thomson et quel est son résultat ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : écoulement à travers une paroi poreuse entre deux pressions constantes, enceinte adiabatique. On montre ΔH = 0 (détente isenthalpique). Pour un GP : ΔT = 0. Pour un gaz réel : ΔT peut être ≠ 0."},
   {q:"Comment définit-on la valeur en eau μ d'un calorimètre ?", a:"μ est la masse d'eau équivalente du calorimètre : C_calo = μ·c_eau. Ordre de grandeur : μ ≈ 50 g."},
-  {q:"Quelle est l'équation du bilan enthalpique dans une expérience de calorimétrie ?", a:"ΔH_total = 0 (transformation adiabatique + monobare). Soit : (m₀ + μ)·c_eau·(T_f − T₀) + m·c_métal·(T_f − T₁) = 0."},
-  {q:"Que valent ΔU et ΔH pour un gaz parfait lors d'une transformation cyclique ?", a:"ΔU = 0 et ΔH = 0 (fonctions d'état, état final = état initial). Donc W + Q = 0 : le travail fourni est exactement compensé par la chaleur reçue."},
+  {q:"Quelle est l'équation du bilan enthalpique dans une expérience de calorimétrie ?", a:"\\( \\Delta H = 0 \\) pour l'ensemble, calorifugé et monobare : la somme de \\( (m_0 + \\mu)\\,c_{\\text{eau}}(T_f - T_0) \\) (eau et calorimètre) et de \\( m\\,c_{\\text{métal}}(T_f - T_1) \\) (métal) est nulle."},
+  {q:"Que valent ΔU et ΔH pour un gaz parfait lors d'une transformation cyclique ?", a:"ΔU = 0 et ΔH = 0 (fonctions d'état, état final = état initial). Donc W + Q = 0 : le travail fourni est exactement compensé par le transfert thermique reçu."},
   {q:"Ordre de grandeur de la capacité thermique massique de l'eau liquide ?", a:"\\( c_{\\text{eau}} \\approx 4{,}18\\ \\text{kJ·K}^{-1}\\text{·kg}^{-1} \\) : 4,18 kJ pour chauffer 1 kg d'eau de 1 K. C'est l'une des plus grandes ; métaux : quelques centaines de \\( \\text{J·K}^{-1}\\text{·kg}^{-1} \\) (fer 450, aluminium 900).", cat:'val'},
 {q:"Travail reçu par un gaz lors d'une transformation monobare, même brutale ?", a:"\\( W = -P_{\\text{ext}}\\,(V_f - V_i) \\) : c'est la pression extérieure, constante, qui compte, pas celle du gaz (non définie pendant une transformation brutale).", cat:'form'},
 {q:"Premier principe pour un système fermé qui n'est pas au repos ?", a:"\\( \\Delta U + \\Delta E_c = W + Q \\), où \\( W \\) est le travail de toutes les forces extérieures (on peut aussi compter l'énergie potentielle de pesanteur avec le système : \\( \\Delta U + \\Delta E_c + \\Delta E_p = W + Q \\), le poids étant alors exclu de \\( W \\)).", cat:'form'},
@@ -26308,7 +26314,11 @@ const th2Cards = [
 {q:"Principe de la méthode électrique en calorimétrie ?", a:"Une résistance fournit au contenu du calorimètre le travail électrique \\( W_e = UI\\,\\Delta t \\) ; calorifugé et monobare : \\( \\Delta H = W_e \\), soit \\( \\left(\\sum_k m_kc_k + \\mu\\,c_{\\text{eau}}\\right)\\Delta T = W_e \\). On en tire une capacité thermique inconnue."},
 {q:"Premier principe en puissance pour une phase condensée chauffée qui perd de l'énergie ?", a:"Entre \\( t \\) et \\( t + \\mathrm{d}t \\) : \\( C\\,\\dfrac{\\mathrm{d}T}{\\mathrm{d}t} = \\mathcal P - \\mathcal P_{\\text{pertes}} \\). Avec des pertes \\( G(T - T_a) \\) : constante de temps \\( \\tau = C/G \\), température limite \\( T_a + \\mathcal P/G \\).", cat:'form'},
 {q:"Énergie pour chauffer \\( 150\\ \\text{L} \\) d'eau de 15 °C à 40 °C (un bain) ?", a:"\\( Q = mc\\,\\Delta T = 150\\times4{,}18\\times25 \\approx 15{,}7\\ \\text{MJ} \\), soit environ 4,4 kWh.", cat:'val'},
-{q:"Capacités thermiques massiques de l'air, gaz parfait diatomique ?", a:"\\( c_V = \\dfrac{5R}{2M} \\approx 0{,}72 \\) et \\( c_P = \\dfrac{7R}{2M} \\approx 1{,}0\\ \\text{kJ·K}^{-1}\\text{·kg}^{-1} \\) (\\( M = 29\\ \\text{g·mol}^{-1} \\)), quatre fois moins que l'eau par kilogramme.", cat:'val'}
+{q:"Capacités thermiques massiques de l'air, gaz parfait diatomique ?", a:"\\( c_v = \\dfrac{5R}{2M} \\approx 0{,}72 \\) et \\( c_p = \\dfrac{7R}{2M} \\approx 1{,}0\\ \\text{kJ·K}^{-1}\\text{·kg}^{-1} \\) (\\( M = 29\\ \\text{g·mol}^{-1} \\)), quatre fois moins que l'eau par kilogramme.", cat:'val'},
+{q:"Que signifie « l'énergie interne est extensive », et à quoi cela sert-il ?", a:"\\( U \\) d'un système composé est la somme des énergies internes de ses parties (de même pour \\( H \\)) : pour un calorimètre contenant de l'eau et un métal, \\( \\Delta H = \\sum_k \\Delta H_k \\). On écrit un seul bilan pour tout l'ensemble, sans calculer les échanges entre ses parties."},
+{q:"Combien de joules vaut \\( 1\\ \\text{bar·L} \\) ?", a:"\\( 1\\ \\text{bar·L} = 10^5\\ \\text{Pa}\\times10^{-3}\\ \\text{m}^3 = 100\\ \\text{J} \\) : un gaz qui se détend de 1 L contre 1 bar fournit 100 J de travail.", cat:'val'},
+{q:"Comment calculer le travail quand la pression extérieure varie pendant la transformation ?", a:"On découpe en tranches de volume assez fines pour que \\( P_{\\text{ext}} \\) y soit presque constante : \\( \\delta W = -P_{\\text{ext}}\\,\\mathrm{d}V \\) sur chacune, puis on somme (intégrale, ou aire sous la courbe dans le diagramme de Clapeyron). Si \\( P_{\\text{ext}} \\) est affine en \\( V \\), c'est l'aire d'un trapèze."},
+{q:"Bilan d'enthalpie quand un corps change d'état (glaçon qui fond dans un calorimètre) ?", a:"On ajoute le terme \\( m\\,\\Delta h_{12} \\) du changement d'état : \\( \\sum_k m_kc_k\\,\\Delta T_k + m\\,\\Delta h_{12} = Q \\), nul dans un calorimètre. Fusion de la glace : \\( \\Delta h_{\\text{fus}} \\approx 334\\ \\text{kJ·kg}^{-1} \\), autant que pour chauffer 1 kg d'eau de 0 à 80 °C.", cat:'form'}
 ];
 
 const th2Flash = makeFlash(th2Cards,'th2','th2-flash-content','th2-flash-prog','th2-stats');
