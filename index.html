@@ -7204,7 +7204,7 @@ window.__rendreFocus = function(op, repli){
 <section class="panel" id="ce-simu">
 <div class="sim-wrapper">
   <h2>Simulateur — Changements d'état de l'eau</h2>
-  <p class="lead">L'eau dans quatre situations du cours : la courbe d'échauffement de la glace à la vapeur (paliers), une compression isotherme qui traverse le palier de liquéfaction dans le diagramme (P, v), un tube scellé chauffé à volume constant (le liquide remplit le tube ou disparaît selon le remplissage), et le bilan d'un glaçon plongé dans de l'eau.</p>
+  <p class="lead">L'eau dans quatre situations du cours : la courbe d'échauffement de la glace à la vapeur sous une pression choisie (paliers, §7 et §8), une isotherme qui traverse le palier de liquéfaction dans le diagramme (P, v) (§4), un tube scellé chauffé à volume constant, où le liquide remplit le tube ou disparaît selon le remplissage (§6 et §12), et le bilan d'un glaçon plongé dans de l'eau (§8 et §10).</p>
   <div class="mode-switch">
     <button class="active" data-ce-mode="chauffage">Courbe d'échauffement</button>
     <button data-ce-mode="palier">Palier (P, v)</button>
@@ -7223,6 +7223,11 @@ window.__rendreFocus = function(op, repli){
       <input type="range" id="ce-Pw" min="0.5" max="5" step="0.1" value="1">
       <span class="value" id="ce-Pw-val">1,0 kW</span>
     </div>
+    <div class="control" id="ce-P-ctrl">
+      <label for="ce-P" id="ce-P-lab">Pression (constante)</label>
+      <input type="range" id="ce-P" min="0.2" max="5" step="0.001" value="1.013">
+      <span class="value" id="ce-P-val">1,013 bar</span>
+    </div>
     <div class="control" id="ce-T-ctrl" style="display:none">
       <label for="ce-T" id="ce-T-lab">Température</label>
       <input type="range" id="ce-T" min="20" max="370" step="1" value="100">
@@ -7239,9 +7244,14 @@ window.__rendreFocus = function(op, repli){
       <span class="value" id="ce-v0-val">2,00 L/kg</span>
     </div>
     <div class="control" id="ce-mg-ctrl" style="display:none">
-      <label for="ce-mg" id="ce-mg-lab">Masse du glaçon (à 0 °C)</label>
+      <label for="ce-mg" id="ce-mg-lab">Masse du glaçon</label>
       <input type="range" id="ce-mg" min="1" max="200" step="1" value="30">
       <span class="value" id="ce-mg-val">30 g</span>
+    </div>
+    <div class="control" id="ce-Tg-ctrl" style="display:none">
+      <label for="ce-Tg" id="ce-Tg-lab">Température du glaçon</label>
+      <input type="range" id="ce-Tg" min="-30" max="0" step="1" value="0">
+      <span class="value" id="ce-Tg-val">0 °C</span>
     </div>
     <div class="control" id="ce-mw-ctrl" style="display:none">
       <label for="ce-mw" id="ce-mw-lab">Masse d'eau liquide</label>
@@ -7267,7 +7277,7 @@ window.__rendreFocus = function(op, repli){
     <div><span class="lbl" id="ce-l4">—</span><span id="ce-i4">—</span></div>
     <div><span class="lbl" id="ce-l5">—</span><span id="ce-i5">—</span></div>
   </div>
-  <p class="notice">Données de l'eau sous 1 atm (§7) : capacités thermiques massiques 2,06 (glace), 4,18 (liquide), 2,03 (vapeur) \(\text{kJ·kg}^{-1}\text{·K}^{-1}\) ; \(\Delta h_{\text{fus}} = 334\ \text{kJ·kg}^{-1}\), \(\Delta h_{\text{vap}} = 2\,257\ \text{kJ·kg}^{-1}\). Pression de vapeur saturante : équation de Wagner et Pruss ; volumes massiques de saturation : tables usuelles ; dans le diagramme (P, v), la vapeur sèche est assimilée à un gaz parfait (§4). Tube scellé : titre \(x = \frac{v - v_L}{v_V - v_L}\) (règle des moments, §5).</p>
+  <p class="notice">Données de l'eau : capacités thermiques massiques 2,06 (glace), 4,18 (liquide) et 2,03 (vapeur) \(\text{kJ·kg}^{-1}\text{·K}^{-1}\), supposées constantes ; \(\Delta h_{\text{fus}} = 334\ \text{kJ·kg}^{-1}\) ; \(P_{\text{sat}}(T)\) par l'équation de Wagner et Pruss ; volumes massiques de saturation et \(\Delta h_{\text{vap}}(T)\) tirés des tables de l'eau et interpolés. Diagramme (P, v) : liquide de compressibilité constante (ordre de grandeur) ; vapeur sèche décrite par un gaz parfait corrigé, \(P = rT/(v + b)\), qui passe par le point V et rejoint le gaz parfait du §4 aux grands volumes. Tube scellé : titre par la règle des moments (§5) ; une fois le tube plein de liquide, pression estimée à +10 bar par kelvin ; vapeur sèche à volume fixé : pression proportionnelle à \(T\). Glaçon : calorimètre parfait, bilan \(\Delta H = 0\) (§8) et entropie créée (§10).</p>
 </div>
 </section>
 <section class="panel" id="ce-flash">
@@ -24451,46 +24461,51 @@ const mthCards = [
 const mthFlash = makeFlash(mthCards,'mth','mth-flash-content','mth-flash-prog','mth-stats');
 
 const ceCards = [
-  {q:"Qu'est-ce que le point triple ?",a:"Unique (T, P) où 3 phases coexistent. Eau : T=273,16 K, P=611 Pa."},
-  {q:"Qu'est-ce que le point critique ?",a:"Fin de la courbe de vaporisation. Au-delà : fluide supercritique (plus de distinction L/G)."},
-  {q:"Enthalpie massique de changement d'état Δh₁₂ : définition.",a:"Δh₁₂ = h₂ − h₁ (la « chaleur latente » L des anciens ouvrages) : énergie massique reçue lors d'un changement d'état 1 → 2 à T et P constants ; Q = m·Δh₁₂."},
-  {q:"Valeurs de Δh_fus et Δh_vap pour l'eau.",a:"Δh_fus = 334 kJ/kg. Δh_vap = 2257 kJ/kg à 100°C. Δh_vap ≫ Δh_fus.", cat:'form'},
-  {q:"Que se passe-t-il à T pendant un changement d'état ?",a:"T reste constante (palier isobare et isotherme). Toute l'énergie sert à réorganiser les liaisons."},
-  {q:"Formule de Clausius-Clapeyron intégrée.",a:"Hors programme (pour aller plus loin) : ln(P₂/P₁) = −(M·Δh_vap/R)·(1/T₂ − 1/T₁), avec M la masse molaire. T en kelvins.", cat:'form'},
-  {q:"Titre en vapeur x : définition.",a:"x = m_v/(m_l+m_v). x=0 : liquide saturant. x=1 : vapeur saturante."},
-  {q:"Règle des phases de Gibbs.",a:"Hors programme (pour aller plus loin) : v = C − φ + 2. C = constituants, φ = phases, v = variance.", cat:'form'},
-  {q:"Variance d'un corps pur en équilibre L-V.",a:"Hors programme (pour aller plus loin) : v = 1−2+2 = 1. Une variable libre (T ou P)."},
-  {q:"Variance au point triple.",a:"Hors programme (pour aller plus loin) : v = 0. Point unique, aucun degré de liberté."},
-  {q:"Qu'est-ce que la surfusion ?",a:"Liquide métastable en dessous de T_fusion. Un germe déclenche la cristallisation avec dégagement de chaleur."},
-  {q:"ΔG_vap à la T d'ébullition vaut ?",a:"Hors programme en PTSI (vu en 2ᵉ année) : 0. Condition d'équilibre thermodynamique entre les deux phases."},
-  {q:"Règle de Trouton.",a:"Hors programme (pour aller plus loin) : ΔS_vap = ΔH_vap/T_eb ≈ 88 J/(mol·K) pour liquides normaux. Eau : ≈ 109 (liaisons H)."},
-  {q:"Pourquoi Δh_vap ≫ Δh_fus ?",a:"Fusion : rompt une fraction des liaisons. Vaporisation : rompt presque toutes les liaisons intermoléculaires."},
-  {q:"CO₂ supercritique : application.",a:"Solvant vert pour extraction (café décaféiné). T_c = 31°C, P_c = 74 bar."},
-  {q:"Courbe de fusion de l'eau : particularité.",a:"Pente négative (dP/dT < 0). La glace fond sous pression. Anomalie due à ρ_glace < ρ_eau."},
-  {q:"Cuisson en altitude : pourquoi l'eau bout plus tôt ?",a:"P_atm plus faible → T_sat(P) plus basse → ébullition à moins de 100°C."},
-  {q:"Autocuiseur : principe.",a:"Fermeture → pression ↑ → T_ébullition > 100°C → cuisson plus rapide."},
-  {q:"Vapeur surchauffée vs vapeur saturante.",a:"Saturante : en équilibre avec le liquide (x=1). Surchauffée : T > T_sat(P), pas de gouttelettes."},
-  {q:"Enthalpie de vaporisation : comment la mesurer ?",a:"Par une méthode électrique : on fait bouillir de l'eau avec une résistance de puissance \\( \\mathcal P \\) et l'on mesure le débit \\( q \\) de masse vaporisée. Deux puissances éliminent les pertes : \\( \\Delta h_{\\text{vap}} = \\dfrac{\\mathcal P_2 - \\mathcal P_1}{q_2 - q_1} \\). Hors programme : pente du graphe de \\( \\ln P_{\\text{sat}} \\) en fonction de \\( 1/T \\) (Clausius-Clapeyron)."},
-  {q:"À P < P_triple : quel changement d'état se produit ?",a:"Sublimation (solide → gaz directement), sans passer par la phase liquide."},
-  {q:"Fraction de glace formée par cristallisation d'eau en surfusion à −ΔT.",a:"x ≈ c_eau·ΔT/Δh_fus. L'énergie libérée par la solidification réchauffe le système jusqu'à 0°C."},
-  {q:"Pression de vapeur saturante P_sat(T) : comment varie-t-elle ?",a:"Augmente avec T (monotone). À T_eb : P_sat = P_atm."},
-  {q:"Chaleur nécessaire pour vaporiser 1 kg d'eau depuis 20°C.",a:"Q = m·c·ΔT + m·Δh_vap = 1×4180×80 + 1×2257000 ≈ 2591 kJ. Vaporisation domine."},
-  {q:"Condensation : exothermique ou endothermique ?",a:"Exothermique. Libère Δh_vap par kg. Inverse de la vaporisation."},
+  {q:"Qu'est-ce que le point triple ?", a:"L'unique couple \\( (T, P) \\) où le solide, le liquide et la vapeur coexistent à l'équilibre. Eau : \\( T = 273{,}16\\ \\text{K} \\) (0,01 °C) et \\( P = 611\\ \\text{Pa} \\).", cat:'val'},
+  {q:"Qu'est-ce que le point critique ?", a:"L'extrémité de la courbe de vaporisation (eau : 374 °C et 221 bar). Au-delà de \\( T_c \\) et \\( P_c \\), on ne distingue plus le liquide de la vapeur : c'est le domaine du fluide supercritique."},
+  {q:"Enthalpie massique de changement d'état Δh₁₂ : définition.", a:"\\( \\Delta h_{12}(T) = h_2(T) - h_1(T) \\) : enthalpie massique reçue par le corps pur qui passe de la phase 1 à la phase 2 sous \\( T \\) et \\( P_{12}(T) \\) constantes (l'ancienne « chaleur latente » \\( L \\)). Pour une transformation monobare : \\( Q = m\\,\\Delta h_{12} \\).", cat:'form'},
+  {q:"Valeurs des enthalpies de fusion et de vaporisation de l'eau ?", a:"\\( \\Delta h_{\\text{fus}} \\approx 334\\ \\text{kJ·kg}^{-1} \\) à 0 °C ; \\( \\Delta h_{\\text{vap}} \\approx 2\\,257\\ \\text{kJ·kg}^{-1} \\) à 100 °C (2 501 à 0,01 °C). La vaporisation demande près de sept fois plus d'énergie que la fusion.", cat:'val'},
+  {q:"Que se passe-t-il à T pendant un changement d'état ?", a:"Sous pression constante, elle reste égale à la température de changement d'état \\( T_{12}(P) \\) tant que les deux phases coexistent : palier isobare et isotherme, l'énergie reçue sert à changer d'état."},
+  {q:"Formule de Clausius-Clapeyron intégrée.", a:"Hors programme (pour aller plus loin) : \\( \\ln\\dfrac{P_2}{P_1} = -\\dfrac{M\\,\\Delta h_{\\text{vap}}}{R}\\left(\\dfrac{1}{T_2} - \\dfrac{1}{T_1}\\right) \\), avec \\( M \\) la masse molaire et \\( T \\) en kelvins (vapeur assimilée à un gaz parfait, \\( v_L \\ll v_V \\)).", cat:'form'},
+  {q:"Titre en vapeur x : définition.", a:"\\( x = \\dfrac{m_V}{m_L + m_V} \\), fraction massique de vapeur, entre 0 et 1 : \\( x = 0 \\) pour le liquide saturant (point L), \\( x = 1 \\) pour la vapeur saturante (point V).", cat:'form'},
+  {q:"Règle des phases de Gibbs.", a:"Hors programme (pour aller plus loin) : variance \\( \\mathcal V = C + 2 - \\varphi \\), avec \\( C \\) le nombre de constituants et \\( \\varphi \\) le nombre de phases.", cat:'form'},
+  {q:"Variance d'un corps pur en équilibre L-V.", a:"Hors programme (pour aller plus loin) : \\( \\mathcal V = 1 + 2 - 2 = 1 \\) : on choisit \\( T \\) ou \\( P \\), pas les deux, car \\( P = P_{\\text{sat}}(T) \\)."},
+  {q:"Variance au point triple.", a:"Hors programme (pour aller plus loin) : \\( \\mathcal V = 1 + 2 - 3 = 0 \\) : point unique du diagramme \\( (P, T) \\), aucun degré de liberté."},
+  {q:"Qu'est-ce que la surfusion ?", a:"État métastable d'un liquide refroidi sous sa température de fusion sans se solidifier. Un germe déclenche une cristallisation brutale ; l'énergie libérée réchauffe le mélange jusqu'à \\( T_{\\text{fus}} \\) (0 °C pour l'eau)."},
+  {q:"\\( \\Delta G_{\\text{vap}} \\) à la température d'ébullition vaut ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : \\( \\Delta G_{\\text{vap}} = \\Delta H_{\\text{vap}} - T\\,\\Delta S_{\\text{vap}} = 0 \\) : liquide et vapeur sont en équilibre (égalité des potentiels chimiques)."},
+  {q:"Règle de Trouton.", a:"Hors programme (pour aller plus loin) : \\( \\Delta S_{\\text{vap},m} = \\Delta H_{\\text{vap},m}/T_{\\text{éb}} \\), voisine de 85 à 88 J·K⁻¹·mol⁻¹ pour beaucoup de liquides non associés ; eau : environ 109, à cause des liaisons hydrogène."},
+  {q:"Pourquoi l'enthalpie de vaporisation est-elle bien plus grande que celle de fusion ?",a:"Fusion : rompt une fraction des liaisons. Vaporisation : rompt presque toutes les liaisons intermoléculaires."},
+  {q:"CO₂ supercritique : application.", a:"Solvant « vert » d'extraction (décaféination du café, arômes) : \\( T_c = 31\\ °\\text{C} \\) et \\( P_c = 74\\ \\text{bar} \\) sont faciles à atteindre, et il s'élimine sans résidu par simple détente."},
+  {q:"Courbe de fusion de l'eau : particularité.", a:"Pente négative : la glace est moins dense que l'eau liquide (\\( v_{\\text{glace}} \\gt v_{\\text{liquide}} \\)). Une hausse de pression abaisse la température de fusion, d'environ 0,007 K par bar seulement : la courbe est presque verticale."},
+  {q:"Cuisson en altitude : pourquoi l'eau bout plus tôt ?", a:"La pression atmosphérique y est plus faible ; l'eau bout quand \\( P_{\\text{sat}}(T) \\) atteint la pression extérieure, donc à une température plus basse : vers 84 °C au sommet du mont Blanc (0,55 bar)."},
+  {q:"Autocuiseur : principe.", a:"La soupape maintient la vapeur sous une pression supérieure à la pression atmosphérique (environ 1,9 bar absolu) ; l'eau bout quand \\( P_{\\text{sat}}(T) = P \\), vers 119 °C : la cuisson est plus rapide."},
+  {q:"Vapeur surchauffée vs vapeur saturante.", a:"Saturante : en équilibre avec son liquide, sous \\( P = P_{\\text{sat}}(T) \\) (point V, \\( x = 1 \\)). Sèche ou surchauffée : seule, avec \\( T \\gt T_{\\text{sat}}(P) \\), c'est-à-dire \\( P \\lt P_{\\text{sat}}(T) \\) : point à droite de la cloche."},
+  {q:"Enthalpie de vaporisation : comment la mesurer ?",a:"Par une méthode électrique : on fait bouillir de l'eau avec une résistance de puissance \\( \\mathcal P \\) et l'on mesure le débit \\( q \\) de masse vaporisée. Deux puissances éliminent les pertes : \\( \\Delta h_{\\text{vap}} = \\dfrac{\\mathcal P_2 - \\mathcal P_1}{q_2 - q_1} \\) (hors programme : pente du graphe de \\( \\ln P_{\\text{sat}} \\) en fonction de \\( 1/T \\), loi de Clausius-Clapeyron)."},
+  {q:"À \\( P \\lt P_{\\text{triple}} \\) : quel changement d'état se produit ?", a:"Sous \\( P_{\\text{triple}} \\), le liquide n'est jamais stable : le solide se sublime, il passe directement à l'état de vapeur. Exemples : glace carbonique sous 1 atm, lyophilisation."},
+  {q:"Fraction de glace formée par cristallisation d'eau en surfusion à −ΔT.", a:"\\( x = \\dfrac{c\\,\\Delta T}{\\Delta h_{\\text{fus}}} \\) (bilan \\( \\Delta H = 0 \\)) : l'énergie libérée par la solidification réchauffe le système jusqu'à 0 °C, où la cristallisation s'arrête. Eau à −10 °C : \\( x \\approx 12{,}5\\ \\% \\).", cat:'form'},
+  {q:"Pression de vapeur saturante \\( P_{\\text{sat}}(T) \\) : comment varie-t-elle ?", a:"Elle croît avec \\( T \\), de 611 Pa au point triple à 221 bar au point critique. Un liquide bout quand \\( P_{\\text{sat}}(T) \\) atteint la pression extérieure : 100 °C sous 1 atm pour l'eau."},
+  {q:"Transfert thermique \\( Q \\) pour vaporiser 1 kg d'eau prise à 20 °C, sous 1 atm ?", a:"Chemin fictif : \\( Q = m\\,c\\,(100 - 20) + m\\,\\Delta h_{\\text{vap}} \\), soit \\( Q \\approx 334 + 2\\,257 \\approx 2\\,591\\ \\text{kJ} \\) : la vaporisation compte pour 87 %."},
+  {q:"Liquéfaction (vapeur → liquide) : la vapeur reçoit-elle ou cède-t-elle de l'énergie ?", a:"Elle en cède : sous pression constante, \\( Q = -m\\,\\Delta h_{\\text{vap}} \\lt 0 \\) (inverse de la vaporisation). Au sens strict, « condensation » désigne le passage vapeur → solide, inverse de la sublimation."},
   {q:"Qu'est-ce que le diagramme de Clapeyron d'un corps pur ?", a:"Le graphe de la pression \\( P \\) en fonction du volume massique \\( v \\), où l'on trace des isothermes. La courbe de saturation en cloche (courbe d'ébullition à gauche, courbe de rosée à droite, point critique au sommet) délimite le domaine du mélange liquide + vapeur."},
 {q:"Allure d'une isotherme sous la température critique, dans le diagramme de Clapeyron ?", a:"Branche liquide presque verticale (liquide peu compressible), palier horizontal sous \\( P_{\\text{sat}}(T) \\) de \\( v_L \\) à \\( v_V \\), puis branche vapeur décroissante, proche d'une hyperbole loin de la cloche. Au-dessus de \\( T_c \\), plus de palier."},
 {q:"Volume massique d'un mélange liquide-vapeur de titre x ?", a:"\\( v = x\\,v_V + (1 - x)\\,v_L \\), par extensivité du volume ; de même pour \\( u \\), \\( h \\) et \\( s \\), les grandeurs des phases saturantes étant prises à la température du mélange.", cat:'form'},
 {q:"Règle des moments ?", a:"Sur le palier, \\( x = \\dfrac{v - v_L}{v_V - v_L} = \\dfrac{\\mathrm{LM}}{\\mathrm{LV}} \\), longueurs lues sur un diagramme (P, v) en échelle linéaire ; le point M est d'autant plus près de V que le mélange contient de vapeur.", cat:'form'},
 {q:"Relation entre entropie et enthalpie de changement d'état ?", a:"\\( \\Delta h_{12}(T) = T\\,\\Delta s_{12}(T) \\), soit \\( \\Delta s_{12} = \\Delta h_{12}/T \\), avec \\( T \\) en kelvins, température d'équilibre de la transition (le changement d'état à l'équilibre est réversible).", cat:'form'},
-{q:"Entropie de vaporisation de l'eau à 100 °C ?", a:"\\( \\Delta s_{\\text{vap}} = 2\\,257/373{,}15 \\approx 6{,}05\\ \\text{kJ·K}^{-1}\\text{·kg}^{-1} \\), soit \\( 109\\ \\text{J·K}^{-1}\\text{·mol}^{-1} \\) ; pour la fusion de la glace : \\( 334/273{,}15 \\approx 1{,}22\\ \\text{kJ·K}^{-1}\\text{·kg}^{-1} \\).", cat:'val'},
+{q:"Entropie massique de vaporisation \\( \\Delta s_{\\text{vap}} \\) de l\'eau à 100 °C ?", a:"\\( \\Delta s_{\\text{vap}} = 2\\,257/373{,}15 \\approx 6{,}05\\ \\text{kJ·K}^{-1}\\text{·kg}^{-1} \\), soit \\( 109\\ \\text{J·K}^{-1}\\text{·mol}^{-1} \\) ; pour la fusion de la glace : \\( 334/273{,}15 \\approx 1{,}22\\ \\text{kJ·K}^{-1}\\text{·kg}^{-1} \\).", cat:'val'},
 {q:"Quelles variables d'état choisir pour un corps pur diphasé ?", a:"Une température (ou une pression) et une variable de composition : le titre \\( x \\) ou le volume massique \\( v \\). Le couple \\( (P, T) \\) ne suffit pas, car \\( P = P_{\\text{sat}}(T) \\) dans tout l'état diphasé."},
-{q:"Point critique de l'eau ?", a:"\\( 374\\ °\\text{C} \\) ; \\( 221\\ \\text{bar} \\) ; \\( v_c \\approx 3{,}1\\ \\text{L·kg}^{-1} \\). Au-delà, plus de distinction entre liquide et vapeur : fluide supercritique.", cat:'val'},
-{q:"Volumes massiques de l'eau liquide et de la vapeur saturante à 100 °C ?", a:"\\( v_L \\approx 1{,}04\\ \\text{L·kg}^{-1} \\) et \\( v_V \\approx 1{,}67\\ \\text{m}^3\\text{·kg}^{-1} \\) : la vapeur occupe 1 600 fois plus de place. L'écart se réduit quand \\( T \\) monte, et s'annule au point critique.", cat:'val'},
+{q:"Point critique de l'eau ?", a:"374 °C ; 221 bar ; \\( v_c \\approx 3{,}1\\ \\text{L·kg}^{-1} \\). Au-delà, plus de distinction entre liquide et vapeur : fluide supercritique.", cat:'val'},
+{q:"Volumes massiques \\( v_L \\) et \\( v_V \\) de l\'eau liquide et de la vapeur saturante à 100 °C ?", a:"\\( v_L \\approx 1{,}04\\ \\text{L·kg}^{-1} \\) et \\( v_V \\approx 1{,}67\\ \\text{m}^3\\text{·kg}^{-1} \\) : la vapeur occupe 1 600 fois plus de place. L'écart se réduit quand \\( T \\) monte, et s'annule au point critique.", cat:'val'},
 {q:"Que devient un récipient rigide fermé contenant liquide et vapeur, quand on le chauffe ?", a:"\\( v \\) est fixé : verticale dans le diagramme (P, v). Si \\( v \\lt v_c \\), le liquide se dilate et remplit tout le récipient, puis la pression s'emballe ; si \\( v \\gt v_c \\), le liquide s'évapore entièrement ; si \\( v = v_c \\), le ménisque disparaît au point critique."},
 {q:"Enthalpie de sublimation au point triple ?", a:"\\( \\Delta h_{\\text{sub}} = \\Delta h_{\\text{fus}} + \\Delta h_{\\text{vap}} \\), car l'enthalpie est une fonction d'état ; pour l'eau : \\( 334 + 2\\,501 \\approx 2\\,835\\ \\text{kJ·kg}^{-1} \\).", cat:'form'},
 {q:"Comment l'enthalpie de vaporisation de l'eau varie-t-elle avec la température ?", a:"Elle diminue : \\( 2\\,501\\ \\text{kJ·kg}^{-1} \\) à 0,01 °C, \\( 2\\,257 \\) à 100 °C, \\( 1\\,940 \\) à 200 °C, et 0 au point critique, où liquide et vapeur deviennent identiques.", cat:'val'},
 {q:"Bilan calorimétrique avec changement d'état : quelle méthode ?", a:"\\( \\Delta H = 0 \\) pour le système (adiabatique, monobare). On suppose un état final, on calcule, on vérifie. Si l'hypothèse est contredite, l'état final est diphasé, à la température du changement d'état, et l'inconnue devient la masse qui a changé d'état."},
-{q:"Travail reçu par l'unité de masse qui se vaporise sous la pression de saturation ?", a:"\\( w = -P_{\\text{sat}}\\,(v_V - v_L) \\), aire du rectangle sous le palier du diagramme de Clapeyron. Eau à 100 °C : \\( w \\approx -169\\ \\text{kJ·kg}^{-1} \\), d'où \\( \\Delta u_{\\text{vap}} = \\Delta h_{\\text{vap}} + w \\approx 2\\,087\\ \\text{kJ·kg}^{-1} \\).", cat:'form'},
-{q:"Pourquoi un glaçon qui fond dans une pièce crée-t-il de l'entropie ?", a:"Il reçoit \\( Q \\) de la pièce, plus chaude : \\( S_{\\text{éch}} = Q/T_{\\text{pièce}} \\) est inférieure à sa variation d'entropie \\( \\Delta S \\), calculée sur un chemin réversible. \\( S_{\\text{créée}} = \\Delta S - S_{\\text{éch}} \\gt 0 \\) : le transfert thermique sous un écart de température est irréversible."}
+{q:"Travail reçu par l'unité de masse qui se vaporise sous la pression de saturation ?", a:"\\( w = -P_{\\text{sat}}\\,(v_V - v_L) \\), aire du rectangle sous le palier du diagramme de Clapeyron. Eau à 100 °C : \\( w \\approx -169\\ \\text{kJ·kg}^{-1} \\), d'où \\( \\Delta u_{\\text{vap}} = \\Delta h_{\\text{vap}} + w \\approx 2\\,088\\ \\text{kJ·kg}^{-1} \\).", cat:'form'},
+{q:"Pourquoi un glaçon qui fond dans une pièce crée-t-il de l'entropie ?", a:"Il reçoit \\( Q \\) de la pièce, plus chaude : \\( S_{\\text{éch}} = Q/T_{\\text{pièce}} \\) est inférieure à sa variation d'entropie \\( \\Delta S \\), calculée sur un chemin réversible. \\( S_{\\text{créée}} = \\Delta S - S_{\\text{éch}} \\gt 0 \\) : le transfert thermique sous un écart de température est irréversible."},
+  {q:"Pourquoi ne faut-il jamais fermer hermétiquement un récipient d'azote liquide ?", a:"En se vaporisant puis en se réchauffant, l'azote occupe environ 700 fois le volume du liquide. À 20 °C, au-dessus de sa température critique (\\( T_c = -147\\ °\\text{C} \\)), il ne peut plus rester liquide : dans un flacon fermé, la pression atteint des dizaines de bars et le fait éclater. On utilise un vase Dewar non bouché, dans un local ventilé."},
+  {q:"Pourquoi une brûlure par la vapeur d'eau est-elle plus grave qu'une brûlure par l'eau bouillante ?", a:"La vapeur qui se liquéfie sur la peau lui cède d'abord \\( \\Delta h_{\\text{vap}} \\approx 2\\,257\\ \\text{J·g}^{-1} \\), puis l'eau formée refroidit : environ 2,5 kJ par gramme jusqu'à 37 °C, près de dix fois plus qu'un gramme d'eau à 100 °C (0,26 kJ)."},
+  {q:"Bilan d'énergie d'un changement d'état dans un récipient rigide ?", a:"Volume constant : \\( W = 0 \\) et \\( Q = \\Delta U \\), et non \\( \\Delta H \\). On calcule \\( \\Delta U \\) sur un chemin fictif, avec \\( \\Delta u_{12} = \\Delta h_{12} - P_{12}(T)\\,(v_2 - v_1) \\) ; eau à 100 °C : \\( \\Delta u_{\\text{vap}} \\approx 2\\,088\\ \\text{kJ·kg}^{-1} \\).", cat:'form'},
+  {q:"On injecte une masse \\( m \\) d'eau dans une enceinte rigide vide de volume \\( V \\), maintenue à la température \\( T \\). Comment prévoir l'état final ?", a:"On compare \\( v = V/m \\) aux volumes massiques des phases saturantes à \\( T \\) : si \\( v \\ge v_V(T) \\), toute l'eau se vaporise : vapeur sèche, sous \\( P \\le P_{\\text{sat}}(T) \\) ; si \\( v_L \\lt v \\lt v_V \\), mélange sous \\( P_{\\text{sat}}(T) \\), de titre donné par la règle des moments."},
+  {q:"Où se placent les phases dans les diagrammes \\( (P, T) \\) et \\( (P, v) \\) ?", a:"Dans \\( (P, T) \\) : solide aux basses températures, liquide aux fortes pressions, vapeur aux basses pressions ; les trois courbes d'équilibre se rejoignent au point triple. Dans \\( (P, v) \\) : liquide à gauche de la cloche, vapeur à droite, mélange liquide + vapeur dessous ; au-delà de l'isotherme critique, fluide supercritique."}
 ];
 const ceFlash = makeFlash(ceCards,'ce','ce-flash-content','ce-flash-prog','ce-stats');
 
