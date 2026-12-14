@@ -28,12 +28,12 @@
       // pont salin
       el('path', { d: `M ${bx1 + bw - 30} ${by + 60} L ${bx1 + bw - 30} ${by - 10} L ${bx2 + 30} ${by - 10} L ${bx2 + 30} ${by + 60}`, class: 'sk-muted', fill: 'none', 'stroke-width': 10, opacity: 0.4 });
       // circuit extérieur, voltmètre
-      const yv = 70; el('polyline', { points: I.pts([[e1, by - 30], [e1, yv], [e2, yv], [e2, by - 30]]), class: 'sk-ink', fill: 'none', 'stroke-width': 1.6 });
+      const yv = 82; el('polyline', { points: I.pts([[e1, by - 30], [e1, yv], [e2, yv], [e2, by - 30]]), class: 'sk-ink', fill: 'none', 'stroke-width': 1.6 });
       el('circle', { cx: (e1 + e2) / 2, cy: yv, r: 20, class: 'sk-ink fl-paper', 'stroke-width': 1.6 }); texte(f.svg, (e1 + e2) / 2, yv + 5, 'V', { class: 'lab-b', 'text-anchor': 'middle' });
       el('line', { x1: e1 + 30, y1: yv - 12, x2: e1 + 80, y2: yv - 12, class: 'sk-accent2', 'stroke-width': 2, 'marker-end': 'url(#sk-arrow-accent2)' }); texte(f.svg, e1 + 55, yv - 18, 'électrons', { class: 'lab-accent2', 'text-anchor': 'middle' });
       texte(f.svg, e1, by + bh + 36, 'anode ⊖ (oxydation)', { class: 'lab-muted', 'text-anchor': 'middle' }); texte(f.svg, e2, by + bh + 36, 'cathode ⊕ (réduction)', { class: 'lab-muted', 'text-anchor': 'middle' });
-      texte(f.svg, 12, 22, (N ? 'tension à vide U = ' : 'tension à vide U = E(Cu²⁺/Cu) − E(Zn²⁺/Zn) = ') + nb(U, 3) + ' V', { class: 'lab-b' });
-      texte(f.svg, 12, 40, 'E(Cu) = ' + nb(Ecu, 3) + ' V ; E(Zn) = ' + moins(nb(Ezn, 3)) + ' V' + (N ? '' : ' ; U° = 1,10 V ; la pile s\'use : [Cu²⁺] baisse, [Zn²⁺] monte, U diminue'), { class: 'lab-muted' });
+      texte(f.svg, 12, 22, (N ? 'tension à vide e = ' : 'tension à vide e = E(Cu²⁺/Cu) − E(Zn²⁺/Zn) = ') + nb(U, 3) + ' V', { class: 'lab-b' });
+      texte(f.svg, 12, 40, 'E(Cu) = ' + nb(Ecu, 3) + ' V ; E(Zn) = ' + moins(nb(Ezn, 3)) + ' V' + (N ? '' : ' ; e° = 1,10 V ; la pile s\'use : [Cu²⁺] baisse, [Zn²⁺] monte, e diminue'), { class: 'lab-muted' });
       return {};
     }
   });
@@ -51,7 +51,7 @@
       const E = V => V < Ve ? 0.77 + 0.06 * Math.log10(V / (Ve - V)) : V > Ve ? 1.51 - 0.096 * ph + 0.012 * Math.log10((V - Ve) / Ve) : (0.77 + 5 * 1.51 - 0.48 * ph) / 6;
       const x0 = N ? 40 : 50, x1 = f.W - 14, y0 = f.H - 30, y1 = 70, X = V => x0 + (x1 - x0) * V / 40, Y = e => y0 - (y0 - y1) * (e - 0.5) / 1.1;
       el('line', { x1: x0, y1: y0, x2: x1, y2: y0, class: 'sk-axis' }); el('line', { x1: x0, y1: y0, x2: x0, y2: y1 - 6, class: 'sk-axis' });
-      [10, 20, 30, 40].forEach(v => texte(f.svg, X(v), y0 + 16, v + ' mL', { class: 'lab-muted', 'text-anchor': 'middle' })); [0.8, 1.2, 1.6].forEach(e => texte(f.svg, x0 - 4, Y(e) + 4, nb(e, 1), { class: 'lab-muted', 'text-anchor': 'end' }));
+      [10, 20, 30, 40].forEach(v => texte(f.svg, X(v), y0 + 16, v + ' mL', { class: 'lab-muted', 'text-anchor': v === 40 ? 'end' : 'middle' })); [0.8, 1.2, 1.6].forEach(e => texte(f.svg, x0 - 4, Y(e) + 4, nb(e, 1), { class: 'lab-muted', 'text-anchor': 'end' }));
       texte(f.svg, x0 + 6, y1 - 8, 'E (V par rapport à l\'ESH)', { class: 'lab-muted' });
       const q = []; for(let i = 1; i < 400; i++){ const V = 40 * i / 400; if(Math.abs(V - Ve) < 1e-9) continue; q.push([X(V), Y(Math.max(0.5, Math.min(1.6, E(V))))]); }
       el('polyline', { points: I.pts(q), class: 'sk-chap', 'stroke-width': 2.6, fill: 'none' });
@@ -170,7 +170,6 @@
       l.forEach((c, i) => { const y = Y(c.e), yl = ye[i], m = mise(c), coul = m || C.muted;
         if(Math.abs(yl - y) > 1){ ctx.strokeStyle = C.muted; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x - 7, y); ctx.lineTo(x - 11, yl); ctx.moveTo(x + 7, y); ctx.lineTo(x + 11, yl); ctx.stroke(); }
         txt(ctx, ox1(c.ox), x - 13, yl, coul, 'right', m ? 14 : 12, !!m); txt(ctx, ox1(c.red), x + 13, yl, coul, 'left', m ? 14 : 12, !!m);
-        if(m) txt(ctx, moins(nb(c.e, 2)) + ' V', x + 62, yl, C.muted, 'left', 12);
       });
       return Y;
     }
@@ -186,32 +185,38 @@
         const a = COUPLES[P.c1], b = COUPLES[P.c2], h = a.e >= b.e ? a : b, bas = a.e >= b.e ? b : a;
         // à gauche : toute l'échelle (contexte) ; à droite : les deux couples choisis et leur γ, agrandis
         if(!compact){ axeE(T, W * 0.12, 46, H - 30, -3, 3.1, COUPLES, c => c === a ? C.accent : c === b ? C.accent2 : null, false); }
-        const xg = compact ? W * 0.5 : W * 0.42, yh = compact ? 110 : 120, yb = compact ? 250 : 290;
+        const xg = W * 0.40, yh = compact ? 64 : 120, yb = compact ? 170 : 290;
         const dE = h.e - bas.e, eq = equation(h, bas), lk = eq.N * dE / K06;
+        const larg = (t, taille, gras) => { ctx.font = (gras ? '600 ' : '') + taille + 'px ' + POL; return ctx.measureText(t).width; };
         if(a === b){
           txt(ctx, 'Choisis deux couples différents.', compact ? 12 : W * 0.32, 70, C.ink, 'left', 14, true);
           badge('Un même couple ne réagit pas avec lui-même'); info([['Couple', a.nom], ['E°', moins(nb(a.e, 2)) + ' V']]);
         } else {
-          I.fleche(ctx, xg, yb + 50, xg, yh - 50, C.ink, 1.6, 9); txt(ctx, 'E°', xg + 8, yh - 54, C.muted, 'left', 13);
+          I.fleche(ctx, xg, yb + 44, xg, yh - 40, C.ink, 1.6, 9); txt(ctx, 'E°', xg + 8, yh - 44, C.muted, 'left', 13);
+          // chaque couple : oxydant à gauche, réducteur à droite, E° après le réducteur
           [[h, yh, a === h ? C.accent : C.accent2], [bas, yb, a === bas ? C.accent : C.accent2]].forEach(([c, y, coul]) => {
             ctx.strokeStyle = coul; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(xg - 8, y); ctx.lineTo(xg + 8, y); ctx.stroke();
             txt(ctx, ox1(c.ox), xg - 16, y, coul, 'right', 17, true); txt(ctx, ox1(c.red), xg + 16, y, coul, 'left', 17, true);
-            txt(ctx, moins(nb(c.e, 2)) + ' V', xg + 90, y, C.muted, 'left', 13); });
+            txt(ctx, moins(nb(c.e, 2)) + ' V', xg + 26 + larg(ox1(c.red), 17, true), y, C.muted, 'left', 13); });
           // le γ : l'oxydant du haut et le réducteur du bas réagissent (diagonale), chacun donnant son conjugué
           ctx.strokeStyle = C.green; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(xg - 40, yh + 14); ctx.bezierCurveTo(xg - 10, yh + 60, xg + 10, yb - 60, xg + 40, yb - 14); ctx.stroke();
           txt(ctx, 'réagissent', xg + 22, (yh + yb) / 2, C.green, 'left', 13, true);
-          I.fleche(ctx, xg - 30, yh - 18, xg + 30, yh - 18, C.ink, 1.6, 8); txt(ctx, 'réduit', xg, yh - 30, C.muted, 'center', 12);
-          I.fleche(ctx, xg + 30, yb + 18, xg - 30, yb + 18, C.ink, 1.6, 8); txt(ctx, 'oxydé', xg, yb + 32, C.muted, 'center', 12);
-          const x2 = compact ? 12 : W * 0.58, ty = compact ? yb + 70 : 110;
-          txt(ctx, 'Réaction attendue (sens direct) :', x2, ty, C.muted, 'left', 13);
-          txt(ctx, eq.txt, x2, ty + 24, C.ink, 'left', compact ? 13 : W > 1000 ? 16 : 14, true);
-          if(!compact){
-            txt(ctx, 'n = ' + eq.N + ' électrons échangés', x2, ty + 52, C.ink, 'left', 13);
-            txt(ctx, 'log K° = n ΔE°/0,06 = ' + nb(lk, 1), x2, ty + 76, C.ink, 'left', 13);
-            txt(ctx, 'K° = ' + fmtK(lk), x2, ty + 102, C.ink, 'left', 16, true);
+          I.fleche(ctx, xg - 30, yh - 22, xg + 30, yh - 22, C.ink, 1.6, 8); txt(ctx, ox1(h.ox) + ' réduit', xg + 36, yh - 22, C.muted, 'left', 12);
+          I.fleche(ctx, xg + 30, yb + 22, xg - 30, yb + 22, C.ink, 1.6, 8); txt(ctx, ox1(bas.red) + ' oxydé', xg + 36, yb + 22, C.muted, 'left', 12);
+          // texte : à droite (ordinateur) ou sous le schéma (téléphone) ; équation coupée en deux lignes si trop longue
+          const x2 = compact ? 12 : Math.max(W * 0.585, xg + 130), te = compact ? 13 : W > 1000 ? 16 : 15, lmax = W - x2 - 10;
+          const [g, d] = eq.txt.split(' → '), lignes = larg(eq.txt, te, true) <= lmax ? [eq.txt] : [g + ' →', '   ' + d];
+          let y = compact ? yb + 52 : yh - 8;
+          txt(ctx, 'Réaction attendue (sens direct) :', x2, y, C.muted, 'left', 13); y += compact ? 21 : 26;
+          lignes.forEach(l => { txt(ctx, l, x2, y, C.ink, 'left', te, true); y += compact ? 19 : 22; });
+          if(compact){ y += 3; txt(ctx, 'n = ' + eq.N + ' ; log K° = ' + nb(lk, 1) + ' ; K° = ' + fmtK(lk), x2, y, C.ink, 'left', 13); y += 22; }
+          else {
+            y += 8; txt(ctx, 'n = ' + eq.N + ' électrons échangés', x2, y, C.ink, 'left', 13); y += 24;
+            txt(ctx, 'log K° = n ΔE°/0,06 = ' + nb(lk, 1), x2, y, C.ink, 'left', 13); y += 26;
+            txt(ctx, 'K° = ' + fmtK(lk), x2, y, C.ink, 'left', 16, true); y += 28;
           }
           const q = lk > 4 ? 'réaction quantitative (K° > 10⁴)' : lk > -4 ? 'équilibre : état final à calculer' : 'réaction quasi impossible dans ce sens';
-          txt(ctx, q, x2, ty + (compact ? 50 : 128), lk > 4 ? C.green : lk > -4 ? C.amber : C.accent, 'left', 14, true);
+          txt(ctx, q, x2, y, lk > 4 ? C.green : lk > -4 ? C.amber : C.accent, 'left', 14, true);
           badge(dE > 0.25 ? 'Règle du γ : l\'oxydant du couple du haut réagit avec le réducteur du couple du bas' : 'Potentiels proches : réaction peu avancée, équilibre', dE > 0.25 ? '' : 'critique');
           info([['ΔE° = E°(haut) − E°(bas)', nb(dE, 2) + ' V'], ['Électrons échangés n', String(eq.N)], ['Constante K°', fmtK(lk)], ['Oxydant le plus fort', ox1(h.ox)], ['Réducteur le plus fort', ox1(bas.red)]]);
         }
@@ -227,10 +232,12 @@
         const emin = Math.floor((Ef(-4, 0, P.pH) - 0.1) * 10) / 10, emax = Math.ceil((Ef(0, -4, P.pH) + 0.1) * 10) / 10;
         const G = I.graphe(T, g, { xmin: -4, xmax: 0, ymin: emin, ymax: emax, nx: 4, ny: 4, fmtX: v => moins(nb(v, 0)), fmtY: v => moins(nb(v, 2)), titreY: 'E (V)', titreX: 'log [' + c.ox + ']' });
         const trace = (lred, coul, tiret) => { ctx.strokeStyle = coul; ctx.lineWidth = 2.2; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); ctx.moveTo(G.X(-4), G.Y(Ef(-4, lred, P.pH))); ctx.lineTo(G.X(0), G.Y(Ef(0, lred, P.pH))); ctx.stroke(); ctx.setLineDash([]); };
-        if(c.red !== 's'){ [-4, -2, 0].forEach(l => trace(l, C.muted, true)); }
+        if(c.red !== 's'){ [-4, -2, 0].forEach(l => trace(l, C.muted, true));
+          txt(ctx, 'tirets : [' + c.rd + '] = 10⁻⁴, 10⁻² et 1 mol/L (de haut en bas)', compact ? 12 : g.x, g.y + g.h + 36, C.muted, 'left', 12); }
         trace(P.lred, T.chap, false);
         ctx.strokeStyle = C.amber; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(g.x, G.Y(E0app)); ctx.lineTo(g.x + g.l, G.Y(E0app)); ctx.stroke(); ctx.setLineDash([]);
-        txt(ctx, c.h ? 'E°′ = E° − ' + nb(K06 * c.h / c.n, 3) + ' pH' : 'E°', g.x + g.l - 4, G.Y(E0app) - 10, C.amber, 'right', 12);
+        // légende du pointillé dans le coin haut gauche du graphe, toujours libre (les droites montent vers la droite)
+        txt(ctx, 'pointillé fin : ' + (c.h ? 'E°′ = E° − ' + nb(K06 * c.h / c.n, 3) + ' pH = ' + nb(E0app, 3) + ' V' : 'E° = ' + nb(c.e, 2) + ' V'), g.x + 8, g.y + 14, C.amber, 'left', 12);
         ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(G.X(P.lox), G.Y(E), 6, 0, 2 * Math.PI); ctx.fill();
         // diagramme de prédominance (ou d'existence) sur un axe E vertical
         if(!compact){
@@ -253,33 +260,38 @@
       }
 
       if(mode === 'pile'){
-        const p = PILES[P.pile], V = P.V * 1e-3, cc0 = Math.pow(10, P.ca), ca0 = Math.pow(10, P.cb), Qmax = p.zc * F * cc0 * V;
-        const U = Q => { const cc = Math.max(1e-30, cc0 - Q / (p.zc * F * V)), ca = ca0 + Q / (p.za * F * V); return (p.ec + K06 / p.zc * Math.log10(cc)) - (p.ea + K06 / p.za * Math.log10(ca)); };
-        const Q = Math.min(P.q, 99.95) / 100 * Qmax, Ui = U(0), Uq = U(Q);
+        // métaux en excès : la décharge s'arrête quand l'ion réduit à la cathode est épuisé.
+        // s = part de cet ion consommée ; électrons transférés n(e⁻) = zc · cc0 · V · s
+        const p = PILES[P.pile], V = P.V * 1e-3, cc0 = Math.pow(10, P.ca), ca0 = Math.pow(10, P.cb), nmax = p.zc * cc0 * V;
+        const conc = s => ({ cc: Math.max(1e-30, cc0 * (1 - s)), ca: ca0 + cc0 * s * p.zc / p.za });
+        const ef = s => { const k = conc(s); return (p.ec + K06 / p.zc * Math.log10(k.cc)) - (p.ea + K06 / p.za * Math.log10(k.ca)); };
+        const sq = Math.min(P.q, 99.95) / 100, Ui = ef(0), Uq = ef(sq), ne = nmax * sq;
         const gx = compact ? 50 : 66, g = { x: gx, y: 34, l: compact ? W - gx - 16 : W * 0.56 - gx, h: compact ? H * 0.5 : H - 90 };
         const umax = Math.ceil((Ui + 0.1) * 10) / 10, umin = Math.max(0, Math.floor((Ui - 0.5) * 10) / 10);
-        const G = I.graphe(T, g, { xmin: 0, xmax: Qmax, ymin: umin, ymax: umax, nx: 4, ny: Math.max(2, Math.min(8, Math.round((umax - umin) / 0.1))), fmtX: v => I.sci(v, 1), fmtY: v => nb(v, 1), titreY: 'tension à vide U (V)', titreX: 'charge débitée Q (C)' });
+        const G = I.graphe(T, g, { xmin: 0, xmax: nmax * 1e3, ymin: umin, ymax: umax, nx: 4, ny: Math.max(2, Math.min(8, Math.round((umax - umin) / 0.1))), fmtX: v => nb(v, v < 10 ? 1 : 0), fmtY: v => nb(v, 1), titreY: 'tension à vide e (V)', titreX: 'électrons transférés (mmol)' });
         ctx.save(); ctx.beginPath(); ctx.rect(g.x, g.y, g.l, g.h); ctx.clip();
         ctx.strokeStyle = T.chap; ctx.lineWidth = 2.6; ctx.beginPath();
-        for(let i = 0; i <= 600; i++){ const s = i / 600, q = Qmax * (1 - Math.pow(1 - s, 3)) * 0.99999; const y = G.Y(Math.max(umin - 1, U(q))); i ? ctx.lineTo(G.X(q), y) : ctx.moveTo(G.X(q), y); }
+        for(let i = 0; i <= 600; i++){ const s = (1 - Math.pow(1 - i / 600, 3)) * 0.99999; const y = G.Y(Math.max(umin - 1, ef(s))); i ? ctx.lineTo(G.X(nmax * s * 1e3), y) : ctx.moveTo(G.X(nmax * s * 1e3), y); }
         ctx.stroke(); ctx.restore();
-        ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(G.X(Q), G.Y(Math.max(umin, Uq)), 6, 0, 2 * Math.PI); ctx.fill();
+        ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(G.X(ne * 1e3), G.Y(Math.max(umin, Uq)), 6, 0, 2 * Math.PI); ctx.fill();
         // compartiments et concentrations
-        const cc = Math.max(0, cc0 - Q / (p.zc * F * V)), ca = ca0 + Q / (p.za * F * V);
-        const bx = compact ? 20 : W * 0.6, by = compact ? g.y + g.h + 50 : 70, bw = compact ? (W - 60) / 2 : (W * 0.38 - 30) / 2, bh = compact ? H - by - 30 : H - 150, cmax = Math.max(cc0, ca0 + Qmax / (p.za * F * V));
+        const k = conc(sq), cc = cc0 * (1 - sq), ca = k.ca;
+        const bx = compact ? 20 : W * 0.6, by = compact ? g.y + g.h + 58 : 70, bw = compact ? (W - 60) / 2 : (W * 0.38 - 30) / 2, bh = compact ? H - by - 30 : H - 150, cmax = Math.max(cc0, ca0 + cc0 * p.zc / p.za);
         [[bx, p.a, ION[p.a], ca, C.muted, 'anode ⊖'], [bx + bw + 20, p.c, ION[p.c], cc, T.chap, 'cathode ⊕']].forEach(([x, m, ion, c, coul, role]) => {
           ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6; ctx.strokeRect(x + 0.5, by + 0.5, bw, bh);
           const hc = (bh - 30) * c / cmax; ctx.fillStyle = coul; ctx.globalAlpha = 0.35; ctx.fillRect(x + 2, by + bh - hc, bw - 3, hc); ctx.globalAlpha = 1;
           txt(ctx, ion + ' : ' + I.sci(c, 2) + ' mol/L', x + bw / 2, by + bh + 16, C.ink, 'center', 12);
           txt(ctx, m + ' (' + role + ')', x + bw / 2, by - 12, C.ink, 'center', 13, true);
         });
-        I.fleche(ctx, bx + bw * 0.6, by - 30, bx + bw + 20 + bw * 0.4, by - 30, C.accent2, 2, 9);
-        txt(ctx, 'électrons', bx + bw + 10, by - 42, C.accent2, 'center', 12);
-        const fin = Q / Qmax > 0.995;
-        badge(fin ? 'Pile usée : les ions ' + ION[p.c] + ' sont épuisés, la tension s\'effondre' : 'La pile débite : ' + ION[p.c] + ' se réduit, ' + p.a + ' s\'oxyde, U baisse lentement', fin ? 'critique' : '');
-        let We = 0; for(let i = 0; i < 400; i++){ const q1 = Q * i / 400, q2 = Q * (i + 1) / 400; We += (U(q1) + U(q2)) / 2 * (q2 - q1); }
-        info([['Tension à vide initiale U₀', nb(Ui, 3) + ' V (U° = ' + nb(p.ec - p.ea, 2) + ' V)'], ['Tension à vide maintenant', nb(Math.max(0, Uq), 3) + ' V'], ['Capacité Qmax = ' + (p.zc > 1 ? p.zc + ' ' : '') + 'F c V', I.sci(Qmax, 2) + ' C = ' + nb(Qmax / 3.6, 0) + ' mA·h'], ['Charge débitée', I.sci(Q, 2) + ' C'], ['Énergie fournie (≈ ∫U dQ)', I.sci(We, 2) + ' J']]);
-        dessiner.etat = { mode, Ui, Uq, Qmax };
+        // au téléphone, la flèche passe sous les graduations et son libellé se met à sa droite
+        const ya = compact ? g.y + g.h + 32 : by - 30, xf = bx + bw + 20 + bw * 0.4;
+        I.fleche(ctx, bx + bw * 0.6, ya, xf, ya, C.accent2, 2, 9);
+        if(compact) txt(ctx, 'électrons', xf + 8, ya, C.accent2, 'left', 12);
+        else txt(ctx, 'électrons', bx + bw + 10, by - 42, C.accent2, 'center', 12);
+        const fin = sq > 0.995;
+        badge(fin ? 'Pile usée : les ions ' + ION[p.c] + ' sont épuisés, la tension à vide s\'effondre' : 'La pile débite : ' + ION[p.c] + ' se réduit, ' + p.a + ' s\'oxyde, e baisse lentement', fin ? 'critique' : '');
+        info([['Tension à vide initiale e₀', nb(Ui, 3) + ' V (e° = ' + nb(p.ec - p.ea, 2) + ' V)'], ['Tension à vide e maintenant', nb(Math.max(0, Uq), 3) + ' V'], ['[' + ION[p.c] + '] ; [' + ION[p.a] + ']', I.sci(cc, 2) + ' ; ' + I.sci(ca, 2) + ' mol/L'], ['Électrons transférés n(e⁻)', nb(ne * 1e3, ne * 1e3 < 10 ? 2 : 1) + ' mmol'], ['Charge débitée Q = n(e⁻) F', I.sci(ne * F, 2) + ' C']]);
+        dessiner.etat = { mode, Ui, Uq, nmax };
       }
 
       if(mode === 'final'){
@@ -307,7 +319,8 @@
           ctx.strokeStyle = C.muted; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2; if(h0 > 0) ctx.strokeRect(x + 0.5, yb - h0, w, h0); ctx.setLineDash([]);
           ctx.fillStyle = s[1] < 0 ? C.accent : C.green; ctx.globalAlpha = 0.55; ctx.fillRect(x + w * 0.2, yb - h1, w * 0.6, h1); ctx.globalAlpha = 1;
           txt(ctx, s[0], x + w / 2, yb + 14, C.ink, 'center', 14, true); txt(ctx, I.sci(st.c[s[0]], 2), x + w / 2, yb + 32, C.ink, 'center', 12); });
-        txt(ctx, 'tirets : état initial ; barres pleines : état final (mol/L, ou mol pour 1 L de métal)', bx, 30, C.muted, 'left', 12);
+        if(compact){ txt(ctx, 'tirets : état initial ; barres pleines : état final', 12, 16, C.muted, 'left', 12); txt(ctx, '(mol/L, ou mol pour 1 L de métal)', 12, 32, C.muted, 'left', 12); }
+        else txt(ctx, 'tirets : état initial ; barres pleines : état final (mol/L, ou mol pour 1 L de métal)', bx, 30, C.muted, 'left', 12);
         let Eeq = NaN; try { Eeq = r.E(st.c); } catch(e){}
         const quant = tau > 0.999;
         badge(quant ? (lim[2] === 's' && rho === 0 ? 'Le métal est entièrement consommé : réaction totale' : 'Réaction quantitative : le réactif limitant ' + lim[0] + ' a pratiquement disparu') : 'Équilibre : l\'avancement final reste inférieur à l\'avancement maximal', quant ? '' : 'critique');
