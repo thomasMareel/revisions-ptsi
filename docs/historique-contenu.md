@@ -203,6 +203,21 @@ Publiés ensemble (la préparation du lot PC-2 était déjà sur la branche de t
 - **Quinze fiches** `data-annee="1"` (deux pages, trois pour `filtres`).
 - Notations à harmoniser plus tard : puissance des forces de Laplace (\(P_L\) dans `induction`, \(\mathcal P_{\text{Laplace}}\) dans `emag`) ; le paquet `es` garde cinq cartes de magnétisme (justes, gardées pour ne pas perdre de progression).
 
+### Lot PC-3 : mécanique (v159)
+
+Sept chapitres du groupe « Mécanique », tous avec un simulateur existant revu ; rédacteurs dans des worktrees git créés à la main (la création automatique échouait, le dossier de la session n'étant pas le dépôt).
+
+- **`cinept`** : nouveau §10 « Mouvement rectiligne » (graphes x(t), v(t), a(t)) et §11 « Synthèse » ; erreurs corrigées (exercice 05 : l'autre racine vaut −1,38 s ; exercice 10 : formule de courbure « admise », vue en mathématiques en 2ᵉ année ; cartes 8 et 13) ; cartes 39 → 45 ; simulateur : flèches à l'échelle, projections de l'accélération, cinquième cas « Pointage vidéo » (renvoi du §9).
+- **`mecpt`** : nouveaux §12 « Analyse qualitative d'une équation du mouvement » (équilibres, stabilité, temps caractéristique), §13 « Étudier une loi de force au laboratoire » (ressort, filtres à café en log-log), §14 « Synthèse : modèles de forces et limites de validité » ; cartes 29 → 43 ; simulateur réécrit (vitesse initiale réglable, portée maximale avec frottement, facteur d'amplification d'Euler, pendule à tige au-delà de 90°, cinquième cas « Filtres à café » ; réglage `mp-m` remplacé par `mp-u0`).
+- **`energie`** : nouveau §12 « Du graphe d'énergie potentielle au portrait de phase » (schéma interactif `eme-lecture`) ; nouvel exercice 03 « Lire un graphe d'énergie potentielle » (exercices suivants renumérotés) ; erreurs corrigées (méthode d'Euler : énergie augmentée d'un tiers, non doublée ; exercice 10 ; Concours ; énergie potentielle effective rangée à tort hors programme) ; cartes 41 → 45 ; simulateur : quatrième cas « Équilibres et force ».
+- **`oscill`** : équation du pendule établie (§3), stabilité et renvoi à `rlc` §3 (§6), dépassement (§7) ; nouveaux §12 « Bilans d'énergie » et §13 « En TP » (régression de ln xₙ en Python) ; §9 et §10, cités par `filtres`, intacts ; exercice 05 corrigé (rapport 12,6) ; cartes 39 → 45 ; simulateur : cinquième cas « Énergie », badge du régime forcé qui suit la phase réelle.
+- **`mcinc`** : nouveau §9 « Synthèse : reconnaître une conservation » ; figure du §1 corrigée (sens de L_O), précession du gyroscope corrigée (hors programme) ; cartes 40 → 45 ; simulateur réécrit (Oz vers le lecteur, L_z signé, bras de levier) avec un quatrième cas « Pendule simple ».
+- **`chcentral`** : équation du mouvement radial (§4), satellites de navigation, de localisation et de météorologie (§9), nouveau §11 « Synthèse » ; erreurs corrigées (renvoi du §4, rayon géostationnaire 6,6 R_T, Concours C2, cartes 15 et 24) ; cartes 43 → 45 ; simulateur : cinquième cas « Satellites terrestres » à l'échelle, angles affichés sans modulo, transfert de Hohmann chiffré.
+- **`mvtsolide`** : nouveaux §11 « Mesurer un moment d'inertie, repérer un centre de masse » (capacité expérimentale qui manquait) et §12 « Synthèse » ; §9 corrigé (20 % après cinq périodes) ; exercices rangés par difficulté (l'ancien 08 devient le 11) ; cartes 32 → 44 ; simulateur refait (repère du disque trois fois trop rapide, pendule hors de la toile, J₀ du tabouret aligné sur l'exercice 09).
+- **Sept fiches** `data-annee="1"` (deux pages chacune).
+- Intégration : non-isochronisme du pendule harmonisé (+1,7 % à 30°, et non +2 %) entre `energie`, `oscill` et `mecpt` ; badges des simulateurs à indices enveloppés d'un seul `<span>` (module CONTENU) ; cases à cocher des simulateurs à 44 px au doigt.
+- Notations à harmoniser plus tard : `dynsolide` (SI) note OG par \(a\) et le moment \(M_\Delta\), `mvtsolide` \(d\) et \(\mathcal M_\Delta\).
+
 ## Comptes rendus et consignes
 
 Comptes rendus versionnés (un fichier par chapitre, `<prefix>-revue.md` en général) :
