@@ -42,3 +42,15 @@ Lot PC-4 :
 - [`changement.md`](changement.md) : « Corps pur diphasé et changements d'état »
 - [`fluides.md`](fluides.md) : « Statique des fluides (aperçu) »
 - [`fluiddyn.md`](fluiddyn.md) : « Dynamique des fluides » (aperçu)
+
+Lot PC-5 :
+
+- [`atome.md`](atome.md) : « Architecture de la matière »
+- [`molecules.md`](molecules.md) : « Structure des molécules »
+- [`cristallin.md`](cristallin.md) : « Solides cristallins »
+- [`equilchim.md`](equilchim.md) : « Équilibres chimiques »
+- [`cinetique.md`](cinetique.md) : « Cinétique chimique »
+- [`acidobase.md`](acidobase.md) : « Réactions acido-basiques »
+- [`precipitation.md`](precipitation.md) : « Réactions de dissolution et de précipitation »
+- [`oxred.md`](oxred.md) : « Oxydoréduction »
+- [`eph.md`](eph.md) : « Diagrammes E-pH »
