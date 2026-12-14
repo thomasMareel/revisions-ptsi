@@ -10,3 +10,25 @@ Lot PC-1 :
 - [`signaux.md`](signaux.md) : « Signaux périodiques et spectres »
 - [`incertitudes.md`](incertitudes.md) : « Mesures et incertitudes »
 - [`constantes.md`](constantes.md) : « Grandeurs & constantes usuelles »
+- [`filtres.md`](filtres.md) : « Régime sinusoïdal forcé et filtrage linéaire »
+
+Lot PC-2 :
+
+- [`ondes.md`](ondes.md) : « Propagation d'un signal et interférences »
+- [`optgeo.md`](optgeo.md) : « Optique géométrique — Les bases »
+- [`optique.md`](optique.md) : « Optique géométrique — Lentilles minces, œil et appareil photographique »
+- [`optiqued.md`](optiqued.md) : « Optique ondulatoire »
+- [`estat.md`](estat.md) : « Électrostatique (aperçu) »
+- [`emag.md`](emag.md) : « Champ magnétique et actions de Laplace »
+- [`induction.md`](induction.md) : « Induction électromagnétique »
+- [`lorentz.md`](lorentz.md) : « Particules chargées — Lorentz »
+
+Lot PC-3 :
+
+- [`cinept.md`](cinept.md) : « Cinématique du point »
+- [`mecpt.md`](mecpt.md) : « Principes de la dynamique : lois de Newton »
+- [`energie.md`](energie.md) : « Énergie mécanique »
+- [`oscill.md`](oscill.md) : « Oscillateurs harmoniques »
+- [`mcinc.md`](mcinc.md) : « Moment cinétique »
+- [`chcentral.md`](chcentral.md) : « Mouvement dans un champ central »
+- [`mvtsolide.md`](mvtsolide.md) : « Mouvement d'un solide »

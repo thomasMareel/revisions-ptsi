@@ -188,6 +188,10 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
     « bras de levier » (§5), « palet » (§7) ;
   - `mvtsolide` : simulateur nouveau (pendule pesant et énergies, treuil, démarrage d'un moteur, tabouret
     d'inertie) ; schémas « pendule pesant, période selon l'axe » (§6) et « non-isochronisme » (§7).
+- Régénération de la 1ʳᵉ année, lot PC-3 (v159) : cas ajoutés « Pointage vidéo » (`cinept`), « Filtres à café »
+  (`mecpt`, simulateur réécrit), « Équilibres et force » (`energie`, avec le schéma `eme-lecture` du §12),
+  « Énergie » (`oscill`), « Pendule simple » (`mcinc`, simulateur réécrit), « Satellites terrestres » (`chcentral`) ;
+  `mvtsolide` refait (scène et deux graphes). Détail : `docs/historique-contenu.md` › « Lot PC-3 ».
 - Lot « électrocinétique et signaux » (1ʳᵉ année), v143 :
   - `premierordre` : simulateur nouveau (RC, bobine et surtension, créneau, deux mailles) ; schémas
     « charge, tangente, 5τ » (§3) et « bilan d'énergie de la charge » (§8) ;
