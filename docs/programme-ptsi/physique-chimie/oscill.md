@@ -1,0 +1,43 @@
+### Inventaire du programme : « Oscillateurs harmoniques » (oscill)
+
+Source : programme de physique-chimie PTSI 2021, partie 1.4 « Oscillateurs libres et forcés », versant
+mécanique (avec le commentaire commun aux parties 1.3 et 1.4 : oscillateurs électriques et mécaniques
+présentés ensemble, accent sur les analogies formelles et comportementales) ; partie 2.2 (tension d'un fil,
+pendule simple) et partie 2.3 (petits mouvements au voisinage d'un équilibre stable, capacité numérique
+sur une équation non linéaire du deuxième ordre). Le versant électrique est l'objet de « Circuit RLC
+série » (`rlc`) ; la notation complexe et les impédances, de « Régime sinusoïdal forcé et filtrage
+linéaire » (`filtres`) ; la stabilité des équilibres et la résolution numérique, d'« Énergie mécanique »
+(`energie`). Le chapitre y renvoie pour ce qui est commun.
+
+Inventaire fait le 2026-12-13 (lot PC-3), sur la base `d6a8265` : bloc « AU PROGRAMME · PTSI », §1 à §11,
+« Pour aller plus loin · hors programme », 10 méthodes, 12 exercices dont un « Concours PT », 39 cartes
+(`oscCards`), simulateur `chapitres/interactif/oscill.js` (régime libre, échelon, régime forcé,
+résonances). Après la régénération : §1 à §13 (§12 et §13 nouveaux), 10 méthodes, 12 exercices,
+45 cartes, simulateur à cinq modes (mode « Énergie » ajouté).
+
+Légende : ✅ couvert au niveau attendu · 🔶 à approfondir · ❌ absent · ⚠️ hors programme présenté comme exigible.
+
+| Capacité exigible (texte du programme, abrégé fidèlement) | § du chapitre | État | Ce qui a été fait |
+|---|---|---|---|
+| **1.4** Oscillateur harmonique (oscillateur mécanique) : établir et reconnaître l'équation différentielle ; la résoudre compte tenu des conditions initiales | §1, §2, §3 ; méthodes 1, 2 ; exercices 01 à 03 | ✅ | §1 : forme générale \(\ddot X+\omega_0^2X=0\), reconnaissance par le développement de \(E_p\) à l'ordre 2 (renvoi à `energie` §8) ; §2 : formules amplitude-phase mises en forme pour le téléphone. Circuit LC : renvoi à `rlc` §1. |
+| **1.4** Caractériser l'évolution par l'amplitude, la phase, la période, la fréquence, la pulsation | §2 (\(X_m\), \(\varphi\) sans erreur d'arc tangente, \(T_0\), \(f_0\)) ; méthode 2 | ✅ | Inchangé sur le fond. |
+| **1.4** Oscillateur harmonique : réaliser un bilan énergétique | §4 (échange \(E_c\leftrightarrow E_p\), portrait de phase) ; méthode 3 ; exercice 04 | ✅ | Formules des énergies sur trois lignes ; renvoi au portrait de phase d'`energie` §9 et aux spirales du §12. |
+| **1.4** Analyser, sur des relevés expérimentaux, l'évolution de la forme des régimes transitoires en fonction des paramètres caractéristiques | §6 (tableau « influence de \(m\), \(k\), \(\alpha\) », exemple « changer la masse »), §13 ; méthode 7 ; exercice 08 | ✅ | **Ajouté** : tableau des effets de \(m\), \(k\), \(\alpha\) sur \(\omega_0\), \(Q\), \(\tau\) et sur l'allure du relevé, exemple chiffré ; cartes 42 (influence des paramètres). |
+| **1.4** Prévoir l'évolution du système à partir de considérations énergétiques | §5 (sens énergétique de \(Q\)), §12 (paliers de \(E_m\), spirale de phase) | ✅ | **§12 nouveau** : bilan de puissance, \(\mathrm dE_m/\mathrm dt=-\alpha\dot x^2\), figure \(E_c\), \(E_p\), \(E_m\) et spirale ; mode « Énergie » du simulateur. |
+| **1.4** Écrire sous forme canonique l'équation différentielle afin d'identifier la pulsation propre et le facteur de qualité | §5 ; méthode 4 ; exercice 05 | ✅ | Liens vers `rlc` §2 et `sys2` (forme canonique de SI) ; forme canonique sur trois lignes. |
+| **1.4** Décrire la nature de la réponse en fonction de la valeur du facteur de qualité | §6 (trois régimes, schéma interactif `osc-regimes`) ; méthode 5 | ✅ | **Ajouté** : paragraphe « Stabilité » (critère \(a\gt0\), \(b\gt0\), renvoi à `rlc` §3, frottement négatif) ; carte 40. |
+| **1.4** Déterminer la réponse détaillée (régime libre ou échelon) en recherchant les racines du polynôme caractéristique | §6 (lâcher sans vitesse dans les trois régimes), §7 (réponse détaillée à un échelon, départ au repos, premier dépassement) ; méthodes 5, 6 ; exercice 09 | ✅ | **Ajouté au §7** : encadré « Réponse détaillée, départ au repos » (pseudo-périodique et critique, vitesse), premier dépassement \(D\) avec valeurs ; méthode 6 complétée ; carte 41. Simulateur : racines \(r_1\), \(r_2\) ou racine double affichées, dépassement \(D\) en mode échelon. |
+| **1.4** Déterminer un ordre de grandeur de la durée du régime transitoire selon la valeur du facteur de qualité | §7 (\(Q\gg1\), \(Q\ll1\), régime critique, minimum vers \(Q\approx0{,}7\), courbe \(\omega_0t_{5\,\%}\)) ; exercice 09 | ✅ | Valeurs recalculées (\(4{,}7/\omega_0\) au critique, \(2{,}9/\omega_0\) pour \(Q\approx0{,}72\)) : justes. |
+| **1.4** Mettre en évidence la similitude des comportements des oscillateurs mécanique et électronique | §8 (équations et tableau d'analogie) ; méthode 8 ; exercice 05 | ✅ | **Ajouté** : continuités (position et vitesse ↔ \(q\) et \(i\)), correspondance des résonances (vitesse ↔ intensité, élongation ↔ \(u_C\)), paragraphe « Similitude des comportements » renvoyant à `rlc` §8. |
+| **1.4** (expérimental) Réaliser l'acquisition d'un régime transitoire d'un système du deuxième ordre et analyser ses caractéristiques | §6 (décrément logarithmique), §13 (acquisition, régression de \(\ln x_n\), programme Python) ; méthode 7 ; exercice 08 | ✅ | **§13 nouveau** : dispositif (palette, freinage par courants de Foucault renvoyant à `induction` §10), capteurs, fréquence d'échantillonnage, régression linéaire de \(\ln x_n\) (code exécuté) ; carte 44. |
+| **1.4** Stockage et dissipation d'énergie : réaliser un bilan énergétique | §5, §12 ; exercice 06 | ✅ | **§12 nouveau** : bilan de puissance, régime libre par paliers, puissance moyenne en régime forcé, sens énergétique de \(Q\) (exact en \(\omega_0\)), exemple chiffré ; carte 43. |
+| **1.4** Impédances complexes ; association de deux impédances | — | ✅ | Versant électrique : `filtres` §1 à §3 (renvoi depuis le bloc « AU PROGRAMME » ; ancienne mention périmée corrigée). |
+| **1.4** Utiliser la représentation complexe pour étudier le régime forcé | §9 (équation complexe \((-m\omega^2+j\alpha\omega+k)\underline X_m=\underline F_m\)) ; méthode 9 ; exercice 10 | ✅ | Renvoi à `filtres` §1 pour la notation complexe ; méthode 9 complétée (vitesse et puissance moyenne). Numéro et contenu du §9 conservés (renvoi de `filtres`). |
+| **1.4** Relier l'acuité d'une résonance au facteur de qualité | §10 (bande passante en vitesse \(\Delta\omega=\omega_0/Q\), exacte ; résonance en élongation si \(Q\gt1/\sqrt2\)) ; schéma `osc-resonance` | ✅ | Dérivation de \(\underline V_m\) explicitée ; renvoi au §12 (mi-puissance). Numéro et contenu du §10 conservés. Carte 19 corrigée (plus de \(\omega_r\) pour la vitesse). |
+| **1.4** Déterminer la pulsation propre et le facteur de qualité à partir de graphes expérimentaux d'amplitude et de phase | §10 (« Déterminer \(\omega_0\) et \(Q\) sur des graphes expérimentaux ») ; méthode 10 ; exercice 10 | ✅ | Inchangé sur le fond. |
+| **1.4** (expérimental) Mettre en œuvre un dispositif expérimental visant à caractériser un phénomène de résonance | §13 (« Caractériser une résonance » : excitation par le point d'attache, attente de quelques \(\tau\), mesures d'amplitude et de phase, exploitation, exemple de balayage) | ✅ | **§13 nouveau**. |
+| **2.2** Tension d'un fil, pendule simple : établir l'équation du mouvement du pendule simple | §3 (PFD projeté sur \(\vec e_\theta\), figure avec \(\vec e_r\), \(\vec e_\theta\), poids, tension) ; exercice 03 | ✅ | **Ajouté** : démonstration par le principe fondamental (avant : équation seulement citée, avec renvoi à `mecpt` §11), nouvelle figure ; carte 45. |
+| **2.2** Justifier l'analogie avec l'oscillateur harmonique dans le cadre de l'approximation linéaire | §3, §11 (validité : 1 % sur \(\sin\theta\) jusqu'à 14°, sur la période jusqu'à 23°) | ✅ | Carte 10 corrigée (seuils chiffrés). Pendule pesant : renvoi à `mvtsolide` §6. |
+| **2.3** Petits mouvements au voisinage d'une position d'équilibre stable : établir l'équation différentielle (approximation par un puits harmonique) | §1 (\(k=E_p''(x_e)\)) ; méthodes 1, 3 | ✅ | Traité en détail dans `energie` §8 (renvoi). |
+| **2.3** (numérique) Résoudre numériquement une équation différentielle du deuxième ordre non linéaire et faire apparaître l'effet des termes non linéaires | §11 (période du pendule par `odeint`, harmonique de rang 3, formule de Borda) | ✅ | Programme : `energie` §10 (renvoi ajouté) ; valeurs du §11 recalculées : justes. |
+| Hors programme | « Pour aller plus loin » (période exacte, frottement solide, oscillateurs couplés), exercice 11 | ✅ | Signalés comme tels ; non présentés comme exigibles. |

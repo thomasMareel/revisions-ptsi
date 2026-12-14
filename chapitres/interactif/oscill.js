@@ -2,7 +2,8 @@
    Schémas interactifs du cours (§6 : les trois régimes libres selon Q ; §10 : résonance en élongation,
    amplitude et phase) et simulateur « Oscillateur masse-ressort amorti » : régime libre, réponse à un
    échelon et temps de réponse, régime forcé (transitoire puis permanent), courbes de résonance en
-   élongation et en vitesse. Notations du cours : ω₀ = √(k/m), Q = √(km)/α, τ = 2Q/ω₀, u = ω/ω₀.
+   élongation et en vitesse, bilan d'énergie du régime libre (E_c, E_p, E_m et portrait de phase, §12).
+   Notations du cours : ω₀ = √(k/m), Q = √(km)/α, τ = 2Q/ω₀, u = ω/ω₀.
    Remplace l'ancien simulateur d'index.html (deux modes). Socle : chapitres/interactif/commun.js. */
 (function(){
   'use strict';
@@ -91,7 +92,7 @@
     if(!canvas) return;
     let mode = 'libre', t = 0;
     const P = {}, X0 = 0.05, FM = 1;
-    const CTRL = { libre: ['m', 'k', 'a', 'anim'], echelon: ['m', 'k', 'a', 'anim'], force: ['m', 'k', 'a', 'w', 'anim'], resonance: ['m', 'k', 'a', 'w'] };
+    const CTRL = { libre: ['m', 'k', 'a', 'anim'], echelon: ['m', 'k', 'a', 'anim'], force: ['m', 'k', 'a', 'w', 'anim'], resonance: ['m', 'k', 'a', 'w'], energie: ['m', 'k', 'a', 'anim'] };
     const TOUS = ['m', 'k', 'a', 'w', 'anim'];
     function lire(){
       TOUS.forEach(k => { const e = $(k); if(e) P[k] = e.type === 'checkbox' ? e.checked : +e.value; });
@@ -104,6 +105,16 @@
       ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       items.forEach(([lib, c, tiret]) => { const tw = ctx.measureText(lib).width; ctx.fillStyle = C.paper; ctx.globalAlpha = 0.85; ctx.fillRect(x - 4, y - 8, tw + 34, 16); ctx.globalAlpha = 1;
         ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 20, y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = C.ink; ctx.fillText(lib, x + 26, y); y += 16; });
+    }
+    // légende sur une ou plusieurs lignes, dans la largeur lmax
+    function legendeL(ctx, C, x, y, lmax, items){
+      ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      let cx = x;
+      items.forEach(([lib, c, tiret, zone]) => { const tw = ctx.measureText(lib).width + 38; if(cx > x && cx + tw > x + lmax){ cx = x; y += 17; }
+        ctx.fillStyle = C.paper; ctx.globalAlpha = 0.85; ctx.fillRect(cx - 4, y - 8, tw - 4, 16); ctx.globalAlpha = 1;
+        if(zone){ ctx.fillStyle = c; ctx.globalAlpha = 0.3; ctx.fillRect(cx, y - 6, 20, 12); ctx.globalAlpha = 1; ctx.fillStyle = C.ink; ctx.fillText(lib, cx + 26, y); cx += tw; return; }
+        ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx + 20, y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = C.ink; ctx.fillText(lib, cx + 26, y); cx += tw; });
+      return y;
     }
     // m ẍ + α ẋ + k x = F(t), Runge-Kutta 4
     function integrer(x, v, F, tm, n){
@@ -138,7 +149,7 @@
       const T = I.toile(canvas);
       if(!T) return;
       lire();
-      const { ctx, W, H, C } = T, compact = W < 560, gx = compact ? 50 : 64, gl = W - gx - 18;
+      const { ctx, W, H, C } = T, compact = W < 560, gx = compact ? 50 : 64, gl = W - gx - 18, nxT = compact ? 3 : 5;
       const { w0, Q, tau } = P, T0 = TAU / w0, rg = isFinite(Q) ? regime(Q) : 'pseudo';
       const nomR = { pseudo: 'pseudo-périodique', critique: 'critique', aper: 'apériodique' }[rg];
 
@@ -149,14 +160,15 @@
         const lo = Math.min(tr.reduce((m, q) => Math.min(m, q[1]), 0), -xinf * 0.05, ech ? 0 : -X0), hi = Math.max(tr.reduce((m, q) => Math.max(m, q[1]), 0), xinf * 1.1, ech ? 0 : X0), amp = Math.max(Math.abs(lo), Math.abs(hi));
         dispositif(ctx, C, T.chap, 62, W / 2, tr[i][1], 110 / amp, ech ? 30 : 0);
         const g = { x: gx, y: 130, l: gl, h: H - 170 };
-        const G = I.graphe(T, g, { xmin: 0, xmax: tm, ymin: lo - 0.08 * (hi - lo), ymax: hi + 0.08 * (hi - lo), nx: 5, ny: 4, fmtX: v => nb(v, 1) + ' s', fmtY: v => moins(nb(100 * v, 1)), titreY: 'x (cm)', titreX: 't' });
+        const G = I.graphe(T, g, { xmin: 0, xmax: tm, ymin: lo - 0.08 * (hi - lo), ymax: hi + 0.08 * (hi - lo), nx: nxT, ny: 4, fmtX: v => nb(v, 1) + ' s', fmtY: v => moins(nb(100 * v, 1)), titreY: 'x (cm)', titreX: 't' });
         if(!ech && rg === 'pseudo' && isFinite(tau)){ [1, -1].forEach(s => { ctx.strokeStyle = C.muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); for(let j = 0; j <= 300; j++){ const s2 = tm * j / 300; const y = G.Y(s * X0 * Math.exp(-s2 / tau)); j ? ctx.lineTo(G.X(s2), y) : ctx.moveTo(G.X(s2), y); } ctx.stroke(); ctx.setLineDash([]); }); }
         if(ech){ ctx.strokeStyle = C.green; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(g.x, G.Y(xinf)); ctx.lineTo(g.x + g.l, G.Y(xinf)); ctx.stroke(); ctx.setLineDash([]);
           ctx.fillStyle = C.green; ctx.globalAlpha = 0.1; ctx.fillRect(g.x, G.Y(1.05 * xinf), g.l, G.Y(0.95 * xinf) - G.Y(1.05 * xinf)); ctx.globalAlpha = 1; }
         trace(ctx, G, tr, 1, T.chap, 2.4);
         ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(G.X(tr[i][0]), G.Y(tr[i][1]), 5, 0, TAU); ctx.fill();
         if(isFinite(trs) && trs < tm){ ctx.strokeStyle = C.accent; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(G.X(trs), g.y); ctx.lineTo(G.X(trs), g.y + g.h); ctx.stroke(); ctx.setLineDash([]);
-          ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = C.accent; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('réponse à 5 %', G.X(trs) + 4, g.y + 4); }
+          ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = C.accent; ctx.textBaseline = 'top';
+          const lib5 = 'réponse à 5 %', aGauche = G.X(trs) + 8 + ctx.measureText(lib5).width > g.x + g.l; ctx.textAlign = aGauche ? 'right' : 'left'; ctx.fillText(lib5, G.X(trs) + (aGauche ? -4 : 4), g.y + 4); }
         if(ech && !compact){
           // médaillon : temps de réponse réduit ω₀ t5 en fonction de Q (échelles logarithmiques)
           const m = { x: g.x + g.l - 190, y: g.y + g.h - 120, l: 180, h: 110 }, L = v => Math.log10(v);
@@ -167,8 +179,15 @@
           ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Q', m.x + m.l / 2, m.y + m.h + 4);
         }
         badge(!isFinite(Q) ? 'Sans frottement : oscillations harmoniques de période T₀' : 'Régime ' + nomR + (rg === 'critique' ? ' : le retour à l\'équilibre le plus rapide sans oscillation' : rg === 'pseudo' ? ' : oscillations amorties' : ' : retour lent, sans oscillation'), rg === 'critique' ? 'critique' : '');
-        info([['Pulsation propre ω₀ = √(k/m)', nb(w0, 2) + ' rad/s (T₀ = ' + nb(T0, 3) + ' s)'], ['Facteur de qualité Q = √(km)/α', isFinite(Q) ? nb(Q, 2) : 'infini'], ['Temps caractéristique τ = 2Q/ω₀', isFinite(tau) ? nb(tau, 3) + ' s' : 'infini'],
-          [rg === 'pseudo' ? 'Pseudo-période' : 'Temps de réponse à 5 %', rg === 'pseudo' && isFinite(Q) ? nb(TAU / (w0 * Math.sqrt(1 - 1 / (4 * Q * Q))), 3) + ' s' : (isFinite(trs) ? nb(trs, 3) + ' s' : '—')], [ech ? 'Position finale F/k' : 'Temps de réponse à 5 %', ech ? nb(100 * xinf, 2) + ' cm' : (isFinite(trs) ? nb(trs, 3) + ' s (' + nb(trs / T0, 1) + ' T₀)' : 'infini')]]);
+        // 4ᵉ mesure : pseudo-période, ou racines de l'équation caractéristique r² + (ω₀/Q) r + ω₀² = 0
+        const a2 = isFinite(Q) ? w0 / (2 * Q) : 0, rac = rg === 'aper' ? [-a2 + Math.sqrt(a2 * a2 - w0 * w0), -a2 - Math.sqrt(a2 * a2 - w0 * w0)] : null;
+        const m4 = rg === 'pseudo' ? [isFinite(Q) ? 'Pseudo-période' : 'Période T₀', nb(TAU / (w0 * Math.sqrt(1 - (isFinite(Q) ? 1 / (4 * Q * Q) : 0))), 3) + ' s']
+          : rg === 'critique' ? ['Racine double r = −ω₀', moins(nb(-w0, 2)) + ' s⁻¹'] : ['Racines r₁ et r₂ (réelles)', moins(nb(rac[0], 2)) + ' et ' + moins(nb(rac[1], 2)) + ' s⁻¹'];
+        const t5 = ['Temps de réponse à 5 %', isFinite(trs) ? nb(trs, 3) + ' s (' + nb(trs / T0, 1) + ' T₀)' : 'infini'];
+        const D = rg === 'pseudo' && isFinite(Q) ? Math.exp(-Math.PI / Math.sqrt(4 * Q * Q - 1)) : 0;
+        info(ech ? [['Pulsation propre ω₀ = √(k/m)', nb(w0, 2) + ' rad/s (T₀ = ' + nb(T0, 3) + ' s)'], ['Facteur de qualité Q = √(km)/α', isFinite(Q) ? nb(Q, 2) : 'infini'], t5, ['Position finale x∞ = F/k', nb(100 * xinf, 2) + ' cm'],
+            ['Premier dépassement D', !isFinite(Q) ? '100 % (aucun amortissement)' : rg === 'pseudo' ? nb(100 * D, 1) + ' % de x∞, à mi-pseudo-période' : 'aucun (Q ≤ 1/2)']]
+          : [['Pulsation propre ω₀ = √(k/m)', nb(w0, 2) + ' rad/s (T₀ = ' + nb(T0, 3) + ' s)'], ['Facteur de qualité Q = √(km)/α', isFinite(Q) ? nb(Q, 2) : 'infini'], ['Temps caractéristique τ = 2Q/ω₀', isFinite(tau) ? nb(tau, 3) + ' s' : 'infini'], m4, t5]);
         dessiner.etat = { mode, w0, Q, trs };
       }
 
@@ -179,14 +198,18 @@
         const amp = Math.max(maxAbs(tr, 1), Xm) * 1.1;
         dispositif(ctx, C, T.chap, 62, W / 2, tr[i][1], 110 / amp, 28 * Math.cos(w * tr[i][0]));
         const g = { x: gx, y: 130, l: gl, h: H - 170 };
-        const G = I.graphe(T, g, { xmin: 0, xmax: tm, ymin: -amp, ymax: amp, nx: 5, ny: 4, fmtX: v => nb(v, 1) + ' s', fmtY: v => moins(nb(100 * v, 1)), titreY: 'x (cm)', titreX: 't' });
+        const G = I.graphe(T, g, { xmin: 0, xmax: tm, ymin: -1.3 * amp, ymax: 1.3 * amp, nx: nxT, ny: 4, fmtX: v => nb(v, 1) + ' s', fmtY: v => moins(nb(100 * v, 1)), titreY: 'x (cm)', titreX: 't' });
         ctx.strokeStyle = C.green; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.7; ctx.beginPath(); for(let j = 0; j <= 800; j++){ const s = tm * j / 800, y = G.Y(0.8 * amp * Math.cos(w * s)); j ? ctx.lineTo(G.X(s), y) : ctx.moveTo(G.X(s), y); } ctx.stroke(); ctx.globalAlpha = 1;
         ctx.strokeStyle = C.muted; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4; ctx.beginPath(); for(let j = 0; j <= 800; j++){ const s = tm * j / 800, y = G.Y(Xm * Math.cos(w * s + ph)); j ? ctx.lineTo(G.X(s), y) : ctx.moveTo(G.X(s), y); } ctx.stroke(); ctx.setLineDash([]);
         trace(ctx, G, tr, 1, T.chap, 2.4);
         ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(G.X(tr[i][0]), G.Y(tr[i][1]), 5, 0, TAU); ctx.fill();
-        legende(ctx, C, g.x + 8, g.y + 12, [['élongation x(t)', T.chap], ['régime permanent seul', C.muted, true], ['force excitatrice (échelle arbitraire)', C.green]]);
-        const proche = Math.abs(u - 1) < 0.08;
-        badge(u < 0.3 ? 'Basse fréquence : la masse suit la force, presque en phase' : u > 2 ? 'Haute fréquence : la masse bouge peu, en opposition de phase' : (proche ? 'Près de la résonance : grande amplitude, quadrature de phase' : 'Régime forcé : transitoire, puis oscillations à la pulsation de la force'), proche ? 'critique' : '');
+        legendeL(ctx, C, g.x + 8, g.y + 11, g.l - 12, [['élongation x(t)', T.chap], ['régime permanent seul', C.muted, true], ['force (échelle arbitraire)', C.green]]);
+        // badge fondé sur le déphasage réel du régime permanent (et sur l'amplitude réduite)
+        const phd = ph * 180 / Math.PI, Ar = Xm * P.k / FM, proche = Math.abs(phd + 90) < 12;
+        badge(proche ? 'Près de ω₀ : x en quadrature retard sur la force, vitesse en phase avec elle' + (Ar > 1.5 ? ' ; grande amplitude (résonance)' : '')
+          : phd > -20 ? 'Basse fréquence : la masse suit la force, presque en phase'
+          : phd < -160 ? (Ar < 0.7 ? 'Haute fréquence : la masse bouge peu, en opposition de phase' : 'Au-delà de ω₀ : presque en opposition de phase avec la force')
+          : 'Régime forcé : transitoire, puis oscillations à la pulsation de la force', proche ? 'critique' : '');
         info([['Pulsation réduite u = ω/ω₀', nb(u, 2)], ['Amplitude du régime permanent', nb(100 * Xm, 2) + ' cm (' + nb(Xm * P.k / FM, 2) + ' Fm/k)'], ['Déphasage de x sur la force', moins(nb(ph * 180 / Math.PI, 0)) + '°'], ['Durée du transitoire (quelques τ)', isFinite(tau) ? nb(3 * tau, 2) + ' s' : 'infinie'], ['Amplitude de la force Fm', nb(FM, 1) + ' N']]);
         dessiner.etat = { mode, u, Xm };
       }
@@ -215,6 +238,53 @@
         badge(res ? 'Q > 1/√2 : résonance en élongation un peu avant ω₀ ; résonance en vitesse en ω₀' : 'Q < 1/√2 : pas de résonance en élongation, résonance en vitesse en ω₀ (toujours)', '');
         info([['Facteur de qualité Q', isFinite(Q) ? nb(Q, 2) : 'infini'], ['Résonance en élongation', res ? 'u = ' + nb(ur, 3) + ' (ω = ' + nb(ur * w0, 2) + ' rad/s)' : 'aucune'], ['Bande passante en vitesse Δω = ω₀/Q', isFinite(Q) ? nb(w0 / Q, 2) + ' rad/s' : '0'], ['Point courant u = ω/ω₀', nb(u, 2) + ' : amplitude ' + nb(amplX(u, Qf), 2) + ' Fm/k'], ['Pulsation propre ω₀', nb(w0, 2) + ' rad/s']]);
         dessiner.etat = { mode, Q, ur };
+      }
+
+      if(mode === 'energie'){
+        // régime libre lâché en X0 sans vitesse : E_c, E_p, E_m rapportées à E₀ = ½kX₀², et portrait de phase (x, ẋ/ω₀)
+        const trs = isFinite(Q) ? tr5(Q) / w0 : Infinity;
+        const tm = !isFinite(tau) ? 6 * T0 : Math.min(Math.max(4 * T0, rg === 'pseudo' ? 2 * tau : 1.25 * trs), 30 * T0);
+        const tr = integrer(X0, 0, () => 0, tm, pasN(tm)), tc = t % (tm * 1.1), i = Math.min(tr.length - 1, Math.floor(tc / tm * (tr.length - 1)));
+        const E0 = 0.5 * P.k * X0 * X0, Ep = q => 0.5 * P.k * q[1] * q[1] / E0, Ec = q => 0.5 * P.m * q[2] * q[2] / E0, Em = q => Ep(q) + Ec(q);
+        const g1 = compact ? { x: gx, y: 34, l: gl, h: (H - 120) * 0.5 } : { x: gx, y: 34, l: (W - gx - 18) * 0.52, h: H - 80 };
+        const G = I.graphe(T, g1, { xmin: 0, xmax: tm, ymin: 0, ymax: compact ? 1.5 : 1.25, nx: compact ? 3 : 4, ny: compact ? 6 : 5, fmtX: v => nb(v, 1) + ' s', fmtY: v => nb(v, 2), titreY: 'E/E_0', titreX: 't' });
+        // énergie dissipée : entre E₀ et E_m(t)
+        const st = Math.max(1, Math.floor(tr.length / 1500));
+        ctx.fillStyle = C.amber; ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.moveTo(G.X(0), G.Y(1));
+        for(let j = 0; j < tr.length; j += st) ctx.lineTo(G.X(tr[j][0]), G.Y(Em(tr[j])));
+        ctx.lineTo(G.X(tm), G.Y(1)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+        const crb = (fn, c, lw, tiret) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.setLineDash(tiret ? [5, 4] : []); ctx.beginPath(); for(let j = 0; j < tr.length; j += st){ const q = tr[j]; j ? ctx.lineTo(G.X(q[0]), G.Y(fn(q))) : ctx.moveTo(G.X(q[0]), G.Y(fn(q))); } ctx.stroke(); ctx.setLineDash([]); };
+        if(rg === 'pseudo' && isFinite(tau)) crb(q => Math.exp(-2 * q[0] / tau), C.muted, 1.2, true);
+        crb(Ep, C.accent2, 1.8); crb(Ec, C.green, 1.8); crb(Em, C.accent, 2.6);
+        const q = tr[i];
+        ctx.strokeStyle = C.muted; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(G.X(q[0]), g1.y); ctx.lineTo(G.X(q[0]), g1.y + g1.h); ctx.stroke(); ctx.setLineDash([]);
+        [[Ep, C.accent2], [Ec, C.green], [Em, C.accent]].forEach(([fn, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(G.X(q[0]), G.Y(fn(q)), 4.5, 0, TAU); ctx.fill(); });
+        const items = [['mécanique', C.accent], ['cinétique', C.green], ['potentielle', C.accent2], ['dissipée', C.amber, false, true]];
+        if(rg === 'pseudo' && isFinite(tau)) items.push(['enveloppe e^(−2t/τ)', C.muted, true]);
+        legendeL(ctx, C, g1.x + 8, g1.y + 11, g1.l - 12, items);
+        // portrait de phase : les courbes d'énergie constante sont des cercles
+        const cote = compact ? Math.min(gl - 20, H - (g1.y + g1.h) - 96) : Math.min(W - (g1.x + g1.l) - 92, H - 80);
+        const g2 = compact ? { x: gx + (gl - cote) / 2, y: g1.y + g1.h + 62, l: cote, h: cote } : { x: g1.x + g1.l + 74, y: 34 + (H - 80 - cote) / 2, l: cote, h: cote };
+        const R = X0 * 1.15, G2 = I.graphe(T, g2, { xmin: -R, xmax: R, ymin: -R, ymax: R, nx: 2, ny: 2, fmtX: v => moins(nb(100 * v, 1)), fmtY: v => moins(nb(100 * v, 1)), titreY: 'ẋ/ω₀ (cm)', titreX: 'x (cm)' });
+        ctx.save(); ctx.beginPath(); ctx.rect(g2.x, g2.y, g2.l, g2.h); ctx.clip();
+        ctx.strokeStyle = C.muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(G2.X(0), G2.Y(0), G2.X(X0) - G2.X(0), 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = C.accent; ctx.lineWidth = 2.2; ctx.beginPath(); for(let j = 0; j < tr.length; j += st){ const p = tr[j]; j ? ctx.lineTo(G2.X(p[1]), G2.Y(p[2] / w0)) : ctx.moveTo(G2.X(p[1]), G2.Y(p[2] / w0)); } ctx.stroke();
+        ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(G2.X(q[1]), G2.Y(q[2] / w0), 5, 0, TAU); ctx.fill();
+        ctx.restore();
+        ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText('tirets : énergie E₀ (cercle)', g2.x + g2.l / 2, g2.y + g2.h + 20);
+        // mesures
+        const Tp = isFinite(Q) && rg === 'pseudo' ? TAU / (w0 * Math.sqrt(1 - 1 / (4 * Q * Q))) : T0;
+        const jT0 = Math.min(tr.length - 1, Math.round(T0 / tm * (tr.length - 1)));
+        const m3 = !isFinite(Q) ? ['Perte d\'énergie par période', '0 : l\'énergie mécanique se conserve']
+          : rg === 'pseudo' ? ['Perte relative d\'énergie par pseudo-période', nb(100 * (1 - Math.exp(-2 * Tp / tau)), 1) + ' %']
+          : ['Énergie restante après T₀', T0 <= tm ? nb(100 * Em(tr[jT0]), 1) + ' % de E₀' : '—'];
+        badge(!isFinite(Q) ? 'Sans frottement : énergies cinétique et potentielle s\'échangent, l\'énergie mécanique se conserve'
+          : rg === 'pseudo' ? 'Échanges cinétique ↔ potentielle ; l\'énergie mécanique décroît, surtout quand la vitesse est grande'
+          : 'Pas d\'échanges répétés : l\'énergie potentielle initiale est dissipée sans oscillation', '');
+        info([['Énergie initiale E₀ = ½kX₀²', nb(1000 * E0, 1) + ' mJ'], ['Énergie mécanique à t = ' + nb(q[0], 2) + ' s', nb(1000 * E0 * Em(q), 1) + ' mJ (' + nb(100 * Em(q), 0) + ' % de E₀)'], m3,
+          ['Facteur de qualité Q = √(km)/α', isFinite(Q) ? nb(Q, 2) : 'infini'], ['Temps caractéristique τ = 2Q/ω₀', isFinite(tau) ? nb(tau, 3) + ' s' : 'infini']]);
+        dessiner.etat = { mode, Q, E: Em(q) };
       }
     }
     window.drawOsc = dessiner;
