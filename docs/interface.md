@@ -191,15 +191,15 @@ Chantier du 2026-11-29 (plan, lots, suivi : `docs/schemas-simulateurs.md`). Pilo
 - **Flashcards** : **par défaut** en **caractères Unicode** (ex. `ω₀`, `√(LC)`, `e^(iθ)`, `ω_k`, `≤`, `∫`, `z̄`, `ü`).
 - À l'affichage, `makeFlash` applique `flashPretty()` qui **repère les fragments mathématiques, les convertit en LaTeX (`flashConvertMath()` : `^(…)`, `_(…)`, `√(…)`, `{…}`, `cos`, `z̄`, `ü`, `²`/`ₙ`…) et les enrobe dans `\( … \)`** ; MathJax (appelé dans `show()`) les rend **dans la police du cours**.
 - Le texte français reste hors maths.
-- Une carte écrite directement en `\( … \)` est **admise** et laissée intacte (3 529 cartes en décembre 2026 : decks cst, cine, stat, slci, bode, 459 cartes des 26 decks de PT spé, 39 du deck `thc`, les cartes ajoutées en novembre 2026 aux decks d'automatique et à ceux de 2ᵉ année (relecture du 2026-11-14), les decks des chapitres créés en novembre 2026, les cartes de la régénération de la 1ʳᵉ année) ; dès qu'un champ contient `\(`, `flashPretty` le laisse **entier** à MathJax : y écrire alors toutes les formules en `\( … \)` — dans la chaîne JS, doubler l'antislash (`\\(`).
+- Une carte écrite directement en `\( … \)` est **admise** et laissée intacte (3 699 cartes en décembre 2026 : decks cst, cine, stat, slci, bode, 459 cartes des 26 decks de PT spé, 39 du deck `thc`, les cartes ajoutées en novembre 2026 aux decks d'automatique et à ceux de 2ᵉ année (relecture du 2026-11-14), les decks des chapitres créés en novembre 2026, les cartes de la régénération de la 1ʳᵉ année) ; dès qu'un champ contient `\(`, `flashPretty` le laisse **entier** à MathJax : y écrire alors toutes les formules en `\( … \)` — dans la chaîne JS, doubler l'antislash (`\\(`).
 - ⚠️ Séparation maths/texte **heuristique** : une carte mêlant phrase et formule peut demander une réécriture directe en `\( … \)`.
 - Virgule décimale protégée (`0,06` → `0{,}06`, hors listes, couples et intervalles) avant la conversion des « / » en fraction : « (0,06/n) » ne devient plus « 0, 06⁄n » (suite `site`).
 - Une formule seule (ou qui termine la 1ʳᵉ phrase) en tête de réponse passe en bloc dans la fiche (`flashReponseHTML`).
 
 ### État et registre
 
-- 184 decks, 6 808 cartes. `makeFlash` (`grep -n 'function makeFlash'`) gère retournement / notation (à revoir / hésitant / acquis) / progression / Leitner ; il range le deck dans `window.FLASH_REGISTRY[prefix]` et l'instance dans `window.FLASH_INSTANCES[prefix]` (`flip, rate, prev, next, resetProgress, getProgress, reload, isFlipped`).
-- Champ facultatif **`cat:'form'|'val'`** (2 086 cartes) : badge « Formule » / « Grandeur » de la fiche et filtre « Formules / Grandeurs usuelles » du quiz.
+- 184 decks, 6 889 cartes. `makeFlash` (`grep -n 'function makeFlash'`) gère retournement / notation (à revoir / hésitant / acquis) / progression / Leitner ; il range le deck dans `window.FLASH_REGISTRY[prefix]` et l'instance dans `window.FLASH_INSTANCES[prefix]` (`flip, rate, prev, next, resetProgress, getProgress, reload, isFlipped`).
+- Champ facultatif **`cat:'form'|'val'`** (2 124 cartes) : badge « Formule » / « Grandeur » de la fiche et filtre « Formules / Grandeurs usuelles » du quiz.
 
 ### Fiche de révision
 

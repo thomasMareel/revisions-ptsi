@@ -198,6 +198,14 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
   sur les exemples du cours (`machines`), table de saturation jusqu'au point critique, pression réglable et glaçon
   à température réglable (`changement`) ; schémas `flu-flottaison` (`fluides`) et `fd-vidange` (`fluiddyn`, lecture
   de la vidange) refaits. Détail : `docs/historique-contenu.md` › « Lot PC-4 ».
+- Régénération de la 1ʳᵉ année, lot PC-5 (v161) : simulateur nouveau `drawEq` (`equilchim`, quatre cas résolus par
+  dichotomie sur ξ : gaz à l'eau, N₂O₄ et gaz inerte à pression fixée ou en récipient rigide, rupture d'équilibre du
+  calcaire, dichotomie pas à pas) ; cas ajoutés « Sites (CFC) » (`cristallin`, rayons déduits du contact),
+  « Conductimétrie » (`acidobase`), « Séparation par le pH » (`precipitation`, mode « critère » refait), modes
+  « eau », « fer et dioxygène », « dichlore » (`eph`, simulateur réécrit) ; « Méthode intégrale » refaite (`cinetique`,
+  mesures bruitées, écarts normalisés) ; `drawOxred` revu (chevauchements au téléphone). Schémas : `atm-case`
+  nouveau (`atome`, 34 éléments) ; `mol-geometrie`, `mol-dipole`, `eph-fer`, `eph-eau` refaits. Détail :
+  `docs/historique-contenu.md` › « Lot PC-5 ».
 - Lot « électrocinétique et signaux » (1ʳᵉ année), v143 :
   - `premierordre` : simulateur nouveau (RC, bobine et surtension, créneau, deux mailles) ; schémas
     « charge, tangente, 5τ » (§3) et « bilan d'énergie de la charge » (§8) ;
