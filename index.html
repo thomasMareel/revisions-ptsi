@@ -5717,12 +5717,13 @@ window.__rendreFocus = function(op, repli){
 <section class="panel" id="cpt-simu">
 <div class="sim-wrapper">
   <h2>Simulateur — Cinématique du point</h2>
-  <p class="lead">Quatre mouvements types du cours, animés, avec leurs vecteurs vitesse et accélération calculés exactement : un mouvement en coordonnées polaires (base mobile, composantes radiale et orthoradiale), un tir à accélération constante, le repère de Frenet sur une ellipse avec son cercle osculateur, et un point de la jante d'une roue qui roule sans glisser.</p>
+  <p class="lead">Quatre mouvements types du cours, animés, avec leurs vecteurs vitesse et accélération calculés exactement : un mouvement en coordonnées polaires (base mobile, composantes radiale et orthoradiale), un tir à accélération constante, le repère de Frenet sur une ellipse avec son cercle osculateur, et un point de la jante d'une roue qui roule sans glisser. Le cinquième mode reproduit l'exploitation d'une vidéo (§9) : vitesse et accélération estimées par différences centrées à partir de positions pointées avec une erreur réglable.</p>
   <div class="mode-switch">
     <button class="active" data-cpt-mode="polaire">Coordonnées polaires</button>
     <button data-cpt-mode="tir">Accélération constante</button>
     <button data-cpt-mode="frenet">Repère de Frenet</button>
     <button data-cpt-mode="roue">Roue qui roule</button>
+    <button data-cpt-mode="video">Pointage vidéo</button>
   </div>
   <span class="regime-badge" id="cpt-badge">Mouvement en coordonnées polaires</span>
   <div class="sim-controls">
@@ -5756,6 +5757,16 @@ window.__rendreFocus = function(op, repli){
       <input type="range" id="cpt-ecc" min="0" max="0.9" step="0.01" value="0.6">
       <span class="value" id="cpt-ecc-val">0,60</span>
     </div>
+    <div class="control" id="cpt-ips-ctrl" style="display:none">
+      <label for="cpt-ips" id="cpt-ips-lab">Cadence de la caméra</label>
+      <input type="range" id="cpt-ips" min="10" max="60" step="5" value="25">
+      <span class="value" id="cpt-ips-val">25 images/s</span>
+    </div>
+    <div class="control" id="cpt-err-ctrl" style="display:none">
+      <label for="cpt-err" id="cpt-err-lab">Erreur de pointage δ (écart type)</label>
+      <input type="range" id="cpt-err" min="0" max="3" step="0.25" value="1">
+      <span class="value" id="cpt-err-val">1,00 mm</span>
+    </div>
     <div class="control" id="cpt-anim-ctrl">
       <label for="cpt-anim">Animation</label>
       <input type="checkbox" id="cpt-anim" checked style="width:auto;align-self:start">
@@ -5770,7 +5781,7 @@ window.__rendreFocus = function(op, repli){
     <div><span class="lbl" id="cpt-l4">—</span><span id="cpt-i4">—</span></div>
     <div><span class="lbl" id="cpt-l5">—</span><span id="cpt-i5">—</span></div>
   </div>
-  <p class="notice">Formules du cours : en coordonnées polaires (§3), \(\vec v = \dot r\,\vec e_r + r\dot\theta\,\vec e_\theta\) et \(\vec a = (\ddot r - r\dot\theta^2)\,\vec e_r + (r\ddot\theta + 2\dot r\dot\theta)\,\vec e_\theta\) ; accélération constante (§6) : \(\vec a = \vec g\), trajectoire parabolique ; repère de Frenet (§8) : \(\vec a = \frac{\mathrm{d}v}{\mathrm{d}t}\,\vec T + \frac{v^2}{\rho}\,\vec N\) ; roue de rayon \(R\) roulant sans glisser à la vitesse \(V\) : le point de contact est immobile, le sommet va à \(2V\).</p>
+  <p class="notice">Formules du cours : en coordonnées polaires (§3), \(\vec v = \dot r\,\vec e_r + r\dot\theta\,\vec e_\theta\) et \(\vec a = (\ddot r - r\dot\theta^2)\,\vec e_r + (r\ddot\theta + 2\dot r\dot\theta)\,\vec e_\theta\) ; accélération constante (§6) : \(\vec a = \vec g\), trajectoire parabolique ; repère de Frenet (§8) : \(\vec a = \frac{\mathrm{d}v}{\mathrm{d}t}\,\vec T + \frac{v^2}{\rho}\,\vec N\) ; roue de rayon \(R\) roulant sans glisser à la vitesse \(V\) : le point de contact est immobile, le sommet va à \(2V\) ; pointage vidéo (§9) : \(v_k\approx(x_{k+1}-x_{k-1})/(2\Delta t)\) et \(a_k\approx(x_{k+1}-2x_k+x_{k-1})/\Delta t^2\), dont l'erreur, de l'ordre de \(\delta/\Delta t^2\), grandit quand la cadence augmente.</p>
 </div>
 </section>
 <section class="panel" id="cpt-flash">
@@ -24183,29 +24194,29 @@ const odFlash = makeFlash(odCards,'od','od-flash-content','od-flash-prog','od-st
 const cptCards = [
   {q:"Vecteur vitesse en coordonnées polaires.",a:"v⃗ = ṙe⃗_r + rθ̇e⃗_θ", cat:'form'},
   {q:"Vecteur accélération en coordonnées polaires.",a:"a⃗ = (r̈−rθ̇²)e⃗_r + (rθ̈+2ṙθ̇)e⃗_θ", cat:'form'},
-  {q:"Dérivées temporelles des vecteurs de base polaires.",a:"ė_r = θ̇·e⃗_θ et ė_θ = −θ̇·e⃗_r"},
+  {q:"Dérivées temporelles des vecteurs de base polaires.",a:"\\( \\dfrac{\\mathrm{d}\\vec e_r}{\\mathrm{d}t} = \\dot\\theta\\,\\vec e_\\theta \\) et \\( \\dfrac{\\mathrm{d}\\vec e_\\theta}{\\mathrm{d}t} = -\\dot\\theta\\,\\vec e_r \\) : la base tourne avec \\( M \\) à la vitesse angulaire \\( \\dot\\theta \\).", cat:'form'},
   {q:"Accélération en repère de Frenet.",a:"\\( \\vec a = \\dfrac{\\mathrm{d}v}{\\mathrm{d}t}\\,\\vec T + \\dfrac{v^2}{\\rho}\\,\\vec N \\) : \\( \\vec T \\) tangent dans le sens du mouvement, \\( \\vec N \\) vers le centre de courbure, \\( \\rho \\) rayon de courbure.", cat:'form'},
   {q:"Composante centripète de l'accélération.",a:"a_c = v²/R = Rω². Dirigée vers le centre de courbure."},
-  {q:"Équations du MRUA.",a:"v = v₀+at, x = x₀+v₀t+(1/2)at². Sans t : v² = v₀²+2aΔx."},
+  {q:"Équations du MRUA.",a:"\\( v = v_0 + a\\,t \\) et \\( x = x_0 + v_0\\,t + \\tfrac12\\,a\\,t^2 \\) ; sans \\( t \\) : \\( v^2 = v_0^2 + 2a\\,\\Delta x \\).", cat:'form'},
   {q:"Portée d'un projectile lancé à v₀ et angle α.",a:"\\( D = \\dfrac{v_0^2\\sin 2\\alpha}{g} \\), maximale pour \\( \\alpha = 45^\\circ \\). Valable seulement si le point d'arrivée est à l'altitude du départ, sans frottement."},
-  {q:"Hauteur maximale d'un projectile.",a:"H = v₀²sin²α/(2g)", cat:'form'},
+  {q:"Hauteur maximale d'un projectile.",a:"\\( H = \\dfrac{v_0^2\\sin^2\\alpha}{2g} \\) au-dessus du point de tir (sans frottement), atteinte à \\( t = v_0\\sin\\alpha/g \\).", cat:'form'},
   {q:"Le vecteur vitesse est-il tangent à la trajectoire ?",a:"Oui, toujours (quand il n'est pas nul) : \\( \\vec v = \\dfrac{\\mathrm{d}s}{\\mathrm{d}t}\\,\\vec T \\), avec \\( s \\) l'abscisse curviligne et \\( \\vec T \\) le vecteur unitaire tangent.", cat:'form'},
   {q:"Relation v = Rω pour un mouvement circulaire.",a:"v est la vitesse scalaire, R le rayon, ω la vitesse angulaire."},
   {q:"Accélération tangentielle d'un mouvement circulaire uniforme.",a:"a_t = 0. Seule subsiste a_c = v²/R.", cat:'form'},
-  {q:"Terme de Coriolis dans les équations polaires.",a:"2ṙθ̇ (composante orthoradiale). Apparaît quand ṙ ≠ 0 et θ̇ ≠ 0."},
-  {q:"Composante radiale de l'accélération : rθ̇² représente quoi ?",a:"L'accélération centripète (vers O). Toujours négative dans l'expression a_r = r̈−rθ̇²."},
+  {q:"Accélération en coordonnées polaires : quel terme orthoradial apparaît quand r et θ varient tous les deux ?",a:"2ṙθ̇ (composante orthoradiale). Apparaît quand ṙ ≠ 0 et θ̇ ≠ 0."},
+  {q:"Composante radiale de l'accélération : rθ̇² représente quoi ?",a:"Le terme centripète de \\( a_r = \\ddot r - r\\dot\\theta^2 \\) : \\( -r\\dot\\theta^2 \\), toujours négatif, dirige l'accélération vers l'axe dès que le point tourne, même à \\( r \\) constant."},
   {q:"Deux angles complémentaires α et (90°−α) ont-ils la même portée ?",a:"Oui, car \\( \\sin 2\\alpha = \\sin(180^\\circ - 2\\alpha) \\), mais pas la même flèche ni la même durée de vol. Valable pour une arrivée à l'altitude du départ, sans frottement.", cat:'form'},
   {q:"Rayon de courbure d'une courbe y(x).",a:"\\( \\rho = \\dfrac{(1+y'^2)^{3/2}}{|y''|} \\) ; là où \\( y' = 0 \\) : \\( \\rho = 1/|y''| \\).", cat:'form'},
-  {q:"Loi de composition des vitesses (translation).",a:"Hors programme en physique-chimie (vu en SI) : v⃗_abs = V⃗_entraînement + v⃗_relatif"},
+  {q:"Loi de composition des vitesses (translation).",a:"Hors programme en physique-chimie (vu en SI) : si \\( \\mathcal R_1 \\) est en translation par rapport à \\( \\mathcal R_0 \\), \\( \\vec v(M/\\mathcal R_0) = \\vec v(M/\\mathcal R_1) + \\vec v(O_1/\\mathcal R_0) \\) : vitesse relative plus vitesse d'entraînement."},
   {q:"Comment trouver la trajectoire r(θ) ?",a:"Éliminer t entre r(t) et θ(t). Exprimer r en fonction de θ."},
-  {q:"Accélération centripète d'une voiture à v=20 m/s dans un virage R=50 m.",a:"a_c = v²/R = 400/50 = 8 m/s²", cat:'form'},
+  {q:"Accélération centripète d'une voiture à \\( v = 20\\ \\text{m/s} \\) dans un virage de rayon \\( R = 50\\ \\text{m} \\) ?",a:"\\( a_c = \\dfrac{v^2}{R} = \\dfrac{400}{50} = 8\\ \\text{m/s}^2 \\), soit environ \\( 0{,}8\\,g \\).", cat:'val'},
   {q:"Formule de Torricelli (MRUA sans t).",a:"v² = v₀² + 2aΔx", cat:'form'},
   {q:"Vitesse de chute libre depuis hauteur h.",a:"\\( v = \\sqrt{2gh} \\), atteinte au bout de \\( t = \\sqrt{2h/g} \\), pour un objet lâché sans vitesse initiale et sans frottement."},
-  {q:"Abscisse curviligne s : relation avec v.",a:"v = ds/dt. La vitesse scalaire est la dérivée de l'abscisse curviligne."},
+  {q:"Abscisse curviligne s : relation avec v.",a:"\\( v = \\dfrac{\\mathrm{d}s}{\\mathrm{d}t} \\) : la vitesse scalaire est la dérivée de l'abscisse curviligne, positive quand le point avance dans le sens choisi pour \\( s \\)."},
   {q:"Accélération dans un repère cartésien : formule.",a:"a⃗ = ẍe⃗_x + ÿe⃗_y + z̈e⃗_z"},
   {q:"Mouvement circulaire : période T en fonction de ω.",a:"T = 2π/ω = 2πR/v", cat:'form'},
-  {q:"Pour un mouvement sur un cercle (r=R=cste), que vaut ṙ et r̈ ?",a:"ṙ = 0 et r̈ = 0. Accélération : a⃗ = −Rθ̇²e⃗_r + Rθ̈e⃗_θ."},
-  {q:"Accélération lors d'un mouvement parabolique (sans frottement).",a:"a⃗ = −g·e⃗_y = cste. Composante horizontale nulle.", cat:'form'},
+  {q:"Pour un mouvement sur un cercle de rayon \\( R \\) (\\( r = R \\) constant), que valent \\( \\dot r \\) et \\( \\ddot r \\) ?",a:"ṙ = 0 et r̈ = 0. Accélération : a⃗ = −Rθ̇²e⃗_r + Rθ̈e⃗_θ."},
+  {q:"Accélération lors d'un mouvement parabolique (sans frottement).",a:"\\( \\vec a = \\vec g = -g\\,\\vec e_y \\) (axe \\( Oy \\) vertical ascendant) : constante, de composante horizontale nulle.", cat:'form'},
   {q:"Qu'est-ce qu'un référentiel ? Et un repère ?", a:"Référentiel : solide de référence muni d'une horloge (l'observateur). Repère : une origine et une base orthonormée directe fixes dans ce référentiel (l'outil de calcul). Un référentiel admet une infinité de repères."},
 {q:"Citer une situation où la description classique du temps est prise en défaut.", a:"Les muons cosmiques (\\( v \\approx 0{,}998\\,c \\)) atteignent le sol depuis 15 km, alors qu'en \\( 2{,}2\\ \\mu\\text{s} \\) ils ne parcourraient que 660 m : leur durée de vie est dilatée (relativité). Autre exemple : les horloges des satellites GPS (environ 38 μs par jour)."},
 {q:"Vecteur position en coordonnées cylindriques ?", a:"\\( \\overrightarrow{OM} = r\\,\\vec e_r + z\\,\\vec e_z \\) : aucune composante sur \\( \\vec e_\\theta \\), l'angle est contenu dans \\( \\vec e_r \\).", cat:'form'},
@@ -24219,7 +24230,13 @@ const cptCards = [
 {q:"Comment obtenir le rayon de courbure à partir de la vitesse et de l'accélération ?", a:"\\( a_N = \\dfrac{\\|\\vec v\\wedge\\vec a\\|}{v} \\) et \\( \\rho = \\dfrac{v^2}{a_N} \\). Au sommet d'un tir sans frottement : \\( \\rho = v_x^2/g \\).", cat:'form'},
 {q:"Vitesse et accélération par différences centrées (relevé vidéo, pas Δt) ?", a:"\\( v_k \\approx \\dfrac{x_{k+1}-x_{k-1}}{2\\Delta t} \\) et \\( a_k \\approx \\dfrac{x_{k+1}-2x_k+x_{k-1}}{\\Delta t^2} \\). L'accélération est très sensible au bruit de pointage (erreur de l'ordre de \\( 4\\,\\delta x/\\Delta t^2 \\)) : mieux vaut ajuster un modèle sur tous les points.", cat:'form'},
 {q:"Ordres de grandeur : vitesse d'un point de l'équateur, accélération de la Terre autour du Soleil ?", a:"Point de l'équateur : \\( \\approx 465\\ \\text{m/s} \\) (rotation propre). Terre autour du Soleil : \\( 30\\ \\text{km/s} \\), accélération centripète \\( \\approx 6\\times10^{-3}\\ \\text{m/s}^2 \\).", cat:'val'},
-{q:"Convertir une vitesse de rotation N (en tr/min) en vitesse angulaire ω (en rad/s) ?", a:"\\( \\omega = \\dfrac{2\\pi N}{60} \\) ; par exemple \\( 12\\,000\\ \\text{tr/min} \\approx 1\\,260\\ \\text{rad/s} \\).", cat:'form'}
+{q:"Convertir une vitesse de rotation \\( N \\) (en tr/min) en vitesse angulaire \\( \\omega \\) (en rad/s) ?", a:"\\( \\omega = \\dfrac{2\\pi N}{60} \\) ; par exemple \\( 12\\,000\\ \\text{tr/min} \\approx 1\\,260\\ \\text{rad/s} \\).", cat:'form'},
+{q:"Coordonnées cartésiennes : vecteur position, déplacement élémentaire et vitesse ?", a:"\\( \\overrightarrow{OM} = x\\,\\vec e_x + y\\,\\vec e_y + z\\,\\vec e_z \\), \\( \\mathrm{d}\\overrightarrow{OM} = \\mathrm{d}x\\,\\vec e_x + \\mathrm{d}y\\,\\vec e_y + \\mathrm{d}z\\,\\vec e_z \\) et \\( \\vec v = \\dot x\\,\\vec e_x + \\dot y\\,\\vec e_y + \\dot z\\,\\vec e_z \\) : la base est fixe, seules les coordonnées se dérivent.", cat:'form'},
+{q:"Coordonnées sphériques : comment sont orientés \\( \\vec e_r \\), \\( \\vec e_\\theta \\) et \\( \\vec e_\\varphi \\) ?", a:"\\( \\vec e_r \\) selon \\( \\overrightarrow{OM} \\), \\( \\vec e_\\theta \\) tangent au méridien vers les \\( \\theta \\) croissants, \\( \\vec e_\\varphi \\) tangent au parallèle vers les \\( \\varphi \\) croissants. Base orthonormée directe liée à \\( M \\) ; \\( \\overrightarrow{OM} = r\\,\\vec e_r \\)."},
+{q:"Mouvement circulaire non uniforme : rôle de chaque composante de l'accélération ?", a:"\\( \\vec a = -R\\dot\\theta^2\\,\\vec e_r + R\\ddot\\theta\\,\\vec e_\\theta \\) : la composante radiale, \\( -v^2/R \\) (vers le centre), fait tourner la vitesse ; la composante orthoradiale, \\( R\\ddot\\theta = \\mathrm{d}v/\\mathrm{d}t \\), fait varier sa norme.", cat:'form'},
+{q:"Mouvement rectiligne : que lit-on sur le graphe de \\( v_x(t) \\) ?", a:"Sa pente est \\( a_x \\) ; l'aire algébrique sous la courbe entre \\( t_1 \\) et \\( t_2 \\) est le déplacement \\( x(t_2)-x(t_1) \\). Le mouvement est accéléré quand \\( v_x \\) et \\( a_x \\) ont le même signe, ralenti sinon."},
+{q:"Mouvement rectiligne sinusoïdal \\( x = X_m\\cos(\\omega t+\\varphi) \\) : vitesse et accélération ?", a:"\\( \\dot x = -X_m\\,\\omega\\sin(\\omega t+\\varphi) \\) et \\( \\ddot x = -\\omega^2 x \\) : vitesse maximale \\( X_m\\,\\omega \\) au centre, accélération maximale \\( X_m\\,\\omega^2 \\) aux extrémités, où la vitesse s'annule.", cat:'form'},
+{q:"En mécanique classique, qu'est-ce qui dépend du référentiel, et qu'est-ce qui n'en dépend pas ?", a:"La trajectoire et la vitesse dépendent du référentiel : le mouvement est relatif. Les distances entre deux points pris au même instant et les durées sont les mêmes pour tous les observateurs : elles sont absolues, tant que les vitesses restent très petites devant \\( c \\)."}
 ];
 const cptFlash = makeFlash(cptCards,'cpt','cpt-flash-content','cpt-flash-prog','cpt-stats');
 
