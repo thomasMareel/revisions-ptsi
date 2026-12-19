@@ -61,7 +61,9 @@ et son compte rendu (`docs/regeneration-1a/comptes-rendus/<id>.md`) dans sa livr
 | PC-3 | `cinept`, `mecpt`, `energie`, `oscill`, `mcinc`, `chcentral`, `mvtsolide` | simulateurs existants revus |
 | PC-4 | `thermo1`, `thermo2`, `thermo3`, `machines`, `changement`, `fluides`, `fluiddyn` (aperçus : statique et dynamique des fluides sont au programme de PT) | simulateurs existants revus |
 | PC-5 | `atome`, `molecules`, `cristallin`, `equilchim`, `cinetique`, `acidobase`, `precipitation`, `oxred`, `eph` | `equilchim` (évolution vers l'équilibre) ; les autres revus |
-| MA-… | maths (22 chapitres) | à décider par lot |
+| MA-1 | `logique`, `calculs`, `complexes`, `polynomes`, `fonctions`, `suites`, `contderiv`, `matrices` | `fonctions` (graphes), `contderiv` (grands théorèmes) ; `complexes` et `suites` réécrits |
+| MA-2 | `asympt`, `dl`, `primitives`, `integrales`, `edo`, `series`, et le chapitre nouveau `fdv` (fonctions de deux variables, absent en 1ʳᵉ année) | `dl`, `edo`, `fdv` ; `integrales` et `series` revus |
+| MA-3 | `ev`, `applin`, `det`, `geometrie`, `geo3d`, `denombrmt`, `proba`, `va` | à décider (`applin` revu) |
 | IN-… | informatique (14 chapitres) | — |
 
 ## Suivi
@@ -76,3 +78,4 @@ et son compte rendu (`docs/regeneration-1a/comptes-rendus/<id>.md`) dans sa livr
 | PC-3 | publié (7 chapitres de mécanique ; 3 simulateurs réécrits ou refaits, dont 2 avec un cas de plus, 4 complétés d'un cas ; 1 schéma interactif ; 7 fiches) | v159 |
 | PC-4 | publié (7 chapitres de thermodynamique et de fluides, dont 2 aperçus ; 5 simulateurs revus et enrichis d'un cas ou d'un réglage ; 2 schémas interactifs refaits ; 7 fiches) | v160 |
 | PC-5 | publié (9 chapitres de chimie ; 1 nouveau simulateur, `drawEq` ; 6 simulateurs revus, dont 4 enrichis d'un ou deux cas ; 1 nouveau schéma interactif, 4 refaits ; 9 fiches) | v161 |
+| MA-1 | publié (8 chapitres de mathématiques ; 2 nouveaux simulateurs, 2 réécrits ; 9 schémas interactifs nouveaux ; 8 fiches ; contrôle des encadrés de fiche plus larges que leur colonne) | v162 |
