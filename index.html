@@ -2341,7 +2341,8 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #tr-canvas{ --h:560px; }
 #rdm-canvas{ --h:680px; }
 #emag-canvas, #mgs-canvas{ --h:640px; }   /* vue 3D (2/3) + graphe de B (1/3) */   /* poutre, T_y, M_fz, section (ou arbre, section, comparaison) */
-#cc-canvas, #cpx-canvas{ --h:480px; }
+#cc-canvas{ --h:480px; }
+#cpx-canvas{ --h:540px; }
 #stat-canvas{ --h:560px; }   /* scène (échelle, plan incliné, coulisseau) puis triangle des forces ou graphe, côte à côte ou superposés */
 #es-canvas{ --h:520px; }
 #es2-canvas{ --h:560px; }
@@ -8094,56 +8095,76 @@ window.__rendreFocus = function(op, repli){
 
 <section class="panel" id="cpx-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — Plan complexe (Argand)</h2>
-  <p class="lead">Visualise deux complexes \(z_1, z_2\) dans le plan, et l'effet géométrique des opérations : la <strong>somme</strong> est une addition de vecteurs (parallélogramme), le <strong>produit</strong> multiplie les modules et <strong>ajoute les arguments</strong> (rotation + homothétie). Lis directement module, argument et formes algébrique/exponentielle.</p>
-
+  <h2>Simulateur — Plan complexe</h2>
+  <p class="lead">Cinq expériences dans le plan complexe : les <strong>opérations</strong> (somme, produit, quotient, conjugué, carré, inverse) vues comme des constructions géométriques ; les <strong>racines \(n\)-ièmes</strong> d'un complexe, sommets d'un polygone régulier ; les <strong>transformations</strong> \(z \mapsto z + b\), \(kz\), \(e^{i\alpha}z\), \(az\), \(\omega + e^{i\alpha}(z - \omega)\) et \(\overline z\) ; le <strong>quotient</strong> \(\frac{c - a}{b - a}\) (alignement, angle droit, triangle équilatéral) ; les <strong>sommes</strong> \(\sum e^{ikt}\). Les points cerclés se déplacent à la souris ou au doigt.</p>
+  <div class="mode-switch">
+    <button class="active" data-cpx-mode="operations">Opérations</button>
+    <button data-cpx-mode="racines">Racines</button>
+    <button data-cpx-mode="transformations">Transformations</button>
+    <button data-cpx-mode="quotient">Quotient</button>
+    <button data-cpx-mode="sommes">Sommes</button>
+  </div>
+  <span class="regime-badge" id="cpx-badge">Somme : règle du parallélogramme, comme pour des vecteurs</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>Opération</label>
+    <div class="control" id="cpx-op-ctrl">
+      <label for="cpx-op" id="cpx-op-lab">Opération</label>
       <select id="cpx-op">
-        <option value="z1">z₁ seul</option>
-        <option value="sum" selected>z₁ + z₂</option>
-        <option value="prod">z₁ · z₂</option>
-        <option value="quot">z₁ / z₂</option>
-        <option value="conj">z̄₁ (conjugué)</option>
-        <option value="sq">z₁²</option>
-        <option value="inv">1 / z₁</option>
+        <option value="z1">z₁ seul (module et argument)</option>
+        <option value="sum" selected>somme z₁ + z₂</option>
+        <option value="prod">produit z₁ z₂</option>
+        <option value="quot">quotient z₁ / z₂</option>
+        <option value="conj">conjugué z̄₁</option>
+        <option value="sq">carré z₁²</option>
+        <option value="inv">inverse 1 / z₁</option>
       </select>
-      <span class="value" style="visibility:hidden">x</span>
     </div>
-    <div class="control">
-      <label>Re(z₁)</label>
-      <input type="range" id="cpx-a1" min="-3" max="3" step="0.1" value="2">
-      <span class="value" id="cpx-a1-val">2,0</span>
+    <div class="control" id="cpx-a1-ctrl"><label for="cpx-a1" id="cpx-a1-lab">Re z₁</label><input type="range" id="cpx-a1" min="-3" max="3" step="0.1" value="2"><span class="value" id="cpx-a1-val">2</span></div>
+    <div class="control" id="cpx-b1-ctrl"><label for="cpx-b1" id="cpx-b1-lab">Im z₁</label><input type="range" id="cpx-b1" min="-3" max="3" step="0.1" value="1"><span class="value" id="cpx-b1-val">1</span></div>
+    <div class="control" id="cpx-a2-ctrl"><label for="cpx-a2" id="cpx-a2-lab">Re z₂</label><input type="range" id="cpx-a2" min="-3" max="3" step="0.1" value="-1"><span class="value" id="cpx-a2-val">−1</span></div>
+    <div class="control" id="cpx-b2-ctrl"><label for="cpx-b2" id="cpx-b2-lab">Im z₂</label><input type="range" id="cpx-b2" min="-3" max="3" step="0.1" value="1.5"><span class="value" id="cpx-b2-val">1,5</span></div>
+    <div class="control" id="cpx-n-ctrl" style="display:none"><label for="cpx-n" id="cpx-n-lab">Degré n</label><input type="range" id="cpx-n" min="2" max="12" step="1" value="3"><span class="value" id="cpx-n-val">3</span></div>
+    <div class="control" id="cpx-R-ctrl" style="display:none"><label for="cpx-R" id="cpx-R-lab">Module R de Z</label><input type="range" id="cpx-R" min="0.2" max="8" step="0.1" value="8"><span class="value" id="cpx-R-val">8</span></div>
+    <div class="control" id="cpx-th-ctrl" style="display:none"><label for="cpx-th" id="cpx-th-lab">Argument Θ de Z</label><input type="range" id="cpx-th" min="-12" max="12" step="1" value="6"><span class="value" id="cpx-th-val">π/2</span></div>
+    <div class="control" id="cpx-tr-ctrl" style="display:none">
+      <label for="cpx-tr" id="cpx-tr-lab">Transformation</label>
+      <select id="cpx-tr">
+        <option value="tr">translation z ↦ z + b</option>
+        <option value="ho">homothétie z ↦ kz</option>
+        <option value="ro" selected>rotation z ↦ e^(iα) z</option>
+        <option value="az">z ↦ az (rotation et homothétie)</option>
+        <option value="rc">rotation de centre Ω</option>
+        <option value="cj">conjugaison z ↦ z̄</option>
+      </select>
     </div>
-    <div class="control">
-      <label>Im(z₁)</label>
-      <input type="range" id="cpx-b1" min="-3" max="3" step="0.1" value="1">
-      <span class="value" id="cpx-b1-val">1,0</span>
+    <div class="control" id="cpx-bx-ctrl" style="display:none"><label for="cpx-bx" id="cpx-bx-lab">Re b</label><input type="range" id="cpx-bx" min="-3" max="3" step="0.5" value="2"><span class="value" id="cpx-bx-val">2</span></div>
+    <div class="control" id="cpx-by-ctrl" style="display:none"><label for="cpx-by" id="cpx-by-lab">Im b</label><input type="range" id="cpx-by" min="-3" max="3" step="0.5" value="1"><span class="value" id="cpx-by-val">1</span></div>
+    <div class="control" id="cpx-k-ctrl" style="display:none"><label for="cpx-k" id="cpx-k-lab">Rapport k</label><input type="range" id="cpx-k" min="-2.5" max="2.5" step="0.25" value="1.5"><span class="value" id="cpx-k-val">1,5</span></div>
+    <div class="control" id="cpx-al-ctrl" style="display:none"><label for="cpx-al" id="cpx-al-lab">Angle α</label><input type="range" id="cpx-al" min="-12" max="12" step="1" value="4"><span class="value" id="cpx-al-val">π/3</span></div>
+    <div class="control" id="cpx-rho-ctrl" style="display:none"><label for="cpx-rho" id="cpx-rho-lab">Module |a|</label><input type="range" id="cpx-rho" min="0.25" max="2.5" step="0.05" value="1.5"><span class="value" id="cpx-rho-val">1,5</span></div>
+    <div class="control" id="cpx-ox-ctrl" style="display:none"><label for="cpx-ox" id="cpx-ox-lab">Re ω (centre Ω)</label><input type="range" id="cpx-ox" min="-3" max="3" step="0.5" value="-1"><span class="value" id="cpx-ox-val">−1</span></div>
+    <div class="control" id="cpx-oy-ctrl" style="display:none"><label for="cpx-oy" id="cpx-oy-lab">Im ω (centre Ω)</label><input type="range" id="cpx-oy" min="-3" max="3" step="0.5" value="0"><span class="value" id="cpx-oy-val">0</span></div>
+    <div class="control" id="cpx-cfg-ctrl" style="display:none">
+      <label for="cpx-cfg" id="cpx-cfg-lab">Placer A, B, C</label>
+      <select id="cpx-cfg">
+        <option value="libre" selected>triangle quelconque</option>
+        <option value="alignes">trois points alignés</option>
+        <option value="rectangle">triangle rectangle en A</option>
+        <option value="isocele">rectangle isocèle en A</option>
+        <option value="equilateral">triangle équilatéral</option>
+      </select>
     </div>
-    <div class="control">
-      <label>Re(z₂)</label>
-      <input type="range" id="cpx-a2" min="-3" max="3" step="0.1" value="-1">
-      <span class="value" id="cpx-a2-val">−1,0</span>
-    </div>
-    <div class="control">
-      <label>Im(z₂)</label>
-      <input type="range" id="cpx-b2" min="-3" max="3" step="0.1" value="1.5">
-      <span class="value" id="cpx-b2-val">1,5</span>
-    </div>
+    <div class="control" id="cpx-ns-ctrl" style="display:none"><label for="cpx-ns" id="cpx-ns-lab">Dernier indice n</label><input type="range" id="cpx-ns" min="1" max="20" step="1" value="8"><span class="value" id="cpx-ns-val">8</span></div>
+    <div class="control" id="cpx-kt-ctrl" style="display:none"><label for="cpx-kt" id="cpx-kt-lab">Angle t</label><input type="range" id="cpx-kt" min="1" max="119" step="1" value="10"><span class="value" id="cpx-kt-val">π/6 (30°)</span></div>
   </div>
-
   <canvas id="cpx-canvas"></canvas>
-
   <div class="sim-info">
-    <div><span class="lbl">z₁ (algébrique · module · arg)</span><span id="cpx-info-z1">—</span></div>
-    <div><span class="lbl">z₂</span><span id="cpx-info-z2">—</span></div>
-    <div><span class="lbl">Résultat</span><span id="cpx-info-res">—</span></div>
-    <div><span class="lbl">Forme exponentielle du résultat</span><span id="cpx-info-exp">—</span></div>
+    <div><span class="lbl" id="cpx-l1">—</span><span id="cpx-i1">—</span></div>
+    <div><span class="lbl" id="cpx-l2">—</span><span id="cpx-i2">—</span></div>
+    <div><span class="lbl" id="cpx-l3">—</span><span id="cpx-i3">—</span></div>
+    <div><span class="lbl" id="cpx-l4">—</span><span id="cpx-i4">—</span></div>
+    <div><span class="lbl" id="cpx-l5">—</span><span id="cpx-i5">—</span></div>
   </div>
-  <div class="notice" style="margin-top:1rem">
-    <strong>Module / argument.</strong> \(|z| = \sqrt{a^2+b^2}\), \(\arg z = \operatorname{atan2}(b,a)\). <strong>Produit</strong> : \(|z_1 z_2| = |z_1|\,|z_2|\) et \(\arg(z_1 z_2) = \arg z_1 + \arg z_2\) (rotation de l'un par l'argument de l'autre). <strong>Conjugué</strong> : symétrie par rapport à l'axe réel. <strong>1/z</strong> : module inversé, argument opposé. <span id="cpx-info-detail"></span>
-  </div>
+  <p class="notice">Opérations (§1 à §4) : la somme suit la règle du parallélogramme ; \(|zz'| = |z|\,|z'|\) et \(\arg(zz') \equiv \arg z + \arg z'\ [2\pi]\) ; \(\overline z\) est le symétrique de \(z\) par rapport à l'axe réel et \(\frac1z = \frac{\overline z}{|z|^2}\). Racines (§8) : si \(Z = R\,e^{i\Theta}\), les solutions de \(z^n = Z\) sont les \(R^{1/n}e^{i\frac{\Theta + 2k\pi}{n}}\), \(k = 0, \ldots, n - 1\). Transformations et quotient (§10) : \(\left|\frac{c - a}{b - a}\right| = \frac{AC}{AB}\) et \(\arg\frac{c - a}{b - a} \equiv (\overrightarrow{AB}, \overrightarrow{AC})\ [2\pi]\). Sommes (§6) : pour \(t \notin 2\pi\mathbb Z\), \(\sum_{k=0}^{n} e^{ikt} = \frac{\sin\frac{(n + 1)t}{2}}{\sin\frac t2}\,e^{int/2}\).</p>
 </div>
 </section>
 
@@ -22717,51 +22738,51 @@ if(document.getElementById('ser-type')){
 /* SÉRIES FLASHCARDS */
 const cpxCards = [
   {q:"Que vaut i² ?", a:"i² = −1", cat:'form'},
-  {q:"Comment définit-on la partie réelle et la partie imaginaire d'un complexe z = a + ib ?", a:"Re(z) = a, Im(z) = b. La partie imaginaire est un RÉEL (pas ib)."},
-  {q:"Quel est le conjugué de z = a + ib ?", a:"z̄ = a − ib. Symétrie par rapport à l'axe réel."},
+  {q:"Comment définit-on la partie réelle et la partie imaginaire d'un complexe z = a + ib ?", a:"\\( \\operatorname{Re} z = a \\) et \\( \\operatorname{Im} z = b \\) : la partie imaginaire est le réel \\( b \\), pas \\( ib \\). L'écriture est unique : \\( a + ib = a' + ib' \\iff a = a' \\) et \\( b = b' \\) (pour \\( a, b, a', b' \\) réels)."},
+  {q:"Quel est le conjugué de z = a + ib ?", a:"\\( \\overline z = a - ib \\) : symétrique de \\( z \\) par rapport à l'axe réel. Compatible avec les opérations : \\( \\overline{z + z'} = \\overline z + \\overline{z'} \\), \\( \\overline{zz'} = \\overline z\\,\\overline{z'} \\), \\( \\overline{z/z'} = \\overline z/\\overline{z'} \\)."},
   {q:"Comment exprimer Re(z) et Im(z) avec z et z̄ ?", a:"Re(z) = (z + z̄)/2 et Im(z) = (z − z̄)/(2i)"},
   {q:"Quelle est la formule du module |z| pour z = a + ib ?", a:"|z| = √(a² + b²). Et |z|² = z·z̄."},
-  {q:"Quelles sont les propriétés multiplicatives du module ?", a:"|zz'| = |z|·|z'|, |z/z'| = |z|/|z'|, |zⁿ| = |z|ⁿ", cat:'form'},
+  {q:"Quelles sont les propriétés multiplicatives du module ?", a:"\\( |zz'| = |z|\\,|z'| \\), \\( \\left|\\frac{z}{z'}\\right| = \\frac{|z|}{|z'|} \\) (si \\( z' \\neq 0 \\)), \\( |z^n| = |z|^n \\).", cat:'form'},
   {q:"Énoncer l'inégalité triangulaire pour les complexes.", a:"\\( |z + z'| \\le |z| + |z'| \\). Égalité si et seulement si \\( z' = 0 \\) ou \\( z = \\lambda z' \\) avec \\( \\lambda \\) réel positif (même argument quand les deux sont non nuls)."},
   {q:"Énoncer l'inégalité triangulaire inverse.", a:"||z| − |z'|| ≤ |z − z'|"},
-  {q:"Que représente géométriquement |z − z'| ?", a:"La distance entre les images de z et z' dans le plan complexe."},
-  {q:"Que représente l'ensemble {z ∈ ℂ : |z − z₀| = r} ?", a:"Le cercle de centre z₀ et de rayon r."},
+  {q:"Que représente \\( |z - z'| \\) dans le plan ?", a:"La distance entre les images de z et z' dans le plan complexe."},
+  {q:"Que représente l'ensemble \\( \\{z \\in \\mathbb C : |z - z_0| = r\\} \\) (\\( r \\gt 0 \\)) ?", a:"Le cercle de centre le point d'affixe \\( z_0 \\) et de rayon \\( r \\), car \\( |z - z_0| \\) est la distance des points d'affixes \\( z \\) et \\( z_0 \\). Avec \\( |z - z_0| \\le r \\) : le disque fermé ; avec \\( |z - z_0| \\lt r \\) : le disque ouvert."},
   {q:"Définir e^(iθ) pour θ réel.", a:"e^(iθ) = cos θ + i sin θ", cat:'form'},
   {q:"Quelles sont les formules d'Euler ?", a:"cos θ = (e^(iθ) + e^(−iθ))/2 et sin θ = (e^(iθ) − e^(−iθ))/(2i)"},
   {q:"Énoncer la formule de Moivre.", a:"(cos θ + i sin θ)ⁿ = cos(nθ) + i sin(nθ), soit (e^(iθ))ⁿ = e^(inθ)"},
-  {q:"Forme exponentielle d'un complexe non nul z ?", a:"z = r·e^(iθ) où r = |z| > 0 et θ = arg(z), défini modulo 2π."},
-  {q:"Comment évolue l'argument lors d'une multiplication, division, puissance ?", a:"arg(zz') = arg(z) + arg(z'), arg(z/z') = arg(z) − arg(z'), arg(zⁿ) = n·arg(z), tout modulo 2π."},
-  {q:"Que vaut arg(z̄) ?", a:"arg(z̄) = −arg(z) (modulo 2π)", cat:'form'},
-  {q:"Définir l'exponentielle d'un nombre complexe e^z pour z = a + ib.", a:"e^z = e^a · e^(ib) = e^a·(cos b + i sin b). Module e^a, argument b."},
-  {q:"Solutions de az² + bz + c = 0 (a, b, c ∈ ℂ, a ≠ 0) en fonction de Δ ?", a:"z = (−b ± δ)/(2a) où δ est UNE racine carrée de Δ = b² − 4ac."},
+  {q:"Forme trigonométrique (ou exponentielle) d'un complexe non nul z ?", a:"z = r·e^(iθ) où r = |z| > 0 et θ = arg(z), défini modulo 2π."},
+  {q:"Comment évolue l'argument lors d'une multiplication, division, puissance ?", a:"\\( \\arg(zz') \\equiv \\arg z + \\arg z' \\), \\( \\arg\\frac{z}{z'} \\equiv \\arg z - \\arg z' \\), \\( \\arg z^n \\equiv n\\arg z \\), tout modulo \\( 2\\pi \\) (pour \\( z \\), \\( z' \\) non nuls)."},
+  {q:"Que vaut arg(z̄) ?", a:"\\( \\arg \\overline z \\equiv -\\arg z\\ [2\\pi] \\) (pour \\( z \\neq 0 \\)) : le conjugué est le symétrique par rapport à l'axe réel.", cat:'form'},
+  {q:"Définir l'exponentielle d'un nombre complexe e^z pour z = a + ib.", a:"\\( e^z = e^a\\,e^{ib} = e^a(\\cos b + i\\sin b) \\) : module \\( e^a \\), argument \\( b \\). L'exponentielle d'une somme reste un produit : \\( e^{z + z'} = e^z\\,e^{z'} \\)."},
+  {q:"Solutions de \\( az^2 + bz + c = 0 \\) (\\( a, b, c \\in \\mathbb C \\), \\( a \\neq 0 \\)) en fonction de \\( \\Delta \\) ?", a:"\\( z = \\frac{-b \\pm \\delta}{2a} \\), où \\( \\delta \\) est une racine carrée (n'importe laquelle) de \\( \\Delta = b^2 - 4ac \\) ; une racine double \\( -\\frac{b}{2a} \\) si \\( \\Delta = 0 \\)."},
   {q:"Combien de racines carrées un nombre complexe non nul admet-il ?", a:"Exactement DEUX, opposées l'une de l'autre. Pas de notation √z en général."},
   {q:"Comment trouver les racines carrées de Z = A + iB par méthode algébrique ?", a:"Poser z = x + iy. Résoudre {x² − y² = A, 2xy = B, x² + y² = |Z|}. Signe de xy = signe de B."},
-  {q:"Combien de racines n-ièmes admet un complexe non nul ?", a:"Exactement n racines distinctes."},
-  {q:"Formule des n racines n-ièmes de Z = r·e^(iθ) ?", a:"ω_k = r^(1/n) · e^(i(θ + 2kπ)/n) pour k = 0, 1, ..., n−1"},
-  {q:"Définir 𝕌_n.", a:"𝕌_n = {z ∈ ℂ : zⁿ = 1} = {1, ω, ω², ..., ωⁿ⁻¹} avec ω = e^(2iπ/n). Polygone régulier à n côtés."},
-  {q:"Que vaut la somme des racines n-ièmes de l'unité pour n ≥ 2 ?", a:"0. Démonstration : somme géométrique de raison ω ≠ 1, qui vaut (ωⁿ − 1)/(ω − 1) = 0."},
-  {q:"Que vaut j et quelles propriétés essentielles ?", a:"j = e^(2iπ/3) = −1/2 + i√3/2. j³ = 1, j² = j̄, 1 + j + j² = 0."},
+  {q:"Combien de racines \\( n \\)-ièmes admet un complexe non nul ?", a:"Exactement \\( n \\) racines distinctes, sommets d'un polygone régulier à \\( n \\) côtés centré en \\( O \\) (pour \\( n \\ge 3 \\))."},
+  {q:"Formule des \\( n \\) racines \\( n \\)-ièmes de \\( Z = R\\,e^{i\\Theta} \\) (\\( R \\gt 0 \\)) ?", a:"\\( z_k = R^{1/n}\\,e^{i\\frac{\\Theta + 2k\\pi}{n}} \\) pour \\( k = 0, 1, \\ldots, n - 1 \\) : elles sont sur le cercle de rayon \\( R^{1/n} \\) (et non \\( R \\))."},
+  {q:"Définir 𝕌_n.", a:"\\( \\mathbb U_n = \\{z \\in \\mathbb C : z^n = 1\\} \\) \\( = \\{1, \\omega, \\ldots, \\omega^{n-1}\\} \\) avec \\( \\omega = e^{2i\\pi/n} \\) : les sommets d'un polygone régulier à \\( n \\) côtés inscrit dans le cercle unité."},
+  {q:"Que vaut la somme des racines \\( n \\)-ièmes de l'unité pour \\( n \\ge 2 \\) ?", a:"0. Démonstration : somme géométrique de raison ω ≠ 1, qui vaut (ωⁿ − 1)/(ω − 1) = 0."},
+  {q:"Que vaut j et quelles propriétés essentielles ?", a:"\\( j = e^{2i\\pi/3} \\) \\( = -\\frac12 + i\\,\\frac{\\sqrt3}{2} \\) ; \\( j^3 = 1 \\), \\( j^2 = \\overline j = \\frac1j \\), \\( 1 + j + j^2 = 0 \\)."},
   {q:"Que valent les éléments de 𝕌_4 ?", a:"𝕌_4 = {1, i, −1, −i}", cat:'form'},
   {q:"Linéarisation de cos²θ ?", a:"cos²θ = (1 + cos(2θ))/2", cat:'form'},
   {q:"Linéarisation de sin²θ ?", a:"sin²θ = (1 − cos(2θ))/2", cat:'form'},
   {q:"Linéarisation de cos³θ ?", a:"cos³θ = (3 cos θ + cos(3θ))/4", cat:'form'},
   {q:"Linéarisation de sin³θ ?", a:"sin³θ = (3 sin θ − sin(3θ))/4", cat:'form'},
   {q:"Méthode générale pour linéariser cosⁿθ ?", a:"Écrire cos θ = (e^(iθ) + e^(−iθ))/2, élever à la puissance n avec le binôme, regrouper les termes conjugués."},
-  {q:"Technique de l'angle moitié : factoriser 1 + e^(iθ).", a:"1 + e^(iθ) = e^(iθ/2)·(e^(−iθ/2) + e^(iθ/2)) = 2·cos(θ/2)·e^(iθ/2)"},
-  {q:"Technique de l'angle moitié : factoriser 1 − e^(iθ).", a:"1 − e^(iθ) = −2i·sin(θ/2)·e^(iθ/2)", cat:'form'},
-  {q:"Factoriser e^(ia) + e^(ib) ?", a:"e^(ia) + e^(ib) = 2·cos((a−b)/2)·e^(i(a+b)/2)", cat:'form'},
-  {q:"Transformation de a·cos θ + b·sin θ (a, b réels) ?", a:"a·cos θ + b·sin θ = A·cos(θ − φ) avec A = √(a² + b²), cos φ = a/A, sin φ = b/A"},
-  {q:"Quelle est l'affixe du vecteur AB ?", a:"z_AB = z_B − z_A"},
-  {q:"Critère d'alignement de trois points A, B, C (A ≠ B) en termes d'affixes ?", a:"(z_C − z_A)/(z_B − z_A) ∈ ℝ"},
-  {q:"Critère d'orthogonalité entre AB et CD via affixes ?", a:"(z_D − z_C)/(z_B − z_A) ∈ iℝ (imaginaire pur)"},
-  {q:"Interprétation géométrique de z ↦ z + a ?", a:"Translation de vecteur d'affixe a."},
-  {q:"Interprétation géométrique de z ↦ a·z (a ≠ 0) ?", a:"Composée de la rotation de centre O d'angle arg(a) et de l'homothétie de centre O de rapport |a| (les deux commutent)."},
+  {q:"Technique de l'angle moitié : factoriser 1 + e^(iθ).", a:"On met \\( e^{i\\theta/2} \\) en facteur, puis on applique la formule d'Euler : \\( 1 + e^{i\\theta} = e^{i\\theta/2}\\left(e^{-i\\theta/2} + e^{i\\theta/2}\\right) \\) \\( = 2\\cos\\frac\\theta2\\,e^{i\\theta/2} \\)."},
+  {q:"Technique de l'angle moitié : factoriser 1 − e^(iθ).", a:"\\( 1 - e^{i\\theta} = -2i\\sin\\frac\\theta2\\,e^{i\\theta/2} \\)", cat:'form'},
+  {q:"Factoriser e^(ia) + e^(ib) ?", a:"\\( e^{ia} + e^{ib} = 2\\cos\\frac{a - b}{2}\\,e^{i\\frac{a + b}{2}} \\)", cat:'form'},
+  {q:"Transformation de \\( a\\cos\\theta + b\\sin\\theta \\) (\\( a \\), \\( b \\) réels) ?", a:"\\( a\\cos\\theta + b\\sin\\theta = A\\cos(\\theta - \\varphi) \\), avec \\( A = \\sqrt{a^2 + b^2} \\), \\( \\cos\\varphi = \\frac aA \\), \\( \\sin\\varphi = \\frac bA \\) : \\( \\varphi \\) est un argument de \\( a + ib \\)."},
+  {q:"Quelle est l'affixe du vecteur \\( \\overrightarrow{AB} \\) ?", a:"\\( z_B - z_A \\) (affixe de \\( B \\) moins affixe de \\( A \\)) ; et la longueur \\( AB = |z_B - z_A| \\)."},
+  {q:"Critère d'alignement de trois points \\( A \\), \\( B \\), \\( C \\) (\\( A \\neq B \\)) en termes d'affixes ?", a:"\\( \\dfrac{z_C - z_A}{z_B - z_A} \\in \\mathbb R \\)"},
+  {q:"Critère d'orthogonalité des droites \\( (AB) \\) et \\( (CD) \\) à l'aide des affixes ?", a:"\\( \\dfrac{z_D - z_C}{z_B - z_A} \\in i\\mathbb R \\) (imaginaire pur), pour \\( A \\neq B \\) et \\( C \\neq D \\)."},
+  {q:"Que représente \\( z \\mapsto z + a \\) dans le plan ?", a:"Translation de vecteur d'affixe \\( a \\)."},
+  {q:"Interprétation géométrique de \\( z \\mapsto az \\), avec \\( a \\neq 0 \\) ?", a:"Composée de la rotation de centre \\( O \\) d'angle \\( \\arg a \\) et de l'homothétie de centre \\( O \\) de rapport \\( |a| \\) (les deux commutent)."},
   {q:"Interprétation géométrique de z ↦ z̄ ?", a:"Réflexion par rapport à l'axe réel."},
-  {q:"Caractérisation de la similitude directe z ↦ az + b (a ≠ 1) ?", a:"Hors programme en PTSI (pour aller plus loin) : similitude directe de rapport \\( |a| \\), d'angle \\( \\arg a \\) et de centre le point fixe \\( \\Omega \\), d'affixe \\( \\frac{b}{1 - a} \\) ; on a \\( f(z) - \\omega = a\\,(z - \\omega) \\)."},
+  {q:"Caractérisation de la similitude directe \\( z \\mapsto az + b \\) (\\( a \\neq 0 \\), \\( a \\neq 1 \\)) ?", a:"Hors programme en PTSI (pour aller plus loin) : similitude directe de rapport \\( |a| \\), d'angle \\( \\arg a \\) et de centre le point fixe \\( \\Omega \\), d'affixe \\( \\frac{b}{1 - a} \\) ; on a \\( f(z) - \\omega = a\\,(z - \\omega) \\)."},
   {q:"Factoriser \\( e^{ip} - e^{iq} \\) par l'angle moitié ?", a:"\\( e^{ip} - e^{iq} = 2i\\sin\\frac{p - q}{2}\\, e^{i\\frac{p + q}{2}} \\) : on met en facteur l'exponentielle de l'angle moyen, puis on applique la formule d'Euler.", cat:'form'},
 {q:"Retrouver \\( \\cos p + \\cos q \\) sous forme de produit ?", a:"Partie réelle de \\( e^{ip} + e^{iq} = 2\\cos\\frac{p - q}{2}\\, e^{i\\frac{p + q}{2}} \\) : \\( \\cos p + \\cos q = 2\\cos\\frac{p + q}{2}\\cos\\frac{p - q}{2} \\).", cat:'form'},
 {q:"Retrouver \\( \\sin p - \\sin q \\) sous forme de produit ?", a:"Partie imaginaire de \\( e^{ip} - e^{iq} = 2i\\sin\\frac{p - q}{2}\\, e^{i\\frac{p + q}{2}} \\) : \\( \\sin p - \\sin q = 2\\cos\\frac{p + q}{2}\\sin\\frac{p - q}{2} \\).", cat:'form'},
-{q:"Module et argument de \\( 1 + e^{it} \\) ?", a:"\\( 1 + e^{it} = 2\\cos\\frac t2\\, e^{it/2} \\) : module \\( 2\\left|\\cos\\frac t2\\right| \\) ; un argument est \\( \\frac t2 \\) si \\( \\cos\\frac t2 \\gt 0 \\), et \\( \\frac t2 + \\pi \\) si \\( \\cos\\frac t2 \\lt 0 \\)."},
+{q:"Module et argument de \\( 1 + e^{it} \\) ?", a:"\\( 1 + e^{it} = 2\\cos\\frac t2\\, e^{it/2} \\) : module \\( 2\\left|\\cos\\frac t2\\right| \\), et un argument \\( \\frac t2 \\) si \\( \\cos\\frac t2 \\gt 0 \\), \\( \\frac t2 + \\pi \\) si \\( \\cos\\frac t2 \\lt 0 \\)."},
 {q:"Valeur de \\( \\sum_{k=0}^{n} \\cos(kt) \\) pour \\( t \\notin 2\\pi\\mathbb Z \\) ?", a:"\\( \\dfrac{\\sin\\frac{(n + 1)t}{2}}{\\sin\\frac t2}\\cos\\frac{nt}{2} \\) : partie réelle de la somme géométrique \\( \\sum_{k=0}^{n} e^{ikt} \\), factorisée par l'angle moitié. Si \\( t \\in 2\\pi\\mathbb Z \\), la somme vaut \\( n + 1 \\).", cat:'form'},
 {q:"Exprimer \\( \\cos 3t \\) en fonction de \\( \\cos t \\) ?", a:"\\( \\cos 3t = 4\\cos^3 t - 3\\cos t \\) : partie réelle de \\( (\\cos t + i\\sin t)^3 \\) (formule de Moivre), avec \\( \\sin^2 t = 1 - \\cos^2 t \\).", cat:'form'},
 {q:"Si \\( a \\) est racine de la fonction polynomiale \\( P \\), que peut-on écrire ?", a:"\\( P(z) = (z - a)\\,Q(z) \\) pour tout \\( z \\), avec \\( Q \\) polynomiale de degré \\( \\deg P - 1 \\) : chaque \\( z^k - a^k \\) se factorise par \\( z - a \\)."},
@@ -22771,7 +22792,10 @@ const cpxCards = [
 {q:"Quand a-t-on \\( e^z = e^{z'} \\) ?", a:"Si et seulement si \\( z - z' \\in 2i\\pi\\mathbb Z \\) : l'exponentielle complexe n'est pas injective (\\( e^{2i\\pi} = e^0 \\)).", cat:'form'},
 {q:"Que représentent le module et l'argument de \\( \\frac{c - a}{b - a} \\) ?", a:"Module \\( \\frac{AC}{AB} \\), argument l'angle orienté \\( (\\overrightarrow{AB}, \\overrightarrow{AC}) \\). Quotient réel : \\( A \\), \\( B \\), \\( C \\) alignés ; imaginaire pur : \\( (AB) \\perp (AC) \\).", cat:'form'},
 {q:"Écriture complexe de la rotation de centre \\( \\Omega \\) (d'affixe \\( \\omega \\)) et d'angle \\( \\alpha \\) ?", a:"\\( z \\mapsto \\omega + e^{i\\alpha}(z - \\omega) \\) : on se ramène à l'origine, on tourne de \\( \\alpha \\), on revient.", cat:'form'},
-{q:"Reconnaître qu'un complexe \\( Z \\) est réel, ou imaginaire pur, sans le calculer ?", a:"\\( Z \\) réel \\( \\iff \\overline Z = Z \\) ; \\( Z \\) imaginaire pur \\( \\iff \\overline Z = -Z \\). Si \\( |z| = 1 \\), utiliser \\( \\overline z = \\frac1z \\)."}
+{q:"Reconnaître qu'un complexe \\( Z \\) est réel, ou imaginaire pur, sans le calculer ?", a:"\\( Z \\) réel \\( \\iff \\overline Z = Z \\) ; \\( Z \\) imaginaire pur \\( \\iff \\overline Z = -Z \\). Si \\( |z| = 1 \\), utiliser \\( \\overline z = \\frac1z \\)."},
+  {q:"Quelles formules de calcul de sommes restent vraies dans \\( \\mathbb C \\) ?", a:"Celles qui n'utilisent que les règles de calcul : \\( \\sum_{k=0}^{n} z^k = \\frac{1 - z^{n+1}}{1 - z} \\) (\\( z \\neq 1 \\)), \\( a^n - b^n = (a - b)\\sum_{k=0}^{n-1} a^{n-1-k}b^k \\) et la formule du binôme \\( (a + b)^n = \\sum_{k=0}^{n}\\binom nk a^k b^{n-k} \\).", cat:'form'},
+  {q:"Qu'est-ce que \\( \\mathbb U \\), et quelles sont ses propriétés ?", a:"\\( \\mathbb U = \\{z \\in \\mathbb C : |z| = 1\\} \\), le cercle trigonométrique : ses éléments sont les \\( e^{i\\theta} \\), \\( \\theta \\in \\mathbb R \\). Il est stable par produit et par passage à l'inverse, et \\( \\frac1z = \\overline z \\) pour \\( z \\in \\mathbb U \\)."},
+  {q:"Valeur de \\( \\sum_{k=0}^{n} \\sin(kt) \\) pour \\( t \\notin 2\\pi\\mathbb Z \\) ?", a:"\\( \\dfrac{\\sin\\frac{(n + 1)t}{2}}{\\sin\\frac t2}\\sin\\frac{nt}{2} \\) : partie imaginaire de la somme géométrique \\( \\sum_{k=0}^{n} e^{ikt} \\), factorisée par l'angle moitié. Si \\( t \\in 2\\pi\\mathbb Z \\), la somme est nulle.", cat:'form'}
 ];
 const cpxFlash = makeFlash(cpxCards, 'cpx', 'cpx-flash-content', 'cpx-flash-prog', 'cpx-stats');
 
@@ -30352,134 +30376,6 @@ const ppmFlash = makeFlash(ppmCards,'ppm','ppm-flash-content','ppm-flash-prog','
 
 /* (Simulateur d'électrostatique : chapitres/interactif/estat.js, chargé à la demande) */
 
-
-/* ============================================== */
-/* ===== NOMBRES COMPLEXES — PLAN D'ARGAND ====== */
-/* ============================================== */
-(function(){
-  const canvas = document.getElementById('cpx-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const dpr = window.devicePixelRatio || 1;
-  const $ = id => document.getElementById(id);
-
-  function fmt(x,n){ if(!isFinite(x)) return '∞'; const v=Math.round(x*10**n)/10**n; return (v===0?0:v).toString().replace('.',','); }
-  function withA(hex,a){ const h=hex.replace('#',''); if(h.length<6)return hex; const n=parseInt(h,16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
-  // arithmétique complexe {re,im}
-  const C={ add:(u,v)=>({re:u.re+v.re,im:u.im+v.im}), mul:(u,v)=>({re:u.re*v.re-u.im*v.im,im:u.re*v.im+u.im*v.re}),
-            conj:u=>({re:u.re,im:-u.im}), mod:u=>Math.hypot(u.re,u.im), arg:u=>Math.atan2(u.im,u.re),
-            div:(u,v)=>{const d=v.re*v.re+v.im*v.im; return {re:(u.re*v.re+u.im*v.im)/d, im:(u.im*v.re-u.re*v.im)/d};},
-            inv:u=>{const d=u.re*u.re+u.im*u.im; return {re:u.re/d, im:-u.im/d};} };
-  function alg(z){ const a=fmt(z.re,2); const bn=Math.abs(z.im); const b=(Math.abs(bn-1)<5e-3)?'':fmt(bn,2); if(bn<5e-3) return a; if(Math.abs(z.re)<5e-3) return (z.im<0?'−':'')+b+'i'; return a+(z.im<0?' − ':' + ')+b+'i'; }
-
-  // transformation courante (pixel ↔ plan), figée pendant un glissement
-  let lastT = {cx:0, cy:0, sc:1}, frozen = null;
-
-  function render(){
-    const panel=$('cpx-simu'); if(panel && !panel.classList.contains('active')) return;
-    const r=canvas.getBoundingClientRect();
-    canvas.width=r.width*dpr; canvas.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-    const W=r.width, H=r.height, Co=getCanvasColors();
-    const z1={re:+$('cpx-a1').value, im:+$('cpx-b1').value};
-    const z2={re:+$('cpx-a2').value, im:+$('cpx-b2').value};
-    const op=$('cpx-op').value;
-    let res, opLabel, showZ2 = (op==='sum'||op==='prod'||op==='quot');
-    if(op==='z1'){res=z1;opLabel='z₁';}
-    else if(op==='sum'){res=C.add(z1,z2);opLabel='z₁+z₂';}
-    else if(op==='prod'){res=C.mul(z1,z2);opLabel='z₁·z₂';}
-    else if(op==='quot'){res=C.div(z1,z2);opLabel='z₁/z₂';}
-    else if(op==='conj'){res=C.conj(z1);opLabel='z̄₁';}
-    else if(op==='sq'){res=C.mul(z1,z1);opLabel='z₁²';}
-    else {res=C.inv(z1);opLabel='1/z₁';}
-
-    ctx.clearRect(0,0,W,H);
-    // échelle : repère centré, unité adaptée (figée pendant un glissement
-    // pour que le point reste exactement sous le curseur)
-    let sc, cx, cy, maxv;
-    if(frozen){ sc=frozen.sc; cx=frozen.cx; cy=frozen.cy; maxv=Math.min(W,H)/(2*sc); }
-    else { maxv=Math.max(3, C.mod(z1), C.mod(z2), C.mod(res))*1.15; sc=Math.min(W,H)/(2*maxv); cx=W/2; cy=H/2; }
-    lastT={cx,cy,sc};
-    const SX=x=>cx+x*sc, SY=y=>cy-y*sc;
-    // grille
-    ctx.strokeStyle=Co.grid; ctx.lineWidth=1;
-    for(let i=-Math.ceil(maxv);i<=Math.ceil(maxv);i++){ ctx.beginPath(); ctx.moveTo(SX(i),0); ctx.lineTo(SX(i),H); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,SY(i)); ctx.lineTo(W,SY(i)); ctx.stroke(); }
-    // cercle unité
-    ctx.strokeStyle=withA(Co.ink,0.3); ctx.lineWidth=1; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.arc(cx,cy,sc,0,2*Math.PI); ctx.stroke(); ctx.setLineDash([]);
-    // axes
-    ctx.strokeStyle=Co.ink; ctx.lineWidth=1.4;
-    ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(W,cy); ctx.moveTo(cx,0); ctx.lineTo(cx,H); ctx.stroke();
-    ctx.fillStyle=Co.muted; ctx.font='12px JetBrains Mono, monospace'; ctx.textAlign='left';
-    ctx.fillText('Re', W-22, cy-6); ctx.fillText('Im', cx+6, 14);
-
-    function vec(z,col,lab){ ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=2.4;
-      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(SX(z.re),SY(z.im)); ctx.stroke();
-      const a=Math.atan2(SY(z.im)-cy, SX(z.re)-cx);
-      const ex=SX(z.re),ey=SY(z.im);
-      ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(ex-9*Math.cos(a-0.4),ey-9*Math.sin(a-0.4)); ctx.lineTo(ex-9*Math.cos(a+0.4),ey-9*Math.sin(a+0.4)); ctx.closePath(); ctx.fill();
-      ctx.font='700 13px JetBrains Mono, monospace'; ctx.fillText(lab, ex+8, ey-4);
-    }
-    // parallélogramme pour la somme
-    if(op==='sum'){ ctx.strokeStyle=withA(Co.green,0.5); ctx.setLineDash([4,3]); ctx.lineWidth=1.2;
-      ctx.beginPath(); ctx.moveTo(SX(z1.re),SY(z1.im)); ctx.lineTo(SX(res.re),SY(res.im)); ctx.lineTo(SX(z2.re),SY(z2.im)); ctx.stroke(); ctx.setLineDash([]); }
-    // arc d'argument du résultat
-    ctx.strokeStyle=withA(Co.green,0.6); ctx.lineWidth=1.4;
-    ctx.beginPath(); ctx.arc(cx,cy,26,0,-C.arg(res),C.arg(res)>0); ctx.stroke();
-
-    vec(z1, Co.accent, 'z₁');
-    if(showZ2) vec(z2, Co.accent2, 'z₂');
-    if(op!=='z1') vec(res, Co.green, '='+opLabel);
-
-    // infos
-    const info=z=>alg(z)+'  ·  |z|='+fmt(C.mod(z),2)+'  ·  arg='+fmt(C.arg(z)*180/Math.PI,0)+'°';
-    $('cpx-info-z1').textContent=info(z1);
-    $('cpx-info-z2').textContent=showZ2?info(z2):'(non utilisé)';
-    $('cpx-info-res').textContent=opLabel+' = '+info(res);
-    $('cpx-info-exp').textContent=fmt(C.mod(res),2)+'·e^(i·'+fmt(C.arg(res),2)+')  (arg en rad)';
-    $('cpx-info-detail').innerHTML = op==='prod'
-      ? 'Produit : module '+fmt(C.mod(z1),2)+'×'+fmt(C.mod(z2),2)+' = '+fmt(C.mod(res),2)+' ; argument '+fmt(C.arg(z1)*180/Math.PI,0)+'°+'+fmt(C.arg(z2)*180/Math.PI,0)+'° = '+fmt(C.arg(res)*180/Math.PI,0)+'°.'
-      : (op==='conj'?'Le conjugué est le symétrique de z₁ par rapport à l\'axe réel (même module, argument opposé).'
-      : (op==='sum'?'La somme se construit par la règle du parallélogramme.'
-      : 'Glisse z₁ ou z₂ directement sur le plan (ou via les curseurs), et change l\'opération pour visualiser la géométrie.'));
-  }
-
-  ['cpx-a1','cpx-b1','cpx-a2','cpx-b2'].forEach(id=>{ const e=$(id); e.addEventListener('input',()=>{ $(id+'-val').textContent=fmt(+e.value,1); render(); }); });
-  $('cpx-op').addEventListener('change', render);
-
-  /* ── Glisser z₁ / z₂ directement sur le plan (souris + tactile) ── */
-  let dragTarget = null;
-  function evPos(e){ const r=canvas.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
-  function setZ(which, re, im){
-    re = Math.max(-3, Math.min(3, Math.round(re*10)/10));
-    im = Math.max(-3, Math.min(3, Math.round(im*10)/10));
-    const aId = which===1?'cpx-a1':'cpx-a2', bId = which===1?'cpx-b1':'cpx-b2';
-    $(aId).value=re; $(bId).value=im;
-    $(aId+'-val').textContent=fmt(re,1); $(bId+'-val').textContent=fmt(im,1);
-  }
-  function pickTarget(px,py){
-    const op=$('cpx-op').value, showZ2=(op==='sum'||op==='prod'||op==='quot');
-    const z1={re:+$('cpx-a1').value, im:+$('cpx-b1').value};
-    let best={t:1, d:Math.hypot(px-(lastT.cx+z1.re*lastT.sc), py-(lastT.cy-z1.im*lastT.sc))};
-    if(showZ2){ const z2={re:+$('cpx-a2').value, im:+$('cpx-b2').value};
-      const d2=Math.hypot(px-(lastT.cx+z2.re*lastT.sc), py-(lastT.cy-z2.im*lastT.sc));
-      if(d2<best.d) best={t:2, d:d2}; }
-    return best.d<=24 ? best.t : null;
-  }
-  canvas.addEventListener('pointerdown', e=>{
-    const p=evPos(e), t=pickTarget(p.x,p.y);
-    if(t){ dragTarget=t; frozen={...lastT}; try{canvas.setPointerCapture(e.pointerId);}catch(_){} canvas.style.cursor='grabbing'; e.preventDefault(); }
-  });
-  canvas.addEventListener('pointermove', e=>{
-    const p=evPos(e);
-    if(!dragTarget){ canvas.style.cursor = pickTarget(p.x,p.y)?'grab':'default'; return; }
-    setZ(dragTarget, (p.x-lastT.cx)/lastT.sc, (lastT.cy-p.y)/lastT.sc); render(); e.preventDefault();
-  });
-  function endDrag(e){ if(dragTarget){ dragTarget=null; frozen=null; canvas.style.cursor='grab'; try{canvas.releasePointerCapture(e.pointerId);}catch(_){} render(); } }
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
-
-  function drawCplx(){ render(); }
-  window.drawCplx = drawCplx;
-})();
 
 /* ============================================== */
 /* === SUITES RÉCURRENTES — TOILE D'ARAIGNÉE ==== */
