@@ -2,7 +2,7 @@
 /* Fiches de révision en PDF : fiches/src/<id>.html → <sortie>/<id>.pdf
    La fiche est composée par Chromium (Playwright, comme les tests) avec les polices
    et MathJax du site (aucune requête externe), puis contrôlée : formules non composées,
-   formules plus larges que leur bloc, requête externe.
+   formules plus larges que leur bloc, encadrés plus larges que leur colonne, requête externe.
    Usage :
      node tools/fiches.js [id …] [--sortie=dossier] [--apercu]   essai (--apercu : PNG des pages)
      node tools/fiches.js [id …] --site [--force]                fiches du site : fiches/pdf/<id>.pdf,
@@ -29,6 +29,10 @@ if (!ids.length) ids = TOUTES.slice();
 /* Empreinte d'une fiche : source + feuille de style + version de ce gabarit (à augmenter si la page
    générée ci-dessous change). Même calcul dans tools/validate.py. */
 const VERSION_GABARIT = 'fiches-4';
+/* Encadrés tolérés plus larges que leur colonne (contrôle ajouté le 2026-12-19) : quelques pixels dans la
+   gouttière, sans atteindre le filet ; toute correction (formule, espacement, taille) renvoie les
+   « Pièges classiques » de ces fiches de 2ᵉ année, pleines, seuls sur une 3ᵉ page. id → noms d'encadrés. */
+const ENCADRES_TOLERES = { energ2a: ['Torsion'], interf: ['Onde plane'] };
 const lireLF = f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');   // fins de ligne normalisées (Windows)
 const empreinte = id => crypto.createHash('sha1').update(VERSION_GABARIT + '\n' + lireLF(path.join(RACINE, 'fiches', 'fiche.css')) + '\n' + lireLF(path.join(SRC, id + '.html'))).digest('hex').slice(0, 10);
 const INDEX = path.join(RACINE, 'index.html');
@@ -158,8 +162,27 @@ function serveur(){
           const t = m.querySelector('mjx-assistive-mml'); out.push('formule trop large (' + Math.round(r.width) + ' > ' + Math.round(q.width) + ' px) : ' + (t ? t.textContent : '').slice(0, 70));
         }
       });
+      // encadré plus large que sa colonne (un .duo ou un .trio s'élargit à la taille de son contenu)
+      const corps = document.querySelector('.corps');
+      if (corps){
+        const c = corps.getBoundingClientRect(), cs = getComputedStyle(corps);
+        const gap = parseFloat(cs.columnGap) || 0, n = parseInt(cs.columnCount, 10) || 1, w = (c.width - gap * (n - 1)) / n;
+        corps.querySelectorAll('.f, .piege, .retenir, .methode, table, figure, .duo, .trio').forEach(e => {
+          if (e.closest('.pleine, .pieges')) return;
+          const r = e.getBoundingClientRect();
+          if (!r.width) return;
+          const i = Math.max(0, Math.min(n - 1, Math.floor((r.left - c.left + 1) / (w + gap)))), droite = c.left + i * (w + gap) + w;
+          if (r.right > droite + 1.5){
+            const nom = e.querySelector('.nom');
+            out.push('encadré plus large que sa colonne (' + Math.round(r.right - droite) + ' px de trop) : ' + (nom ? nom.textContent : e.className || e.tagName).trim().slice(0, 60));
+          }
+        });
+      }
       return out;
     });
+    const tolere = x => /^encadré plus large/.test(x) && (ENCADRES_TOLERES[id] || []).some(n => x.includes(' : ' + n));
+    pb.filter(tolere).forEach(x => console.log('  (toléré) ' + id + ' : ' + x));
+    pb.splice(0, pb.length, ...pb.filter(x => !tolere(x)));
     pb.forEach(x => console.log('  ! ' + id + ' : ' + x));
     if (ext.length){ console.log('  ! ' + id + ' : requête externe ' + ext[0]); erreurs++; }
     erreurs += pb.length;

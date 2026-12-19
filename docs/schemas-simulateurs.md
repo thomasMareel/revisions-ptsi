@@ -206,6 +206,15 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
   mesures bruitées, écarts normalisés) ; `drawOxred` revu (chevauchements au téléphone). Schémas : `atm-case`
   nouveau (`atome`, 34 éléments) ; `mol-geometrie`, `mol-dipole`, `eph-fer`, `eph-eau` refaits. Détail :
   `docs/historique-contenu.md` › « Lot PC-5 ».
+- Régénération de la 1ʳᵉ année, lot MA-1 (v162) : simulateurs nouveaux `drawFonc` (`fonctions`, quatre cas :
+  transformations du graphe, réciproque, croissances comparées, Arcsin/Arccos/Arctan sur le cercle) et `drawCd`
+  (`contderiv`, trois cas : valeurs intermédiaires et dichotomie, Rolle et accroissements finis, dérivabilité en un
+  point avec taux d'accroissement et loupe) ; `drawCplx` (`complexes`, cinq cas : opérations, racines,
+  transformations, quotient, sommes) et `drawSuite` (`suites`, quatre vues : escalier et escargot, limite et rang,
+  suites adjacentes, vitesse de convergence ; suite logistique hors programme retirée) réécrits dans
+  `chapitres/interactif/` et retirés d'`index.html`. Schémas nouveaux : `log-images`, `log-sagittal` (`logique`),
+  `calc-double`, `calc-euclide` (`calculs`), `pol-division`, `pol-multiplicite` (`polynomes`), `mat-pivot`,
+  `mat-droites`, `mat-plans` (`matrices`). Détail : `docs/historique-contenu.md` › « Lot MA-1 ».
 - Lot « électrocinétique et signaux » (1ʳᵉ année), v143 :
   - `premierordre` : simulateur nouveau (RC, bobine et surtension, créneau, deux mailles) ; schémas
     « charge, tangente, 5τ » (§3) et « bilan d'énergie de la charge » (§8) ;

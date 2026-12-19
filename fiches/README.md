@@ -69,7 +69,7 @@ node tools/fiches.js --verifier           # registre à jour ? (n'écrit rien)
 
 L'outil compose chaque fiche dans Chromium (Playwright, comme les tests) avec les polices et
 MathJax du site, et refuse une fiche dont une formule n'est pas composée, est en erreur ou
-déborde de son bloc, ou qui ferait une requête externe. Regarder les pages avant de publier :
+déborde de son bloc, dont un encadré (souvent dans un `.duo` ou un `.trio` : formules trop larges pour une demi-colonne) déborde de sa colonne, ou qui ferait une requête externe. Regarder les pages avant de publier :
 rien de coupé ni de superposé, colonnes équilibrées, pas de dernière page presque vide.
 Dépendances : `pdftoppm` / `pdfinfo` (poppler) et Python avec Pillow (aperçus WebP).
 

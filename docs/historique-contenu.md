@@ -249,6 +249,21 @@ Neuf chapitres du groupe « Chimie » (programme 4.1 à 4.4), mêmes worktrees c
 - **Neuf fiches** `data-annee="1"` (deux pages chacune).
 - Intégration : aucune perte de progression (états conservés sur les neuf paquets, cartes à question et réponse retouchées relues une à une : même notion) ; renvois § entre chapitres vérifiés.
 
+### Lot MA-1 : mathématiques, algèbre et analyse du premier semestre (v162)
+
+Huit chapitres de mathématiques (programme de PTSI : raisonnement, calcul algébrique, complexes, techniques fondamentales, réels et suites, limites-continuité-dérivabilité, calcul matriciel, puis polynômes et matrices du second semestre), mêmes worktrees créés à la main qu'aux lots précédents ; deux simulateurs nouveaux (`fonctions`, `contderiv`), deux réécrits (`complexes`, `suites`). Inventaires : `docs/programme-ptsi/mathematiques/`.
+
+- **`logique`** : nouveau §12 « Rédiger une démonstration » (forme de l'énoncé → plan de la preuve, existence et unicité, mots de liaison) ; §3, §6 (récurrence forte), §8, §9, §11 complétés ; théorème de Cantor « pour aller plus loin » ; cartes 19, 21, 25 corrigées, six cartes mal rendues réécrites ; exercices remis par difficulté ; schémas `log-images`, `log-sagittal` ; cartes 40 → 45.
+- **`calculs`** : nouveau §11 « Ensembles de nombres usuels » (seule ligne du programme absente : décimaux, rationnels, irrationnalité de √n démontrée) ; §2, §5 (Pascal), §6, §7, §9, §10 complétés, Euclide et crible en Python ; erreur corrigée (Σ 1/k² → π²/6 dit « établi en 2ᵉ année », faux en PT) ; Bézout signalé hors programme ; schémas `calc-double`, `calc-euclide` ; cartes 30 → 45.
+- **`complexes`** : démonstration du §5 corrigée (cas p = 0, q = t) ; §2 et §9 complétés (eᶻ comme somme d'une série : « vu en 2ᵉ année ») ; une cinquantaine de formules longues coupées ; exercices remis par difficulté ; simulateur `drawCplx` réécrit (cinq cas) ; cartes 56 → 59, 27 retouchées.
+- **`polynomes`** : nouveau §12 « Polynômes réels et fonctions numériques » (TVI, Rolle, signe) ; §1 à §4, §6, §9 à §11 complétés ; erreurs corrigées (divisibilité, « huit étapes », cartes « intègre », Viète, DES) ; exercice hors programme (Viète) remplacé ; schémas `pol-division`, `pol-multiplicite` ; cartes 40 → 45.
+- **`fonctions`** : nouveau §13 « Étude complète d'une fonction, optimisation » ; §1 à §4, §6, §8, §9 complétés ; erreurs corrigées (changement de variable inversé au §7, raisonnement circulaire au §8 : ordre aires → limites → dérivées rétabli) ; 14 cartes réécrites ; nouveau simulateur `drawFonc` (quatre cas) ; cartes 40 → 45.
+- **`suites`** : nouveau §12 « Étudier une suite : qualitatif et quantitatif » ; §2, §4, §6, §8, §11 (méthode de Newton) complétés ; erreurs corrigées (« 81 itérations » du §11 non justifiées, exercice Fibonacci) ; exercices remis par difficulté ; simulateur `drawSuite` réécrit (quatre vues, suite logistique hors programme retirée) ; cartes 59 → 62.
+- **`contderiv`** : nouveau §13 « Les grands théorèmes et leurs hypothèses » ; §4, §6, §9 (Newton, non exigible), §12 complétés ; erreur corrigée (EXO 04 : g′ s'annulait en π/2) ; nouveau simulateur `drawCd` (trois cas) ; cartes 41 → 49.
+- **`matrices`** : nouveau §12 « Interprétation géométrique des systèmes » (droites et plans, positions de trois plans selon le rang) ; sept démonstrations ajoutées, frontière premier/second semestre rendue visible ; « matrices équivalentes » renvoyées en « pour aller plus loin » (aucun des deux programmes ne les nomme ; mention corrigée aussi dans `matrices2a`) ; cartes 1 à 30 réécrites ; schémas `mat-pivot`, `mat-droites`, `mat-plans` ; cartes 45 → 50.
+- **Huit fiches** `data-annee="1"` (deux pages chacune) ; `tools/fiches.js` contrôle désormais qu'aucun encadré ne déborde de sa colonne (fiches `fonctions` et `chcentral` corrigées, deux débordements de quelques pixels tolérés dans `energ2a` et `interf`).
+- Intégration : aucune perte de progression (états conservés sur les huit paquets, cartes à question et réponse retouchées relues une à une : même notion) ; conflit de fusion entre `complexes` et `suites` (anciens simulateurs voisins dans `index.html`, retirés tous les deux).
+
 ## Comptes rendus et consignes
 
 Comptes rendus versionnés (un fichier par chapitre, `<prefix>-revue.md` en général) :
