@@ -2387,6 +2387,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #i2a-canvas{ --h:560px; }
 #fv-canvas{ --h:540px; }
 #fpv-canvas{ --h:560px; }
+#fdv-canvas{ --h:600px; }   /* surface en trois dimensions et deux graphes (coupes), ou un graphe (plan tangent), ou carte de niveaux et graphe */
 #fn-canvas{ --h:560px; }   /* un graphe (transformations, réciproque), deux graphes (croissances comparées), ou cercle et graphe */
 #ed2-canvas{ --h:560px; }
 #cd-canvas{ --h:560px; }
@@ -8695,7 +8696,38 @@ window.__rendreFocus = function(op, repli){
 <section class="panel" id="fdv-meth"></section>
 <section class="panel" id="fdv-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Géométrie d'une fonction de deux variables</h2>
+  <p class="lead">Trois regards sur la surface z = f(x, y) au-dessus d'un point (x₀, y₀) : les coupes par les plans x = x₀ et y = y₀, dont les tangentes ont pour pentes les dérivées partielles ; le plan tangent et l'erreur de l'approximation affine quand on s'éloigne d'une distance ρ ; la dérivée selon un vecteur unitaire u, maximale dans la direction du gradient et nulle le long de la ligne de niveau. La surface en trois dimensions se tourne en la faisant glisser.</p>
+  <div class="mode-switch">
+    <button class="active" data-fdv-mode="coupes">Coupes et dérivées partielles</button>
+    <button data-fdv-mode="tangent">Plan tangent</button>
+    <button data-fdv-mode="direction">Dérivée selon un vecteur</button>
+  </div>
+  <span class="regime-badge" id="fdv-badge">Les pentes des tangentes aux coupes sont les dérivées partielles en (x₀, y₀)</span>
+  <div class="sim-controls">
+    <div class="control" id="fdv-fn-ctrl">
+      <label for="fdv-fn" id="fdv-fn-lab">Fonction f</label>
+      <select id="fdv-fn">
+        <option value="cours" selected>x² exp(y) − 3xy (fil rouge du cours)</option>
+        <option value="bol">x² + y² (bol)</option>
+        <option value="selle">xy (selle)</option>
+        <option value="bosse">x exp(−x² − y²)</option>
+      </select>
+    </div>
+    <div class="control" id="fdv-x0-ctrl"><label for="fdv-x0" id="fdv-x0-lab">Abscisse x₀</label><input type="range" id="fdv-x0" min="-0.9" max="0.9" step="0.05" value="0"><span class="value" id="fdv-x0-val">1,00</span></div>
+    <div class="control" id="fdv-y0-ctrl"><label for="fdv-y0" id="fdv-y0-lab">Ordonnée y₀</label><input type="range" id="fdv-y0" min="-0.9" max="0.9" step="0.05" value="0"><span class="value" id="fdv-y0-val">0,00</span></div>
+    <div class="control" id="fdv-th-ctrl" style="display:none"><label for="fdv-th" id="fdv-th-lab">Direction de u : angle θ</label><input type="range" id="fdv-th" min="0" max="360" step="1" value="30"><span class="value" id="fdv-th-val">30°</span></div>
+    <div class="control" id="fdv-r-ctrl" style="display:none"><label for="fdv-r" id="fdv-r-lab">Distance ρ = ‖(h, k)‖</label><input type="range" id="fdv-r" min="0.02" max="0.8" step="0.01" value="0.4"><span class="value" id="fdv-r-val">0,40</span></div>
+  </div>
+  <canvas id="fdv-canvas"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="fdv-l1">—</span><span id="fdv-i1">—</span></div>
+    <div><span class="lbl" id="fdv-l2">—</span><span id="fdv-i2">—</span></div>
+    <div><span class="lbl" id="fdv-l3">—</span><span id="fdv-i3">—</span></div>
+    <div><span class="lbl" id="fdv-l4">—</span><span id="fdv-i4">—</span></div>
+    <div><span class="lbl" id="fdv-l5">—</span><span id="fdv-i5">—</span></div>
+  </div>
+  <p class="notice">Dérivées partielles (§3) : pentes des tangentes aux coupes \(z = f(x, y_0)\) et \(z = f(x_0, y)\). Plan tangent (§4) : \(z - z_0 = \frac{\partial f}{\partial x}(x_0, y_0)(x - x_0)\) \({} + \frac{\partial f}{\partial y}(x_0, y_0)(y - y_0)\) ; l'erreur commise en le prenant pour la surface est un \(o(\|(h, k)\|)\). Dérivée selon \(u\) unitaire (§6) : \(\nabla f(x_0, y_0) \cdot u = \|\nabla f(x_0, y_0)\|\cos\alpha\), maximale dans la direction du gradient, nulle le long de la ligne de niveau (§7). Les dérivées affichées sont calculées par leurs formules exactes ; les taux d'accroissement servent de contrôle.</p>
 </div>
 </section>
 
@@ -25464,9 +25496,50 @@ const serCards = [
 
 const serFlash = makeFlash(serCards,'ser','ser-flash-content','ser-flash-prog','ser-stats');
 const fdvCards = [
-  {q:"Dérivées partielles de f(x, y) en (a, b) ?", a:"∂f/∂x(a, b) = dérivée en a de x ↦ f(x, b) ; ∂f/∂y(a, b) = dérivée en b de y ↦ f(a, y).", cat:'form'},
-  {q:"Gradient de f en (a, b) ?", a:"∇f(a, b) = (∂f/∂x(a, b), ∂f/∂y(a, b)).", cat:'form'},
-  {q:"Point critique de f ?", a:"Point où les deux dérivées partielles sont nulles : ∇f(a, b) = 0."}
+  {q:"Norme euclidienne de \\((x, y)\\) et distance de \\(M\\) à \\(A\\) dans \\(\\mathbb R^2\\) ?", a:"\\(\\|(x, y)\\| = \\sqrt{x^2 + y^2}\\) ; \\(\\|M - A\\| = \\sqrt{(x - x_0)^2 + (y - y_0)^2}\\).", cat:'form'},
+  {q:"Encadrement de \\(\\|(x, y)\\|\\) par \\(|x|\\) et \\(|y|\\) ?", a:"\\(\\max(|x|, |y|) \\le \\|(x, y)\\| \\le |x| + |y|\\).", cat:'form'},
+  {q:"Boule ouverte et boule fermée de centre \\(A\\) et de rayon \\(r\\) ?", a:"\\(B(A, r) = \\{M : \\|M - A\\| \\lt r\\}\\) et \\(\\overline{B}(A, r) = \\{M : \\|M - A\\| \\le r\\}\\) : le disque sans, ou avec, son cercle bord.", cat:'form'},
+  {q:"Définition d'un ouvert \\(U\\) de \\(\\mathbb R^2\\) ?", a:"Pour tout \\(A \\in U\\), il existe \\(r \\gt 0\\) tel que \\(B(A, r) \\subset U\\) : un petit disque entier autour de chaque point."},
+  {q:"Pourquoi le demi-plan \\(\\{x \\gt 0\\}\\) est-il ouvert ?", a:"Pour \\(A = (x_0, y_0)\\), \\(r = x_0\\) convient : \\(\\|M - A\\| \\lt x_0\\) entraîne \\(|x - x_0| \\lt x_0\\), donc \\(x \\gt 0\\)."},
+  {q:"Pourquoi travaille-t-on sur un ouvert pour dériver ?", a:"Autour de \\((x_0, y_0)\\), on peut faire varier \\(x\\) seul, ou \\(y\\) seul, de part et d'autre : les fonctions partielles sont définies sur un intervalle ouvert contenant \\(x_0\\), ou \\(y_0\\)."},
+  {q:"Surface représentative de \\(f\\) ?", a:"L'ensemble des points \\((x, y, z)\\) tels que \\((x, y) \\in U\\) et \\(z = f(x, y)\\)."},
+  {q:"Ligne de niveau \\(k\\) de \\(f\\) ?", a:"\\(\\{(x, y) \\in U : f(x, y) = k\\}\\) : la projection sur le plan horizontal de l'intersection de la surface avec le plan \\(z = k\\)."},
+  {q:"Lignes de niveau de \\(x^2 + y^2\\) et de \\(xy\\) ?", a:"\\(x^2 + y^2\\) : cercles de centre \\(O\\) et de rayon \\(\\sqrt k\\) (\\(k \\gt 0\\)) ; \\(xy\\) : hyperboles \\(y = k/x\\), et les deux axes pour \\(k = 0\\)."},
+  {q:"Continuité de \\(f\\) en \\(A\\) : définition ?", a:"\\(\\forall \\varepsilon \\gt 0,\\ \\exists \\eta \\gt 0,\\ \\forall M \\in U,\\) \\(\\|M - A\\| \\le \\eta \\implies |f(M) - f(A)| \\le \\varepsilon\\).", cat:'form'},
+  {q:"Comment montrer qu'une fonction \\(f\\) n'est pas continue en \\(A\\) ?", a:"Trouver un chemin \\((x(t), y(t)) \\to A\\) le long duquel \\(f(x(t), y(t))\\) ne tend pas vers \\(f(A)\\)."},
+  {q:"La continuité des fonctions partielles suffit-elle pour la continuité ?", a:"Non : la fonction « croix » (0 sur les axes, 1 ailleurs) a des fonctions partielles nulles en \\(O\\), mais vaut 1 sur la diagonale."},
+  {q:"Dérivée partielle \\(\\dfrac{\\partial f}{\\partial x}(x_0, y_0)\\) : définition ?", a:"\\(\\displaystyle\\lim_{h \\to 0} \\frac{f(x_0 + h, y_0) - f(x_0, y_0)}{h}\\) : la dérivée en \\(x_0\\) de \\(x \\mapsto f(x, y_0)\\).", cat:'form'},
+  {q:"En pratique, comment calcule-t-on \\(\\dfrac{\\partial f}{\\partial x}\\) ?", a:"On dérive par rapport à \\(x\\) en traitant \\(y\\) comme une constante."},
+  {q:"Lecture géométrique de \\(\\dfrac{\\partial f}{\\partial x}(x_0, y_0)\\) ?", a:"La pente de la tangente à la coupe de la surface par le plan \\(y = y_0\\), au point d'abscisse \\(x_0\\)."},
+  {q:"Dérivées partielles de \\(f(x, y) = x^2 e^y - 3xy\\) en \\((1, 0)\\) ?", a:"\\(\\dfrac{\\partial f}{\\partial x} = 2x e^y - 3y = 2\\) et \\(\\dfrac{\\partial f}{\\partial y} = x^2 e^y - 3x = -2\\).", cat:'val'},
+  {q:"L'existence des dérivées partielles entraîne-t-elle la continuité ?", a:"Non : la fonction « croix » a deux dérivées partielles nulles en \\(O\\) sans y être continue."},
+  {q:"Fonction de classe \\(\\mathcal C^1\\) sur un ouvert \\(U\\) ?", a:"Ses deux dérivées partielles existent en tout point de \\(U\\) et sont continues sur \\(U\\)."},
+  {q:"\\(\\sqrt{x^2 + y^2}\\) est-elle de classe \\(\\mathcal C^1\\) sur \\(\\mathbb R^2\\) ?", a:"Non : \\(x \\mapsto |x|\\) n'est pas dérivable en 0, donc \\(\\dfrac{\\partial f}{\\partial x}(0, 0)\\) n'existe pas. Elle est \\(\\mathcal C^1\\) sur \\(\\mathbb R^2 \\setminus \\{O\\}\\)."},
+  {q:"Développement limité à l'ordre 1 d'une fonction \\(\\mathcal C^1\\) en \\((x_0, y_0)\\) ?", a:"\\(f(x_0 + h, y_0 + k)\\) \\(= f(x_0, y_0) + \\dfrac{\\partial f}{\\partial x}(x_0, y_0)\\,h\\) \\({} + \\dfrac{\\partial f}{\\partial y}(x_0, y_0)\\,k + o(\\|(h, k)\\|)\\) (démonstration hors programme).", cat:'form'},
+  {q:"Que signifie \\(o(\\|(h, k)\\|)\\) ?", a:"Une quantité de la forme \\(\\|(h, k)\\|\\,\\varepsilon(h, k)\\) où \\(\\varepsilon(h, k) \\to 0\\) quand \\((h, k) \\to (0, 0)\\)."},
+  {q:"Une fonction de classe \\(\\mathcal C^1\\) est-elle continue ?", a:"Oui : dans le développement limité à l'ordre 1, le second membre tend vers \\(f(x_0, y_0)\\)."},
+  {q:"Équation du plan tangent à la surface \\(z = f(x, y)\\) en \\((x_0, y_0, z_0)\\) ?", a:"\\(z - z_0\\) \\(= \\dfrac{\\partial f}{\\partial x}(x_0, y_0)(x - x_0)\\) \\({} + \\dfrac{\\partial f}{\\partial y}(x_0, y_0)(y - y_0)\\).", cat:'form'},
+  {q:"Plan tangent à \\(z = x^2 e^y - 3xy\\) au point \\((1, 0, 1)\\) ?", a:"\\(z = 1 + 2(x - 1) - 2y\\), soit \\(z = 2x - 2y - 1\\).", cat:'val'},
+  {q:"Variation relative de \\(P = nRT/V\\) pour de petites variations de \\(T\\) et de \\(V\\) ?", a:"\\(\\dfrac{\\Delta P}{P} \\approx \\dfrac{\\Delta T}{T} - \\dfrac{\\Delta V}{V}\\).", cat:'form'},
+  {q:"Gradient de \\(f\\) en \\((x_0, y_0)\\) ?", a:"\\(\\nabla f(x_0, y_0) = \\left(\\dfrac{\\partial f}{\\partial x}(x_0, y_0), \\dfrac{\\partial f}{\\partial y}(x_0, y_0)\\right)\\) (noté aussi \\(\\overrightarrow{\\operatorname{grad}}\\,f(x_0, y_0)\\)).", cat:'form'},
+  {q:"Développement limité à l'ordre 1 écrit avec le gradient ?", a:"\\(f\\big((x_0, y_0) + H\\big)\\) \\(= f(x_0, y_0) + \\nabla f(x_0, y_0) \\cdot H\\) \\({} + o(\\|H\\|)\\).", cat:'form'},
+  {q:"Dans quelle direction \\(f\\) croît-elle le plus vite à partir de \\((x_0, y_0)\\) ? À quel taux ?", a:"Dans la direction et le sens de \\(\\nabla f(x_0, y_0)\\), s'il est non nul, au taux \\(\\|\\nabla f(x_0, y_0)\\|\\)."},
+  {q:"Gradient de \\(r(x, y) = \\sqrt{x^2 + y^2}\\) ?", a:"\\(\\nabla r(x, y) = \\left(\\dfrac xr, \\dfrac yr\\right)\\) : un vecteur unitaire dirigé de \\(O\\) vers le point.", cat:'val'},
+  {q:"Dérivée de \\(f\\) en \\(A\\) selon le vecteur \\(u\\) : définition ?", a:"La dérivée en 0 de \\(t \\mapsto f(A + tu)\\) : \\(D_u f(A) = \\lim\\limits_{t \\to 0}\\dfrac{f(A + tu) - f(A)}{t}\\).", cat:'form'},
+  {q:"Dérivée selon \\(u = (a, b)\\) d'une fonction de classe \\(\\mathcal C^1\\) ?", a:"\\(D_u f(x_0, y_0) = \\nabla f(x_0, y_0) \\cdot u\\) \\(= a\\,\\dfrac{\\partial f}{\\partial x}(x_0, y_0)\\) \\({} + b\\,\\dfrac{\\partial f}{\\partial y}(x_0, y_0)\\).", cat:'form'},
+  {q:"Pour \\(u\\) unitaire, valeurs extrêmes de \\(\\nabla f(A) \\cdot u\\) ? Quand est-il nul ?", a:"Il vaut \\(\\|\\nabla f(A)\\|\\cos\\alpha\\) : maximum \\(\\|\\nabla f(A)\\|\\) dans la direction du gradient, minimum \\(-\\|\\nabla f(A)\\|\\) dans le sens opposé, nul pour \\(u\\) orthogonal au gradient."},
+  {q:"Dérivée de \\(t \\mapsto f(x(t), y(t))\\) (règle de la chaîne) ?", a:"\\(\\dfrac{\\mathrm d}{\\mathrm dt}f(x(t), y(t))\\) \\(= \\dfrac{\\partial f}{\\partial x}(x(t), y(t))\\,x'(t)\\) \\({} + \\dfrac{\\partial f}{\\partial y}(x(t), y(t))\\,y'(t)\\).", cat:'form'},
+  {q:"Règle de la chaîne avec le gradient, le long d'un arc \\(\\gamma\\) ?", a:"\\((f \\circ \\gamma)'(t) = \\nabla f(\\gamma(t)) \\cdot \\gamma'(t)\\), avec \\(\\gamma'(t) = (x'(t), y'(t))\\).", cat:'form'},
+  {q:"Position du gradient par rapport aux lignes de niveau ?", a:"Il leur est orthogonal : si \\(f(\\gamma(t)) = k\\) pour tout \\(t\\), alors \\(\\nabla f(\\gamma(t)) \\cdot \\gamma'(t) = 0\\)."},
+  {q:"Tangente en \\((x_0, y_0)\\) à la ligne de niveau de \\(f\\), si \\(\\nabla f(x_0, y_0) \\ne 0\\) ?", a:"\\(\\dfrac{\\partial f}{\\partial x}(x_0, y_0)(x - x_0)\\) \\({} + \\dfrac{\\partial f}{\\partial y}(x_0, y_0)(y - y_0) = 0\\) : la droite de vecteur normal \\(\\nabla f(x_0, y_0)\\).", cat:'form'},
+  {q:"Dérivées partielles de \\(g(u, v) = f(\\varphi(u, v), \\psi(u, v))\\) ?", a:"\\(\\dfrac{\\partial g}{\\partial u} = \\dfrac{\\partial f}{\\partial x}\\dfrac{\\partial \\varphi}{\\partial u} + \\dfrac{\\partial f}{\\partial y}\\dfrac{\\partial \\psi}{\\partial u}\\), de même pour \\(v\\) ; les dérivées de \\(f\\) sont prises en \\((\\varphi(u, v), \\psi(u, v))\\).", cat:'form'},
+  {q:"Polaires : \\(\\dfrac{\\partial g}{\\partial r}\\) et \\(\\dfrac{\\partial g}{\\partial \\theta}\\) pour \\(g(r, \\theta) = f(r\\cos\\theta, r\\sin\\theta)\\) ?", a:"\\(\\dfrac{\\partial g}{\\partial r} = \\cos\\theta\\,\\dfrac{\\partial f}{\\partial x} + \\sin\\theta\\,\\dfrac{\\partial f}{\\partial y}\\) et \\(\\dfrac{\\partial g}{\\partial \\theta} = -r\\sin\\theta\\,\\dfrac{\\partial f}{\\partial x} + r\\cos\\theta\\,\\dfrac{\\partial f}{\\partial y}\\).", cat:'form'},
+  {q:"Point critique d'une fonction de classe \\(\\mathcal C^1\\) sur un ouvert ?", a:"Un point où \\(\\nabla f = 0\\) : les deux dérivées partielles y sont nulles."},
+  {q:"Lien entre extremum local et point critique ?", a:"Si \\(f\\) est \\(\\mathcal C^1\\) sur un ouvert et admet un extremum local en \\(A\\), alors \\(\\nabla f(A) = 0\\). La réciproque est fausse."},
+  {q:"Un point critique qui n'est pas un extremum ?", a:"\\(f(x, y) = xy\\) en \\(O\\) : \\(f(t, t) = t^2 \\gt 0\\) et \\(f(t, -t) = -t^2 \\lt 0\\). C'est un col (point selle)."},
+  {q:"Pourquoi l'hypothèse « ouvert » est-elle indispensable pour les extremums ?", a:"Sur un domaine fermé, un extremum peut être au bord sans que le gradient s'annule : \\(x + y\\) sur \\([0, 1]^2\\) est maximal en \\((1, 1)\\), où \\(\\nabla f = (1, 1)\\)."},
+  {q:"Extremum de \\(x^2 - 2xy + 2y^2 - 2y + 3\\) sur \\(\\mathbb R^2\\) ?", a:"\\(f = (x - y)^2 + (y - 1)^2 + 2\\) : minimum global 2, atteint en \\((1, 1)\\) seulement.", cat:'val'},
+  {q:"Comment prouver qu'un point critique \\(A\\) est un col ?", a:"Trouver deux directions passant par \\(A\\) le long desquelles \\(f - f(A)\\) prend des signes opposés (axes, diagonales). Regarder seulement les axes ne permet jamais de conclure à un minimum."}
 ];
 const fdvFlash = makeFlash(fdvCards,'fdv','fdv-flash-content','fdv-flash-prog','fdv-stats');
 
