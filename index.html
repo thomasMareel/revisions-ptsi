@@ -2383,6 +2383,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #ig-canvas{ --h:560px; }
 #ipa-canvas{ --h:560px; }
 #sr2-canvas{ --h:560px; }
+#ser-canvas{ --h:560px; }   /* termes et sommes partielles, rectangles et sommes, ou un graphe logarithmique */
 #s2a-canvas{ --h:560px; }
 #i2a-canvas{ --h:560px; }
 #fv-canvas{ --h:540px; }
@@ -8609,42 +8610,85 @@ window.__rendreFocus = function(op, repli){
 <!-- ============ SÉRIES : SIMULATEUR ============ -->
 <section class="panel" id="ser-simu">
 <div class="sim-wrapper">
-  <h2>Visualiseur de sommes partielles</h2>
-  <p class="lead">Choisis une série classique et observe comment ses sommes partielles \(S_n\) évoluent. Convergence visible (palier) ou divergence (croissance non bornée).</p>
-  
+  <h2>Simulateur — Séries numériques</h2>
+  <p class="lead">Quatre vues du cours : les termes et les sommes partielles des séries de référence, avec leur somme et leur reste ; la méthode des rectangles, qui encadre les sommes partielles de Σ f(k) par deux intégrales ; la comparaison à une série de référence, et le piège d'un équivalent de signe variable ; le nombre de termes à sommer pour une précision donnée.</p>
+  <div class="mode-switch">
+    <button class="active" data-ser-mode="partielles">Sommes partielles</button>
+    <button data-ser-mode="rectangles">Méthode des rectangles</button>
+    <button data-ser-mode="comparaison">Comparaison</button>
+    <button data-ser-mode="precision">Précision</button>
+  </div>
+  <span class="regime-badge" id="ser-badge">Convergente : Sₙ → S = 2</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>Série</label>
-      <select id="ser-type">
-        <option value="geom">Géométrique : Σ qⁿ</option>
-        <option value="riemann">Riemann : Σ 1/nᵅ</option>
-        <option value="harmo">Harmonique : Σ 1/n</option>
-        <option value="alt-harmo">Harmonique alternée : Σ (-1)ⁿ⁺¹/n</option>
-        <option value="alt-riem">Riemann alternée : Σ (-1)ⁿ/nᵅ</option>
-        <option value="telesc">Télescopique : Σ 1/(n(n+1))</option>
+    <div class="control" id="ser-se-ctrl">
+      <label for="ser-se" id="ser-se-lab">Série</label>
+      <select id="ser-se">
+        <option value="geo" selected>Géométrique : Σ qⁿ</option>
         <option value="exp">Exponentielle : Σ xⁿ/n!</option>
+        <option value="tel">Télescopique : Σ 1/(n(n + 1))</option>
+        <option value="har">Harmonique : Σ 1/n</option>
+        <option value="rie">Riemann : Σ 1/nᵅ</option>
+        <option value="alt">Harmonique alternée : Σ (−1)ⁿ⁺¹/n</option>
       </select>
     </div>
-    <div class="control" id="ser-param-ctrl">
-      <label id="ser-param-label">Paramètre q</label>
-      <input type="range" id="ser-param" min="-0.95" max="1.5" step="0.05" value="0.5">
-      <span class="value" id="ser-param-val">0,50</span>
+    <div class="control" id="ser-q-ctrl"><label for="ser-q" id="ser-q-lab">Raison q</label><input type="range" id="ser-q" min="-1.1" max="1.1" step="0.05" value="0.5"><span class="value" id="ser-q-val">0,50</span></div>
+    <div class="control" id="ser-x-ctrl" style="display:none"><label for="ser-x" id="ser-x-lab">Réel x</label><input type="range" id="ser-x" min="-3" max="3" step="0.1" value="1"><span class="value" id="ser-x-val">1,0</span></div>
+    <div class="control" id="ser-al-ctrl" style="display:none"><label for="ser-al" id="ser-al-lab">Exposant α</label><input type="range" id="ser-al" min="0.25" max="3" step="0.05" value="2"><span class="value" id="ser-al-val">2,00</span></div>
+    <div class="control" id="ser-N-ctrl"><label for="ser-N" id="ser-N-lab">Dernier indice N</label><input type="range" id="ser-N" min="5" max="100" step="1" value="30"><span class="value" id="ser-N-val">30</span></div>
+    <div class="control" id="ser-fr-ctrl" style="display:none">
+      <label for="ser-fr" id="ser-fr-lab">Fonction f</label>
+      <select id="ser-fr">
+        <option value="inv" selected>f(t) = 1/t (décroissante)</option>
+        <option value="car">f(t) = 1/t² (décroissante)</option>
+        <option value="rac">f(t) = 1/√t (décroissante)</option>
+        <option value="tln">f(t) = 1/(t ln t), dès t = 2</option>
+        <option value="sqr">f(t) = √t (croissante)</option>
+        <option value="ln">f(t) = ln t (croissante)</option>
+      </select>
     </div>
-    <div class="control">
-      <label>Nombre de termes N</label>
-      <input type="range" id="ser-N" min="5" max="200" step="1" value="40">
-      <span class="value" id="ser-N-val">40</span>
+    <div class="control" id="ser-cote-ctrl" style="display:none">
+      <label for="ser-cote" id="ser-cote-lab">Rectangles de hauteur f(k)</label>
+      <select id="ser-cote">
+        <option value="droite" selected>sur [k, k + 1]</option>
+        <option value="gauche">sur [k − 1, k]</option>
+      </select>
     </div>
+    <div class="control" id="ser-nr-ctrl" style="display:none"><label for="ser-nr" id="ser-nr-lab">Nombre de rectangles n</label><input type="range" id="ser-nr" min="2" max="12" step="1" value="6"><span class="value" id="ser-nr-val">6</span></div>
+    <div class="control" id="ser-pa-ctrl" style="display:none">
+      <label for="ser-pa" id="ser-pa-lab">Série et référence</label>
+      <select id="ser-pa">
+        <option value="maj" selected>1/(n² + n + 1) ≤ 1/n²</option>
+        <option value="min">1/(n + √n) ≥ 1/(2n)</option>
+        <option value="eqv">1/√(n² + 1) ~ 1/n</option>
+        <option value="dl">1 − cos(1/n) ~ 1/(2n²)</option>
+        <option value="fac">n!/nⁿ ≤ 2/n²</option>
+        <option value="nal">(n + 3)/2ⁿ = o(1/n²)</option>
+        <option value="abs">|sin(n)/n²| ≤ 1/n²</option>
+        <option value="sgn">Piège : (−1)ⁿ/√n + 1/n ~ (−1)ⁿ/√n</option>
+      </select>
+    </div>
+    <div class="control" id="ser-nc-ctrl" style="display:none"><label for="ser-nc" id="ser-nc-lab">Nombre de termes N</label><input type="range" id="ser-nc" min="5" max="200" step="1" value="50"><span class="value" id="ser-nc-val">50</span></div>
+    <div class="control" id="ser-sp-ctrl" style="display:none">
+      <label for="ser-sp" id="ser-sp-lab">Somme à approcher</label>
+      <select id="ser-sp">
+        <option value="geo">Σ 1/2ᵏ = 2</option>
+        <option value="exp">Σ 1/k! = e</option>
+        <option value="cub">Σ 1/k³</option>
+        <option value="car" selected>Σ 1/k² = π²/6</option>
+        <option value="cor">π²/6 par la somme corrigée Mₙ</option>
+      </select>
+    </div>
+    <div class="control" id="ser-k-ctrl" style="display:none"><label for="ser-k" id="ser-k-lab">Précision visée ε = 10⁻ᵏ</label><input type="range" id="ser-k" min="1" max="10" step="1" value="6"><span class="value" id="ser-k-val">10⁻⁶</span></div>
   </div>
-  
   <canvas id="ser-canvas"></canvas>
-  
   <div class="sim-info">
-    <div><span class="lbl">S_N</span><span id="ser-Sn">—</span></div>
-    <div><span class="lbl">Somme théorique</span><span id="ser-Sth">—</span></div>
-    <div><span class="lbl">Erreur |S - S_N|</span><span id="ser-err">—</span></div>
-    <div><span class="lbl">Nature</span><span id="ser-nat">—</span></div>
+    <div><span class="lbl" id="ser-l1">—</span><span id="ser-i1">—</span></div>
+    <div><span class="lbl" id="ser-l2">—</span><span id="ser-i2">—</span></div>
+    <div><span class="lbl" id="ser-l3">—</span><span id="ser-i3">—</span></div>
+    <div><span class="lbl" id="ser-l4">—</span><span id="ser-i4">—</span></div>
+    <div><span class="lbl" id="ser-l5">—</span><span id="ser-i5">—</span></div>
   </div>
+  <p class="notice">Sommes partielles (§1 à §5, §8) : en haut les termes \(u_n\), en bas les sommes \(S_n\) ; une série converge quand les \(S_n\) se stabilisent (palier vert), et \(u_n \to 0\) ne suffit pas (harmonique). Rectangles (§7) : rouge, rectangles au-dessus de la courbe (\(S_n\) minorée par une intégrale) ; vert, au-dessous (\(S_n\) majorée) ; gris, premier terme mis à part. Comparaison (§6, §9) : un rapport \(\frac{u_n}{v_n}\) borné suffit pour conclure si les termes sont positifs ; le dernier exemple montre qu'un équivalent de signe variable ne permet rien. Précision (§12) : sur les échelles logarithmiques, l'erreur réelle (trait plein) reste sous son majorant (tirets) ; le rang garanti (tirets noirs) se lit sur le majorant, le premier rang effectif (pointillés) sur l'erreur réelle.</p>
 </div>
 </section>
 
@@ -22711,238 +22755,6 @@ const oscCards = [
 
 const oscFlash = makeFlash(oscCards,'osc','osc-flash-content','osc-flash-prog','osc-stats');
 
-/* ============================================== */
-/* ============ SÉRIES SIMULATEUR =============== */
-/* ============================================== */
-const serCanvas = document.getElementById('ser-canvas');
-const serCtx = serCanvas ? serCanvas.getContext('2d') : null;
-
-// Paramètres par défaut selon le type de série
-const serDefaults = {
-  geom:    {min:-0.95, max:1.5,  step:0.05, val:0.5,  label:'Raison q'},
-  riemann: {min:0.1,   max:3,    step:0.05, val:2,    label:'Exposant α'},
-  harmo:   {min:0,     max:1,    step:1,    val:1,    label:'(sans paramètre)'},
-  'alt-harmo': {min:0,  max:1,    step:1,    val:1,    label:'(sans paramètre)'},
-  'alt-riem':  {min:0.1,max:3,    step:0.05, val:1.5,  label:'Exposant α'},
-  telesc:  {min:0,     max:1,    step:1,    val:1,    label:'(sans paramètre)'},
-  exp:     {min:-3,    max:3,    step:0.1,  val:1,    label:'Valeur x'}
-};
-
-function getSerParams(){
-  const type = document.getElementById('ser-type').value;
-  const N = parseInt(document.getElementById('ser-N').value);
-  const param = parseFloat(document.getElementById('ser-param').value);
-  return {type, N, param};
-}
-
-function computeTerm(type, n, param){
-  // n démarre à 1 pour Riemann, harmo, telesc, alt-riem ; 0 pour geom, exp ; alt-harmo : (-1)^(n+1)/n à partir de n=1
-  switch(type){
-    case 'geom':       return Math.pow(param, n);
-    case 'riemann':    return n >= 1 ? 1/Math.pow(n, param) : 0;
-    case 'harmo':      return n >= 1 ? 1/n : 0;
-    case 'alt-harmo':  return n >= 1 ? Math.pow(-1, n+1)/n : 0;
-    case 'alt-riem':   return n >= 1 ? Math.pow(-1, n)/Math.pow(n, param) : 0;
-    case 'telesc':     return n >= 1 ? 1/(n*(n+1)) : 0;
-    case 'exp':        return Math.pow(param, n)/factorial(n);
-  }
-  return 0;
-}
-function factorial(n){let r=1;for(let i=2;i<=n;i++)r*=i;return r;}
-
-function serTheoreticalSum(type, param){
-  switch(type){
-    case 'geom':
-      if(Math.abs(param) < 1) return {val: 1/(1-param), converges:true};
-      return {val: null, converges:false};
-    case 'riemann':
-      if(param > 1){
-        // pas de formule simple sauf cas spéciaux
-        if(Math.abs(param - 2) < 1e-9) return {val: Math.PI*Math.PI/6, converges:true};
-        if(Math.abs(param - 4) < 1e-9) return {val: Math.pow(Math.PI,4)/90, converges:true};
-        return {val: '?', converges:true};
-      }
-      return {val: null, converges:false};
-    case 'harmo':      return {val: null, converges:false};
-    case 'alt-harmo':  return {val: Math.log(2), converges:true};
-    case 'alt-riem':
-      if(param > 0) return {val: '?', converges:true};
-      return {val: null, converges:false};
-    case 'telesc':     return {val: 1, converges:true};
-    case 'exp':        return {val: Math.exp(param), converges:true};
-  }
-  return {val: null, converges:false};
-}
-
-function drawSer(){
-  if(!serCanvas) return;
-  if(!document.getElementById('ser-simu').classList.contains('active')) return;
-  resizeCanvas(serCanvas);
-  const {type, N, param} = getSerParams();
-  const W = serCanvas.width/devicePixelRatio, H = serCanvas.height/devicePixelRatio;
-  const c = serCtx;
-  
-  // start index
-  const n0 = (type==='geom' || type==='exp') ? 0 : 1;
-  
-  // Calculer les sommes partielles
-  const sums = [];
-  let s = 0;
-  for(let n = n0; n <= N + n0; n++){
-    s += computeTerm(type, n, param);
-    sums.push({n, s});
-  }
-  
-  // grille
-  c.clearRect(0,0,W,H);
-  c.strokeStyle = getCanvasColors().grid;
-  c.lineWidth = 1;
-  for(let x=0;x<W;x+=24){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
-  for(let y=0;y<H;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
-  
-  // axes
-  const padL=55, padR=20, padT=25, padB=35;
-  // Plage Y dynamique
-  const ys = sums.map(p => p.s).filter(v => isFinite(v));
-  let ymin = Math.min(...ys, 0);
-  let ymax = Math.max(...ys, 0);
-  if(ymax - ymin < 0.1){ymax = 1; ymin = -0.1}
-  const margin = (ymax - ymin) * 0.1;
-  ymin -= margin; ymax += margin;
-  
-  const x0 = padL, xMax = W - padR;
-  const xRange = xMax - padL;
-  const yRange = H - padT - padB;
-  const yTopVal = ymax, yBotVal = ymin;
-  const toX = i => padL + (i/(sums.length-1))*xRange;
-  const toY = v => (H - padB) - (v - yBotVal)/(yTopVal - yBotVal) * yRange;
-  
-  // axes
-  c.strokeStyle = getCanvasColors().ink;
-  c.lineWidth = 1.5;
-  c.beginPath();
-  c.moveTo(padL, padT); c.lineTo(padL, H-padB);
-  c.moveTo(padL, H-padB); c.lineTo(W-padR, H-padB);
-  c.stroke();
-  
-  // Ligne y=0 si dans la plage
-  if(yBotVal < 0 && yTopVal > 0){
-    const y0px = toY(0);
-    c.strokeStyle = __CVA('accent2',0.4);
-    c.setLineDash([2,3]);
-    c.beginPath();
-    c.moveTo(padL, y0px); c.lineTo(W-padR, y0px);
-    c.stroke();
-    c.setLineDash([]);
-  }
-  
-  // Ligne somme théorique
-  const theo = serTheoreticalSum(type, param);
-  if(theo.converges && typeof theo.val === 'number'){
-    const yTh = toY(theo.val);
-    if(yTh >= padT && yTh <= H-padB){
-      c.strokeStyle = __CVA('green',0.7);
-      c.setLineDash([4,4]);
-      c.lineWidth = 1.5;
-      c.beginPath();
-      c.moveTo(padL, yTh); c.lineTo(W-padR, yTh);
-      c.stroke();
-      c.setLineDash([]);
-      c.fillStyle = __CV().green;
-      c.font = '12px JetBrains Mono';
-      c.fillText('S = '+theo.val.toFixed(4), W-padR-100, yTh-6);
-    }
-  }
-  
-  // Courbe des sommes partielles : escalier
-  c.strokeStyle = __CVchap(c.canvas);
-  c.lineWidth = 2;
-  c.beginPath();
-  sums.forEach((p,i)=>{
-    const xPx = toX(i), yPx = toY(p.s);
-    if(i===0) c.moveTo(xPx, yPx); else c.lineTo(xPx, yPx);
-  });
-  c.stroke();
-  
-  // Points
-  c.fillStyle = __CVchap(c.canvas);
-  sums.forEach((p,i)=>{
-    if(i % Math.max(1, Math.floor(sums.length/30)) === 0 || i === sums.length-1){
-      const xPx = toX(i), yPx = toY(p.s);
-      c.beginPath();
-      c.arc(xPx, yPx, 2.5, 0, 2*Math.PI);
-      c.fill();
-    }
-  });
-  
-  // Labels axes
-  c.fillStyle = getCanvasColors().muted;
-  c.font = '12px JetBrains Mono';
-  c.fillText('S_n', padL-40, padT-10);
-  c.fillText('n', W-padR+5, H-padB+4);
-  // graduations Y
-  c.fillStyle = __CV().muted;
-  c.font = '12px JetBrains Mono';
-  c.fillText(yTopVal.toFixed(2), padL-45, padT+4);
-  c.fillText(yBotVal.toFixed(2), padL-45, H-padB+4);
-  // graduation X
-  c.fillText('n='+(n0), padL-5, H-padB+18);
-  c.fillText('n='+(N+n0), W-padR-30, H-padB+18);
-  
-  // Affichage infos
-  const Sn = sums[sums.length-1].s;
-  document.getElementById('ser-Sn').textContent = isFinite(Sn) ? Sn.toFixed(5) : '—';
-  if(theo.converges){
-    if(typeof theo.val === 'number'){
-      document.getElementById('ser-Sth').textContent = theo.val.toFixed(5);
-      document.getElementById('ser-err').textContent = Math.abs(theo.val - Sn).toExponential(2);
-    } else {
-      document.getElementById('ser-Sth').textContent = 'converge';
-      document.getElementById('ser-err').textContent = '—';
-    }
-    document.getElementById('ser-nat').textContent = 'Convergente';
-  } else {
-    document.getElementById('ser-Sth').textContent = 'diverge';
-    document.getElementById('ser-err').textContent = '—';
-    // distinguer DG d'une divergence non grossière
-    const lastTerm = computeTerm(type, N + n0, param);
-    if(Math.abs(lastTerm) > 0.01 && type === 'geom' && Math.abs(param) >= 1){
-      document.getElementById('ser-nat').textContent = 'Divergente (grossière)';
-    } else {
-      document.getElementById('ser-nat').textContent = 'Divergente';
-    }
-  }
-}
-
-
-// Réactions aux contrôles
-if(document.getElementById('ser-type')){
-  document.getElementById('ser-type').addEventListener('change', ()=>{
-    const type = document.getElementById('ser-type').value;
-    const d = serDefaults[type];
-    const slider = document.getElementById('ser-param');
-    const ctrl = document.getElementById('ser-param-ctrl');
-    document.getElementById('ser-param-label').textContent = d.label;
-    if(d.label.startsWith('(sans')){
-      ctrl.style.visibility = 'hidden';
-    } else {
-      ctrl.style.visibility = 'visible';
-    }
-    slider.min = d.min; slider.max = d.max; slider.step = d.step; slider.value = d.val;
-    document.getElementById('ser-param-val').textContent = d.val.toString().replace('.',',');
-    drawSer();
-  });
-  document.getElementById('ser-param').addEventListener('input', ()=>{
-    const v = parseFloat(document.getElementById('ser-param').value);
-    document.getElementById('ser-param-val').textContent = v.toFixed(2).replace('.',',');
-    drawSer();
-  });
-  document.getElementById('ser-N').addEventListener('input', ()=>{
-    document.getElementById('ser-N-val').textContent = document.getElementById('ser-N').value;
-    drawSer();
-  });
-}
-
 /* SÉRIES FLASHCARDS */
 const cpxCards = [
   {q:"Que vaut i² ?", a:"i² = −1", cat:'form'},
@@ -25424,14 +25236,14 @@ const serCards = [
   {q:"Comment définit-on la convergence d'une série Σ uₙ ?", a:"La série converge si la suite des sommes partielles Sₙ = u₀ + u₁ + … + uₙ admet une limite finie quand n → +∞."},
   {q:"Quelle est la condition nécessaire de convergence d'une série ?", a:"Si Σ uₙ converge, alors uₙ → 0. Contraposée très utile : si uₙ ↛ 0, la série diverge grossièrement."},
   {q:"La réciproque de cette condition est-elle vraie ?", a:"NON. Contre-exemple : la série harmonique Σ 1/n diverge bien que 1/n → 0."},
-  {q:"À quelle condition la série géométrique Σ qⁿ converge-t-elle ?", a:"Ssi |q| < 1. Dans ce cas, Σ qⁿ = 1/(1−q) (sommée à partir de n=0)."},
+  {q:"À quelle condition la série géométrique Σ qⁿ converge-t-elle ?", a:"Ssi |q| < 1, pour q réel ou complexe. Dans ce cas, Σ qⁿ = 1/(1−q) (sommée à partir de n=0). Si |q| ≥ 1, le terme général ne tend pas vers 0 : divergence grossière."},
   {q:"À quelle condition la série de Riemann Σ 1/nᵅ converge-t-elle ?", a:"Ssi α > 1."},
-  {q:"Quelle est la valeur de Σ 1/n² (de n=1 à l'infini) ?", a:"π²/6 (résultat d'Euler)."},
+  {q:"Quelle est la valeur de Σ 1/n² (de n=1 à l'infini) ?", a:"π²/6 ≈ 1,645 (résultat d'Euler, admis en PTSI)."},
   {q:"Quelle est la nature de la série harmonique Σ 1/n ?", a:"Divergente. Plus précisément, Sₙ ~ ln(n) → +∞."},
-  {q:"Quelle est la somme de la série exponentielle Σ xⁿ/n! ?", a:"eˣ, et converge pour tout x ∈ ℝ."},
+  {q:"Quelle est la somme de la série exponentielle Σ xⁿ/n! ?", a:"\\( \\mathrm e^x \\), et la série converge (même absolument) pour tout réel \\( x \\). Plus généralement, \\( \\sum_{n=0}^{+\\infty}\\frac{z^n}{n!} = \\mathrm e^z \\) pour tout complexe \\( z \\) (inégalité de Taylor-Lagrange)."},
   {q:"Comment s'énonce le théorème de comparaison pour les séries à termes positifs ?", a:"Si 0 ≤ uₙ ≤ vₙ à partir d'un rang : Σ vₙ converge ⇒ Σ uₙ converge ; Σ uₙ diverge ⇒ Σ vₙ diverge."},
-  {q:"Comment s'énonce le critère d'équivalence pour les séries ?", a:"Si uₙ ~ vₙ et signe constant à partir d'un rang : Σ uₙ et Σ vₙ ont même nature."},
-  {q:"Pourquoi le critère d'équivalence nécessite-t-il un signe constant ?", a:"Sans cette hypothèse, c'est faux : un équivalent ne contrôle pas les compensations entre termes positifs et négatifs."},
+  {q:"Comment s'énonce le critère d'équivalence pour les séries ?", a:"Si uₙ ~ vₙ et vₙ de signe constant à partir d'un rang (par exemple vₙ ≥ 0) : Σ uₙ et Σ vₙ ont même nature, mais en général pas la même somme."},
+  {q:"Pourquoi le critère d'équivalence nécessite-t-il un signe constant ?", a:"Sans cette hypothèse, c'est faux : un équivalent ne contrôle pas les compensations de signe. Contre-exemple : \\( \\frac{(-1)^n}{\\sqrt n} \\) et \\( \\frac{(-1)^n}{\\sqrt n} + \\frac1n \\) sont équivalents ; la première série converge (exercice 9), la seconde diverge (série convergente plus série harmonique)."},
   {q:"Comment s'énonce la règle de d'Alembert ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : Pour uₙ > 0, soit ℓ = lim(uₙ₊₁/uₙ). Si ℓ < 1 : convergence. Si ℓ > 1 : divergence grossière. Si ℓ = 1 : cas douteux."},
   {q:"Dans quel cas la règle de d'Alembert est-elle inutile ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : Pour les séries de Riemann : on tombe toujours sur ℓ = 1. Utiliser directement le résultat sur les Riemann."},
   {q:"Que signifie qu'une série est absolument convergente ?", a:"La série Σ |uₙ| converge. Cette propriété entraîne la convergence de Σ uₙ."},
@@ -25439,13 +25251,13 @@ const serCards = [
   {q:"Qu'est-ce qu'une série semi-convergente ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : Une série convergente mais non absolument convergente. Exemple : Σ (−1)ⁿ/n."},
   {q:"Quelles sont les hypothèses du critère spécial des séries alternées (CSSA) ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : 1) Σ (−1)ⁿ·aₙ alternée. 2) (aₙ) positive. 3) (aₙ) décroissante à partir d'un rang. 4) aₙ → 0."},
   {q:"Que conclut le CSSA quand ses hypothèses sont vérifiées ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : La série converge. De plus |Rₙ| ≤ aₙ₊₁ (majoration du reste par le premier terme négligé)."},
-  {q:"Quelle est la nature de la série Σ (−1)ⁿ/n ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : Semi-convergente : elle converge par CSSA mais Σ 1/n diverge."},
+  {q:"Quelle est la nature de la série Σ (−1)ⁿ/n ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : Semi-convergente : elle converge (CSSA ; en PTSI, par les suites adjacentes S₂ₙ et S₂ₙ₊₁, exercice 9), mais Σ 1/n diverge."},
   {q:"Comment fonctionne une série télescopique ?", a:"Si uₙ = aₙ − aₙ₊₁, la somme partielle se simplifie : Sₙ = a₀ − aₙ₊₁. La série converge ssi (aₙ) converge."},
   {q:"Comment reconnaître qu'une série admet un télescopage ?", a:"Fraction rationnelle avec produit de facteurs consécutifs au dénominateur (1/(n(n+1))…). On décompose en éléments simples."},
   {q:"Quel est l'algorithme général pour étudier la nature d'une série ?", a:"1) uₙ → 0 ? 2) Série de référence ? 3) Signe constant → comparaison/équivalent/comparaison série-intégrale ; sinon → convergence absolue. 4) Télescopage ? (d'Alembert et CSSA : 2ᵉ année.)"},
   {q:"Comment se traduit la linéarité de la somme des séries convergentes ?", a:"Si Σ uₙ et Σ vₙ convergent : Σ(λ·uₙ + μ·vₙ) = λ·Σuₙ + μ·Σvₙ."},
   {q:"Quel est le lien entre convergence d'une suite et série télescopique ?", a:"(aₙ) converge ssi Σ(aₙ₊₁ − aₙ) converge."},
-  {q:"Quelle est la somme de la série harmonique alternée Σ (−1)ⁿ⁺¹/n ?", a:"Hors programme en PTSI (vu en 2ᵉ année) : ln(2). Cette série est semi-convergente."},
+  {q:"Quelle est la somme de la série harmonique alternée Σ (−1)ⁿ⁺¹/n ?", a:"\\( \\ln 2 \\) : l'inégalité de Taylor-Lagrange appliquée à \\( x \\mapsto \\ln(1 + x) \\) sur \\( [0, 1] \\) donne \\( |\\ln 2 - S_n| \\le \\frac{1}{n+1} \\). La série converge sans converger absolument, puisque \\( \\sum\\frac1n \\) diverge."},
   {q:"Qu'est-ce que le reste d'indice n d'une série convergente ?", a:"\\( R_n = \\sum_{k=n+1}^{+\\infty} u_k = S - S_n \\), où \\( S \\) est la somme de la série ; il n'a de sens que si la série converge, et il tend vers 0. Il mesure l'erreur commise en remplaçant \\( S \\) par \\( S_n \\).", cat:'form'},
 {q:"Somme d'une série géométrique de raison \\( q \\) (\\( |q| \\lt 1 \\)) commençant à \\( n_0 \\), et son reste ?", a:"\\( \\sum_{n=n_0}^{+\\infty} q^n = \\frac{q^{n_0}}{1 - q} \\) (premier terme sur \\( 1 - q \\)) et \\( R_n = \\sum_{k=n+1}^{+\\infty} q^k = \\frac{q^{n+1}}{1 - q} \\), pour \\( q \\) réel ou complexe.", cat:'form'},
 {q:"Comment démontre-t-on que \\( \\mathrm e^z = \\sum_{n=0}^{+\\infty}\\frac{z^n}{n!} \\) pour tout complexe \\( z \\) ?", a:"Par l'inégalité de Taylor-Lagrange appliquée à \\( t \\mapsto \\mathrm e^{tz} \\) sur \\( [0, 1] \\) : \\( \\left|\\mathrm e^z - \\sum_{k=0}^{n}\\frac{z^k}{k!}\\right| \\le \\frac{|z|^{n+1}}{(n+1)!}\\,\\mathrm e^{|z|} \\), qui tend vers 0 car la factorielle l'emporte sur la puissance.", cat:'form'},
@@ -25459,7 +25271,13 @@ const serCards = [
 {q:"Critère de domination pour une série à termes complexes ?", a:"Si \\( u_n = O(v_n) \\) avec \\( v_n \\ge 0 \\) et \\( \\sum v_n \\) convergente, alors \\( \\sum u_n \\) est absolument convergente, donc convergente. Exemple : \\( \\frac{\\mathrm e^{in\\theta}}{n^2} = O\\big(\\frac{1}{n^2}\\big) \\)."},
 {q:"Qu'appelle-t-on une suite sommable ?", a:"Une suite \\( (u_n) \\), réelle ou complexe, telle que \\( \\sum |u_n| \\) converge, ce qu'on note \\( \\sum_{n=0}^{+\\infty}|u_n| \\lt +\\infty \\). Sa somme \\( \\sum_{n=0}^{+\\infty} u_n \\) existe et vérifie \\( \\left|\\sum_{n=0}^{+\\infty} u_n\\right| \\le \\sum_{n=0}^{+\\infty}|u_n| \\)."},
 {q:"Une série à termes positifs converge si et seulement si… ?", a:"…la suite \\( (S_n) \\) de ses sommes partielles est majorée : elle est croissante, donc converge si elle est majorée et tend vers \\( +\\infty \\) sinon."},
-{q:"Pourquoi \\( \\sum\\frac{n!}{n^n} \\) converge-t-elle, sans la règle de d'Alembert ?", a:"\\( \\frac{n!}{n^n} = \\frac1n\\cdot\\frac2n\\cdots\\frac nn \\le \\frac1n\\cdot\\frac2n = \\frac{2}{n^2} \\) pour \\( n \\ge 2 \\) (les autres facteurs sont au plus 1) : comparaison avec une série de Riemann convergente."}
+{q:"Pourquoi \\( \\sum\\frac{n!}{n^n} \\) converge-t-elle, sans la règle de d'Alembert ?", a:"\\( \\frac{n!}{n^n} = \\frac1n\\cdot\\frac2n\\cdots\\frac nn \\le \\frac1n\\cdot\\frac2n = \\frac{2}{n^2} \\) pour \\( n \\ge 2 \\) (les autres facteurs sont au plus 1) : comparaison avec une série de Riemann convergente."},
+{q:"Modifier un nombre fini de termes d'une série change-t-il sa nature ? sa somme ?", a:"La nature ne change pas : à partir d'un rang, les sommes partielles ne diffèrent que d'une constante. La somme, si la série converge, change en général (de la somme des modifications)."},
+{q:"Comment prouver qu'une suite \\( (a_n) \\) converge à l'aide d'une série ?", a:"On étudie la série des différences \\( \\sum(a_{n+1} - a_n) \\), qui a la nature de \\( (a_n) \\). Si \\( a_{n+1} - a_n = O\\big(\\frac{1}{n^\\alpha}\\big) \\) avec \\( \\alpha \\gt 1 \\), elle converge, donc \\( (a_n) \\) aussi. Exemple : pour \\( a_n = H_n - \\ln n \\), \\( a_{n+1} - a_n \\sim -\\frac{1}{2n^2} \\), d'où \\( H_n = \\ln n + \\gamma + o(1) \\)."},
+{q:"Comment démontre-t-on le critère de Riemann ?", a:"Si \\( \\alpha \\le 0 \\), divergence grossière. Si \\( \\alpha \\gt 0 \\), méthode des rectangles avec \\( t \\mapsto t^{-\\alpha} \\), décroissante : pour \\( \\alpha \\gt 1 \\), \\( S_N \\le 1 + \\int_1^N t^{-\\alpha}\\,\\mathrm dt \\le \\frac{\\alpha}{\\alpha - 1} \\) (sommes partielles majorées, convergence) ; pour \\( \\alpha \\le 1 \\), \\( S_N \\ge \\int_1^{N+1} t^{-\\alpha}\\,\\mathrm dt \\to +\\infty \\) (divergence)."},
+{q:"Deux séries à termes positifs de termes généraux équivalents ont-elles la même somme ?", a:"Non, seulement la même nature. Exemple : \\( \\frac{1}{n(n+1)} \\sim \\frac{1}{n^2} \\), mais \\( \\sum_{n=1}^{+\\infty}\\frac{1}{n(n+1)} = 1 \\) (télescopage) alors que \\( \\sum_{n=1}^{+\\infty}\\frac{1}{n^2} = \\frac{\\pi^2}{6} \\approx 1{,}645 \\)."},
+{q:"Combien de termes faut-il pour approcher à \\( 10^{-6} \\) près \\( \\sum\\frac{1}{k^2} \\), puis \\( \\mathrm e = \\sum\\frac{1}{k!} \\) ?", a:"Pour \\( \\sum\\frac{1}{k^2} \\) : \\( \\frac{1}{n+1} \\le R_n \\le \\frac1n \\), il faut \\( n = 10^6 \\) termes, mais 707 suffisent avec la somme corrigée \\( S_n + \\frac12\\big(\\frac1n + \\frac{1}{n+1}\\big) \\). Pour \\( \\mathrm e \\) : \\( 0 \\le \\mathrm e - S_n \\le \\frac{3}{(n+1)!} \\), et \\( n = 9 \\) suffit.", cat:'val'},
+{q:"Somme de \\( \\sum_{n=0}^{+\\infty}\\frac{\\cos(n\\theta)}{2^n} \\) ?", a:"Partie réelle de la série géométrique de raison \\( \\frac{\\mathrm e^{i\\theta}}{2} \\) (de module \\( \\frac12 \\lt 1 \\)) : \\( \\mathrm{Re}\\,\\frac{1}{1 - \\mathrm e^{i\\theta}/2} = \\frac{4 - 2\\cos\\theta}{5 - 4\\cos\\theta} \\). Pour \\( \\theta = \\frac{\\pi}{3} \\), la somme vaut 1.", cat:'form'}
 ];
 
 const serFlash = makeFlash(serCards,'ser','ser-flash-content','ser-flash-prog','ser-stats');
