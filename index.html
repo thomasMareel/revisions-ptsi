@@ -2351,7 +2351,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #flt-canvas{ --h:600px; }   /* gain et phase (à gauche), spectres et signaux (à droite) ; au téléphone, gain et signaux */
 #hach-canvas{ --h:540px; }   /* u(t), composants passants, i(t), courant de la source ; plan (u, i) à droite */
 #s2-canvas{ --h:520px; }
-#int-canvas{ --h:430px; }
+#int-canvas{ --h:560px; }   /* deux graphes superposés (chapitres/interactif/integrales.js) */
 #s1-canvas{ --h:480px; }   /* un graphe, ou deux superposés (réponse et écart, commande, Bode) */
 #oev-canvas{ --h:620px; }   /* vue 3D (≈ 2/3) + graphe (≈ 1/3) */
 #lor-canvas{ --h:520px; }
@@ -10843,64 +10843,77 @@ window.__rendreFocus = function(op, repli){
 <!-- ============ INT : SIMULATEUR ============ -->
 <section class="panel" id="int-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur Intégrales — Aire et méthodes numériques</h2>
-  <p class="lead">Visualise ∫f(x)dx comme aire sous la courbe. Compare les méthodes des rectangles (gauche, droite, point milieu) et la méthode des trapèzes. La convergence vers la valeur exacte dépend de N.</p>
-
+  <h2>Simulateur — L'intégrale sur un graphe</h2>
+  <p class="lead">Quatre regards sur l'intégrale d'une fonction continue sur un segment : son encadrement par deux fonctions en escalier (la définition, aire algébrique comprise), son calcul approché par les rectangles et les trapèzes (erreurs et majorations comparées), la fonction \(x \mapsto \int_a^x f(t)\,\mathrm{d}t\) dont la dérivée est \(f\), et l'inégalité de Taylor-Lagrange. Chaque cas propose aussi un contre-exemple : une hypothèse manque, la conclusion tombe.</p>
   <div class="mode-switch">
-    <button class="active" data-int-mode="aire">Aire sous la courbe</button>
-    <button data-int-mode="rect">Méthodes des rectangles</button>
-    <button data-int-mode="trap">Trapèzes vs exact</button>
+    <button class="active" data-int-mode="esc">Escaliers et aire</button>
+    <button data-int-mode="rect">Rectangles et trapèzes</button>
+    <button data-int-mode="borne">Intégrale et primitive</button>
+    <button data-int-mode="taylor">Taylor-Lagrange</button>
   </div>
-
-  <div id="int-regime-display" class="regime-badge">—</div>
-
+  <span class="regime-badge" id="int-badge">Définition de l'intégrale : ∫φₙ ≤ ∫f ≤ ∫ψₙ</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>Fonction f(x)</label>
-      <select id="int-fn">
-        <option value="sin">sin(x)</option>
-        <option value="x2">x²</option>
-        <option value="invx">1/x</option>
-        <option value="expmx2" selected>e^(-x²)</option>
-        <option value="lnx">ln(x)</option>
-        <option value="sqrtx">√x</option>
+    <div class="control" id="int-fe-ctrl">
+      <label for="int-fe" id="int-fe-lab">Fonction f sur [a, b]</label>
+      <select id="int-fe">
+        <option value="carre" selected>t² sur [0, 1] (cours, §2)</option>
+        <option value="sin">sin t sur [0, 3π/2] (change de signe)</option>
+        <option value="cub">t³ − t sur [−1 ; 1,5] (change de signe)</option>
+        <option value="gauss">exp(−t²) sur [0, 1]</option>
+        <option value="inv">1/t sur [1, 2]</option>
       </select>
-      <span class="value" style="visibility:hidden">x</span>
     </div>
-    <div class="control">
-      <label>Borne a</label>
-      <input type="range" id="int-a" min="-3" max="3" step="0.1" value="-2">
-      <span class="value" id="int-a-val">−2.0</span>
-    </div>
-    <div class="control">
-      <label>Borne b</label>
-      <input type="range" id="int-b" min="-3" max="5" step="0.1" value="2">
-      <span class="value" id="int-b-val">2.0</span>
-    </div>
-    <div class="control">
-      <label>Nb sous-intervalles N</label>
-      <input type="range" id="int-N" min="1" max="100" step="1" value="8">
-      <span class="value" id="int-N-val">8</span>
-    </div>
-    <div class="control" id="int-meth-ctrl">
-      <label>Méthode</label>
-      <select id="int-meth-sel">
-        <option value="gauche">Rectangles gauche</option>
-        <option value="droite">Rectangles droite</option>
-        <option value="milieu">Point milieu</option>
+    <div class="control" id="int-ne-ctrl"><label for="int-ne" id="int-ne-lab">Nombre de morceaux n</label><input type="range" id="int-ne" min="1" max="50" step="1" value="6"><span class="value" id="int-ne-val">6</span></div>
+    <div class="control" id="int-fm-ctrl" style="display:none">
+      <label for="int-fm" id="int-fm-lab">Intégrale à approcher</label>
+      <select id="int-fm">
+        <option value="pi" selected>4/(1 + t²) sur [0, 1] : π (cours, §6)</option>
+        <option value="gauss">exp(−t²) sur [0, 1] (exercice 10)</option>
+        <option value="inv">1/t sur [1, 2] : ln 2 (Concours PT)</option>
+        <option value="sin">sin t sur [0, π]</option>
+        <option value="rac">√t sur [0, 1] (dérivée non bornée)</option>
       </select>
-      <span class="value" style="visibility:hidden">x</span>
     </div>
+    <div class="control" id="int-mq-ctrl" style="display:none">
+      <label for="int-mq" id="int-mq-lab">Méthode</label>
+      <select id="int-mq">
+        <option value="g" selected>Rectangles à gauche</option>
+        <option value="d">Rectangles à droite</option>
+        <option value="t">Trapèzes</option>
+      </select>
+    </div>
+    <div class="control" id="int-nm-ctrl" style="display:none"><label for="int-nm" id="int-nm-lab">Nombre de morceaux n</label><input type="range" id="int-nm" min="1" max="40" step="1" value="4"><span class="value" id="int-nm-val">4</span></div>
+    <div class="control" id="int-fb-ctrl" style="display:none">
+      <label for="int-fb" id="int-fb-lab">Fonction f et borne a</label>
+      <select id="int-fb">
+        <option value="gauss" selected>exp(−t²), a = 0 (cours, §7)</option>
+        <option value="inv">1/t, a = 1 : le logarithme</option>
+        <option value="cos">cos t, a = 0</option>
+        <option value="ent">⌊t⌋, a = 0 (discontinue)</option>
+      </select>
+    </div>
+    <div class="control" id="int-xb-ctrl" style="display:none"><label for="int-xb" id="int-xb-lab">Borne x</label><input type="range" id="int-xb" min="-2.5" max="2.5" step="0.01" value="1"><span class="value" id="int-xb-val">1,00</span></div>
+    <div class="control" id="int-ft-ctrl" style="display:none">
+      <label for="int-ft" id="int-ft-lab">Fonction f (développée en 0)</label>
+      <select id="int-ft">
+        <option value="exp" selected>exp x (cours, §10)</option>
+        <option value="sin">sin x</option>
+        <option value="cos">cos x</option>
+        <option value="ln">ln(1 + x) (le majorant peut diverger)</option>
+      </select>
+    </div>
+    <div class="control" id="int-nt-ctrl" style="display:none"><label for="int-nt" id="int-nt-lab">Ordre n</label><input type="range" id="int-nt" min="0" max="12" step="1" value="3"><span class="value" id="int-nt-val">3</span></div>
+    <div class="control" id="int-xt-ctrl" style="display:none"><label for="int-xt" id="int-xt-lab">Point x</label><input type="range" id="int-xt" min="-3" max="3" step="0.05" value="1"><span class="value" id="int-xt-val">1,00</span></div>
   </div>
-
   <canvas id="int-canvas"></canvas>
-
   <div class="sim-info">
-    <div><span class="lbl">Aire exacte</span><span id="int-info-exact">—</span></div>
-    <div><span class="lbl">Approx numérique</span><span id="int-info-approx">—</span></div>
-    <div><span class="lbl">Erreur abs</span><span id="int-info-err">—</span></div>
-    <div><span class="lbl">Erreur rel</span><span id="int-info-erel">—</span></div>
+    <div><span class="lbl" id="int-l1">—</span><span id="int-i1">—</span></div>
+    <div><span class="lbl" id="int-l2">—</span><span id="int-i2">—</span></div>
+    <div><span class="lbl" id="int-l3">—</span><span id="int-i3">—</span></div>
+    <div><span class="lbl" id="int-l4">—</span><span id="int-i4">—</span></div>
+    <div><span class="lbl" id="int-l5">—</span><span id="int-i5">—</span></div>
   </div>
+  <p class="notice">Escaliers (§1, §2) : \(\varphi_n\) et \(\psi_n\) prennent sur chaque morceau le minimum et le maximum de \(f\) ; \(\int\varphi_n \le \int_a^b f \le \int\psi_n\), et l'écart tend vers 0. Rectangles et trapèzes (§6) : \(\left|\int_a^b f - R_n\right| \le \frac{M_1(b-a)^2}{2n}\) si \(|f'| \le M_1\), et \(\left|\int_a^b f - T_n\right| \le \frac{M_2(b-a)^3}{12n^2}\) si \(|f''| \le M_2\) sur \([a, b]\). Théorème fondamental (§7) : si \(f\) est continue, \(F : x \mapsto \int_a^x f(t)\,\mathrm{d}t\) est dérivable et \(F' = f\). Taylor-Lagrange (§10) : \(|f(x) - T_n(x)| \le M\frac{|x|^{n+1}}{(n+1)!}\), où \(M\) majore \(|f^{(n+1)}|\) entre 0 et \(x\).</p>
 </div>
 </section>
 
@@ -26553,21 +26566,21 @@ const primCards = [
 /* INTÉGRALES FLASHCARDS */
 const intCards = [
   {q:"Comment définit-on l'intégrale ∫_a^b f(x) dx pour f continue ?", a:"Par encadrement : c'est l'unique réel compris entre \\( \\int\\varphi \\) et \\( \\int\\psi \\) pour toutes les fonctions en escalier \\( \\varphi \\le f \\le \\psi \\) sur \\( [a, b] \\) (l'aire algébrique sous la courbe). On la calcule ensuite avec une primitive \\( F \\) de \\( f \\) : \\( \\int_a^b f(x)\\,\\mathrm{d}x = F(b) - F(a) \\) (théorème fondamental)."},
-  {q:"Quel est l'énoncé du théorème fondamental de l'analyse ?", a:"Si f est continue sur I et a ∈ I, alors F(x) = ∫_a^x f(t) dt est dérivable sur I et F'(x) = f(x)."},
+  {q:"Quel est l'énoncé du théorème fondamental de l'analyse ?", a:"Si \\( f \\) est continue sur un intervalle \\( I \\) et \\( a \\in I \\), alors \\( F : x \\mapsto \\int_a^x f(t)\\,\\mathrm{d}t \\) est de classe \\( \\mathcal C^1 \\) sur \\( I \\), avec \\( F' = f \\) et \\( F(a) = 0 \\) : c'est la primitive de \\( f \\) qui s'annule en \\( a \\). En particulier, toute fonction continue sur un intervalle possède des primitives."},
   {q:"Quelle est la relation de Chasles pour les intégrales ?", a:"∫_a^b f + ∫_b^c f = ∫_a^c f. En particulier ∫_a^a f = 0 et ∫_b^a f = −∫_a^b f."},
-  {q:"Comment se traduit la linéarité de l'intégrale ?", a:"∫_a^b (λf + μg) dx = λ·∫_a^b f dx + μ·∫_a^b g dx.", cat:'form'},
+  {q:"Comment se traduit la linéarité de l'intégrale ?", a:"Pour \\( f \\), \\( g \\) continues sur \\( [a, b] \\) et \\( \\lambda \\), \\( \\mu \\) réels (ou complexes) : \\( \\int_a^b (\\lambda f + \\mu g) \\) \\( {}= \\lambda\\int_a^b f + \\mu\\int_a^b g \\).", cat:'form'},
   {q:"À quelle condition l'intégrale est-elle croissante ?", a:"Si a ≤ b et f ≤ g sur [a,b], alors ∫_a^b f ≤ ∫_a^b g. ATTENTION au sens des bornes !"},
   {q:"Que peut-on dire de f si f est continue, positive sur [a,b] (a<b) et ∫_a^b f = 0 ?", a:"f est identiquement nulle sur [a,b]."},
   {q:"Quelle est l'inégalité triangulaire pour les intégrales ?", a:"|∫_a^b f(x) dx| ≤ ∫_a^b |f(x)| dx, valable pour a ≤ b."},
   {q:"Comment encadrer une intégrale par les bornes min/max de f ?", a:"Si m ≤ f ≤ M sur [a,b] : m·(b−a) ≤ ∫_a^b f ≤ M·(b−a)."},
   {q:"Comment se définit la valeur moyenne d'une fonction f sur [a,b] ?", a:"f̄ = (1/(b−a)) · ∫_a^b f(x) dx.", cat:'form'},
-  {q:"Quel est l'énoncé du théorème de la moyenne ?", a:"Si f est continue sur [a,b], il existe c ∈ [a,b] tel que ∫_a^b f = (b−a)·f(c)."},
-  {q:"Quelle est la formule d'intégration par parties (IPP) ?", a:"∫_a^b u'(x)·v(x) dx = [u(x)·v(x)]_a^b − ∫_a^b u(x)·v'(x) dx, avec u et v de classe 𝒞¹."},
+  {q:"Quel est l'énoncé du théorème de la moyenne ?", a:"Si \\( f \\) est réelle et continue sur \\( [a, b] \\), il existe \\( c \\in [a, b] \\) tel que \\( \\int_a^b f = (b - a)\\,f(c) \\) : la valeur moyenne est atteinte (valeurs intermédiaires). Faux pour une fonction complexe : \\( \\mathrm e^{it} \\) a pour moyenne 0 sur \\( [0, 2\\pi] \\) et pour module 1."},
+  {q:"Quelle est la formule d'intégration par parties (IPP) ?", a:"Pour \\( u \\) et \\( v \\) de classe \\( \\mathcal C^1 \\) sur \\( [a, b] \\) : \\( \\int_a^b u'(x)\\,v(x)\\,\\mathrm{d}x \\) \\( {}= \\big[u(x)\\,v(x)\\big]_a^b \\) \\( {}- \\int_a^b u(x)\\,v'(x)\\,\\mathrm{d}x \\)."},
   {q:"Comment se rappeler quelle fonction dériver dans une IPP (hiérarchie LIATE) ?", a:"On dérive ce qui est le plus à gauche dans : Log, Inverse trig, Algebraic (polynôme), Trig, Exp."},
-  {q:"Quelle est la formule de changement de variable ?", a:"∫_a^b f(φ(x))·φ'(x) dx = ∫_{φ(a)}^{φ(b)} f(u) du, où φ est de classe 𝒞¹."},
-  {q:"Quels sont les trois points clés d'un changement de variable ?", a:"1) Exprimer du = φ'(x)·dx. 2) Changer les BORNES. 3) Vérifier que φ est bien 𝒞¹ (et bijective si nécessaire)."},
-  {q:"Quelle est l'expression d'une somme de Riemann sur [0,1] ?", a:"(1/n)·Σ_{k=1}^n f(k/n) → ∫_0^1 f(x) dx quand n → +∞."},
-  {q:"Quelle est l'expression d'une somme de Riemann sur [a,b] ?", a:"((b−a)/n)·Σ_{k=0}^{n−1} f(a + k(b−a)/n) → ∫_a^b f(x) dx.", cat:'form'},
+  {q:"Quelle est la formule de changement de variable ?", a:"\\( \\int_a^b f\\big(\\varphi(x)\\big)\\,\\varphi'(x)\\,\\mathrm{d}x = \\int_{\\varphi(a)}^{\\varphi(b)} f(u)\\,\\mathrm{d}u \\), où \\( \\varphi \\) est de classe \\( \\mathcal C^1 \\) sur \\( [a, b] \\) et \\( f \\) continue sur \\( \\varphi([a, b]) \\)."},
+  {q:"Quels sont les trois points clés d'un changement de variable ?", a:"1) Exprimer \\( \\mathrm{d}u = \\varphi'(x)\\,\\mathrm{d}x \\). 2) Changer les BORNES. 3) \\( \\varphi \\) doit être de classe \\( \\mathcal C^1 \\) sur le segment, mais pas forcément bijective ; dans un calcul courant, le programme ne demande pas de rappeler cette hypothèse."},
+  {q:"Quelle est l'expression d'une somme de Riemann sur [0,1] ?", a:"Pour \\( f \\) continue sur \\( [0, 1] \\) : \\( \\frac1n\\sum_{k=1}^n f\\big(\\frac kn\\big) \\to \\int_0^1 f(x)\\,\\mathrm{d}x \\) quand \\( n \\to +\\infty \\) (de même avec \\( k \\) de \\( 0 \\) à \\( n - 1 \\))."},
+  {q:"Quelle est l'expression d'une somme de Riemann sur [a,b] ?", a:"Pour \\( f \\) continue sur \\( [a, b] \\) : \\( \\frac{b-a}{n}\\sum_{k=0}^{n-1} f\\big(a + k\\frac{b-a}{n}\\big) \\to \\int_a^b f(x)\\,\\mathrm{d}x \\). Géométriquement : l'aire de \\( n \\) rectangles de largeur \\( \\frac{b-a}{n} \\).", cat:'form'},
   {q:"Que vaut l'intégrale d'une fonction paire sur un intervalle symétrique ?", a:"∫_{−a}^a f = 2·∫_0^a f, pour f paire."},
   {q:"Que vaut l'intégrale d'une fonction impaire sur un intervalle symétrique ?", a:"∫_{−a}^a f = 0, pour f impaire."},
   {q:"Comment calculer ∫ e^(αx)·cos(βx) dx ?", a:"Soit deux IPP successives, soit passer aux complexes : ∫ e^(αx)·cos(βx) dx = Re(∫ e^((α+iβ)x) dx)."},
@@ -26590,7 +26603,11 @@ const intCards = [
 {q:"Primitive de \\( t \\mapsto \\mathrm e^{\\lambda t} \\) pour \\( \\lambda \\) complexe non nul ?", a:"\\( t \\mapsto \\frac{\\mathrm e^{\\lambda t}}{\\lambda} \\), car la dérivée de \\( t \\mapsto \\mathrm e^{\\lambda t} \\) est \\( \\lambda\\,\\mathrm e^{\\lambda t} \\) (calcul sur les parties réelle et imaginaire).", cat:'form'},
 {q:"Que peut-on dire de l'intégrale d'une fonction T-périodique sur un intervalle de longueur T ?", a:"\\( \\int_\\alpha^{\\alpha+T} f \\) ne dépend pas de \\( \\alpha \\) : on l'intègre sur la période la plus commode, par exemple \\( [0, T] \\) ou \\( [-\\frac T2, \\frac T2] \\).", cat:'form'},
 {q:"Valeur efficace d'une tension sinusoïdale \\( u(t) = U_m\\cos(\\omega t) \\) ?", a:"\\( U_{\\text{eff}} = \\sqrt{\\overline{u^2}} = \\frac{U_m}{\\sqrt2} \\), car la valeur moyenne de \\( \\cos^2 \\) sur une période vaut \\( \\frac12 \\). Secteur : \\( 230 \\) V efficaces, soit une amplitude d'environ \\( 325 \\) V.", cat:'val'},
-{q:"Formule de Taylor avec reste intégral ?", a:"Non exigible en PTSI (au programme de PT) : pour \\( f \\) de classe \\( \\mathcal C^{n+1} \\), \\( f(x) = \\sum_{k=0}^{n}\\frac{f^{(k)}(a)}{k!}(x-a)^k + \\int_a^x \\frac{(x-t)^n}{n!}\\,f^{(n+1)}(t)\\,\\mathrm{d}t \\). En majorant le reste, on retrouve l'inégalité de Taylor-Lagrange.", cat:'form'}
+{q:"Formule de Taylor avec reste intégral ?", a:"Non exigible en PTSI (au programme de PT) : pour \\( f \\) de classe \\( \\mathcal C^{n+1} \\), \\( f(x) = \\sum_{k=0}^{n}\\frac{f^{(k)}(a)}{k!}(x-a)^k \\) \\( {}+ \\int_a^x \\frac{(x-t)^n}{n!}\\,f^{(n+1)}(t)\\,\\mathrm{d}t \\). En majorant le reste, on retrouve l'inégalité de Taylor-Lagrange.", cat:'form'},
+{q:"Dérivée de \\( G(x) = \\int_{u(x)}^{v(x)} f(t)\\,\\mathrm{d}t \\) ?", a:"Si \\( f \\) est continue sur un intervalle \\( I \\) et \\( u \\), \\( v \\) dérivables à valeurs dans \\( I \\) : \\( G'(x) = f\\big(v(x)\\big)\\,v'(x) \\) \\( {}- f\\big(u(x)\\big)\\,u'(x) \\), car \\( G = F\\circ v - F\\circ u \\) pour une primitive \\( F \\) de \\( f \\). Si \\( x \\) figure aussi dans l'intégrande, on l'en sort d'abord.", cat:'form'},
+{q:"Peut-on prévoir le sens de l'erreur des rectangles à gauche et des trapèzes ?", a:"Souvent : pour \\( f \\) croissante, \\( R_n \\le \\int_a^b f \\le R_n + \\frac{(b-a)(f(b) - f(a))}{n} \\) (inégalités renversées si \\( f \\) décroît) ; pour \\( f \\) convexe, chaque corde est au-dessus de la courbe, donc \\( T_n \\ge \\int_a^b f \\)."},
+{q:"Que deviennent les inégalités entre intégrales quand les bornes sont dans l'ordre décroissant ?", a:"Elles changent de sens : si \\( b \\le a \\) et \\( f \\le g \\) sur \\( [b, a] \\), alors \\( \\int_a^b f \\ge \\int_a^b g \\) (exemple : \\( \\int_0^{-1} 1\\,\\mathrm{d}t = -1 \\)). Inégalité triangulaire : \\( \\left|\\int_a^b f\\right| \\le \\left|\\int_a^b |f|\\right| \\le |b - a|\\max|f| \\), maximum pris entre \\( a \\) et \\( b \\)."},
+{q:"Égalité de Taylor-Lagrange ?", a:"Hors programme en PTSI (pour aller plus loin) : pour \\( f \\) réelle de classe \\( \\mathcal C^{n+1} \\), il existe \\( c \\) strictement entre \\( a \\) et \\( x \\) tel que \\( f(x) = T_n(x) + \\frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1} \\). Elle est fausse pour une fonction complexe (déjà pour \\( n = 0 \\) : \\( \\mathrm e^{it} \\) sur \\( [0, 2\\pi] \\)) ; le programme ne contient que l'inégalité."}
 ];
 
 const primFlash = makeFlash(primCards,'prim','prim-flash-content','prim-flash-prog','prim-stats');
@@ -30641,342 +30658,7 @@ const ppmFlash = makeFlash(ppmCards,'ppm','ppm-flash-content','ppm-flash-prog','
 
 /* (Simulateur des suites : chapitres/interactif/suites.js, chargé à la demande) */
 
-/* ============================================== */
-/* ============= INTÉGRALES SIMULATEUR ========== */
-/* ============================================== */
-(function(){
-  const canvas = document.getElementById('int-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let mode = 'aire';
-
-  document.querySelectorAll('[data-int-mode]').forEach(b => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('[data-int-mode]').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      mode = b.dataset.intMode;
-      document.getElementById('int-meth-ctrl').style.display = (mode === 'rect') ? 'flex' : 'none';
-      drawInt();
-    });
-  });
-
-  document.getElementById('int-fn').addEventListener('change', drawInt);
-  document.getElementById('int-meth-sel').addEventListener('change', drawInt);
-
-  const SLIDERS = {
-    'int-a': v => Number(v).toFixed(1),
-    'int-b': v => Number(v).toFixed(1),
-    'int-N': v => Number(v).toFixed(0),
-  };
-  Object.keys(SLIDERS).forEach(id => {
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.addEventListener('input', () => {
-      document.getElementById(id+'-val').textContent = SLIDERS[id](el.value);
-      drawInt();
-    });
-  });
-
-  // Fonctions et primitives
-  const FUNCS = {
-    'sin':    { f: x => Math.sin(x),
-                F: x => -Math.cos(x),
-                domain: null, label: 'sin(x)' },
-    'x2':     { f: x => x*x,
-                F: x => x*x*x/3,
-                domain: null, label: 'x²' },
-    'invx':   { f: x => 1/x,
-                F: x => Math.log(Math.abs(x)),
-                domain: [0.05, 5], label: '1/x' },
-    'expmx2': { f: x => Math.exp(-x*x),
-                F: null,  // pas de primitive élémentaire
-                domain: null, label: 'e^(−x²)' },
-    'lnx':    { f: x => Math.log(x),
-                F: x => x*Math.log(x) - x,
-                domain: [0.05, 5], label: 'ln(x)' },
-    'sqrtx':  { f: x => Math.sqrt(Math.max(0, x)),
-                F: x => (2/3)*Math.pow(Math.max(0, x), 1.5),
-                domain: [0, 5], label: '√x' },
-  };
-
-  function getIntParams(){
-    return {
-      fnName: document.getElementById('int-fn').value,
-      a: parseFloat(document.getElementById('int-a').value),
-      b: parseFloat(document.getElementById('int-b').value),
-      N: parseInt(document.getElementById('int-N').value, 10),
-      meth: document.getElementById('int-meth-sel').value,
-    };
-  }
-
-  // Calcul exact (si primitive connue) ou par Simpson très fin (8000 points)
-  function exactIntegral(fnName, a, b){
-    const fn = FUNCS[fnName];
-    if(fn.F !== null){
-      return fn.F(b) - fn.F(a);
-    }
-    // Simpson composé pour les fonctions sans primitive (e.g. exp(-x²))
-    const M = 4000;
-    const h = (b - a) / M;
-    let sum = fn.f(a) + fn.f(b);
-    for(let i = 1; i < M; i++){
-      const x = a + i*h;
-      sum += (i % 2 === 0 ? 2 : 4) * fn.f(x);
-    }
-    return sum * h / 3;
-  }
-
-  function numericalIntegral(fnName, a, b, N, meth){
-    const f = FUNCS[fnName].f;
-    const h = (b - a) / N;
-    let sum = 0;
-    if(meth === 'gauche'){
-      for(let i = 0; i < N; i++) sum += f(a + i*h);
-      return sum * h;
-    } else if(meth === 'droite'){
-      for(let i = 1; i <= N; i++) sum += f(a + i*h);
-      return sum * h;
-    } else if(meth === 'milieu'){
-      for(let i = 0; i < N; i++) sum += f(a + (i + 0.5)*h);
-      return sum * h;
-    } else if(meth === 'trap'){
-      sum = (f(a) + f(b)) / 2;
-      for(let i = 1; i < N; i++) sum += f(a + i*h);
-      return sum * h;
-    }
-    return 0;
-  }
-
-  function resizeInt(){
-    const r = canvas.getBoundingClientRect();
-    canvas.width = r.width * devicePixelRatio;
-    canvas.height = r.height * devicePixelRatio;
-    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-  }
-
-  function drawInt(){
-    if(!document.getElementById('int-simu').classList.contains('active')) return;
-    resizeInt();
-    const p = getIntParams();
-    const W = canvas.width/devicePixelRatio, H = canvas.height/devicePixelRatio;
-    const colors = getCanvasColors();
-    ctx.clearRect(0,0,W,H);
-
-    const fn = FUNCS[p.fnName];
-
-    // Vérifier domaine
-    if(fn.domain){
-      if(p.a < fn.domain[0] || p.b < fn.domain[0]){
-        ctx.fillStyle = colors.muted;
-        ctx.font = '13px JetBrains Mono';
-        ctx.save(); ctx.textAlign = 'center';
-        ctx.fillText('Domaine non valide pour '+fn.label+' :', W/2, H/2 - 10);
-        ctx.fillText('a et b doivent être ≥ '+fn.domain[0], W/2, H/2 + 10);
-        ctx.restore();
-        const badge = document.getElementById('int-regime-display');
-        badge.textContent = 'Domaine invalide';
-        badge.className = 'regime-badge aperiodique';
-        return;
-      }
-    }
-
-    // Pas inversé
-    let a = p.a, b = p.b;
-    let negFlag = false;
-    if(a > b){ [a, b] = [b, a]; negFlag = true; }
-    if(Math.abs(b - a) < 1e-3){
-      ctx.fillStyle = colors.muted;
-      ctx.fillText('Choisir a ≠ b', 30, H/2);
-      return;
-    }
-
-    // Grille
-    ctx.strokeStyle = colors.grid;
-    for(let x=0;x<W;x+=24){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
-    for(let y=0;y<H;y+=24){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
-
-    // Échantillonner f sur [a-marge, b+marge] pour avoir une vue plus large
-    const marge = (b - a) * 0.15;
-    const xMin = a - marge, xMax = b + marge;
-    const Nsample = 400;
-    let yMin = Infinity, yMax = -Infinity;
-    const fxData = [];
-    for(let i = 0; i <= Nsample; i++){
-      const x = xMin + (i/Nsample)*(xMax - xMin);
-      const y = fn.f(x);
-      if(!isNaN(y) && isFinite(y)){
-        fxData.push({ x, y });
-        yMin = Math.min(yMin, y); yMax = Math.max(yMax, y);
-      }
-    }
-    // Toujours inclure 0 dans l'axe y
-    yMin = Math.min(yMin, 0); yMax = Math.max(yMax, 0);
-    const yPad = (yMax - yMin) * 0.1;
-    yMin -= yPad; yMax += yPad;
-
-    const padL = 50, padR = 25, padT = 25, padB = 40;
-    const xRange = W - padL - padR, yRange = H - padT - padB;
-    const xOf = x => padL + ((x - xMin)/(xMax - xMin)) * xRange;
-    const yOf = y => (H - padB) - ((y - yMin)/(yMax - yMin)) * yRange;
-
-    // Axes (sur 0)
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    // Axe x (à y=0 si 0 dans [yMin,yMax])
-    if(yMin <= 0 && yMax >= 0){
-      ctx.moveTo(padL, yOf(0)); ctx.lineTo(W - padR, yOf(0));
-    } else {
-      ctx.moveTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
-    }
-    // Axe y
-    ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB);
-    ctx.stroke();
-
-    ctx.fillStyle = colors.muted;
-    ctx.font = '12px JetBrains Mono';
-    ctx.fillText('y', padL + 6, padT + 10);
-    ctx.fillText('x', W - padR + 6, (yMin <= 0 && yMax >= 0 ? yOf(0) : H - padB) + 4);
-
-    // Graduations (extrêmes : à l'intérieur de l'axe, jamais sur l'axe y)
-    ctx.font = '12px JetBrains Mono';
-    for(let k = 0; k <= 4; k++){
-      const xv = xMin + (k/4)*(xMax - xMin), tx = xv.toFixed(1), wx = ctx.measureText(tx).width;
-      const gx = k === 0 ? padL + 4 : (k === 4 ? W - padR - wx : xOf(xv) - wx/2);
-      ctx.fillText(tx, gx, (yMin <=0 && yMax >= 0 ? yOf(0) : H - padB) + 14);
-    }
-    for(let k = 0; k <= 4; k++){
-      const yv = yMin + (k/4)*(yMax - yMin);
-      ctx.fillText(yv.toFixed(2), padL - 42, yOf(yv) + 4);
-    }
-
-    // Tracé selon le mode
-    if(mode === 'aire'){
-      drawAire(p, a, b, fxData, xOf, yOf, fn);
-    } else if(mode === 'rect'){
-      drawRect(p, a, b, fxData, xOf, yOf, fn);
-    } else if(mode === 'trap'){
-      drawTrap(p, a, b, fxData, xOf, yOf, fn);
-    }
-
-    // Tracer la fonction
-    ctx.strokeStyle = __CVchap(ctx.canvas);
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    fxData.forEach((pt, i) => {
-      if(i === 0) ctx.moveTo(xOf(pt.x), yOf(pt.y));
-      else ctx.lineTo(xOf(pt.x), yOf(pt.y));
-    });
-    ctx.stroke();
-
-    // Bornes a et b
-    ctx.strokeStyle = __CVA('accent2',0.6);
-    ctx.setLineDash([4,3]);
-    ctx.beginPath();
-    ctx.moveTo(xOf(a), padT); ctx.lineTo(xOf(a), H - padB);
-    ctx.moveTo(xOf(b), padT); ctx.lineTo(xOf(b), H - padB);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = __CV().accent2;
-    ctx.font = 'bold 12px JetBrains Mono';
-    ctx.fillText('a', xOf(a) - 5, padT + 12);
-    ctx.fillText('b', xOf(b) - 5, padT + 12);
-
-    // Calculs
-    let exact = exactIntegral(p.fnName, a, b);
-    let approx;
-    if(mode === 'aire'){
-      approx = exact;
-    } else if(mode === 'rect'){
-      approx = numericalIntegral(p.fnName, a, b, p.N, p.meth);
-    } else {
-      approx = numericalIntegral(p.fnName, a, b, p.N, 'trap');
-    }
-    if(negFlag){ exact = -exact; approx = -approx; }
-
-    const err = approx - exact;
-    const eRel = (exact !== 0) ? Math.abs(err/exact)*100 : 0;
-
-    document.getElementById('int-info-exact').textContent = exact.toFixed(4);
-    document.getElementById('int-info-approx').textContent = approx.toFixed(4);
-    document.getElementById('int-info-err').textContent = err.toExponential(2);
-    document.getElementById('int-info-erel').textContent = eRel.toFixed(3)+' %';
-
-    // Badge
-    const badge = document.getElementById('int-regime-display');
-    if(mode === 'aire'){
-      badge.textContent = '∫'+fn.label+' dx de '+p.a.toFixed(1)+' à '+p.b.toFixed(1)+' = '+exact.toFixed(4);
-      badge.className = 'regime-badge pseudo';
-    } else if(mode === 'rect'){
-      const methNames = {gauche:'gauche', droite:'droite', milieu:'milieu'};
-      badge.textContent = 'Rectangles '+methNames[p.meth]+' · N = '+p.N;
-      badge.className = 'regime-badge ' + (eRel < 1 ? 'pseudo' : eRel < 5 ? 'critique' : 'aperiodique');
-    } else {
-      badge.textContent = 'Trapèzes · N = '+p.N;
-      badge.className = 'regime-badge ' + (eRel < 0.5 ? 'pseudo' : eRel < 2 ? 'critique' : 'aperiodique');
-    }
-  }
-
-  function drawAire(p, a, b, fxData, xOf, yOf, fn){
-    // Hachurer l'aire entre f et l'axe x sur [a,b]
-    ctx.fillStyle = __CVA('green',0.22);
-    ctx.beginPath();
-    ctx.moveTo(xOf(a), yOf(0));
-    // Suivre f de a à b
-    for(let i = 0; i < fxData.length; i++){
-      const pt = fxData[i];
-      if(pt.x >= a && pt.x <= b){
-        ctx.lineTo(xOf(pt.x), yOf(pt.y));
-      }
-    }
-    ctx.lineTo(xOf(b), yOf(0));
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function drawRect(p, a, b, fxData, xOf, yOf, fn){
-    const h = (b - a) / p.N;
-    const f = fn.f;
-    for(let i = 0; i < p.N; i++){
-      const xl = a + i*h, xr = a + (i+1)*h;
-      let xEval;
-      if(p.meth === 'gauche') xEval = xl;
-      else if(p.meth === 'droite') xEval = xr;
-      else xEval = (xl + xr) / 2;
-      const y = f(xEval);
-      // Couleur selon signe
-      ctx.fillStyle = y >= 0 ? __CVA('green',0.35) : __CVA('accent',0.30);
-      ctx.strokeStyle = y >= 0 ? __CV().green : __CV().accent;
-      ctx.lineWidth = 1;
-      const x0 = xOf(xl), x1 = xOf(xr);
-      const yV = yOf(y), y0 = yOf(0);
-      ctx.fillRect(x0, Math.min(yV, y0), x1 - x0, Math.abs(yV - y0));
-      ctx.strokeRect(x0, Math.min(yV, y0), x1 - x0, Math.abs(yV - y0));
-    }
-  }
-
-  function drawTrap(p, a, b, fxData, xOf, yOf, fn){
-    const h = (b - a) / p.N;
-    const f = fn.f;
-    ctx.fillStyle = __CVA('accent2',0.20);
-    ctx.strokeStyle = __CV().accent2;
-    ctx.lineWidth = 1;
-    for(let i = 0; i < p.N; i++){
-      const xl = a + i*h, xr = a + (i+1)*h;
-      const yl = f(xl), yr = f(xr);
-      ctx.beginPath();
-      ctx.moveTo(xOf(xl), yOf(0));
-      ctx.lineTo(xOf(xl), yOf(yl));
-      ctx.lineTo(xOf(xr), yOf(yr));
-      ctx.lineTo(xOf(xr), yOf(0));
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
-  }
-
-  window.drawInt = drawInt;
-})();
+/* (Simulateur des intégrales : chapitres/interactif/integrales.js, chargé à la demande) */
 
 /* ============================================== */
 /* ===== RÉSISTANCE DES MATÉRIAUX SIMULATEUR ===== */
