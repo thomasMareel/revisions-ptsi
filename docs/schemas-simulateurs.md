@@ -215,6 +215,15 @@ plus un schéma interactif. `emag` : schémas seulement (simulateur déjà compl
   `chapitres/interactif/` et retirés d'`index.html`. Schémas nouveaux : `log-images`, `log-sagittal` (`logique`),
   `calc-double`, `calc-euclide` (`calculs`), `pol-division`, `pol-multiplicite` (`polynomes`), `mat-pivot`,
   `mat-droites`, `mat-plans` (`matrices`). Détail : `docs/historique-contenu.md` › « Lot MA-1 ».
+- Régénération de la 1ʳᵉ année, lot MA-2 (v163) : simulateurs nouveaux `drawDl` (`dl`, quatre cas : polynômes
+  de Taylor, tangente et position, extremum, asymptote), `drawEdo` (`edo`, quatre cas : ordre 1 et problème de Cauchy,
+  trois régimes, second membre, méthode d'Euler) et `drawFdv` (`fdv`, chapitre nouveau, trois cas : coupes en 3D et
+  dérivées partielles, plan tangent et erreur relative, dérivée selon un vecteur) ; `drawInt` (`integrales`, quatre
+  cas : escaliers et aire, rectangles et trapèzes, intégrale et primitive, Taylor-Lagrange) et `drawSer` (`series`,
+  quatre vues : sommes partielles, rectangles, comparaison, précision) refaits dans `chapitres/interactif/` et
+  retirés d'`index.html`. Schémas nouveaux : `asy-rapport`, `asy-echelles` (`asympt`), `prim-aire` (`primitives`),
+  `fdv-surface`, `fdv-coupes`, `fdv-direction`, `fdv-critiques` (`fdv`). Détail : `docs/historique-contenu.md` ›
+  « Lot MA-2 ».
 - Lot « électrocinétique et signaux » (1ʳᵉ année), v143 :
   - `premierordre` : simulateur nouveau (RC, bobine et surtension, créneau, deux mailles) ; schémas
     « charge, tangente, 5τ » (§3) et « bilan d'énergie de la charge » (§8) ;

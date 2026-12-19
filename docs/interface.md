@@ -36,7 +36,7 @@ Sommaire :
 
 ### `CHAPTERS`
 
-Le tableau **`CHAPTERS`** (`grep -n 'const CHAPTERS = \['`) est la source de vérité : navigation, redraw des simulateurs, recherche, quiz, tiroir en dérivent. **184 chapitres** : physique 56, maths 49, SI 43, info 17, anglais 19 (dont 62 de 2ᵉ année). Chaque entrée (11 champs) :
+Le tableau **`CHAPTERS`** (`grep -n 'const CHAPTERS = \['`) est la source de vérité : navigation, redraw des simulateurs, recherche, quiz, tiroir en dérivent. **185 chapitres** : physique 56, maths 50, SI 43, info 17, anglais 19 (dont 62 de 2ᵉ année). Chaque entrée (11 champs) :
 
 ### Années
 
@@ -191,15 +191,15 @@ Chantier du 2026-11-29 (plan, lots, suivi : `docs/schemas-simulateurs.md`). Pilo
 - **Flashcards** : **par défaut** en **caractères Unicode** (ex. `ω₀`, `√(LC)`, `e^(iθ)`, `ω_k`, `≤`, `∫`, `z̄`, `ü`).
 - À l'affichage, `makeFlash` applique `flashPretty()` qui **repère les fragments mathématiques, les convertit en LaTeX (`flashConvertMath()` : `^(…)`, `_(…)`, `√(…)`, `{…}`, `cos`, `z̄`, `ü`, `²`/`ₙ`…) et les enrobe dans `\( … \)`** ; MathJax (appelé dans `show()`) les rend **dans la police du cours**.
 - Le texte français reste hors maths.
-- Une carte écrite directement en `\( … \)` est **admise** et laissée intacte (3 860 cartes en décembre 2026 : decks cst, cine, stat, slci, bode, 459 cartes des 26 decks de PT spé, 39 du deck `thc`, les cartes ajoutées en novembre 2026 aux decks d'automatique et à ceux de 2ᵉ année (relecture du 2026-11-14), les decks des chapitres créés en novembre 2026, les cartes de la régénération de la 1ʳᵉ année) ; dès qu'un champ contient `\(`, `flashPretty` le laisse **entier** à MathJax : y écrire alors toutes les formules en `\( … \)` — dans la chaîne JS, doubler l'antislash (`\\(`).
+- Une carte écrite directement en `\( … \)` est **admise** et laissée intacte (4 016 cartes en décembre 2026 : decks cst, cine, stat, slci, bode, 459 cartes des 26 decks de PT spé, 39 du deck `thc`, les cartes ajoutées en novembre 2026 aux decks d'automatique et à ceux de 2ᵉ année (relecture du 2026-11-14), les decks des chapitres créés en novembre 2026, les cartes de la régénération de la 1ʳᵉ année) ; dès qu'un champ contient `\(`, `flashPretty` le laisse **entier** à MathJax : y écrire alors toutes les formules en `\( … \)` — dans la chaîne JS, doubler l'antislash (`\\(`).
 - ⚠️ Séparation maths/texte **heuristique** : une carte mêlant phrase et formule peut demander une réécriture directe en `\( … \)`.
 - Virgule décimale protégée (`0,06` → `0{,}06`, hors listes, couples et intervalles) avant la conversion des « / » en fraction : « (0,06/n) » ne devient plus « 0, 06⁄n » (suite `site`).
 - Une formule seule (ou qui termine la 1ʳᵉ phrase) en tête de réponse passe en bloc dans la fiche (`flashReponseHTML`).
 
 ### État et registre
 
-- 184 decks, 6 938 cartes. `makeFlash` (`grep -n 'function makeFlash'`) gère retournement / notation (à revoir / hésitant / acquis) / progression / Leitner ; il range le deck dans `window.FLASH_REGISTRY[prefix]` et l'instance dans `window.FLASH_INSTANCES[prefix]` (`flip, rate, prev, next, resetProgress, getProgress, reload, isFlipped`).
-- Champ facultatif **`cat:'form'|'val'`** (2 157 cartes) : badge « Formule » / « Grandeur » de la fiche et filtre « Formules / Grandeurs usuelles » du quiz.
+- 185 decks, 7 005 cartes. `makeFlash` (`grep -n 'function makeFlash'`) gère retournement / notation (à revoir / hésitant / acquis) / progression / Leitner ; il range le deck dans `window.FLASH_REGISTRY[prefix]` et l'instance dans `window.FLASH_INSTANCES[prefix]` (`flip, rate, prev, next, resetProgress, getProgress, reload, isFlipped`).
+- Champ facultatif **`cat:'form'|'val'`** (2 185 cartes) : badge « Formule » / « Grandeur » de la fiche et filtre « Formules / Grandeurs usuelles » du quiz.
 
 ### Fiche de révision
 
@@ -215,7 +215,7 @@ Chantier du 2026-11-29 (plan, lots, suivi : `docs/schemas-simulateurs.md`). Pilo
 
 ### Raccourcis des cartes
 
-- **Raccourcis des cartes** (gestionnaire unique, **les 184 decks**) : Espace = retourner, 1 / 2 / 3 = noter au verso (au recto : sans effet, et plus de changement d'onglet sur l'onglet Cartes), ← → ; garde : champ de saisie, fenêtre ouverte, focus hors du chapitre, Ctrl/Alt/Méta. **Espace retourne la carte même quand le focus est sur « Afficher la réponse » ou une note** (`.fc-reveal`, `.flash-controls` ; quiz : `#quiz-reveal-btn`, `#quiz-actions-rate`, `.quiz-btn-reread`) : l'activation native d'Espace y est annulée (sinon, le focus passant à « À revoir » après le retournement, Espace notait « À revoir » en silence) ; Entrée garde l'activation native. Le quiz écoute le clavier en **phase de capture** : aucune touche simple ne passe à la page derrière ; de même derrière Aujourd'hui, le Bilan et toute fenêtre `.fen`.
+- **Raccourcis des cartes** (gestionnaire unique, **les 185 decks**) : Espace = retourner, 1 / 2 / 3 = noter au verso (au recto : sans effet, et plus de changement d'onglet sur l'onglet Cartes), ← → ; garde : champ de saisie, fenêtre ouverte, focus hors du chapitre, Ctrl/Alt/Méta. **Espace retourne la carte même quand le focus est sur « Afficher la réponse » ou une note** (`.fc-reveal`, `.flash-controls` ; quiz : `#quiz-reveal-btn`, `#quiz-actions-rate`, `.quiz-btn-reread`) : l'activation native d'Espace y est annulée (sinon, le focus passant à « À revoir » après le retournement, Espace notait « À revoir » en silence) ; Entrée garde l'activation native. Le quiz écoute le clavier en **phase de capture** : aucune touche simple ne passe à la page derrière ; de même derrière Aujourd'hui, le Bilan et toute fenêtre `.fen`.
 
 ### Lecture audio
 

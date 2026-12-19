@@ -79,3 +79,4 @@ et son compte rendu (`docs/regeneration-1a/comptes-rendus/<id>.md`) dans sa livr
 | PC-4 | publié (7 chapitres de thermodynamique et de fluides, dont 2 aperçus ; 5 simulateurs revus et enrichis d'un cas ou d'un réglage ; 2 schémas interactifs refaits ; 7 fiches) | v160 |
 | PC-5 | publié (9 chapitres de chimie ; 1 nouveau simulateur, `drawEq` ; 6 simulateurs revus, dont 4 enrichis d'un ou deux cas ; 1 nouveau schéma interactif, 4 refaits ; 9 fiches) | v161 |
 | MA-1 | publié (8 chapitres de mathématiques ; 2 nouveaux simulateurs, 2 réécrits ; 9 schémas interactifs nouveaux ; 8 fiches ; contrôle des encadrés de fiche plus larges que leur colonne) | v162 |
+| MA-2 | publié (6 chapitres d'analyse revus et le chapitre nouveau `fdv` « Fonctions de deux variables » ; 3 nouveaux simulateurs, 2 refaits ; 7 schémas interactifs nouveaux ; 7 fiches) | v163 |
