@@ -2390,6 +2390,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #fpv-canvas{ --h:560px; }
 #fn-canvas{ --h:560px; }   /* un graphe (transformations, réciproque), deux graphes (croissances comparées), ou cercle et graphe */
 #ed2-canvas{ --h:560px; }
+#edo-canvas{ --h:560px; }   /* ordre 1 : un grand graphe ; sinon solution (haut) + racines et régimes, amplitude, second membre ou erreur (bas) */
 #cd-canvas{ --h:560px; }
 #dl-canvas{ --h:560px; }
 #crd-canvas{ --h:560px; }
@@ -11227,7 +11228,77 @@ window.__rendreFocus = function(op, repli){
 <section class="panel" id="edo-meth"></section>
 <section class="panel" id="edo-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — (à écrire : régénération 1A)</h2>
+  <h2>Simulateur — Équations différentielles linéaires</h2>
+  <p class="lead">Quatre expériences sur les résultats du cours : le champ de directions d'une équation du premier ordre et l'unique solution qui passe par un point (problème de Cauchy), les trois régimes d'une équation homogène du second ordre lus sur les racines de l'équation caractéristique, la solution d'une équation avec second membre (régime transitoire, régime permanent, résonance), et la méthode d'Euler.</p>
+  <div class="mode-switch">
+    <button class="active" data-edo-mode="ordre1">Ordre 1 : problème de Cauchy</button>
+    <button data-edo-mode="homogene">Ordre 2 : trois régimes</button>
+    <button data-edo-mode="complete">Ordre 2 : second membre</button>
+    <button data-edo-mode="euler">Méthode d'Euler</button>
+  </div>
+  <span class="regime-badge" id="edo-badge">Une seule solution passe par chaque point</span>
+  <div class="sim-controls">
+    <div class="control" id="edo-eq1-ctrl">
+      <label for="edo-eq1" id="edo-eq1-lab">Équation y' + a(t) y = b(t)</label>
+      <select id="edo-eq1">
+        <option value="aff" selected>y' + y = t</option>
+        <option value="gauss">y' + 2t y = 0</option>
+        <option value="rat">(1 + t²) y' + 2t y = 1</option>
+        <option value="daw">y' + 2t y = 1</option>
+        <option value="sin">y' + y = cos t</option>
+        <option value="res">y' + y = exp(−t)</option>
+      </select>
+    </div>
+    <div class="control" id="edo-t0-ctrl"><label for="edo-t0" id="edo-t0-lab">Instant initial t₀</label><input type="range" id="edo-t0" min="-3" max="5" step="0.1" value="0"><span class="value" id="edo-t0-val">0,0</span></div>
+    <div class="control" id="edo-y0-ctrl"><label for="edo-y0" id="edo-y0-lab">Valeur initiale y₀ = y(t₀)</label><input type="range" id="edo-y0" min="-2.5" max="3.5" step="0.1" value="1.5"><span class="value" id="edo-y0-val">1,5</span></div>
+    <div class="control" id="edo-champ-ctrl">
+      <label for="edo-champ" id="edo-champ-lab">Champ de directions (pente b(t) − a(t) y)</label>
+      <input type="checkbox" id="edo-champ" checked style="width:auto;align-self:start">
+    </div>
+    <div class="control" id="edo-fam-ctrl">
+      <label for="edo-fam" id="edo-fam-lab">Autres solutions (une par valeur de y(0))</label>
+      <input type="checkbox" id="edo-fam" checked style="width:auto;align-self:start">
+    </div>
+    <div class="control" id="edo-ah-ctrl" style="display:none"><label for="edo-ah" id="edo-ah-lab">Coefficient a</label><input type="range" id="edo-ah" min="-1" max="6" step="0.1" value="0.4"><span class="value" id="edo-ah-val">0,4</span></div>
+    <div class="control" id="edo-bh-ctrl" style="display:none"><label for="edo-bh" id="edo-bh-lab">Coefficient b</label><input type="range" id="edo-bh" min="-2" max="10" step="0.05" value="1"><span class="value" id="edo-bh-val">1,00</span></div>
+    <div class="control" id="edo-yh0-ctrl" style="display:none"><label for="edo-yh0" id="edo-yh0-lab">y(0)</label><input type="range" id="edo-yh0" min="-2" max="2" step="0.1" value="1"><span class="value" id="edo-yh0-val">1,0</span></div>
+    <div class="control" id="edo-vh0-ctrl" style="display:none"><label for="edo-vh0" id="edo-vh0-lab">y'(0)</label><input type="range" id="edo-vh0" min="-3" max="3" step="0.1" value="0"><span class="value" id="edo-vh0-val">0,0</span></div>
+    <div class="control" id="edo-sm-ctrl" style="display:none">
+      <label for="edo-sm" id="edo-sm-lab">Second membre f(t)</label>
+      <select id="edo-sm">
+        <option value="const" selected>constante B (échelon)</option>
+        <option value="rampe">polynôme B t (rampe)</option>
+        <option value="exp">exponentielle A exp(λt)</option>
+        <option value="cos">B cos(ωt)</option>
+        <option value="sin">B sin(ωt)</option>
+      </select>
+    </div>
+    <div class="control" id="edo-ac-ctrl" style="display:none"><label for="edo-ac" id="edo-ac-lab">Coefficient a</label><input type="range" id="edo-ac" min="0" max="4" step="0.1" value="2"><span class="value" id="edo-ac-val">2,0</span></div>
+    <div class="control" id="edo-bc-ctrl" style="display:none"><label for="edo-bc" id="edo-bc-lab">Coefficient b</label><input type="range" id="edo-bc" min="0" max="10" step="0.25" value="5"><span class="value" id="edo-bc-val">5,00</span></div>
+    <div class="control" id="edo-B-ctrl" style="display:none"><label for="edo-B" id="edo-B-lab">Amplitude B</label><input type="range" id="edo-B" min="-5" max="5" step="0.5" value="5"><span class="value" id="edo-B-val">5,0</span></div>
+    <div class="control" id="edo-om-ctrl" style="display:none"><label for="edo-om" id="edo-om-lab">Pulsation ω</label><input type="range" id="edo-om" min="0.25" max="4" step="0.25" value="1"><span class="value" id="edo-om-val">1,00</span></div>
+    <div class="control" id="edo-lam-ctrl" style="display:none"><label for="edo-lam" id="edo-lam-lab">Exposant λ</label><input type="range" id="edo-lam" min="-3" max="2" step="0.25" value="-1"><span class="value" id="edo-lam-val">−1,00</span></div>
+    <div class="control" id="edo-yc0-ctrl" style="display:none"><label for="edo-yc0" id="edo-yc0-lab">y(0)</label><input type="range" id="edo-yc0" min="-2" max="2" step="0.1" value="0"><span class="value" id="edo-yc0-val">0,0</span></div>
+    <div class="control" id="edo-vc0-ctrl" style="display:none"><label for="edo-vc0" id="edo-vc0-lab">y'(0)</label><input type="range" id="edo-vc0" min="-3" max="3" step="0.1" value="0"><span class="value" id="edo-vc0-val">0,0</span></div>
+    <div class="control" id="edo-eqe-ctrl" style="display:none">
+      <label for="edo-eqe" id="edo-eqe-lab">Problème de Cauchy</label>
+      <select id="edo-eqe">
+        <option value="daw" selected>y' = 1 − 2t y, y(0) = 0</option>
+        <option value="aff">y' = t − y, y(0) = 1</option>
+        <option value="dec">y' = −y, y(0) = 1</option>
+      </select>
+    </div>
+    <div class="control" id="edo-h-ctrl" style="display:none"><label for="edo-h" id="edo-h-lab">Pas h</label><input type="range" id="edo-h" min="0.05" max="2.5" step="0.05" value="0.25"><span class="value" id="edo-h-val">0,25</span></div>
+  </div>
+  <canvas id="edo-canvas" aria-label="Courbes des solutions de l'équation différentielle choisie"></canvas>
+  <div class="sim-info">
+    <div><span class="lbl" id="edo-l1">—</span><span id="edo-i1">—</span></div>
+    <div><span class="lbl" id="edo-l2">—</span><span id="edo-i2">—</span></div>
+    <div><span class="lbl" id="edo-l3">—</span><span id="edo-i3">—</span></div>
+    <div><span class="lbl" id="edo-l4">—</span><span id="edo-i4">—</span></div>
+    <div><span class="lbl" id="edo-l5">—</span><span id="edo-i5">—</span></div>
+  </div>
+  <p class="notice">Ordre 1 (§2 à §5) : les solutions de \(y' + a(t)\,y = b(t)\) sont les \(y = y_p + K\,\mathrm{e}^{-A(t)}\), où \(A\) est une primitive de \(a\) ; en chaque point \((t, y)\), une solution a pour pente \(b(t) - a(t)\,y\), et une seule passe par \((t_0, y_0)\). Un clic sur la toile choisit ce point. Ordre 2 (§6, §7, §10) : les racines de \(r^2 + a\,r + b = 0\) et le signe de \(\Delta = a^2 - 4b\) donnent les solutions réelles ; toutes tendent vers 0 si et seulement si \(a \gt 0\) et \(b \gt 0\). Second membre (§8, §9) : \(y = y_p + y_h\), où la solution homogène \(y_h\) contient deux constantes \(\lambda\), \(\mu\), fixées à la fin par \(y(0)\) et \(y'(0)\) ; résonance si \(a = 0\) et \(b = \omega^2\). Méthode d'Euler (§11, non exigible en mathématiques) : \(y_{k+1} = y_k + h\,F(t_k, y_k)\), erreur à peu près proportionnelle à \(h\).</p>
 </div>
 </section>
 
@@ -26585,46 +26656,46 @@ const dlFlash = makeFlash(dlCards,'dl','dl-flash-content','dl-flash-prog','dl-st
 
 /* EDO FLASHCARDS */
 const edoCards = [
-  {q:"Forme générale d'une EDO linéaire d'ordre 1 ?", a:"a(x)y'(x) + b(x)y(x) = c(x), avec a, b, c continues sur un intervalle I."},
-  {q:"Forme générale d'une EDO linéaire d'ordre 2 à coefficients constants ?", a:"a y'' + b y' + c y = f(x), avec a, b, c ∈ ℝ (a ≠ 0) et f continue."},
-  {q:"Structure de l'ensemble des solutions d'une EDO complète ?", a:"S = y_p + S_H : une solution particulière + l'ensemble des solutions de l'homogène."},
-  {q:"Principe de superposition ?", a:"Si y_1 est solution avec second membre f_1 et y_2 avec f_2, alors λy_1 + μy_2 est solution avec λf_1 + μf_2."},
-  {q:"Solution générale de y' + ay = 0 (a constante) ?", a:"y(x) = K e^(-ax), K ∈ ℝ.", cat:'form'},
-  {q:"Solution générale de y' + a(x)y = 0 ?", a:"y(x) = K e^(-A(x)) où A est une primitive de a sur I. K ∈ ℝ."},
-  {q:"Dimension de l'espace vectoriel des solutions de y' + a(x)y = 0 ?", a:"1 (droite vectorielle). Une solution non nulle ne s'annule jamais sur I."},
-  {q:"Méthode de variation de la constante (ordre 1) — principe ?", a:"On cherche y_p sous la forme y_p(x) = K(x) e^(-A(x)). Après injection, on obtient K'(x) = b(x) e^(A(x)) à primitiver."},
-  {q:"Théorème de Cauchy-Lipschitz (ordre 1) ?", a:"Pour y' + a(x)y = b(x) avec a, b continues sur I, ∀(x_0,y_0), il existe une UNIQUE solution sur I avec y(x_0) = y_0."},
-  {q:"Équation caractéristique de ay'' + by' + cy = 0 ?", a:"ar² + br + c = 0. C'est une équation polynomiale du second degré."},
-  {q:"Solution si Δ > 0 (racines réelles distinctes r_1 ≠ r_2) ?", a:"y(x) = λ e^(r_1 x) + μ e^(r_2 x), λ, μ ∈ ℝ.", cat:'form'},
-  {q:"Solution si Δ = 0 (racine double r_0) ?", a:"y(x) = (λ + μx) e^(r_0 x). Le facteur x est crucial : sans lui, on perd un degré de liberté."},
-  {q:"Solution si Δ < 0 (racines complexes α ± iβ) ?", a:"y(x) = e^(αx) (λ cos(βx) + μ sin(βx)), λ, μ ∈ ℝ. Ou équivalent : C e^(αx) cos(βx + φ)."},
-  {q:"Dimension de l'espace des solutions homogènes pour ay'' + by' + cy = 0 ?", a:"2 (plan vectoriel). Donc il faut DEUX conditions pour fixer une solution."},
-  {q:"Forme de y_p pour ay'' + by' + cy = P(x) (polynôme) si c ≠ 0 ?", a:"y_p = Q(x) polynôme avec deg Q = deg P. Identification des coefficients."},
-  {q:"Forme de y_p pour ay'' + by' + cy = P(x) si c = 0, b ≠ 0 ?", a:"y_p = x Q(x). Le facteur x compense l'absence du terme constant."},
-  {q:"Forme de y_p pour ay'' + by' + cy = A e^(αx) ?", a:"y_p = x^m B e^(αx) où m est la multiplicité de α comme racine de ar²+br+c=0 (m=0,1 ou 2)."},
-  {q:"Que signifie 'α est racine de l'équation caractéristique' pour le second membre e^(αx) ?", a:"Le polynôme caractéristique s'annule en α. La forme polynomiale × exp ne suffit plus : il faut multiplier par x (ou x²)."},
-  {q:"Forme de y_p pour ay'' + by' + cy = A cos(ωx) si iω n'est pas racine ?", a:"y_p = λ cos(ωx) + μ sin(ωx). On identifie après calcul."},
-  {q:"Forme de y_p pour ay'' + by' + cy = A cos(ωx) si iω est racine (résonance) ?", a:"y_p = x (λ cos(ωx) + μ sin(ωx)). C'est le cas de la résonance d'amplitude croissante."},
-  {q:"Forme de y_p pour ay'' + by' + cy = P(x) e^(αx) ?", a:"Hors programme en PTSI (pour aller plus loin) : \\( y_p = x^m\\,Q(x)\\,\\mathrm{e}^{\\alpha x} \\), avec \\( m \\) la multiplicité de \\( \\alpha \\) comme racine de l'équation caractéristique (0, 1 ou 2) et \\( \\deg Q = \\deg P \\). Le programme de PTSI se limite aux seconds membres polynôme, \\( A\\,\\mathrm{e}^{\\lambda x} \\), \\( B\\cos(\\omega x) \\) et \\( B\\sin(\\omega x) \\)."},
-  {q:"Théorème de Cauchy-Lipschitz (ordre 2 coeff constants) ?", a:"Pour \\( ay'' + by' + cy = f \\), avec \\( a \\neq 0 \\), \\( b \\), \\( c \\) constants et \\( f \\) continue sur un intervalle \\( I \\) : pour tout \\( x_0 \\in I \\) et tout couple \\( (y_0, y_1) \\), il existe UNE seule solution sur \\( I \\) telle que \\( y(x_0) = y_0 \\) et \\( y'(x_0) = y_1 \\) (démonstration hors programme)."},
-  {q:"Combien de CI faut-il pour fixer une solution unique en ordre 2 ?", a:"2 : généralement y(x_0) et y'(x_0)."},
-  {q:"Lien entre racines complexes conjuguées et oscillations ?", a:"r = α ± iβ → exponentielle e^(αx) (amortissement si α<0) × oscillation à pulsation β."},
-  {q:"Régimes d'un oscillateur amorti ÿ + 2ξω₀ẏ + ω₀²y = 0 ?", a:"Avec le coefficient d'amortissement \\( \\xi \\) des sciences de l'ingénieur : \\( \\xi \\gt 1 \\) apériodique (\\( \\Delta \\gt 0 \\)), \\( \\xi = 1 \\) critique (\\( \\Delta = 0 \\)), \\( \\xi \\lt 1 \\) pseudo-périodique (\\( \\Delta \\lt 0 \\)). La physique écrit \\( \\ddot y + \\frac{\\omega_0}{Q}\\dot y + \\omega_0^2 y = 0 \\), avec \\( Q = \\frac{1}{2\\xi} \\) : pseudo-périodique si \\( Q \\gt \\frac12 \\)."},
+  {q:"Forme d'une équation différentielle linéaire du premier ordre ?", a:"\\( y' + a(t)\\,y = b(t) \\), avec \\( a \\), \\( b \\) continues sur un intervalle \\( I \\), à valeurs réelles ou complexes : c'est la forme résolue. Une équation \\( \\alpha(t)\\,y' + \\beta(t)\\,y = \\gamma(t) \\) s'y ramène en divisant par \\( \\alpha(t) \\), sur un intervalle où \\( \\alpha \\) ne s'annule pas."},
+  {q:"Forme d'une équation linéaire du second ordre à coefficients constants ?", a:"\\( y'' + a\\,y' + b\\,y = f(t) \\), avec \\( a \\), \\( b \\) constantes réelles ou complexes et \\( f \\) continue sur un intervalle \\( I \\). Une solution est une fonction deux fois dérivable qui vérifie l'équation en tout point de \\( I \\)."},
+  {q:"Structure de l'ensemble des solutions d'une équation linéaire complète ?", a:"Les solutions sont les \\( y = y_p + y_h \\) : une solution particulière \\( y_p \\) plus une solution quelconque \\( y_h \\) de l'équation homogène associée. Une droite affine à l'ordre 1, un plan affine à l'ordre 2."},
+  {q:"Principe de superposition ?", a:"Si \\( y_1 \\) est solution pour le second membre \\( f_1 \\) et \\( y_2 \\) pour \\( f_2 \\), alors \\( \\lambda y_1 + \\mu y_2 \\) est solution pour \\( \\lambda f_1 + \\mu f_2 \\) : c'est la linéarité de \\( y \\mapsto y' + a\\,y \\) ou de \\( y \\mapsto y'' + a\\,y' + b\\,y \\)."},
+  {q:"Solutions de \\( y' + a\\,y = 0 \\) (\\( a \\) constante) ?", a:"\\( y(t) = K\\,\\mathrm{e}^{-at} \\), \\( K \\in \\mathbb K \\) (\\( \\mathbb R \\) ou \\( \\mathbb C \\)). Contrôle du signe : \\( y' = -aK\\,\\mathrm{e}^{-at} = -a\\,y \\).", cat:'form'},
+  {q:"Solutions de \\( y' + a(t)\\,y = 0 \\) ?", a:"\\( y(t) = K\\,\\mathrm{e}^{-A(t)} \\), \\( K \\in \\mathbb K \\), où \\( A \\) est une primitive de \\( a \\) sur l'intervalle \\( I \\) (et non \\( K\\,\\mathrm{e}^{-a(t)\\,t} \\))."},
+  {q:"Dimension de l'ensemble des solutions de \\( y' + a(t)\\,y = 0 \\) ?", a:"1 : c'est une droite vectorielle, engendrée par \\( \\mathrm{e}^{-A} \\). Une solution non nulle ne s'annule en aucun point de \\( I \\)."},
+  {q:"Méthode de la variation de la constante (ordre 1) : principe ?", a:"On cherche \\( y(t) = K(t)\\,\\mathrm{e}^{-A(t)} \\). En reportant dans \\( y' + a(t)\\,y = b(t) \\), les termes en \\( K(t) \\) se simplifient : \\( K'(t) = b(t)\\,\\mathrm{e}^{A(t)} \\), qu'il reste à primitiver. La constante d'intégration donne toutes les solutions."},
+  {q:"Problème de Cauchy à l'ordre 1 : énoncé ?", a:"Si \\( a \\), \\( b \\) sont continues sur \\( I \\), pour tout \\( t_0 \\in I \\) et tout \\( y_0 \\in \\mathbb K \\), il existe une unique solution de \\( y' + a(t)\\,y = b(t) \\) sur \\( I \\) telle que \\( y(t_0) = y_0 \\). Les courbes de deux solutions distinctes ne se croisent jamais."},
+  {q:"Équation caractéristique de \\( y'' + a\\,y' + b\\,y = 0 \\) ?", a:"\\( r^2 + a\\,r + b = 0 \\). Elle vient de \\( \\big(\\mathrm{e}^{rt}\\big)'' + a\\big(\\mathrm{e}^{rt}\\big)' + b\\,\\mathrm{e}^{rt} = (r^2 + ar + b)\\,\\mathrm{e}^{rt} \\) : \\( t \\mapsto \\mathrm{e}^{rt} \\) est solution si et seulement si \\( r \\) en est racine."},
+  {q:"Solutions réelles si \\( \\Delta = a^2 - 4b \\gt 0 \\) (racines réelles \\( r_1 \\neq r_2 \\)) ?", a:"\\( y(t) = \\lambda\\,\\mathrm{e}^{r_1 t} + \\mu\\,\\mathrm{e}^{r_2 t} \\), \\( (\\lambda, \\mu) \\in \\mathbb R^2 \\) : régime apériodique.", cat:'form'},
+  {q:"Solutions réelles si \\( \\Delta = 0 \\) (racine double \\( r_0 \\)) ?", a:"\\( y(t) = (\\lambda + \\mu t)\\,\\mathrm{e}^{r_0 t} \\), avec \\( r_0 = -\\frac a2 \\) : régime critique. Sans le facteur \\( t \\), il ne resterait qu'une constante."},
+  {q:"Solutions réelles si \\( \\Delta \\lt 0 \\) (racines \\( \\alpha \\pm i\\beta \\)) ?", a:"\\( y(t) = \\mathrm{e}^{\\alpha t}\\big(\\lambda\\cos(\\beta t) + \\mu\\sin(\\beta t)\\big) \\), soit \\( C\\,\\mathrm{e}^{\\alpha t}\\cos(\\beta t - \\varphi) \\), avec \\( \\alpha = -\\frac a2 \\) et \\( \\beta = \\frac{\\sqrt{-\\Delta}}{2} \\) : régime pseudo-périodique."},
+  {q:"Dimension de l'ensemble des solutions de \\( y'' + a\\,y' + b\\,y = 0 \\) ?", a:"2 : c'est un plan vectoriel. Il faut deux conditions, en général \\( y(t_0) \\) et \\( y'(t_0) \\), pour fixer une solution."},
+  {q:"Solution particulière de \\( y'' + a\\,y' + b\\,y = P(t) \\) (\\( P \\) polynôme) si \\( b \\neq 0 \\) ?", a:"Un polynôme de même degré que \\( P \\), dont on identifie les coefficients."},
+  {q:"Solution particulière de \\( y'' + a\\,y' + b\\,y = P(t) \\) (\\( P \\) polynôme) si \\( b = 0 \\) ?", a:"Si \\( a \\neq 0 \\) : \\( y_p = t\\,Q(t) \\) avec \\( \\deg Q = \\deg P \\) (0 est alors racine simple de l'équation caractéristique). Si \\( a = b = 0 \\) : on primitive deux fois \\( P \\)."},
+  {q:"Forme de la solution particulière pour \\( y'' + a\\,y' + b\\,y = A\\,\\mathrm{e}^{\\lambda t} \\) ?", a:"\\( y_p = C\\,t^m\\,\\mathrm{e}^{\\lambda t} \\), où \\( m \\in \\{0, 1, 2\\} \\) est la multiplicité de \\( \\lambda \\) comme racine de \\( r^2 + ar + b = 0 \\) (\\( m = 0 \\) si \\( \\lambda \\) n'est pas racine)."},
+  {q:"Que change, pour le second membre \\( A\\,\\mathrm{e}^{\\lambda t} \\), le fait que \\( \\lambda \\) soit racine de l'équation caractéristique ?", a:"Alors \\( \\mathrm{e}^{\\lambda t} \\) est solution de l'équation homogène : le candidat \\( C\\,\\mathrm{e}^{\\lambda t} \\) donne \\( 0 = A\\,\\mathrm{e}^{\\lambda t} \\). Il faut multiplier par \\( t \\) (racine simple) ou par \\( t^2 \\) (racine double)."},
+  {q:"Forme de la solution particulière de \\( y'' + a\\,y' + b\\,y = B\\cos(\\omega t) \\) (\\( a \\), \\( b \\) réels) si \\( i\\omega \\) n'est pas racine ?", a:"\\( y_p = \\gamma\\cos(\\omega t) + \\delta\\sin(\\omega t) \\), coefficients obtenus en reportant, ou comme partie réelle de la solution trouvée pour \\( B\\,\\mathrm{e}^{i\\omega t} \\). Le terme en sinus est nécessaire dès que \\( a \\neq 0 \\)."},
+  {q:"Solution particulière de \\( y'' + a\\,y' + b\\,y = B\\cos(\\omega t) \\) si \\( i\\omega \\) est racine ?", a:"Cela n'arrive que si \\( a = 0 \\) et \\( b = \\omega^2 \\) : c'est la résonance. On cherche \\( t\\big(\\gamma\\cos(\\omega t) + \\delta\\sin(\\omega t)\\big) \\) et l'on trouve \\( y_p = \\dfrac{B}{2\\omega}\\,t\\sin(\\omega t) \\), dont l'amplitude croît comme \\( t \\)."},
+  {q:"Forme de la solution particulière pour \\( y'' + a\\,y' + b\\,y = P(t)\\,\\mathrm{e}^{\\lambda t} \\) ?", a:"Hors programme en PTSI (pour aller plus loin) : \\( y_p = t^m\\,Q(t)\\,\\mathrm{e}^{\\lambda t} \\), avec \\( m \\) la multiplicité de \\( \\lambda \\) comme racine de l'équation caractéristique (0, 1 ou 2) et \\( \\deg Q = \\deg P \\). Le programme de PTSI se limite aux seconds membres polynôme, \\( A\\,\\mathrm{e}^{\\lambda t} \\), \\( B\\cos(\\omega t) \\) et \\( B\\sin(\\omega t) \\)."},
+  {q:"Problème de Cauchy à l'ordre 2 (coefficients constants) : énoncé ?", a:"Pour \\( y'' + a\\,y' + b\\,y = f(t) \\), avec \\( a \\), \\( b \\) constantes et \\( f \\) continue sur un intervalle \\( I \\) : pour tout \\( t_0 \\in I \\) et tout couple \\( (y_0, y_1) \\), il existe une unique solution sur \\( I \\) telle que \\( y(t_0) = y_0 \\) et \\( y'(t_0) = y_1 \\). Démonstration hors programme."},
+  {q:"Combien de conditions initiales fixent une solution à l'ordre 2 ?", a:"Deux : en général la valeur \\( y(t_0) \\) et la dérivée \\( y'(t_0) \\) (position et vitesse initiales)."},
+  {q:"Lien entre racines complexes conjuguées et oscillations ?", a:"Pour \\( r = \\alpha \\pm i\\beta \\) : un facteur \\( \\mathrm{e}^{\\alpha t} \\) (amortissement si \\( \\alpha \\lt 0 \\)) multiplie une oscillation de pulsation \\( \\beta \\) ; la solution reste dans l'enveloppe \\( \\pm C\\,\\mathrm{e}^{\\alpha t} \\)."},
+  {q:"Régimes d'un oscillateur amorti \\( \\ddot y + 2\\xi\\omega_0\\dot y + \\omega_0^2 y = 0 \\) ?", a:"Avec le coefficient d'amortissement \\( \\xi \\) des sciences de l'ingénieur : \\( \\xi \\gt 1 \\) apériodique (\\( \\Delta \\gt 0 \\)), \\( \\xi = 1 \\) critique (\\( \\Delta = 0 \\)), \\( \\xi \\lt 1 \\) pseudo-périodique (\\( \\Delta \\lt 0 \\)). La physique écrit \\( \\ddot y + \\frac{\\omega_0}{Q}\\dot y + \\omega_0^2 y = 0 \\), avec \\( Q = \\frac{1}{2\\xi} \\) : pseudo-périodique si \\( Q \\gt \\frac12 \\)."},
   {q:"Pulsation propre vs pseudo-pulsation ?", a:"\\( \\omega_0 \\) = pulsation propre (système non amorti). Pseudo-pulsation du régime pseudo-périodique : \\( \\omega_p = \\omega_0\\sqrt{1 - \\xi^2} = \\omega_0\\sqrt{1 - \\frac{1}{4Q^2}} \\), un peu plus petite que \\( \\omega_0 \\) ; c'est la partie imaginaire \\( \\beta \\) des racines \\( \\alpha \\pm i\\beta \\) de l'équation caractéristique."},
-  {q:"Constante de temps τ d'un système de premier ordre ?", a:"Pour y' + y/τ = 0 : τ donne le temps pour décroître à 36,8 % (= 1/e). À t = 3τ on est à 5 %."},
-  {q:"Décharge d'un condensateur RC : équation et solution ?", a:"RC u' + u = 0. Solution u(t) = U_0 e^(-t/τ) avec τ = RC."},
-  {q:"Quelle erreur classique en appliquant les CI ?", a:"Les appliquer sur y_h seule au lieu de y = y_p + y_h. Toujours sur la solution complète."},
-  {q:"Pour résoudre y' + a(x)y = b(x), quelle solution chercher en premier ?", a:"Solution évidente (constante, polynôme, exponentielle selon la forme de b). Variation de la constante en dernier recours, elle est plus calculatoire."},
-  {q:"Pour quel intervalle I résoudre a(x)y' + b(x)y = c(x) ?", a:"Un intervalle où a(x) ne s'annule pas, pour pouvoir diviser et obtenir la forme résolue y' + (b/a)y = c/a."},
-  {q:"Comment traiter un second membre f = f_1 + f_2 ?", a:"Principe de superposition : y_p = y_{p_1} + y_{p_2} où y_{p_i} est solution avec second membre f_i."},
-  {q:"À quoi reconnaît-on une résonance d'amplitude ?", a:"Ne pas confondre deux sens. En mathématiques, le cas « résonant » : l'exposant \\( \\lambda \\) du second membre \\( A\\,\\mathrm{e}^{\\lambda x} \\) (ou \\( i\\omega \\) pour \\( \\cos(\\omega x) \\)) est racine de l'équation caractéristique ; on multiplie la forme cherchée par \\( x \\) (par \\( x^2 \\) si racine double), et sans amortissement l'amplitude croît linéairement. En physique, la résonance d'amplitude (en élongation) est le maximum de l'amplitude du régime forcé d'un oscillateur amorti, qui existe si \\( Q \\gt \\frac{1}{\\sqrt2} \\)."},
-  {q:"Pourquoi factoriser le 'a' de a(x)y' + b(x)y = c(x) ?", a:"Pour obtenir la forme résolue y' + α(x)y = β(x) où α = b/a, β = c/a. La théorie générale s'applique à cette forme."},
-  {q:"Que vaut une primitive de 1/x sur ℝ_+* ?", a:"ln(x). Sur ℝ_-*, c'est ln(-x) = ln|x|. Globalement ln|x| sur ℝ*."},
-  {q:"Solution générale de y' + (1/x)y = 0 sur ℝ_+* ?", a:"Primitive de 1/x = ln(x). y(x) = K e^(-ln x) = K/x."},
-  {q:"À quoi sert la dimension 2 de l'espace des solutions homogènes ?", a:"Avec deux solutions linéairement indépendantes f_1, f_2, toute solution est combinaison linéaire λf_1 + μf_2. Pour ordre 2, c'est e^(r_1 x), e^(r_2 x) ou (x e^(r_0 x), e^(r_0 x)) ou (e^(αx)cos(βx), e^(αx)sin(βx))."},
-  {q:"Combien d'équations doit-on injecter pour identifier y_p polynomial de degré n ?", a:"n+1 (les coefficients à déterminer). Système triangulaire à résoudre."},
-  {q:"Pour y'' + ω²y = A cos(ωx) (résonance non amortie), expression de y_p ?", a:"y_p = (A/(2ω)) x sin(ωx). L'amplitude croît linéairement en x : c'est la résonance."},
-  {q:"Que se passe-t-il pour y'' + ω₀²y = cos(ω x) si ω ≠ ω₀ ?", a:"\\( y_p = \\dfrac{\\cos(\\omega x)}{\\omega_0^2 - \\omega^2} \\) (pas de terme en sinus, faute de terme en \\( y' \\)). Amplitude finie, qui tend vers l'infini quand \\( \\omega \\to \\omega_0 \\) ; pour \\( \\omega = \\omega_0 \\), c'est la résonance : \\( y_p = \\frac{x\\sin(\\omega_0 x)}{2\\omega_0} \\)."},
+  {q:"Constante de temps \\( \\tau \\) d'un système du premier ordre ?", a:"Pour \\( \\tau\\,y' + y = 0 \\), \\( y = K\\,\\mathrm{e}^{-t/\\tau} \\) : \\( y \\) est divisée par \\( \\mathrm{e} \\) (il en reste 36,8 %) en un temps \\( \\tau \\), et il en reste 5 % à \\( t = 3\\tau \\)."},
+  {q:"Décharge d'un condensateur dans une résistance : équation et solution ?", a:"\\( RC\\,u' + u = 0 \\), donc \\( u(t) = U_0\\,\\mathrm{e}^{-t/\\tau} \\), avec \\( \\tau = RC \\) et \\( U_0 = u(0) \\)."},
+  {q:"Erreur classique en appliquant les conditions initiales ?", a:"Les appliquer à \\( y_h \\) seule, puis ajouter \\( y_p \\), ou oublier \\( y_p'(t_0) \\) : les constantes se déterminent à la fin, sur la solution complète \\( y = y_p + y_h \\)."},
+  {q:"Pour résoudre \\( y' + a(t)\\,y = b(t) \\), comment trouver une solution particulière ?", a:"Si \\( a \\) est constant et \\( b \\) usuel (constante, polynôme, exponentielle, sinusoïde), chercher une solution de la même forme. Sinon, la variation de la constante, qui marche toujours mais demande une primitive."},
+  {q:"Sur quel intervalle résoudre \\( \\alpha(t)\\,y' + \\beta(t)\\,y = \\gamma(t) \\) ?", a:"Sur un intervalle où \\( \\alpha \\) ne s'annule pas : on peut y diviser par \\( \\alpha(t) \\) et obtenir la forme résolue \\( y' + \\frac{\\beta}{\\alpha}\\,y = \\frac{\\gamma}{\\alpha} \\)."},
+  {q:"Comment traiter un second membre \\( f = f_1 + f_2 \\) ?", a:"Par superposition : si \\( y_1 \\) est solution pour \\( f_1 \\) et \\( y_2 \\) pour \\( f_2 \\), alors \\( y_p = y_1 + y_2 \\) est solution pour \\( f_1 + f_2 \\)."},
+  {q:"À quoi reconnaît-on une résonance d'amplitude ?", a:"Ne pas confondre deux sens. En mathématiques, le cas « résonant » : l'exposant \\( \\lambda \\) du second membre \\( A\\,\\mathrm{e}^{\\lambda t} \\) (ou \\( i\\omega \\) pour \\( \\cos(\\omega t) \\)) est racine de l'équation caractéristique ; on multiplie la forme cherchée par \\( t \\) (par \\( t^2 \\) si racine double), et sans amortissement l'amplitude croît linéairement. En physique, la résonance d'amplitude (en élongation) est le maximum de l'amplitude du régime forcé d'un oscillateur amorti, qui existe si \\( Q \\gt \\frac{1}{\\sqrt2} \\)."},
+  {q:"Pourquoi diviser \\( \\alpha(t)\\,y' + \\beta(t)\\,y = \\gamma(t) \\) par \\( \\alpha(t) \\) ?", a:"Pour obtenir la forme résolue \\( y' + a(t)\\,y = b(t) \\), avec \\( a = \\frac{\\beta}{\\alpha} \\) et \\( b = \\frac{\\gamma}{\\alpha} \\) : c'est à elle que s'appliquent les théorèmes et la variation de la constante. Pour \\( t\\,y' + y = t \\), on obtient \\( b(t) = 1 \\), et non \\( t \\)."},
+  {q:"Primitives de \\( t \\mapsto \\frac1t \\) ?", a:"Sur \\( ]0, +\\infty[ \\), \\( \\ln t \\) ; sur \\( ]-\\infty, 0[ \\), \\( \\ln(-t) \\) ; dans les deux cas \\( \\ln|t| \\), à une constante près sur chaque intervalle. \\( \\mathbb R^* \\) n'est pas un intervalle : on y résout séparément de chaque côté de 0."},
+  {q:"Solutions de \\( y' + \\frac1t\\,y = 0 \\) sur \\( ]0, +\\infty[ \\) ?", a:"Une primitive de \\( \\frac1t \\) est \\( \\ln t \\), donc \\( y(t) = K\\,\\mathrm{e}^{-\\ln t} = \\dfrac Kt \\), \\( K \\in \\mathbb R \\)."},
+  {q:"À quoi sert la dimension 2 de l'ensemble des solutions homogènes ?", a:"Deux solutions \\( h_1 \\), \\( h_2 \\) non proportionnelles suffisent : toute solution s'écrit \\( \\lambda h_1 + \\mu h_2 \\). Selon \\( \\Delta \\) : \\( \\big(\\mathrm{e}^{r_1 t}, \\mathrm{e}^{r_2 t}\\big) \\), \\( \\big(\\mathrm{e}^{r_0 t}, t\\,\\mathrm{e}^{r_0 t}\\big) \\) ou \\( \\big(\\mathrm{e}^{\\alpha t}\\cos(\\beta t), \\mathrm{e}^{\\alpha t}\\sin(\\beta t)\\big) \\)."},
+  {q:"Solution particulière polynomiale de degré \\( n \\) : combien d'inconnues ?", a:"\\( n + 1 \\) coefficients, obtenus en identifiant les coefficients des deux membres ; le système est triangulaire."},
+  {q:"Solution particulière de \\( y'' + \\omega^2 y = B\\cos(\\omega t) \\) (résonance sans amortissement) ?", a:"\\( y_p = \\dfrac{B}{2\\omega}\\,t\\sin(\\omega t) \\) : l'amplitude croît linéairement avec \\( t \\), c'est la résonance."},
+  {q:"Que se passe-t-il pour \\( y'' + \\omega_0^2 y = \\cos(\\omega t) \\) si \\( \\omega \\neq \\omega_0 \\) ?", a:"\\( y_p = \\dfrac{\\cos(\\omega t)}{\\omega_0^2 - \\omega^2} \\) (pas de terme en sinus, faute de terme en \\( y' \\)). Amplitude finie, qui tend vers l'infini quand \\( \\omega \\to \\omega_0 \\) ; pour \\( \\omega = \\omega_0 \\), c'est la résonance : \\( y_p = \\frac{t\\sin(\\omega_0 t)}{2\\omega_0} \\)."},
   {q:"Solution du problème de Cauchy \\( y' + a\\,y = b \\), \\( y(0) = y_0 \\), avec \\( a \\neq 0 \\) et \\( b \\) constants ?", a:"\\( y(t) = \\dfrac ba + \\left(y_0 - \\dfrac ba\\right)\\mathrm{e}^{-at} \\) : la constante \\( \\frac ba \\) est solution particulière, et la condition initiale fixe la constante devant \\( \\mathrm{e}^{-at} \\).", cat:'form'},
 {q:"Solution particulière de \\( y' + a\\,y = B\\,\\mathrm{e}^{\\lambda t} \\) (\\( a \\) constant) ?", a:"\\( y_p = \\dfrac{B}{\\lambda + a}\\,\\mathrm{e}^{\\lambda t} \\) si \\( \\lambda \\neq -a \\) ; si \\( \\lambda = -a \\) (le second membre est solution de l'équation homogène), \\( y_p = B\\,t\\,\\mathrm{e}^{-at} \\).", cat:'form'},
 {q:"Pourquoi peut-on résoudre avec \\( B\\,\\mathrm{e}^{i\\omega t} \\) au lieu de \\( B\\cos(\\omega t) \\) ?", a:"Si les coefficients de l'équation sont réels et si \\( z \\) est solution pour le second membre \\( g \\), alors \\( \\operatorname{Re} z \\) est solution pour \\( \\operatorname{Re} g \\) (et \\( \\operatorname{Im} z \\) pour \\( \\operatorname{Im} g \\)). On résout avec l'exponentielle, plus simple, puis on prend la partie réelle."},
@@ -26633,11 +26704,11 @@ const edoCards = [
 {q:"Régime sinusoïdal forcé de \\( y'' + a\\,y' + b\\,y = B\\cos(\\omega t) \\) (\\( i\\omega \\) non racine) : solution et amplitude ?", a:"\\( y_p = \\operatorname{Re}\\dfrac{B\\,\\mathrm{e}^{i\\omega t}}{b - \\omega^2 + i\\,a\\,\\omega} \\), d'amplitude \\( \\dfrac{|B|}{\\sqrt{(b - \\omega^2)^2 + a^2\\omega^2}} \\) ; même pulsation que l'excitation, avec un déphasage.", cat:'form'},
 {q:"Écrire \\( \\lambda\\cos(\\beta t) + \\mu\\sin(\\beta t) \\) sous forme d'une seule sinusoïde.", a:"\\( C\\cos(\\beta t - \\varphi) \\) avec \\( C = \\sqrt{\\lambda^2 + \\mu^2} \\) (amplitude) et \\( \\cos\\varphi = \\frac{\\lambda}{C} \\), \\( \\sin\\varphi = \\frac{\\mu}{C} \\) (phase). Exemple : \\( 3\\cos 2t - 2\\sin 2t = \\sqrt{13}\\cos(2t - \\varphi) \\).", cat:'form'},
 {q:"Critère de stabilité de \\( y'' + a\\,y' + b\\,y = 0 \\) (\\( a \\), \\( b \\) réels) ?", a:"Toutes les solutions tendent vers 0 en \\( +\\infty \\) si et seulement si les racines de l'équation caractéristique ont une partie réelle strictement négative, c'est-à-dire si et seulement si \\( a \\gt 0 \\) et \\( b \\gt 0 \\). Il reste alors, pour l'équation complète, le régime permanent \\( y_p \\).", cat:'form'},
-{q:"Correspondance entre \\( y'' + a\\,y' + b\\,y = 0 \\) et la forme canonique d'un oscillateur ?", a:"Physique : \\( \\ddot x + \\frac{\\omega_0}{Q}\\dot x + \\omega_0^2 x = 0 \\), donc \\( b = \\omega_0^2 \\) et \\( a = \\frac{\\omega_0}{Q} \\) ; sciences de l'ingénieur : \\( a = 2\\xi\\omega_0 \\), avec \\( \\xi = \\frac{1}{2Q} \\). Régime critique pour \\( Q = \\frac12 \\) (\\( \\xi = 1 \\)), pseudo-périodique au-delà."},
-{q:"Méthode d'Euler pour \\( y' = F(t, y) \\), \\( y(t_0) = y_0 \\) : schéma et précision ?", a:"\\( t_k = t_0 + kh \\), \\( y_{k+1} = y_k + h\\,F(t_k, y_k) \\) : on suit la tangente sur chaque pas. L'erreur est proportionnelle au pas \\( h \\) (ordre 1) ; un pas trop grand peut faire diverger le calcul (pour \\( y' = -y/\\tau \\), il faut \\( h \\lt 2\\tau \\)).", cat:'form'},
+{q:"Correspondance entre \\( y'' + a\\,y' + b\\,y = 0 \\) et la forme canonique d'un oscillateur ?", a:"Physique : \\( \\ddot x + \\frac{\\omega_0}{Q}\\dot x + \\omega_0^2 x = 0 \\), donc \\( b = \\omega_0^2 \\) et \\( a = \\frac{\\omega_0}{Q} \\) ; sciences de l'ingénieur : \\( a = 2\\xi\\omega_0 \\), avec \\( \\xi = \\frac{1}{2Q} \\). Régime critique pour \\( Q = \\frac12 \\), soit \\( \\xi = 1 \\) ; pseudo-périodique pour \\( Q \\gt \\frac12 \\)."},
+{q:"Méthode d'Euler pour \\( y' = F(t, y) \\), \\( y(t_0) = y_0 \\) : schéma et précision ?", a:"Non exigible en mathématiques (capacité numérique de physique-chimie). \\( t_k = t_0 + kh \\), \\( y_{k+1} = y_k + h\\,F(t_k, y_k) \\) : on suit la tangente sur chaque pas. L'erreur est proportionnelle au pas \\( h \\) (ordre 1) ; un pas trop grand peut faire diverger le calcul (pour \\( y' = -y/\\tau \\), il faut \\( h \\lt 2\\tau \\)).", cat:'form'},
 {q:"Durée du régime transitoire d'un système du premier ordre de constante de temps \\( \\tau \\) ?", a:"Il reste 37 % de l'écart initial à \\( t = \\tau \\), 5 % à \\( 3\\tau \\) et 1 % à \\( \\tau\\ln 100 \\approx 4{,}6\\,\\tau \\). Exemple : \\( RC = 1\\ \\text{ms} \\), charge à 99 % en 4,6 ms.", cat:'val'},
 {q:"Comment résoudre une équation à variables séparables \\( y' = g(t)\\,h(y) \\) ?", a:"Non exigible en mathématiques, mais capacité des outils mathématiques de physique-chimie en PTSI : écrire \\( \\frac{\\mathrm{d}y}{h(y)} = g(t)\\,\\mathrm{d}t \\) et primitiver chaque membre. Exemple : \\( [A]' = -k[A]^2 \\) donne \\( \\frac{1}{[A]} = \\frac{1}{[A]_0} + kt \\)."},
-{q:"Comment trouver une solution particulière d'une équation d'ordre 2 avec un second membre quelconque ?", a:"Hors programme en PTSI : méthode de variation des constantes (Lagrange) ou d'abaissement de l'ordre, vue en 2ᵉ année. En PTSI, le second membre est un polynôme, \\( A\\,\\mathrm{e}^{\\lambda t} \\), \\( B\\cos(\\omega t) \\), \\( B\\sin(\\omega t) \\) ou une somme de tels termes (superposition)."}
+{q:"Comment trouver une solution particulière d'une équation d'ordre 2 avec un second membre quelconque ?", a:"Hors programme en PTSI : variation des constantes (méthode de Lagrange) ou abaissement de l'ordre ; la 2ᵉ année ne les emploie que guidées par l'énoncé. En PTSI, le second membre est un polynôme, \\( A\\,\\mathrm{e}^{\\lambda t} \\), \\( B\\cos(\\omega t) \\), \\( B\\sin(\\omega t) \\) ou une somme de tels termes (superposition)."}
 ];
 
 const edoFlash = makeFlash(edoCards,'edo','edo-flash-content','edo-flash-prog','edo-stats');
