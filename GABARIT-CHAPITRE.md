@@ -298,9 +298,9 @@ Un simulateur est un dessin sur un `<canvas>` piloté par des curseurs. Le plus 
 
 **2. Dans `CHAPTERS`** : `panels:['cours','meth','simu','flash','exos']` et `drawFn:'drawMon'`.
 
-**3. Le code** : colle ce modèle juste après le dernier simulateur (repère : `window.drawInt = drawInt;`, puis la ligne `})();` qui suit).
+**3. Le code** : il va dans `chapitres/interactif/<id>.js`, jamais dans `index.html` (le modèle ci-dessous montre l'organisation d'un simulateur ; dans le fichier du chapitre, il pose `window.drawMon = …`).
 
-> **Physique-chimie (depuis le 2026-11-29)** : le code ne va **pas** dans `index.html` mais dans `chapitres/interactif/<id>.js` (chargé à la première ouverture de l'onglet Simulateur ; modèles : `oemvide.js` en 3D, `dispinterf.js` en 2D), avec les aides du socle `chapitres/interactif/commun.js` (`__interactif.toile`, `graphe`, `vue3D`, `scene3D`, `animer`…). Le balisage (étape 1) et `CHAPTERS` (étape 2) restent comme ci-dessous ; le fichier pose `window.drawMon = …` ; puis `node tools/chapitres.js` (empreinte du fichier dans le manifeste). Détail : `docs/interface.md` › « Schémas interactifs et simulateurs à la demande ».
+> **Toutes matières (physique-chimie depuis le 2026-11-29, SI et mathématiques depuis la régénération de la 1ʳᵉ année ; en mathématiques, ligne « dépend : trace-maths » dans l'en-tête)** : le code ne va **pas** dans `index.html` mais dans `chapitres/interactif/<id>.js` (chargé à la première ouverture de l'onglet Simulateur ; modèles : `oemvide.js` en 3D, `dispinterf.js` en 2D), avec les aides du socle `chapitres/interactif/commun.js` (`__interactif.toile`, `graphe`, `vue3D`, `scene3D`, `animer`…). Le balisage (étape 1) et `CHAPTERS` (étape 2) restent comme ci-dessous ; le fichier pose `window.drawMon = …` ; puis `node tools/chapitres.js` (empreinte du fichier dans le manifeste). Détail : `docs/interface.md` › « Schémas interactifs et simulateurs à la demande ».
 
 ```js
 /* ===== MON SIMULATEUR ===== */

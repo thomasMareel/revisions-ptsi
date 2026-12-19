@@ -12,3 +12,13 @@ Lot MA-1 :
 - [`suites.md`](suites.md) : « Suites numériques »
 - [`contderiv.md`](contderiv.md) : « Continuité et dérivabilité »
 - [`matrices.md`](matrices.md) : « Calcul matriciel »
+
+Lot MA-2 :
+
+- [`asympt.md`](asympt.md) : « Analyse asymptotique »
+- [`dl.md`](dl.md) : « Développements limités »
+- [`primitives.md`](primitives.md) : « Primitives »
+- [`integrales.md`](integrales.md) : « Intégrales »
+- [`edo.md`](edo.md) : « Équations différentielles »
+- [`series.md`](series.md) : « Séries numériques »
+- [`fdv.md`](fdv.md) : « Fonctions de deux variables » (chapitre nouveau)
