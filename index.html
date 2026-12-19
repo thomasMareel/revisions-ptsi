@@ -2346,7 +2346,7 @@ figure.schema.defile, .cine-svg-wrap.defile{ overflow-x:auto; overflow-y:hidden;
 #stat-canvas{ --h:560px; }   /* scène (échelle, plan incliné, coulisseau) puis triangle des forces ou graphe, côte à côte ou superposés */
 #es-canvas{ --h:520px; }
 #es2-canvas{ --h:560px; }
-#suit-canvas{ --h:470px; }
+#suit-canvas{ --h:500px; }   /* escalier et termes, ou deux graphes superposés */
 #opt-canvas, #lin-canvas, #slci-canvas{ --h:450px; }
 #flt-canvas{ --h:600px; }   /* gain et phase (à gauche), spectres et signaux (à droite) ; au téléphone, gain et signaux */
 #hach-canvas{ --h:540px; }   /* u(t), composants passants, i(t), courant de la source ; plan (u, i) à droite */
@@ -8256,54 +8256,60 @@ window.__rendreFocus = function(op, repli){
 
 <section class="panel" id="suit-simu">
 <div class="sim-wrapper">
-  <h2>Simulateur — Suites récurrentes (toile d'araignée)</h2>
-  <p class="lead">Pour une suite \(u_{n+1} = f(u_n)\), la <strong>construction « en toile d'araignée »</strong> (cobweb) visualise la convergence : on rebondit entre la courbe \(y=f(x)\) et la droite \(y=x\). La suite converge vers un point fixe \(\ell\) (\(f(\ell)=\ell\)) <strong>attractif</strong> si \(|f'(\ell)|\lt1\).</p>
-
+  <h2>Simulateur — Suites numériques</h2>
+  <p class="lead">Quatre vues du cours : la construction en escalier ou en escargot d'une suite récurrente uₙ₊₁ = f(uₙ), avec son intervalle stable et son point fixe ; le rang N de la définition de la limite, garanti par une majoration |uₙ − ℓ| ≤ vₙ ; deux suites adjacentes qui encadrent leur limite commune ; le nombre d'itérations nécessaires pour une précision donnée.</p>
+  <div class="mode-switch">
+    <button class="active" data-suit-mode="recurrente">uₙ₊₁ = f(uₙ)</button>
+    <button data-suit-mode="limite">Limite et rang N</button>
+    <button data-suit-mode="adjacentes">Suites adjacentes</button>
+    <button data-suit-mode="vitesse">Vitesse de convergence</button>
+  </div>
+  <span class="regime-badge" id="suit-badge">f croissante : (uₙ) croissante et bornée, elle converge vers ℓ = 2</span>
   <div class="sim-controls">
-    <div class="control">
-      <label>Fonction de récurrence f</label>
-      <select id="suit-f">
-        <option value="racine">f(x) = √(2 + x)</option>
-        <option value="heron">f(x) = ½(x + 2/x)  (Héron → √2)</option>
-        <option value="cos">f(x) = cos(x)</option>
-        <option value="affine">f(x) = x/2 + 1</option>
-        <option value="logistique">f(x) = r·x(1 − x)  (logistique)</option>
+    <div class="control" id="suit-fn-ctrl">
+      <label for="suit-fn" id="suit-fn-lab">Fonction f</label>
+      <select id="suit-fn">
+        <option value="rac" selected>f(x) = √(2 + x) (croissante)</option>
+        <option value="inv">f(x) = 1/(1 + x) (décroissante)</option>
+        <option value="cos">f(x) = cos x (décroissante)</option>
+        <option value="car">f(x) = (x² + 1)/2 (point fixe 1, f′(1) = 1)</option>
+        <option value="aff">f(x) = a x + 1 − a (arithmético-géométrique)</option>
       </select>
-      <span class="value" style="visibility:hidden">x</span>
     </div>
-    <div class="control">
-      <label>Terme initial u₀</label>
-      <input type="range" id="suit-u0" min="0.05" max="3" step="0.05" value="0.3">
-      <span class="value" id="suit-u0-val">0,30</span>
+    <div class="control" id="suit-a-ctrl" style="display:none"><label for="suit-a" id="suit-a-lab">Coefficient a</label><input type="range" id="suit-a" min="-1.5" max="1.5" step="0.05" value="0.5"><span class="value" id="suit-a-val">0,50</span></div>
+    <div class="control" id="suit-u0-ctrl"><label for="suit-u0" id="suit-u0-lab">Premier terme u₀</label><input type="range" id="suit-u0" min="0" max="1" step="0.01" value="0.4"><span class="value" id="suit-u0-val">0</span></div>
+    <div class="control" id="suit-N-ctrl"><label for="suit-N" id="suit-N-lab">Nombre de termes N</label><input type="range" id="suit-N" min="1" max="40" step="1" value="12"><span class="value" id="suit-N-val">12</span></div>
+    <div class="control" id="suit-sq-ctrl" style="display:none">
+      <label for="suit-sq" id="suit-sq-lab">Suite</label>
+      <select id="suit-sq">
+        <option value="osc" selected>uₙ = 2 + (−1)ⁿ · 3/(n + 1)</option>
+        <option value="frac">uₙ = (3n + 1)/(n + 2)</option>
+        <option value="sinn">uₙ = sin(n)/n</option>
+        <option value="nsin">uₙ = (n + sin n)/(n + 1)</option>
+      </select>
     </div>
-    <div class="control" id="suit-r-ctrl" style="display:none">
-      <label>Paramètre r (logistique)</label>
-      <input type="range" id="suit-r" min="1" max="4" step="0.05" value="2.8">
-      <span class="value" id="suit-r-val">2,80</span>
+    <div class="control" id="suit-eps-ctrl" style="display:none"><label for="suit-eps" id="suit-eps-lab">Précision ε</label><input type="range" id="suit-eps" min="0" max="13" step="1" value="6"><span class="value" id="suit-eps-val">0,1</span></div>
+    <div class="control" id="suit-pa-ctrl" style="display:none">
+      <label for="suit-pa" id="suit-pa-lab">Couple de suites</label>
+      <select id="suit-pa">
+        <option value="alt" selected>Sommes alternées 1 − 1/2 + 1/3 − … (vers ln 2)</option>
+        <option value="dich">Dichotomie pour cos x = x</option>
+        <option value="dec">Valeurs décimales de √2</option>
+        <option value="exp">Σ 1/k! et Σ 1/k! + 1/(n · n!) (vers e)</option>
+      </select>
     </div>
-    <div class="control">
-      <label>Nombre d'itérations</label>
-      <input type="range" id="suit-n" min="1" max="40" step="1" value="12">
-      <span class="value" id="suit-n-val">12</span>
-    </div>
-    <div class="control">
-      <label for="suit-anim">Animation pas à pas</label>
-      <input type="checkbox" id="suit-anim" checked style="width:auto;align-self:start">
-      <span class="value" id="suit-anim-val">en cours</span>
-    </div>
+    <div class="control" id="suit-n-ctrl" style="display:none"><label for="suit-n" id="suit-n-lab">Rang n</label><input type="range" id="suit-n" min="1" max="12" step="1" value="4"><span class="value" id="suit-n-val">4</span></div>
+    <div class="control" id="suit-k-ctrl" style="display:none"><label for="suit-k" id="suit-k-lab">Précision visée ε = 10⁻ᵏ</label><input type="range" id="suit-k" min="1" max="12" step="1" value="6"><span class="value" id="suit-k-val">10⁻⁶</span></div>
   </div>
-
   <canvas id="suit-canvas"></canvas>
-
   <div class="sim-info">
-    <div><span class="lbl">Point fixe ℓ (f(ℓ)=ℓ)</span><span id="suit-info-l">—</span></div>
-    <div><span class="lbl">|f′(ℓ)| → nature</span><span id="suit-info-fp">—</span></div>
-    <div><span class="lbl">Terme courant u_n</span><span id="suit-info-un">—</span></div>
-    <div><span class="lbl">Comportement</span><span id="suit-info-cv">—</span></div>
+    <div><span class="lbl" id="suit-l1">—</span><span id="suit-i1">—</span></div>
+    <div><span class="lbl" id="suit-l2">—</span><span id="suit-i2">—</span></div>
+    <div><span class="lbl" id="suit-l3">—</span><span id="suit-i3">—</span></div>
+    <div><span class="lbl" id="suit-l4">—</span><span id="suit-i4">—</span></div>
+    <div><span class="lbl" id="suit-l5">—</span><span id="suit-i5">—</span></div>
   </div>
-  <div class="notice" style="margin-top:1rem">
-    <strong>Lecture.</strong> Trait vertical = on applique \(f\) (\(u_{n+1}=f(u_n)\)) ; trait horizontal = on reporte sur la droite \(y=x\) pour réinjecter. <strong>Si \(|f'(\ell)|\lt1\)</strong> : convergence (en escalier si \(f'\gt0\), en spirale si \(f'\lt0\)). <strong>Si \(|f'(\ell)|\gt1\)</strong> : divergence. La logistique illustre, en augmentant \(r\), le <em>doublement de période</em> puis le chaos. <span id="suit-info-detail"></span>
-  </div>
+  <p class="notice">Suites récurrentes (§10) : trait vertical jusqu'à la courbe (on lit \(u_{n+1} = f(u_n)\)), trait horizontal jusqu'à la droite \(y = x\) (on reporte \(u_{n+1}\) en abscisse). Zone verte : \(f(x) \gt x\), la suite monte ; zone orange : \(f(x) \lt x\), elle descend. \(f\) croissante donne un escalier (suite monotone), \(f\) décroissante un escargot (termes alternés). Limite (§3, §5) : la bande verte est \([\ell - \varepsilon, \ell + \varepsilon]\) ; une majoration \(|u_n - \ell| \le v_n\) donne un rang <strong>suffisant</strong>, le calcul des termes le premier rang effectif. Suites adjacentes (§6) : \(u_n \le \ell \le v_n\) à chaque rang. Vitesse (§11) : sur l'échelle logarithmique, une convergence géométrique est une droite, une convergence quadratique plonge, une convergence lente stagne.</p>
 </div>
 </section>
 
@@ -22870,25 +22876,25 @@ const suitCards = [
   {q:"Quelles sont les formes indéterminées classiques ?", a:"∞ − ∞, 0 × ∞, ∞/∞, 0/0, 1^∞, 0^0, ∞^0. Il faut « lever l'indétermination »."},
   {q:"Énoncer le théorème d'encadrement (gendarmes).", a:"Si v_n ≤ u_n ≤ w_n à partir d'un rang et v_n, w_n → ℓ, alors u_n → ℓ."},
   {q:"Énoncer la variante du théorème des gendarmes pour ℓ.", a:"Si |u_n − ℓ| ≤ w_n et w_n → 0, alors u_n → ℓ."},
-  {q:"Théorème de comparaison à +∞ ?", a:"Si u_n ≤ v_n et u_n → +∞, alors v_n → +∞. Idem en −∞ avec ≥."},
+  {q:"Théorème de comparaison à +∞ ?", a:"Si u_n ≤ v_n à partir d'un certain rang et u_n → +∞, alors v_n → +∞ (minoration). Idem en −∞ avec ≥ (majoration)."},
   {q:"Énoncer le théorème de la limite monotone.", a:"Toute suite croissante majorée converge (vers sup). Toute suite croissante non majorée diverge vers +∞. Symétriquement pour décroissante."},
-  {q:"Quel théorème permet de conclure pour une suite récurrente sans connaître la limite ?", a:"Le théorème de la limite monotone."},
+  {q:"Quel théorème permet de conclure pour une suite récurrente sans connaître la limite ?", a:"Le théorème de la limite monotone (ou celui des suites adjacentes, pour (u_{2n}) et (u_{2n+1})) ; la limite se cherche ensuite parmi les points fixes de f."},
   {q:"Définition de deux suites adjacentes ?", a:"(u_n) croissante, (v_n) décroissante, v_n − u_n → 0."},
   {q:"Conclusion du théorème des suites adjacentes ?", a:"(u_n) et (v_n) convergent vers la MÊME limite ℓ. De plus, ∀n, u_n ≤ ℓ ≤ v_n."},
   {q:"Formule du terme général d'une suite arithmétique de raison r ?", a:"u_n = u_0 + n·r", cat:'form'},
-  {q:"Somme des termes d'une suite arithmétique de u_0 à u_n ?", a:"Σ_{k=0}^n u_k = (n+1)(u_0 + u_n)/2", cat:'form'},
+  {q:"Somme des termes d'une suite arithmétique de u_0 à u_n ?", a:"\\( \\sum_{k=0}^{n} u_k = (n + 1)\\,\\frac{u_0 + u_n}{2} \\) : nombre de termes × moyenne du premier et du dernier.", cat:'form'},
   {q:"Formule du terme général d'une suite géométrique de raison q ?", a:"u_n = u_0 · qⁿ", cat:'form'},
-  {q:"Somme géométrique Σ_{k=0}^n qᵏ pour q ≠ 1 ?", a:"(1 − q^(n+1))/(1 − q)"},
-  {q:"Comportement de qⁿ selon q (réel) ?", a:"|q| < 1 : → 0. q = 1 : constante = 1. q > 1 : → +∞. q ≤ −1 : pas de limite."},
-  {q:"Méthode pour résoudre u_{n+1} = a·u_n + b (a ≠ 1) ?", a:"1) Point fixe ℓ = b/(1 − a). 2) Poser v_n = u_n − ℓ, géométrique de raison a. 3) u_n = ℓ + aⁿ·(u_0 − ℓ)."},
+  {q:"Somme géométrique \\( \\sum_{k=0}^{n} q^k \\) pour \\( q \\neq 1 \\) ?", a:"(1 − q^(n+1))/(1 − q)"},
+  {q:"Comportement de qⁿ selon q (réel) ?", a:"\\( |q| \\lt 1 \\) : \\( q^n \\to 0 \\). \\( q = 1 \\) : suite constante égale à 1. \\( q \\gt 1 \\) : \\( q^n \\to +\\infty \\). \\( q \\le -1 \\) : pas de limite."},
+  {q:"Méthode pour résoudre \\( u_{n+1} = a\\,u_n + b \\) (avec \\( a \\neq 1 \\)) ?", a:"1) Solution constante \\( \\ell = \\frac{b}{1 - a} \\). 2) \\( v_n = u_n - \\ell \\) est géométrique de raison \\( a \\). 3) \\( u_n = \\ell + a^n\\,(u_0 - \\ell) \\)."},
   {q:"Convergence d'une suite arithmético-géométrique selon a ?", a:"|a| < 1 : converge vers ℓ = b/(1−a). |a| ≥ 1 : diverge (sauf si u_0 = ℓ)."},
   {q:"Comment résoudre u_{n+2} = a·u_{n+1} + b·u_n ?", a:"Équation caractéristique r² − ar − b = 0, discriminant Δ = a² + 4b. Forme selon le signe de Δ."},
-  {q:"Forme générale si Δ > 0 (deux racines réelles r₁, r₂) ?", a:"u_n = A·r₁ⁿ + B·r₂ⁿ", cat:'form'},
-  {q:"Forme générale si Δ = 0 (racine double r) ?", a:"u_n = (A + B·n)·rⁿ", cat:'form'},
-  {q:"Forme générale si Δ < 0 (racines ρ·e^(±iθ)) ?", a:"u_n = ρⁿ·(A·cos(nθ) + B·sin(nθ))", cat:'form'},
+  {q:"Forme générale si Δ > 0 (deux racines réelles r₁, r₂) ?", a:"\\( u_n = \\lambda r_1^n + \\mu r_2^n \\), avec \\( \\lambda \\), \\( \\mu \\) fixés par \\( u_0 \\) et \\( u_1 \\).", cat:'form'},
+  {q:"Forme générale si Δ = 0 (racine double r) ?", a:"\\( u_n = (\\lambda + \\mu n)\\,r^n \\), avec \\( \\lambda \\), \\( \\mu \\) fixés par \\( u_0 \\) et \\( u_1 \\).", cat:'form'},
+  {q:"Forme générale si Δ < 0 (racines ρ·e^(±iθ)) ?", a:"\\( u_n = \\rho^n\\,(\\lambda\\cos n\\theta + \\mu\\sin n\\theta) \\), avec \\( \\lambda \\), \\( \\mu \\) réels fixés par \\( u_0 \\) et \\( u_1 \\).", cat:'form'},
   {q:"Quelle est la formule de Binet pour la suite de Fibonacci ?", a:"F_n = (φⁿ − φ'ⁿ)/√5 où φ = (1+√5)/2 et φ' = (1−√5)/2"},
   {q:"Vers quoi tend F_{n+1}/F_n pour Fibonacci ?", a:"Vers le nombre d'or φ = (1+√5)/2 ≈ 1,618"},
-  {q:"Plan d'étude d'une suite u_{n+1} = f(u_n) ?", a:"1) Étudier f (variations, points fixes). 2) Trouver un intervalle stable I. 3) Récurrence pour u_n ∈ I. 4) Monotonie. 5) Conclure par limite monotone. 6) Limite parmi les points fixes."},
+  {q:"Plan d'étude d'une suite u_{n+1} = f(u_n) ?", a:"1) Étudier f (variations, points fixes, signe de f(x) − x). 2) Trouver un intervalle stable J contenant u_0. 3) Récurrence : u_n ∈ J. 4) Monotonie. 5) Conclure par limite monotone. 6) Limite parmi les points fixes de f dans J."},
   {q:"Que doit satisfaire la limite éventuelle d'une suite u_{n+1} = f(u_n) ?", a:"Si f est continue en ℓ : ℓ est un point fixe de f, soit f(ℓ) = ℓ."},
   {q:"Si f est CROISSANTE sur l'intervalle stable, que dire de la monotonie de (u_n) ?", a:"(u_n) est monotone. Croissante si u_1 ≥ u_0, décroissante si u_1 ≤ u_0."},
   {q:"Si f est DÉCROISSANTE, que dire de la monotonie ?", a:"Les sous-suites (u_{2n}) et (u_{2n+1}) sont monotones et de sens opposés."},
@@ -22897,10 +22903,10 @@ const suitCards = [
   {q:"Critère de divergence par suites extraites ?", a:"S'il existe deux suites extraites tendant vers des limites DIFFÉRENTES, alors la suite diverge."},
   {q:"Pourquoi ((−1)ⁿ) diverge-t-elle ?", a:"(u_{2n}) = 1 → 1 et (u_{2n+1}) = −1 → −1 : limites différentes."},
   {q:"Convergence d'une suite complexe z_n = x_n + i·y_n ?", a:"z_n → a + ib ssi x_n → a ET y_n → b."},
-  {q:"Ordre des croissances comparées à l'infini ?", a:"(ln n)^α ≪ n^β ≪ aⁿ ≪ n! ≪ nⁿ pour α, β > 0 et a > 1"},
-  {q:"Que vaut Σ_{k=1}^n k ?", a:"n(n+1)/2"},
-  {q:"Que vaut Σ_{k=1}^n k² ?", a:"n(n+1)(2n+1)/6"},
-  {q:"Qu'est-ce qu'une somme télescopique ?", a:"Σ_{k=0}^n (v_{k+1} − v_k) = v_{n+1} − v_0. Méthode : décomposer u_k en différence."},
+  {q:"Ordre des croissances comparées à l'infini ?", a:"Pour \\( \\alpha, \\beta \\gt 0 \\) et \\( a \\gt 1 \\) : \\( \\frac{(\\ln n)^\\alpha}{n^\\beta} \\to 0 \\), \\( \\frac{n^\\beta}{a^n} \\to 0 \\), \\( \\frac{a^n}{n!} \\to 0 \\), \\( \\frac{n!}{n^n} \\to 0 \\)."},
+  {q:"Que vaut \\( \\sum_{k=1}^{n} k \\) ?", a:"n(n+1)/2"},
+  {q:"Que vaut \\( \\sum_{k=1}^{n} k^2 \\) ?", a:"n(n+1)(2n+1)/6"},
+  {q:"Qu'est-ce qu'une somme télescopique ?", a:"\\( \\sum_{k=0}^{n} (v_{k+1} - v_k) = v_{n+1} - v_0 \\) : les termes intermédiaires se compensent. Méthode : écrire le terme général comme une différence \\( v_{k+1} - v_k \\)."},
   {q:"Qu'est-ce que la borne supérieure d'une partie \\( X \\) de \\( \\mathbb R \\) ? Quand existe-t-elle ?", a:"Le plus petit des majorants de \\( X \\). Toute partie non vide et majorée de \\( \\mathbb R \\) en a une (propriété de la borne supérieure, fausse dans \\( \\mathbb Q \\)) ; on convient que \\( \\sup X = +\\infty \\) si \\( X \\) n'est pas majorée."},
 {q:"Caractériser \\( M = \\sup X \\) à l'aide de \\( \\varepsilon \\) ?", a:"\\( M \\) majore \\( X \\), et pour tout \\( \\varepsilon \\gt 0 \\), il existe \\( x \\in X \\) tel que \\( x \\gt M - \\varepsilon \\) : \\( M - \\varepsilon \\) n'est plus un majorant."},
 {q:"Caractérisation des intervalles de \\( \\mathbb R \\) ?", a:"\\( X \\subset \\mathbb R \\) est un intervalle si et seulement si, pour tous \\( a \\le b \\) dans \\( X \\), \\( [a, b] \\subset X \\) (une partie « sans trou »)."},
@@ -22915,7 +22921,10 @@ const suitCards = [
 {q:"Comment le signe de \\( f(x) - x \\) donne-t-il la monotonie de \\( u_{n+1} = f(u_n) \\) ?", a:"\\( u_{n+1} - u_n = f(u_n) - u_n \\) : si \\( f(x) - x \\ge 0 \\) sur un intervalle stable contenant \\( u_0 \\), la suite croît ; si \\( f(x) - x \\le 0 \\), elle décroît."},
 {q:"Majoration de l'erreur pour \\( u_{n+1} = f(u_n) \\) si \\( |f'| \\le k \\lt 1 \\) sur un intervalle stable contenant le point fixe \\( \\ell \\) ?", a:"\\( |u_n - \\ell| \\le k^n\\,|u_0 - \\ell| \\) (inégalité des accroissements finis) : convergence au moins géométrique.", cat:'form'},
 {q:"Convergence géométrique, quadratique : que gagne-t-on à chaque itération ?", a:"Géométrique (\\( e_{n+1} \\le k\\,e_n \\), \\( k \\lt 1 \\)) : environ \\( -\\log_{10} k \\) décimales par pas. Quadratique (\\( e_{n+1} \\le C\\,e_n^2 \\)) : le nombre de décimales exactes double à chaque pas (méthodes de Héron, de Newton)."},
-{q:"Comment trouver en Python le premier rang \\( n \\) tel que \\( |u_n - \\ell| \\le \\varepsilon \\) ?", a:"Une boucle « tant que » (while) : tant que l'erreur dépasse \\( \\varepsilon \\), calculer le terme suivant et ajouter 1 au compteur. Ne jamais tester l'égalité de deux flottants, et avoir démontré la convergence avant."}
+{q:"Comment trouver en Python le premier rang \\( n \\) tel que \\( |u_n - \\ell| \\le \\varepsilon \\) ?", a:"Une boucle « tant que » (while) : tant que l'erreur dépasse \\( \\varepsilon \\), calculer le terme suivant et ajouter 1 au compteur. Ne jamais tester l'égalité de deux flottants, et avoir démontré la convergence avant."},
+  {q:"Comment se construit la représentation graphique de \\( u_{n+1} = f(u_n) \\) ?", a:"On trace \\( y = f(x) \\) et la droite \\( y = x \\). Depuis \\( u_0 \\), on va verticalement jusqu'à la courbe (on lit \\( u_1 = f(u_0) \\)), puis horizontalement jusqu'à la droite (on reporte \\( u_1 \\) en abscisse), et on recommence. \\( f \\) croissante : escalier ; \\( f \\) décroissante : escargot autour du point fixe."},
+  {q:"Étude d'une suite : qu'appelle-t-on aspect qualitatif, aspect quantitatif ?", a:"Qualitatif : monotonie, convergence, divergence (limite monotone, suites adjacentes, suites extraites). Quantitatif : majoration \\( |u_n - \\ell| \\le v_n \\), encadrement, nombre de termes pour une précision donnée, vitesse de convergence ou de divergence."},
+  {q:"Méthode de Newton pour approcher un zéro de \\( g \\) ?", a:"\\( x_{n+1} = x_n - \\frac{g(x_n)}{g'(x_n)} \\) : on suit la tangente en \\( x_n \\) jusqu'à l'axe des abscisses. Pour \\( g(x) = x^2 - 2 \\), c'est la méthode de Héron ; convergence quadratique près d'un zéro où \\( g' \\neq 0 \\).", cat:'form'}
 ];
 const suitFlash = makeFlash(suitCards, 'suit', 'suit-flash-content', 'suit-flash-prog', 'suit-stats');
 
@@ -30452,109 +30461,9 @@ const ppmFlash = makeFlash(ppmCards,'ppm','ppm-flash-content','ppm-flash-prog','
 /* (Simulateur d'électrostatique : chapitres/interactif/estat.js, chargé à la demande) */
 
 
-/* ============================================== */
-/* === SUITES RÉCURRENTES — TOILE D'ARAIGNÉE ==== */
-/* ============================================== */
-(function(){
-  const canvas = document.getElementById('suit-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const dpr = window.devicePixelRatio || 1;
-  const $ = id => document.getElementById(id);
-  let animId=null, shown=0;
+/* (Simulateur des nombres complexes : chapitres/interactif/complexes.js, chargé à la demande) */
 
-  function fmt(x,n){ if(!isFinite(x)) return '∞'; return (Math.round(x*10**n)/10**n).toString().replace('.',','); }
-  function withA(hex,a){ const h=hex.replace('#',''); if(h.length<6)return hex; const n=parseInt(h,16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
-
-  function model(){
-    const name=$('suit-f').value, r=+$('suit-r').value;
-    const M={
-      racine:{ f:x=>Math.sqrt(2+x), dom:[0,4] },
-      heron:{ f:x=>0.5*(x+2/x), dom:[0.3,3] },
-      cos:{ f:x=>Math.cos(x), dom:[0,1.6] },
-      affine:{ f:x=>x/2+1, dom:[0,4] },
-      logistique:{ f:x=>r*x*(1-x), dom:[0,1] },
-    }[name];
-    return M;
-  }
-
-  function render(){
-    const panel=$('suit-simu'); if(panel && !panel.classList.contains('active')) return;
-    const rct=canvas.getBoundingClientRect();
-    canvas.width=rct.width*dpr; canvas.height=rct.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-    const W=rct.width, H=rct.height, C=getCanvasColors();
-    const M=model(); const f=M.f; let u0=+$('suit-u0').value; const N=+$('suit-n').value;
-    const [xmin,xmax]=M.dom;
-    // clamp u0 au domaine
-    u0=Math.max(xmin,Math.min(xmax,u0));
-    ctx.clearRect(0,0,W,H);
-    const padL=44,padR=16,padT=16,padB=34, gx=padL,gy=padT,gw=W-padL-padR,gh=H-padT-padB;
-    const ymin=xmin, ymax=xmax;
-    const X=x=>gx+((x-xmin)/(xmax-xmin))*gw, Y=y=>gy+gh-((y-ymin)/(ymax-ymin))*gh;
-
-    // grille + axes
-    ctx.strokeStyle=C.grid; ctx.lineWidth=1;
-    for(let i=0;i<=5;i++){ const x=gx+gw*i/5,y=gy+gh*i/5; ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x,gy+gh);ctx.stroke(); ctx.beginPath();ctx.moveTo(gx,y);ctx.lineTo(gx+gw,y);ctx.stroke(); }
-    ctx.strokeStyle=C.ink; ctx.lineWidth=1.4; ctx.strokeRect(gx,gy,gw,gh);
-    ctx.fillStyle=C.muted; ctx.font='12px JetBrains Mono, monospace'; ctx.textAlign='center';
-    ctx.fillText('x', gx+gw/2, gy+gh+22); ctx.fillText(fmt(xmin,1), gx, gy+gh+16); ctx.fillText(fmt(xmax,1), gx+gw, gy+gh+16);
-
-    // droite y=x
-    ctx.strokeStyle=withA(C.ink,0.5); ctx.lineWidth=1.4; ctx.setLineDash([5,4]);
-    ctx.beginPath(); ctx.moveTo(X(Math.max(xmin,ymin)),Y(Math.max(xmin,ymin))); ctx.lineTo(X(Math.min(xmax,ymax)),Y(Math.min(xmax,ymax))); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle=C.muted; ctx.textAlign='right'; __texteDetoure(ctx, 'y=x', X(xmax)-6, Y(xmax)+30); ctx.textAlign='left';
-
-    // courbe y=f(x)
-    ctx.strokeStyle=__CVchap(ctx.canvas); ctx.lineWidth=2.4; ctx.beginPath(); let started=false;
-    for(let i=0;i<=300;i++){ const x=xmin+(xmax-xmin)*i/300; const y=f(x); if(y<ymin-1||y>ymax+1||!isFinite(y)){started=false;continue;} const px=X(x),py=Y(y); if(!started){ctx.moveTo(px,py);started=true;}else ctx.lineTo(px,py);} ctx.stroke();
-    ctx.fillStyle=__CVchap(ctx.canvas); __texteDetoure(ctx, 'y=f(x)', X(xmin)+6, Y(f(xmin))-6);
-
-    // suite + cobweb
-    const u=[u0]; for(let n=0;n<N;n++){ let v=f(u[n]); if(!isFinite(v)) v=u[n]; u.push(v); }
-    const steps=Math.min(shown, N);
-    ctx.strokeStyle=C.accent; ctx.lineWidth=1.8;
-    // départ : (u0, 0) -> (u0, f(u0))
-    ctx.beginPath(); ctx.moveTo(X(u0),Y(ymin));
-    let cx=u0, cy=ymin;
-    for(let n=0;n<steps;n++){
-      // vertical jusqu'à la courbe
-      ctx.lineTo(X(u[n]), Y(u[n+1]));
-      // horizontal jusqu'à y=x
-      ctx.lineTo(X(u[n+1]), Y(u[n+1]));
-    }
-    ctx.stroke();
-    // points sur l'axe x : u_n
-    ctx.fillStyle=C.accent;
-    for(let n=0;n<=steps && n<u.length;n++){ ctx.beginPath(); ctx.arc(X(u[n]),Y(ymin),2.6,0,2*Math.PI); ctx.fill(); }
-
-    // point fixe : itérer beaucoup depuis un point neutre
-    let l=(xmin+xmax)/2; for(let i=0;i<200;i++){ const nl=f(l); if(!isFinite(nl))break; l=nl; }
-    const h=1e-4, fp=Math.abs((f(l+h)-f(l-h))/(2*h));
-    const conv = fp<1 && isFinite(l);
-    const kCur=Math.min(Math.floor(steps),N);   // animation par pas fractionnaires : terme d'indice ENTIER
-    const ucur=u[kCur];
-    $('suit-info-l').textContent = isFinite(l)? fmt(l,4) : 'pas de convergence simple';
-    $('suit-info-fp').textContent = isFinite(fp)? fmt(fp,3)+(fp<1?'  < 1 → attractif':'  > 1 → répulsif') : '—';
-    $('suit-info-un').textContent = 'u_'+kCur+' = '+fmt(ucur,5);
-    $('suit-info-cv').textContent = conv ? (Math.abs(ucur-l)<1e-3?'convergé vers ℓ':'converge vers ℓ') : ($('suit-f').value==='logistique' ? 'régime non convergent (cycle/chaos selon r)' : 'divergence');
-    $('suit-info-detail').innerHTML = $('suit-f').value==='logistique'
-      ? 'Logistique r='+fmt(+$('suit-r').value,2)+' : converge pour r≲3, cycle de période 2 vers 3,2, doublements puis chaos vers 3,57+.'
-      : 'Point fixe ℓ='+fmt(l,3)+', |f′(ℓ)|='+fmt(fp,2)+(fp<1?' < 1 : la suite converge vers ℓ quel que soit u₀ proche.':' > 1 : ℓ est répulsif.');
-  }
-
-  function loop(){ if(canvas.offsetParent===null){ animId=null; return; } shown+=0.18; if(shown> (+$('suit-n').value)+1) shown=0; render(); animId=requestAnimationFrame(loop); }
-  function start(){ if(animId===null){ shown=0; animId=requestAnimationFrame(loop); } }
-  function stop(){ if(animId!==null){ cancelAnimationFrame(animId); animId=null; shown=+$('suit-n').value; render(); } }
-
-  // nouvelle fonction : l'animation repart de u₀ ; sans animation, toute la toile d'araignée est tracée
-  $('suit-f').addEventListener('change',()=>{ $('suit-r-ctrl').style.display = $('suit-f').value==='logistique'?'flex':'none'; shown = $('suit-anim').checked ? 0 : +$('suit-n').value; render(); });
-  const SLID={ 'suit-u0':v=>fmt(+v,2), 'suit-r':v=>fmt(+v,2), 'suit-n':v=>v };
-  Object.keys(SLID).forEach(id=>{ const el=$(id); el.addEventListener('input',()=>{ $(id+'-val').textContent=SLID[id](el.value); shown=Math.min(shown,+$('suit-n').value); render(); }); });
-  $('suit-anim').addEventListener('change',()=>{ if($('suit-anim').checked){ $('suit-anim-val').textContent='en cours'; start(); } else { $('suit-anim-val').textContent='arrêtée'; stop(); } });
-
-  function drawSuite(){ render(); if($('suit-anim').checked) start(); }
-  window.drawSuite = drawSuite;
-})();
+/* (Simulateur des suites : chapitres/interactif/suites.js, chargé à la demande) */
 
 /* ============================================== */
 /* ============= INTÉGRALES SIMULATEUR ========== */
